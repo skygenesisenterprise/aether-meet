@@ -1,8 +1,8 @@
-# Notploy CLI Audit
+# Aether Meet CLI Audit
 
-This document is the baseline audit requested by [issue #107](https://github.com/skygenesisenterprise/notploy/issues/107). It records the state of `@notploy/cli` before the hardening work, the defects that were fixed, and the work that remains deliberately deferred.
+This document is the baseline audit requested by [issue #107](https://github.com/skygenesisenterprise/aether-meet/issues/107). It records the state of `@aether-meet/cli` before the hardening work, the defects that were fixed, and the work that remains deliberately deferred.
 
-- Package: `@notploy/cli`
+- Package: `@aether-meet/cli`
 - Baseline version: `1.0.0`
 - Baseline date: 2026-10-17
 - Specification: `openapi.json` (`info.version` = `1.0.0`)
@@ -24,7 +24,7 @@ This document is the baseline audit requested by [issue #107](https://github.com
 
 | Finding | Impact | Resolution |
 | --- | --- | --- |
-| Config was written to `path.join(__dirname, "..", "config.json")`, i.e. inside the installed package | Global installs could fail with `EACCES` or write into `node_modules`; config was lost on upgrade | User-level OS config directory (`XDG_CONFIG_HOME`/`~/.config`, Application Support, `%APPDATA%`), overridable with `NOTPLOY_CONFIG_DIR` |
+| Config was written to `path.join(__dirname, "..", "config.json")`, i.e. inside the installed package | Global installs could fail with `EACCES` or write into `node_modules`; config was lost on upgrade | User-level OS config directory (`XDG_CONFIG_HOME`/`~/.config`, Application Support, `%APPDATA%`), overridable with `AETHER_MEET_CONFIG_DIR` |
 | No permissions were applied | Credentials could be world-readable | Directory `0700`, file `0600` where supported; atomic write via temp file and rename |
 | Only one credential pair existed | Staging and production credentials mixed easily | Named profiles with current-profile selection |
 | No profile inspection commands | Users could not verify what would be used | `auth status`, `profile list`, `profile show` with redacted tokens |
@@ -35,11 +35,11 @@ This document is the baseline audit requested by [issue #107](https://github.com
 
 | Finding | Impact | Resolution |
 | --- | --- | --- |
-| Axios client had no timeout | Hung pipelines could wait indefinitely | `--timeout` / `NOTPLOY_TIMEOUT`, default 30 s, range 1 s–10 min |
+| Axios client had no timeout | Hung pipelines could wait indefinitely | `--timeout` / `AETHER_MEET_TIMEOUT`, default 30 s, range 1 s–10 min |
 | Network, HTTP, tRPC and validation errors had no common shape | Exit codes and messages were inconsistent | `normalizeError()` maps `401/403 → 3`, `400/409/422 → 2`, `5xx/404/429/network → 4`, timeout → `5` |
 | tRPC responses with an `error` object and HTTP 200 were not detected | Failures could be treated as success | `unwrapResponse()` detects tRPC errors and maps `UNAUTHORIZED`/`FORBIDDEN` to auth |
 | Request headers could be included in Axios error text | API keys could leak into logs | Errors never copy the request config; known secret values and common header patterns are redacted |
-| No User-Agent or shared client | Hard to identify CLI traffic and easy to diverge behavior | One shared client with `notploy-cli/<version>` and consistent headers |
+| No User-Agent or shared client | Hard to identify CLI traffic and easy to diverge behavior | One shared client with `aether-meet-cli/<version>` and consistent headers |
 
 ### 4. Commands and output
 
@@ -49,9 +49,9 @@ This document is the baseline audit requested by [issue #107](https://github.com
 | `--json` was per-command only and mixed with human output paths | Automation could not rely on stdout | Global and per-command `--json`; JSON success data and JSON errors are the only stdout content |
 | Success text could be printed to stdout in JSON mode | `jq` and scripts broke | Diagnostics go to stderr; `null` results print as JSON `null` in JSON mode |
 | No documented exit-code contract | CI had to parse messages | Documented and tested codes `0, 1, 2, 3, 4, 5, 130` |
-| No non-interactive guarantee | CI could hang on a prompt | Prompts only on TTY, not `CI=true`, not `--no-input`, not `NOTPLOY_NO_INPUT=1` |
+| No non-interactive guarantee | CI could hang on a prompt | Prompts only on TTY, not `CI=true`, not `--no-input`, not `AETHER_MEET_NO_INPUT=1` |
 | No `doctor` or server inspection | Connection/auth problems were diagnosed by trial and error | `doctor` checks config, permissions, timeout, auth, manifest and connectivity; `server info` reports identity/latency/clock |
-| No project-level identifier source | Long `--applicationId`/`--environmentId` flags in every pipeline | Optional validated `notploy.yaml` with environment overlays and env-var fallbacks |
+| No project-level identifier source | Long `--applicationId`/`--environmentId` flags in every pipeline | Optional validated `aether-meet.yaml` with environment overlays and env-var fallbacks |
 
 ### 5. Generator
 
@@ -77,7 +77,7 @@ Added coverage:
 - secret redaction and error normalization;
 - YAML parsing, manifest validation, environment overlays and secret rejection;
 - deterministic generation, stale-output comparison, schema types and reserved-name failures;
-- end-to-end CLI runs against a local mock API: JSON stdout, exit codes `2`–`5`, profile isolation, schema coercion, `doctor`, `server info` and `notploy.yaml`.
+- end-to-end CLI runs against a local mock API: JSON stdout, exit codes `2`–`5`, profile isolation, schema coercion, `doctor`, `server info` and `aether-meet.yaml`.
 
 ## Verification
 
@@ -90,7 +90,7 @@ pnpm test             # 73 tests pass
 pnpm lint:ci          # passes
 ```
 
-The tests use a local HTTP mock server. A live smoke test against a supported Notploy instance is still required before a release; it is not run in this environment because no instance is available.
+The tests use a local HTTP mock server. A live smoke test against a supported Aether Meet instance is still required before a release; it is not run in this environment because no instance is available.
 
 ## Acceptance criteria status
 
@@ -114,10 +114,10 @@ The tests use a local HTTP mock server. A live smoke test against a supported No
 
 These items are intentionally not bundled into the hardening change:
 
-1. **TypeScript SDK boundary** — `@notploy/sdk` remains a separate deliverable with its own API and versioning. The CLI does not expose internals as a programming interface.
+1. **TypeScript SDK boundary** — `@aether-meet/sdk` remains a separate deliverable with its own API and versioning. The CLI does not expose internals as a programming interface.
 2. **Deployment wait/log follow** — `application deploy` starts a deployment; a `--wait` helper and true log streaming depend on server support and stable response fields. Use the generated `deployment`/`read-logs` endpoints in the meantime.
 3. **OS keychain storage** — credentials currently live in a `0600` JSON file. A keychain-backed store needs a cross-platform dependency and a migration policy.
 4. **Expanded manifest** — only non-secret identifiers, profile selection, timeout and environment overlays are supported initially. Build settings and deployment defaults need a documented contract first.
-5. **Live release smoke test** — must run against a supported Notploy instance before publishing.
+5. **Live release smoke test** — must run against a supported Aether Meet instance before publishing.
 6. **npm publication/dist-tag audit** — the release workflow must confirm the published version and tags; the repository version alone is not evidence.
 7. **CI provider integrations beyond GitHub Actions/shell** — add only when maintainable and based on real usage.

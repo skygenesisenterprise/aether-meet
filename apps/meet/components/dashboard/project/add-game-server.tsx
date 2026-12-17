@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import type { GameTemplateSummary } from "@notploy/server";
+import type { GameTemplateSummary } from "@aether-meet/server";
 import {
 	ArrowLeft,
 	CheckCircle,
@@ -159,7 +159,7 @@ export const AddGameServer = ({ environmentId, projectName }: Props) => {
 			return;
 		}
 
-		const serverId = data.serverId === "notploy" ? undefined : data.serverId;
+		const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
 
 		try {
 			await validate(serverId);
@@ -227,7 +227,7 @@ export const AddGameServer = ({ environmentId, projectName }: Props) => {
 					<DialogDescription>
 						{selectedTemplate
 							? "Everything is pre-filled from the template. Adjust what you need, accept the license and deploy."
-							: "Pick a game template. Notploy pre-configures the image, ports and runtime so you can deploy in one click."}
+							: "Pick a game template. Aether Meet pre-configures the image, ports and runtime so you can deploy in one click."}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -377,14 +377,14 @@ export const AddGameServer = ({ environmentId, projectName }: Props) => {
 													onValueChange={field.onChange}
 													defaultValue={
 														field.value ||
-														(showLocalOption ? "notploy" : undefined)
+														(showLocalOption ? "aether-meet" : undefined)
 													}
 												>
 													<SelectTrigger>
 														<SelectValue
 															placeholder={
 																showLocalOption
-																	? "Notploy"
+																	? "Aether Meet"
 																	: "Select a Server"
 															}
 														/>
@@ -392,9 +392,9 @@ export const AddGameServer = ({ environmentId, projectName }: Props) => {
 													<SelectContent>
 														<SelectGroup>
 															{showLocalOption && (
-																<SelectItem value="notploy">
+																<SelectItem value="aether-meet">
 																	<span className="flex items-center gap-2 justify-between w-full">
-																		<span>Notploy</span>
+																		<span>Aether Meet</span>
 																		<span className="text-muted-foreground text-xs self-center">
 																			Default
 																		</span>
@@ -554,7 +554,7 @@ export const AddGameServer = ({ environmentId, projectName }: Props) => {
 														>
 															{selectedTemplate.label} license
 														</a>
-														. Notploy never accepts it on your behalf.
+														. Aether Meet never accepts it on your behalf.
 													</FormLabel>
 												</div>
 												<FormMessage />

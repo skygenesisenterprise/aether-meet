@@ -227,7 +227,7 @@ export const OnionServiceForm = ({
 				</div>
 
 				<AlertBlock type="info">
-					The onion identity is written to the protected Notploy storage on the
+					The onion identity is written to the protected Aether Meet storage on the
 					server and is never stored in the database. Back it up with the
 					instance configuration to keep the same address, and start the Onion
 					Service from the Domains tab once it is created.

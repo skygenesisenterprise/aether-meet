@@ -7,8 +7,8 @@ import {
 	findEnvironmentsByProjectId,
 	isManagedCloud,
 	updateEnvironmentById,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
 import {
 	addNewEnvironment,
 	checkEnvironmentAccess,
@@ -16,7 +16,7 @@ import {
 	checkEnvironmentDeletionPermission,
 	checkPermission,
 	findMemberByUserId,
-} from "@notploy/server/services/permission";
+} from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";

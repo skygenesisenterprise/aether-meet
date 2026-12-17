@@ -1,5 +1,5 @@
-import type { AuditResourceType } from "@notploy/server/db/schema";
-import { ProjectQuotaExceededError } from "@notploy/server/services/project-quota";
+import type { AuditResourceType } from "@aether-meet/server/db/schema";
+import { ProjectQuotaExceededError } from "@aether-meet/server/services/project-quota";
 import { audit } from "./audit";
 
 interface QuotaAuditCtx {

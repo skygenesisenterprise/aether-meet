@@ -1,4 +1,4 @@
-import type { ApplicationNested, Domain } from "@notploy/server";
+import type { ApplicationNested, Domain } from "@aether-meet/server";
 import {
 	buildForwardAuthEnv,
 	createRouterConfig,
@@ -6,7 +6,7 @@ import {
 	deriveCookieSecret,
 	forwardAuthCallbackUrl,
 	forwardAuthMiddlewareName,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { beforeAll, describe, expect, test } from "vitest";
 
 const app = {

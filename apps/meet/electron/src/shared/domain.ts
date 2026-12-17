@@ -5,10 +5,10 @@
  * bundle imports it through the `@/shared/domain` alias and runs in a sandboxed
  * browser context.
  *
- * The generated `@notploy/sdk` types describe request parameters precisely, but
+ * The generated `@aether-meet/sdk` types describe request parameters precisely, but
  * the OpenAPI responses for most procedures are declared as empty objects
  * (`{ "type": "object", "properties": {} }`), so response shapes have no
- * generated types. The interfaces below mirror what the Notploy routers return
+ * generated types. The interfaces below mirror what the Aether Meet routers return
  * and must be kept in sync with the server implementation. Everything is
  * optional except the identifiers, because an instance is free to return fewer
  * fields — a trimmed-down self-hosted install does.
@@ -56,7 +56,7 @@ export interface InstanceCapabilities {
 	/** `notification.*` is exposed. */
 	notifications: boolean;
 	/**
-	 * Managed databases. One flag per engine, because the Notploy API routes
+	 * Managed databases. One flag per engine, because the Aether Meet API routes
 	 * them separately (`postgres.*`, `mysql.*`, …) and a self-hosted install may
 	 * expose a subset. `databases` is the aggregate, for the navigation entry.
 	 */
@@ -87,10 +87,10 @@ export interface InstanceCapabilities {
 	destinations: boolean;
 	/** `auditLog.*` is exposed (enterprise/Cloud builds). */
 	auditLogs: boolean;
-	/** The instance reports itself as Notploy Cloud. */
+	/** The instance reports itself as Aether Meet Cloud. */
 	cloud: boolean;
 	/**
-	 * Kubernetes. There is no Kubernetes router in the Notploy API, so this is
+	 * Kubernetes. There is no Kubernetes router in the Aether Meet API, so this is
 	 * always `false` until one exists. The client never invents endpoints to
 	 * make it look otherwise.
 	 */
@@ -195,7 +195,7 @@ export interface ConnectionUpdate {
 // Identity
 // ---------------------------------------------------------------------------
 
-export interface NotployUser {
+export interface AetherMeetUser {
 	id: string;
 	email?: string;
 	role?: string;
@@ -267,7 +267,7 @@ export interface ComposeSummary {
 // ---------------------------------------------------------------------------
 
 /**
- * The database engines Notploy can provision as a service.
+ * The database engines Aether Meet can provision as a service.
  *
  * Each engine has its own router (`postgres.*`, `mysql.*`, …) with a shared
  * procedure vocabulary, which is why the desktop client treats them through one
@@ -711,7 +711,7 @@ export interface DeploymentQueueEntry {
 // Infrastructure
 // ---------------------------------------------------------------------------
 
-export interface NotployServer {
+export interface AetherMeetServer {
 	serverId: string;
 	name: string;
 	description?: string | null;

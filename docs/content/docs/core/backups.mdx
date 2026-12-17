@@ -1,11 +1,11 @@
 ---
 title: Backups
-description: 'Learn how to create and restore backups of your Notploy applications and services.'
+description: 'Learn how to create and restore backups of your Aether Meet applications and services.'
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Notploy provides a comprehensive backup and restore system that saves your entire Notploy file system and database to ensure your data is safe and recoverable.
+Aether Meet provides a comprehensive backup and restore system that saves your entire Aether Meet file system and database to ensure your data is safe and recoverable.
 
 ## Prerequisites
 
@@ -20,9 +20,9 @@ To create a backup:
 3. Choose your S3 destination
 4. Configure the backup schedule using cron syntax (optional)
 
-When a backup is created, Notploy will:
-- Back up the PostgreSQL database (`notploy-postgres`)
-- Save the Notploy file system (`/etc/notploy`)
+When a backup is created, Aether Meet will:
+- Back up the PostgreSQL database (`aether-meet-postgres`)
+- Save the Aether Meet file system (`/etc/aether-meet`)
 - Combine and compress both into a single backup file (.zip)
 - Upload the backup to your specified S3 destination
 
@@ -36,9 +36,9 @@ To restore a backup:
 4. Browse and select the backup file you want to restore
 5. Review the summary of files to be restored
 
-During restoration, Notploy will:
-- Clear the existing `/etc/notploy` directory and replace it with the backup contents
-- Drop the existing `notploy-postgres` database
+During restoration, Aether Meet will:
+- Clear the existing `/etc/aether-meet` directory and replace it with the backup contents
+- Drop the existing `aether-meet-postgres` database
 - Disconnect current database users
 - Restore the database from the backup
 

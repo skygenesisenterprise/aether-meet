@@ -1,8 +1,8 @@
 import {
   DOKPLOY_DESTINATION_CAPABILITIES,
   DOKPLOY_SOURCE_CAPABILITIES,
-  NOTPLOY_DESTINATION_CAPABILITIES,
-  NOTPLOY_SOURCE_CAPABILITIES,
+  AETHER_MEET_DESTINATION_CAPABILITIES,
+  AETHER_MEET_SOURCE_CAPABILITIES,
 } from "./capabilities";
 import { buildCompatibilityReport, buildMigrationPlan } from "./planning";
 import type {
@@ -24,13 +24,13 @@ export interface DockerMetadataInput {
   running?: boolean;
 }
 
-function isNotployInfra(name: string): boolean {
-  return name === "notploy" || name.startsWith("notploy-") || name.startsWith("notploy.");
+function isAetherMeetInfra(name: string): boolean {
+  return name === "aether-meet" || name.startsWith("aether-meet-") || name.startsWith("aether-meet.");
 }
 
 function isDokployAttributed(networks: string, labels: string): boolean {
   const nets = networks.split(",").map((s) => s.trim());
-  if (nets.some((n) => /dokploy/i.test(n) && !/notploy/i.test(n))) return true;
+  if (nets.some((n) => /dokploy/i.test(n) && !/aether-meet/i.test(n))) return true;
   if (/(^|[, ])com\.dokploy/i.test(labels)) return true;
   return false;
 }
@@ -56,7 +56,7 @@ export function buildInventoryFromDockerMetadata(args: {
   let stoppedIds: string[] = [];
 
   for (const c of args.containers) {
-    if (isNotployInfra(c.name)) continue;
+    if (isAetherMeetInfra(c.name)) continue;
     if (/traefik/i.test(c.name) && !/dokploy/i.test(c.name + (c.image ?? ""))) continue;
     const attributed = isDokployAttributed(c.networks, c.labels);
     const domains = collectDomains(c.labels);
@@ -94,7 +94,7 @@ export function buildInventoryFromDockerMetadata(args: {
   }
 
   for (const n of args.networks) {
-    if (/notploy/i.test(n)) continue;
+    if (/aether-meet/i.test(n)) continue;
     if (!/dokploy/i.test(n)) continue;
     resources.push({
       id: `network:${n}`,
@@ -106,7 +106,7 @@ export function buildInventoryFromDockerMetadata(args: {
   }
 
   for (const v of args.volumes) {
-    if (/notploy/i.test(v)) continue;
+    if (/aether-meet/i.test(v)) continue;
     if (!/dokploy/i.test(v)) continue;
     resources.push({
       id: `volume:${v}`,
@@ -136,7 +136,7 @@ export function buildInventoryFromDockerMetadata(args: {
 
 export class DokploySourceAdapter implements MigrationSourceAdapter {
   readonly product = "dokploy" as const;
-  readonly direction = "dokploy-to-notploy" as const;
+  readonly direction = "dokploy-to-aether-meet" as const;
   constructor(private input?: { containers?: DockerMetadataInput[]; networks?: string[]; volumes?: string[] }) {}
   capabilities(): CapabilityMatrix {
     return DOKPLOY_SOURCE_CAPABILITIES;
@@ -153,7 +153,7 @@ export class DokploySourceAdapter implements MigrationSourceAdapter {
   }
   async inventory(detected: DetectedInstallation): Promise<MigrationInventory> {
     return buildInventoryFromDockerMetadata({
-      direction: "dokploy-to-notploy",
+      direction: "dokploy-to-aether-meet",
       source: detected,
       containers: this.input?.containers ?? [],
       networks: this.input?.networks ?? [],
@@ -162,11 +162,11 @@ export class DokploySourceAdapter implements MigrationSourceAdapter {
   }
 }
 
-export class NotployDestinationAdapter implements MigrationDestinationAdapter {
-  readonly product = "notploy" as const;
-  readonly direction = "dokploy-to-notploy" as const;
+export class AetherMeetDestinationAdapter implements MigrationDestinationAdapter {
+  readonly product = "aether-meet" as const;
+  readonly direction = "dokploy-to-aether-meet" as const;
   capabilities(): CapabilityMatrix {
-    return NOTPLOY_DESTINATION_CAPABILITIES;
+    return AETHER_MEET_DESTINATION_CAPABILITIES;
   }
   async verifyDestination(): Promise<{ ok: boolean; errors: string[] }> {
     return { ok: true, errors: [] };
@@ -175,28 +175,28 @@ export class NotployDestinationAdapter implements MigrationDestinationAdapter {
     return buildMigrationPlan(inventory, compatibility);
   }
   compatibility(inventory: MigrationInventory): CompatibilityReport {
-    return buildCompatibilityReport(inventory, NOTPLOY_DESTINATION_CAPABILITIES);
+    return buildCompatibilityReport(inventory, AETHER_MEET_DESTINATION_CAPABILITIES);
   }
 }
 
-export class NotploySourceAdapter implements MigrationSourceAdapter {
-  readonly product = "notploy" as const;
-  readonly direction = "notploy-to-dokploy" as const;
+export class AetherMeetSourceAdapter implements MigrationSourceAdapter {
+  readonly product = "aether-meet" as const;
+  readonly direction = "aether-meet-to-dokploy" as const;
   capabilities(): CapabilityMatrix {
-    return NOTPLOY_SOURCE_CAPABILITIES;
+    return AETHER_MEET_SOURCE_CAPABILITIES;
   }
   async detect(): Promise<DetectedInstallation> {
     return {
-      product: "notploy",
+      product: "aether-meet",
       version: "unknown",
       installationType: "swarm",
       confidence: "medium",
-      evidence: ["Notploy source declared by caller"],
+      evidence: ["Aether Meet source declared by caller"],
     };
   }
   async inventory(detected: DetectedInstallation): Promise<MigrationInventory> {
     return {
-      direction: "notploy-to-dokploy",
+      direction: "aether-meet-to-dokploy",
       source: detected,
       resources: [],
       unattributedCount: 0,
@@ -208,7 +208,7 @@ export class NotploySourceAdapter implements MigrationSourceAdapter {
 
 export class DokployDestinationAdapter implements MigrationDestinationAdapter {
   readonly product = "dokploy" as const;
-  readonly direction = "notploy-to-dokploy" as const;
+  readonly direction = "aether-meet-to-dokploy" as const;
   constructor(private targetVersion?: string) {}
   capabilities(): CapabilityMatrix {
     return DOKPLOY_DESTINATION_CAPABILITIES;

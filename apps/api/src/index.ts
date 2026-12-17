@@ -17,8 +17,8 @@ const app = new Hono();
 
 // Initialize Inngest client
 export const inngest = new Inngest({
-	id: "notploy-deployments",
-	name: "Notploy Deployment Service",
+	id: "aether-meet-deployments",
+	name: "Aether Meet Deployment Service",
 });
 
 export const deploymentFunction = inngest.createFunction(

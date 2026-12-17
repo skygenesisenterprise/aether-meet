@@ -5,7 +5,7 @@ import {
 	fetchSocialUser,
 	parseOauthConfig,
 	testSocialConnection,
-} from "@notploy/server/utils/identity/oauth";
+} from "@aether-meet/server/utils/identity/oauth";
 
 const mockFetch = vi.fn();
 global.fetch = mockFetch as typeof fetch;

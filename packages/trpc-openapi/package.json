@@ -1,5 +1,5 @@
 {
-  "name": "@notploy/trpc-openapi",
+  "name": "@aether-meet/trpc-openapi",
   "version": "1.0.0",
   "description": "tRPC OpenAPI",
   "author": "Sky Genesis Enterprise",
@@ -10,13 +10,13 @@
     "openapi",
     "swagger"
   ],
-  "homepage": "https://github.com/skygenesisenterprise/notploy/tree/master/packages/trpc-openapi",
+  "homepage": "https://github.com/skygenesisenterprise/aether-meet/tree/master/packages/trpc-openapi",
   "repository": {
     "type": "git",
-    "url": "https://github.com/skygenesisenterprise/notploy.git",
+    "url": "https://github.com/skygenesisenterprise/aether-meet.git",
     "directory": "packages/trpc-openapi"
   },
-  "bugs": "https://github.com/skygenesisenterprise/notploy/issues",
+  "bugs": "https://github.com/skygenesisenterprise/aether-meet/issues",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.mjs",
   "typings": "dist/cjs/index.d.ts",

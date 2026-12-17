@@ -8,7 +8,7 @@
  */
 
 import type { OverviewSummary } from "@/shared/ipc";
-import { isNotployError, notConfigured } from "../client/errors";
+import { isAetherMeetError, notConfigured } from "../client/errors";
 import type { ConnectionManager } from "../connection/connection-manager";
 
 export class OverviewService {
@@ -82,7 +82,7 @@ export class OverviewService {
 	 * restricted router never blanks the whole page.
 	 */
 	private note(error: unknown, label: string, notes: string[]): [] {
-		if (isNotployError(error)) {
+		if (isAetherMeetError(error)) {
 			notes.push(
 				error.code === "forbidden"
 					? `${label}: not permitted for this API key.`

@@ -3439,8 +3439,8 @@
           "notNull": true,
           "default": false
         },
-        "notployRestart": {
-          "name": "notployRestart",
+        "aether-meetRestart": {
+          "name": "aether-meetRestart",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,

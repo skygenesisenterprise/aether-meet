@@ -1,4 +1,4 @@
-import type { kubernetesVaultConfigSchema } from "@notploy/server/db/schema";
+import type { kubernetesVaultConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import { type VaultClient, vaultFetch } from "./types";
 

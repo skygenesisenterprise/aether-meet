@@ -1,7 +1,7 @@
 import { existsSync, promises as fsPromises } from "node:fs";
 import path from "node:path";
-import { IS_CLOUD, paths } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
+import { IS_CLOUD, paths } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateDeployment,
 	type apiCreateDeploymentBackup,
@@ -17,13 +17,13 @@ import {
 	environments,
 	gameServers,
 	projects,
-} from "@notploy/server/db/schema";
-import { removeDirectoryIfExistsContent } from "@notploy/server/utils/filesystem/directory";
+} from "@aether-meet/server/db/schema";
+import { removeDirectoryIfExistsContent } from "@aether-meet/server/utils/filesystem/directory";
 import {
 	execAsync,
 	execAsyncRemote,
-} from "@notploy/server/utils/process/execAsync";
-import { redactSecrets } from "@notploy/server/utils/security/redact";
+} from "@aether-meet/server/utils/process/execAsync";
+import { redactSecrets } from "@aether-meet/server/utils/security/redact";
 import { TRPCError } from "@trpc/server";
 import { format } from "date-fns";
 import {
@@ -205,7 +205,7 @@ export const createDeployment = async (
 			const command = `
 				mkdir -p ${LOGS_PATH}/${application.appName};
             	echo "Initializing deployment" >> ${logFilePath};
-			    echo "Building on ${serverId ? "Build Server" : "Notploy Server"}" >> ${logFilePath};
+			    echo "Building on ${serverId ? "Build Server" : "Aether Meet Server"}" >> ${logFilePath};
 			`;
 
 			await execAsyncRemote(server.serverId, command);

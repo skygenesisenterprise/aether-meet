@@ -1,6 +1,6 @@
 ---
-"@notploy/server": minor
-"@notploy/app": minor
+"@aether-meet/server": minor
+"@aether-meet/app": minor
 ---
 
 Add logical CPU/memory quotas per project. Service limit updates, quota

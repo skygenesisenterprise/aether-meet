@@ -1,6 +1,6 @@
-import type { apiRestoreBackup } from "@notploy/server/db/schema";
-import type { Destination } from "@notploy/server/services/destination";
-import type { Mariadb } from "@notploy/server/services/mariadb";
+import type { apiRestoreBackup } from "@aether-meet/server/db/schema";
+import type { Destination } from "@aether-meet/server/services/destination";
+import type { Mariadb } from "@aether-meet/server/services/mariadb";
 import { quote } from "shell-quote";
 import type { z } from "zod";
 import { getS3Credentials } from "../backups/utils";

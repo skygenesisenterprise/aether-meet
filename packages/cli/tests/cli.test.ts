@@ -52,7 +52,7 @@ describe("CLI surface", () => {
 	it("shows help with --help", async () => {
 		const result = await runCli(["--help"]);
 		expect(result.code).toBe(0);
-		expect(result.stdout).toContain("Notploy CLI");
+		expect(result.stdout).toContain("Aether Meet CLI");
 		expect(result.stdout).toContain("auth");
 		expect(result.stdout).toContain("profile");
 		expect(result.stdout).toContain("doctor");
@@ -173,8 +173,8 @@ describe("JSON and exit-code contract", () => {
 				["project", "all", "--timeout", "1000", "--json"],
 				{
 					env: {
-						NOTPLOY_URL: slow.url,
-						NOTPLOY_API_KEY: "valid-key",
+						AETHER_MEET_URL: slow.url,
+						AETHER_MEET_API_KEY: "valid-key",
 					},
 				},
 			);
@@ -195,7 +195,7 @@ describe("JSON and exit-code contract", () => {
 		const result = await runCli(["auth", "--no-input", "--json"]);
 		expect(result.code).toBe(2);
 		expectJsonError(result, 2);
-		expect(result.stdout).not.toContain("Notploy server URL");
+		expect(result.stdout).not.toContain("Aether Meet server URL");
 	});
 });
 
@@ -326,7 +326,7 @@ describe("schema coercion", () => {
 					"3000",
 					"--previewHttps",
 					"false",
-					"--detachNotployNetwork",
+					"--detachAetherMeetNetwork",
 					"--description",
 					"null",
 					"--json",
@@ -343,7 +343,7 @@ describe("schema coercion", () => {
 				networkIds: ["network_1", "network_2"],
 				previewPort: 3000,
 				previewHttps: false,
-				detachNotployNetwork: true,
+				detachAetherMeetNetwork: true,
 				description: null,
 			});
 		} finally {
@@ -392,13 +392,13 @@ describe("schema coercion", () => {
 	});
 });
 
-describe("notploy.yaml", () => {
+describe("aether-meet.yaml", () => {
 	it("fills missing identifiers and lets environment variables override them", async () => {
 		const configDir = await authenticatedConfigDir();
 		const projectDir = createTempDir();
 		try {
 			fs.writeFileSync(
-				path.join(projectDir, "notploy.yaml"),
+				path.join(projectDir, "aether-meet.yaml"),
 				`version: 1
 applicationId: app_manifest
 `,
@@ -416,7 +416,7 @@ applicationId: app_manifest
 			const fromEnv = await runCli(["application", "deploy", "--json"], {
 				configDir,
 				cwd: projectDir,
-				env: { NOTPLOY_APPLICATION_ID: "app_env" },
+				env: { AETHER_MEET_APPLICATION_ID: "app_env" },
 			});
 			expect(
 				parseJson<{ received: Record<string, unknown> }>(fromEnv).received
@@ -433,7 +433,7 @@ applicationId: app_manifest
 		const projectDir = createTempDir();
 		try {
 			fs.writeFileSync(
-				path.join(projectDir, "notploy.yaml"),
+				path.join(projectDir, "aether-meet.yaml"),
 				`version: 1
 apiKey: super-secret
 `,

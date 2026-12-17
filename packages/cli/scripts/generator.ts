@@ -108,8 +108,8 @@ const RESERVED_OPTION_NAMES = new Set([
 	"json",
 	"profile",
 	"ansi",
-	"notployUrl",
-	"notployToken",
+	"aether-meetUrl",
+	"aether-meetToken",
 	"timeout",
 ]);
 

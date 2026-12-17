@@ -42,7 +42,7 @@ describe("deployments namespace", () => {
 						ref: "main",
 						task: "deploy",
 						environment: "production",
-						description: "Deployed by Notploy",
+						description: "Deployed by Aether Meet",
 						html_url: "https://github.com/acme/a/deployments/production",
 					},
 				};
@@ -55,7 +55,7 @@ describe("deployments namespace", () => {
 			repository: "a",
 			ref: "main",
 			environment: "production",
-			description: "Deployed by Notploy",
+			description: "Deployed by Aether Meet",
 		});
 
 		expect(captured?.environment).toBe("production");

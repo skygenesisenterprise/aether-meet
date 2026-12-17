@@ -3,12 +3,12 @@ import { networkContext, type DomainNetworkContext } from "../utils/dns/resoluti
 import { isIP } from "node:net";
 import os from "node:os";
 
-import { db } from "@notploy/server/db";
-import { getWebServerSettings } from "@notploy/server/services/web-server-settings";
-import { generateRandomDomain } from "@notploy/server/templates";
-import { execAsyncRemote } from "@notploy/server/utils/process/execAsync";
-import { manageDomain } from "@notploy/server/utils/traefik/domain";
-import { getPublicIpWithFallback } from "@notploy/server/wss/utils";
+import { db } from "@aether-meet/server/db";
+import { getWebServerSettings } from "@aether-meet/server/services/web-server-settings";
+import { generateRandomDomain } from "@aether-meet/server/templates";
+import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import { manageDomain } from "@aether-meet/server/utils/traefik/domain";
+import { getPublicIpWithFallback } from "@aether-meet/server/wss/utils";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";

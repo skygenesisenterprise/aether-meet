@@ -1,6 +1,6 @@
 /**
  * Webhook support: verify signatures server-side, then parse payloads into
- * strongly-typed, discriminated Notploy events.
+ * strongly-typed, discriminated Aether Meet events.
  *
  *   receive raw payload
  *     -> verify signature
@@ -135,7 +135,7 @@ export class WebhooksNamespace {
 	}
 
 	/**
-	 * Parses a raw payload into a typed Notploy event.
+	 * Parses a raw payload into a typed Aether Meet event.
 	 * Throws `GitHubWebhookError` for unsupported events or malformed payloads.
 	 */
 	parse(options: ParseOptions): GitHubWebhookEvent {

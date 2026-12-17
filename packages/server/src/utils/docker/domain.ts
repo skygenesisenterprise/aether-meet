@@ -1,11 +1,11 @@
 import { hostRule,routerTls } from "../tls/strategy";
 import fs, { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { paths } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
-import { network, patch } from "@notploy/server/db/schema";
-import type { Compose } from "@notploy/server/services/compose";
-import type { Domain } from "@notploy/server/services/domain";
+import { paths } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
+import { network, patch } from "@aether-meet/server/db/schema";
+import type { Compose } from "@aether-meet/server/services/compose";
+import type { Domain } from "@aether-meet/server/services/domain";
 import { eq, inArray } from "drizzle-orm";
 import { quote } from "shell-quote";
 import { parse, stringify } from "yaml";
@@ -383,7 +383,7 @@ export const addDomainToCompose = async (
 				: "traefik.swarm.network";
 		const networkName = compose.isolatedDeployment
 			? compose.suffix || compose.appName
-			: "notploy-network";
+			: "aether-meet-network";
 
 		if (Array.isArray(labels)) {
 			if (!labels.includes("traefik.enable=true")) {
@@ -406,8 +406,8 @@ export const addDomainToCompose = async (
 		}
 
 		if (!compose.isolatedDeployment) {
-			// Add the notploy-network to the service
-			result.services[serviceName].networks = addNotployNetworkToService(
+			// Add the aether-meet-network to the service
+			result.services[serviceName].networks = addAetherMeetNetworkToService(
 				result.services[serviceName].networks,
 			);
 		}
@@ -447,17 +447,17 @@ export const applyServiceNetworks = async (
 		for (const networkId of config.networkIds) {
 			const match = networks.find((n) => n.networkId === networkId);
 			if (!match) continue;
-			service.networks = addNotployNetworkToService(
+			service.networks = addAetherMeetNetworkToService(
 				service.networks,
 				match.name,
 			);
 			injectedNetworkNames.add(match.name);
 		}
 
-		if (config.detachNotployNetwork) {
-			removeNetworkFromService(service, "notploy-network");
+		if (config.detachAetherMeetNetwork) {
+			removeNetworkFromService(service, "aether-meet-network");
 			removeNetworkFromService(service, "default");
-			removeNotployNetworkLabel(service);
+			removeAetherMeetNetworkLabel(service);
 		}
 	}
 
@@ -476,12 +476,12 @@ export const declareUsedNetworksInRoot = (
 			return false;
 		});
 
-	if (isUsed("notploy-network")) {
-		result.networks = addNotployNetworkToRoot(result.networks);
+	if (isUsed("aether-meet-network")) {
+		result.networks = addAetherMeetNetworkToRoot(result.networks);
 	}
 	for (const name of injectedNetworkNames) {
 		if (isUsed(name)) {
-			result.networks = addNotployNetworkToRoot(result.networks, name);
+			result.networks = addAetherMeetNetworkToRoot(result.networks, name);
 		}
 	}
 };
@@ -586,9 +586,9 @@ export const createDomainLabels = (
 	return labels;
 };
 
-export const addNotployNetworkToService = (
+export const addAetherMeetNetworkToService = (
 	networkService: DefinitionsService["networks"],
-	networkName = "notploy-network",
+	networkName = "aether-meet-network",
 ) => {
 	let networks = networkService;
 	const network = networkName;
@@ -628,13 +628,13 @@ export const removeNetworkFromService = (
 	}
 };
 
-const removeNotployNetworkLabel = (service: DefinitionsService) => {
+const removeAetherMeetNetworkLabel = (service: DefinitionsService) => {
 	const stripped = (labels: DefinitionsService["labels"]) => {
 		if (Array.isArray(labels)) {
 			return labels.filter(
 				(l) =>
-					l !== "traefik.docker.network=notploy-network" &&
-					l !== "traefik.swarm.network=notploy-network",
+					l !== "traefik.docker.network=aether-meet-network" &&
+					l !== "traefik.swarm.network=aether-meet-network",
 			);
 		}
 		return labels;
@@ -644,9 +644,9 @@ const removeNotployNetworkLabel = (service: DefinitionsService) => {
 		service.deploy.labels = stripped(service.deploy.labels);
 };
 
-export const addNotployNetworkToRoot = (
+export const addAetherMeetNetworkToRoot = (
 	networkRoot: PropertiesNetworks | undefined,
-	networkName = "notploy-network",
+	networkName = "aether-meet-network",
 ) => {
 	let networks = networkRoot;
 	const network = networkName;

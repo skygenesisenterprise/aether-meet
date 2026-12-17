@@ -58,7 +58,7 @@ export class NotificationService {
 			if (!wasHealthy || !isBad) continue;
 
 			this.notify(
-				`Notploy: ${connection.name} is no longer reachable`,
+				`Aether Meet: ${connection.name} is no longer reachable`,
 				connection.error ??
 					`The last check could not reach ${connection.url}. Open the Connections page for details.`,
 			);

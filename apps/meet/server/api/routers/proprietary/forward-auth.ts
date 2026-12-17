@@ -12,13 +12,13 @@ import {
 	removeForwardAuthProxy,
 	removeForwardAuthSettings,
 	setForwardAuthSettings,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import {
 	apiDeployForwardAuthOnServer,
 	apiForwardAuthDomainTarget,
 	apiForwardAuthServerTarget,
 	apiSetForwardAuthSettings,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import {
 	adminProcedure,

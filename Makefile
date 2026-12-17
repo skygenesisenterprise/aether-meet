@@ -1,4 +1,4 @@
-# Notploy — developer & operator interface.
+# Aether Meet — developer & operator interface.
 #
 # A thin layer over the tools that already exist in the repository (pnpm,
 # docker, docker compose). No build or deployment logic is duplicated here:
@@ -10,20 +10,20 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 # --- Selectable configuration ---------------------------------------------
-# NOTPLOY_VERSION overrides the image tag, NOTPLOY_REGISTRY the registry.
-# NOTPLOY_PORT is left unset on purpose so docker-compose.yml keeps resolving
-# it from .env (or from the 3000 default); pass NOTPLOY_PORT=8080 to override.
+# AETHER_MEET_VERSION overrides the image tag, AETHER_MEET_REGISTRY the registry.
+# AETHER_MEET_PORT is left unset on purpose so docker-compose.yml keeps resolving
+# it from .env (or from the 3000 default); pass AETHER_MEET_PORT=8080 to override.
 #
 # The edition (self | cloud) is deliberately NOT one of them: it can only be
 # chosen with a make goal, never by editing this file or .env — see "Inline
-# edition flag" below. NOTPLOY_FLAVOR / NOTPLOY_PRODUCT / IS_CLOUD are derived
+# edition flag" below. AETHER_MEET_FLAVOR / AETHER_MEET_PRODUCT / IS_CLOUD are derived
 # from it and must not be set by hand.
-NOTPLOY_VERSION ?= latest
-NOTPLOY_REGISTRY ?= ghcr.io/skygenesisenterprise
+AETHER_MEET_VERSION ?= latest
+AETHER_MEET_REGISTRY ?= ghcr.io/skygenesisenterprise
 # The cloud edition needs a signed entitlement.
-NOTPLOY_ENTITLEMENT ?=
-NOTPLOY_ENTITLEMENT_FILE ?=
-NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE ?=
+AETHER_MEET_ENTITLEMENT ?=
+AETHER_MEET_ENTITLEMENT_FILE ?=
+AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE ?=
 
 # --- Inline edition flag ---------------------------------------------------
 # Select the edition for one invocation, without editing .env or exporting
@@ -46,7 +46,7 @@ NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE ?=
 #   make docker-down      # stop the stack — the image is kept for the next start
 #
 # Precedence: inline edition flag > the edition recorded by the last build >
-# selfhosted. NOTPLOY_FLAVOR= / NOTPLOY_PRODUCT= passed by hand are rejected
+# selfhosted. AETHER_MEET_FLAVOR= / AETHER_MEET_PRODUCT= passed by hand are rejected
 # (see the warnings below): the flavor only follows the edition.
 PRODUCT_STATE := .make-product
 
@@ -61,26 +61,26 @@ else
 SELECTED_PRODUCT := self
 endif
 
-# NOTPLOY_FLAVOR / NOTPLOY_PRODUCT are derived below: refuse a direct
+# AETHER_MEET_FLAVOR / AETHER_MEET_PRODUCT are derived below: refuse a direct
 # assignment instead of silently running a product that was not selected.
-ifneq ($(filter $(origin NOTPLOY_FLAVOR),command line environment),)
-$(warning NOTPLOY_FLAVOR is derived from the edition — use 'make <goal> self|cloud' instead; ignoring 'NOTPLOY_FLAVOR=$(NOTPLOY_FLAVOR)')
+ifneq ($(filter $(origin AETHER_MEET_FLAVOR),command line environment),)
+$(warning AETHER_MEET_FLAVOR is derived from the edition — use 'make <goal> self|cloud' instead; ignoring 'AETHER_MEET_FLAVOR=$(AETHER_MEET_FLAVOR)')
 endif
-ifneq ($(filter $(origin NOTPLOY_PRODUCT),command line environment),)
-$(warning NOTPLOY_PRODUCT is derived from the edition — use 'make <goal> self|cloud' instead; ignoring 'NOTPLOY_PRODUCT=$(NOTPLOY_PRODUCT)')
+ifneq ($(filter $(origin AETHER_MEET_PRODUCT),command line environment),)
+$(warning AETHER_MEET_PRODUCT is derived from the edition — use 'make <goal> self|cloud' instead; ignoring 'AETHER_MEET_PRODUCT=$(AETHER_MEET_PRODUCT)')
 endif
 
-override NOTPLOY_PRODUCT := $(SELECTED_PRODUCT)
+override AETHER_MEET_PRODUCT := $(SELECTED_PRODUCT)
 # `override` so the selection cannot be bypassed by a command-line assignment:
 # the flavor always stays in sync with the chosen edition.
 ifeq ($(SELECTED_PRODUCT),self)
-override NOTPLOY_FLAVOR := selfhosted
+override AETHER_MEET_FLAVOR := selfhosted
 else
-override NOTPLOY_FLAVOR := cloud
+override AETHER_MEET_FLAVOR := cloud
 endif
 
 # Word form of the selected edition, written to / read from PRODUCT_STATE.
-ifeq ($(NOTPLOY_FLAVOR),cloud)
+ifeq ($(AETHER_MEET_FLAVOR),cloud)
 PRODUCT_WORD := cloud
 else
 PRODUCT_WORD := self
@@ -89,8 +89,8 @@ endif
 # Two editions: self (default, flavor `selfhosted`) and cloud. Both run the
 # SAME image: only the runtime environment changes. Cloud is a protected
 # edition: it requires a signed entitlement through the PKI layer.
-NOTPLOY_IMAGE ?= $(NOTPLOY_REGISTRY)/notploy
-ifeq ($(NOTPLOY_FLAVOR),cloud)
+AETHER_MEET_IMAGE ?= $(AETHER_MEET_REGISTRY)/aether-meet
+ifeq ($(AETHER_MEET_FLAVOR),cloud)
 override IS_CLOUD := true
 else
 override IS_CLOUD := false
@@ -101,8 +101,8 @@ COMPOSE ?= docker compose
 
 # --- Host ports the stack publishes -----------------------------------------
 # The container always listens on 53; only the host side differs per mode:
-#   production (`notploy`)      -> NOTPLOY_DNS_HOST_PORT,     default 53
-#   development (`notploy`) -> NOTPLOY_DNS_DEV_HOST_PORT, default 5300
+#   production (`aether-meet`)      -> AETHER_MEET_DNS_HOST_PORT,     default 53
+#   development (`aether-meet`) -> AETHER_MEET_DNS_DEV_HOST_PORT, default 5300
 # Port 53 is taken on most developer machines (systemd-resolved, dnsmasq or
 # libvirt, Pi-hole) and publishing it aborts the whole stack before a single
 # container starts: "Error starting userland proxy: listen tcp4 0.0.0.0:53:
@@ -114,8 +114,8 @@ COMPOSE ?= docker compose
 env-file-default = $(or $($(1)),$(shell sed -n 's/^[[:space:]]*$(1)[[:space:]]*=[[:space:]]*\([^#]*\).*/\1/p' .env 2>/dev/null | tail -n 1),$(2))
 
 # Host ports of the control plane (Traefik, app, LAN DNS) for `up` and `dev`.
-CHECK_PORTS_UP := $(call env-file-default,NOTPLOY_DNS_HOST_PORT,53) $(call env-file-default,NOTPLOY_PORT,3000) $(call env-file-default,NOTPLOY_API_PORT,4000) 80 443 8080
-CHECK_PORTS_DEV := $(call env-file-default,NOTPLOY_DNS_DEV_HOST_PORT,5300) $(call env-file-default,NOTPLOY_PORT,3000) $(call env-file-default,NOTPLOY_API_PORT,4000) 80 443 8080
+CHECK_PORTS_UP := $(call env-file-default,AETHER_MEET_DNS_HOST_PORT,53) $(call env-file-default,AETHER_MEET_PORT,3000) $(call env-file-default,AETHER_MEET_API_PORT,4000) 80 443 8080
+CHECK_PORTS_DEV := $(call env-file-default,AETHER_MEET_DNS_DEV_HOST_PORT,5300) $(call env-file-default,AETHER_MEET_PORT,3000) $(call env-file-default,AETHER_MEET_API_PORT,4000) 80 443 8080
 
 # One recipe line: report every port about to be published that something else
 # already holds, with its owner — docker's own error does not say which port it
@@ -126,9 +126,9 @@ dns-ports-check = busy() { command -v ss >/dev/null 2>&1 && ss -lntu "sport = :$
 
 # Exported to every compose invocation so build target and image tag stay in
 # sync with the selected flavor.
-COMPOSE_ENV = NOTPLOY_FLAVOR=$(NOTPLOY_FLAVOR) NOTPLOY_BUILD_TARGET=platform NOTPLOY_IMAGE=$(NOTPLOY_IMAGE) NOTPLOY_VERSION=$(NOTPLOY_VERSION) IS_CLOUD=$(IS_CLOUD) \
-	NOTPLOY_PRODUCT=$(NOTPLOY_PRODUCT) NOTPLOY_ENTITLEMENT=$(NOTPLOY_ENTITLEMENT) \
-	NOTPLOY_ENTITLEMENT_FILE=$(NOTPLOY_ENTITLEMENT_FILE) NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE=$(NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE)
+COMPOSE_ENV = AETHER_MEET_FLAVOR=$(AETHER_MEET_FLAVOR) AETHER_MEET_BUILD_TARGET=platform AETHER_MEET_IMAGE=$(AETHER_MEET_IMAGE) AETHER_MEET_VERSION=$(AETHER_MEET_VERSION) IS_CLOUD=$(IS_CLOUD) \
+	AETHER_MEET_PRODUCT=$(AETHER_MEET_PRODUCT) AETHER_MEET_ENTITLEMENT=$(AETHER_MEET_ENTITLEMENT) \
+	AETHER_MEET_ENTITLEMENT_FILE=$(AETHER_MEET_ENTITLEMENT_FILE) AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE=$(AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE)
 
 # Every service declares a fixed `container_name`, so any leftover container
 # holding one of those names (install.sh, an older checkout, a different Compose
@@ -137,7 +137,7 @@ COMPOSE_ENV = NOTPLOY_FLAVOR=$(NOTPLOY_FLAVOR) NOTPLOY_BUILD_TARGET=platform NOT
 # recreates them itself, so only holders that Compose does NOT list need to be
 # removed. Asking Compose instead of comparing labels by hand also covers
 # unlabeled containers and containers from foreign projects.
-FIXED_CONTAINER_NAMES := notploy-postgres notploy-redis notploy-traefik notploy-client notploy-api
+FIXED_CONTAINER_NAMES := aether-meet-postgres aether-meet-redis aether-meet-traefik aether-meet-client aether-meet-api
 
 CLEAN_CONFLICTING_CONTAINERS = \
 	if managed=$$(docker compose --profile prod --profile dev ps -aq 2>/dev/null); then \
@@ -153,11 +153,11 @@ CLEAN_CONFLICTING_CONTAINERS = \
 		echo "==> warning: cannot list Compose containers; skipping stale-name cleanup" >&2; \
 	fi
 
-# `notploy-network` is `external` in docker-compose.yml (it must not be deleted
+# `aether-meet-network` is `external` in docker-compose.yml (it must not be deleted
 # by `docker compose down` while deployed apps are attached to it), so Compose no
 # longer creates it. Create it here — exactly like install.sh / the server setup
 # — before starting the stack on a fresh host.
-ENSURE_NETWORK = docker network inspect notploy-network >/dev/null 2>&1 || { echo "==> creating notploy-network"; docker network create --driver overlay --attachable notploy-network >/dev/null; }
+ENSURE_NETWORK = docker network inspect aether-meet-network >/dev/null 2>&1 || { echo "==> creating aether-meet-network"; docker network create --driver overlay --attachable aether-meet-network >/dev/null; }
 
 # --- Compose selection --------------------------------------------------------
 # `client` and `api` build the same image; building one is enough.
@@ -169,7 +169,7 @@ COMPOSE_DEV_PROFILES := --profile dev
 # infra containers (postgres/redis/traefik) are kept. `up` itself is deliberately
 # called without a service list so their logs are attached to the dev session.
 COMPOSE_DEV_SERVICE := api client
-# Dev is a MODE of the same image, not a second image name: same NOTPLOY_IMAGE,
+# Dev is a MODE of the same image, not a second image name: same AETHER_MEET_IMAGE,
 # only the tag/version and the build target change.
 # Dev-only Traefik hostnames (the prod routers keep their real host / an
 # unresolvable fallback), and the browser-facing API origin for WebSockets.
@@ -177,7 +177,7 @@ COMPOSE_DEV_SERVICE := api client
 # as `${VAR:-default}` for the shell: make consumes `${...}` as its own
 # variable reference (with an undefined name) and would pass an empty value,
 # making Compose fall back to port 53. env-file-default also honours .env.
-COMPOSE_DEV_ENV := NOTPLOY_VERSION=dev NOTPLOY_BUILD_TARGET=dev NOTPLOY_MODE=development NODE_ENV=development NOTPLOY_DNS_HOST_PORT=$(call env-file-default,NOTPLOY_DNS_DEV_HOST_PORT,5300) NOTPLOY_DEV_APP_HOST=app.notploy.localhost NOTPLOY_DEV_API_HOST=api.notploy.localhost NEXT_PUBLIC_API_URL=http://api.notploy.localhost NOTPLOY_TEMPLATES_DIR=/usr/src/app/templates/blueprints NOTPLOY_GATEWAY_ERRORS_IMAGE=$(NOTPLOY_IMAGE):dev NOTPLOY_GATEWAY_ERRORS_COMMAND='pnpm exec tsx /usr/src/app/packages/server/src/gateway-errors/entry.ts' NOTPLOY_GATEWAY_ERRORS_WORKDIR=/usr/src/app NOTPLOY_ALLOW_UNLICENSED_DEV=$(call env-file-default,NOTPLOY_ALLOW_UNLICENSED_DEV,1) NOTPLOY_RESTART_POLICY=no
+COMPOSE_DEV_ENV := AETHER_MEET_VERSION=dev AETHER_MEET_BUILD_TARGET=dev AETHER_MEET_MODE=development NODE_ENV=development AETHER_MEET_DNS_HOST_PORT=$(call env-file-default,AETHER_MEET_DNS_DEV_HOST_PORT,5300) AETHER_MEET_DEV_APP_HOST=app.aether-meet.localhost AETHER_MEET_DEV_API_HOST=api.aether-meet.localhost NEXT_PUBLIC_API_URL=http://api.aether-meet.localhost AETHER_MEET_TEMPLATES_DIR=/usr/src/app/templates/blueprints AETHER_MEET_GATEWAY_ERRORS_IMAGE=$(AETHER_MEET_IMAGE):dev AETHER_MEET_GATEWAY_ERRORS_COMMAND='pnpm exec tsx /usr/src/app/packages/server/src/gateway-errors/entry.ts' AETHER_MEET_GATEWAY_ERRORS_WORKDIR=/usr/src/app AETHER_MEET_ALLOW_UNLICENSED_DEV=$(call env-file-default,AETHER_MEET_ALLOW_UNLICENSED_DEV,1) AETHER_MEET_RESTART_POLICY=no
 STACK_PREPARE = $(CLEAN_CONFLICTING_CONTAINERS) ; $(ENSURE_NETWORK)
 
 .PHONY: help install dev build test typecheck lint \
@@ -196,17 +196,17 @@ self cloud --self --cloud:
 # Help
 # ---------------------------------------------------------------------------
 help: ## Show this help
-	@echo "Notploy — available commands:"
+	@echo "Aether Meet — available commands:"
 	@echo ""
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 	@echo ""
-	@echo "Variables: NOTPLOY_FLAVOR=$(NOTPLOY_FLAVOR) NOTPLOY_VERSION=$(NOTPLOY_VERSION) NOTPLOY_IMAGE=$(NOTPLOY_IMAGE)"
-	@echo "           IS_CLOUD=$(IS_CLOUD) NOTPLOY_PRODUCT=$(PRODUCT_WORD) NOTPLOY_PORT=$${NOTPLOY_PORT:-3000}"
+	@echo "Variables: AETHER_MEET_FLAVOR=$(AETHER_MEET_FLAVOR) AETHER_MEET_VERSION=$(AETHER_MEET_VERSION) AETHER_MEET_IMAGE=$(AETHER_MEET_IMAGE)"
+	@echo "           IS_CLOUD=$(IS_CLOUD) AETHER_MEET_PRODUCT=$(PRODUCT_WORD) AETHER_MEET_PORT=$${AETHER_MEET_PORT:-3000}"
 	@echo "Edition:   $(PRODUCT_WORD)$$(test -f $(PRODUCT_STATE) && echo ' (saved by the last build)')"
-	@echo "Image:     $(NOTPLOY_IMAGE) (the same image in dev and prod; only the mode changes)."
+	@echo "Image:     $(AETHER_MEET_IMAGE) (the same image in dev and prod; only the mode changes)."
 	@echo "Identity:  the container bootstraps the instance identity into the"
-	@echo "           notploy-config volume at startup (self-hosted needs no network)."
+	@echo "           aether-meet-config volume at startup (self-hosted needs no network)."
 	@echo "Examples:  make docker-up self              # build a fresh image + start self-hosted"
 	@echo "           make docker-up                   # restart the image built last, no rebuild"
 	@echo "           make docker-up cloud             # same image, cloud mode (needs entitlement)"
@@ -214,7 +214,7 @@ help: ## Show this help
 	@echo "           make docker-dev                   # dev mode, edition of the last build"
 	@echo "           make docker-dev self              # dev mode, self-hosted (default)"
 	@echo "           make docker-dev cloud             # dev mode, cloud (needs entitlement)"
-	@echo "           make status-seed                  # create the Notploy status page + components"
+	@echo "           make status-seed                  # create the Aether Meet status page + components"
 
 # ---------------------------------------------------------------------------
 # Local development (host toolchain)
@@ -240,8 +240,8 @@ lint: ## Lint/format check (pnpm lint)
 # ---------------------------------------------------------------------------
 # Docker (root Dockerfile + docker-compose.yml)
 #
-# `notploy` (production) and `notploy` (development) both publish the
-# dashboard on NOTPLOY_PORT (3000 by default): http://localhost:3000 in both
+# `aether-meet` (production) and `aether-meet` (development) both publish the
+# dashboard on AETHER_MEET_PORT (3000 by default): http://localhost:3000 in both
 # modes. They share the port, so only one of them runs at a time — stop the
 # other first with `make docker-down`.
 # ---------------------------------------------------------------------------
@@ -258,13 +258,13 @@ lint: ## Lint/format check (pnpm lint)
 # removes the containers, the image stays, so the next plain `make docker-up`
 # relaunches instantly. Use `make docker-build <edition>` to rebuild ignoring
 # PRODUCT_STATE.
-docker-build: ## Build the single image (add: self | cloud, NOTPLOY_VERSION=<tag>)
-	@echo "==> building edition=$(PRODUCT_WORD) flavor=$(NOTPLOY_FLAVOR) image=$(NOTPLOY_IMAGE):$(NOTPLOY_VERSION)"
+docker-build: ## Build the single image (add: self | cloud, AETHER_MEET_VERSION=<tag>)
+	@echo "==> building edition=$(PRODUCT_WORD) flavor=$(AETHER_MEET_FLAVOR) image=$(AETHER_MEET_IMAGE):$(AETHER_MEET_VERSION)"
 	$(COMPOSE_ENV) $(COMPOSE) build $(COMPOSE_BUILD_SERVICE)
 	@printf '%s\n' '$(PRODUCT_WORD)' > $(PRODUCT_STATE)
 
 docker-up: ## Start the stack (add: self | cloud to build a fresh image first)
-	@echo "==> starting edition=$(PRODUCT_WORD) flavor=$(NOTPLOY_FLAVOR) image=$(NOTPLOY_IMAGE):$(NOTPLOY_VERSION)"
+	@echo "==> starting edition=$(PRODUCT_WORD) flavor=$(AETHER_MEET_FLAVOR) image=$(AETHER_MEET_IMAGE):$(AETHER_MEET_VERSION)"
 	@$(STACK_PREPARE)
 	@$(call dns-ports-check,$(CHECK_PORTS_UP))
 	$(COMPOSE_ENV) $(COMPOSE) $(COMPOSE_UP_PROFILES) up -d $(COMPOSE_UP_SERVICES)
@@ -274,7 +274,7 @@ docker-up: docker-build
 endif
 
 # Stops whatever is actually running. Compose only removes the containers of the
-# enabled profiles, so the dev profile has to be added as soon as a notploy
+# enabled profiles, so the dev profile has to be added as soon as a aether-meet
 # container exists — otherwise `docker compose down` leaves it running and fails
 # to release the shared network ("Resource is still in use").
 docker-down: ## Stop the running stack, dev containers included (volumes are preserved)
@@ -300,8 +300,8 @@ docker-config: ## Validate and print the resolved Compose configuration
 
 # ---------------------------------------------------------------------------
 # Status catalog seeding is host-side only; no Docker service is managed here.
-status-seed: ## Create the Notploy status page and its components (idempotent)
-	$(PNPM) --filter @notploy/status run seed -- $(SEED_ARGS)
+status-seed: ## Create the Aether Meet status page and its components (idempotent)
+	$(PNPM) --filter @aether-meet/status run seed -- $(SEED_ARGS)
 
 docker-dev: ## Run the containerized dev server with hot reload
 	@# Recreate the dev container every run: reusing one whose network endpoint is
@@ -324,11 +324,11 @@ clean: ## Remove local build artifacts (.next, dist, tsbuildinfo, saved product)
 # ---------------------------------------------------------------------------
 .PHONY: install-production install-server status logs restart start stop update doctor backup uninstall
 
-install-production: ## Install Notploy using Docker Swarm (production-ready, multi-node support)
+install-production: ## Install Aether Meet using Docker Swarm (production-ready, multi-node support)
 	@chmod +x scripts/install-production.sh
 	@./scripts/install-production.sh
 
-install: ## Install Notploy locally for development/self-hosted (docker compose)
+install: ## Install Aether Meet locally for development/self-hosted (docker compose)
 	@chmod +x scripts/make-install-helper.sh
 	@./scripts/make-install-helper.sh
 
@@ -345,20 +345,20 @@ restart: ## Restart the stack
 status: ## Show stack status
 	@$(COMPOSE_ENV) $(COMPOSE) ps
 
-logs: ## Follow logs (optionally: make logs SERVICE=notploy)
+logs: ## Follow logs (optionally: make logs SERVICE=aether-meet)
 	@if [ -n "$(SERVICE)" ]; then \
 		$(COMPOSE_ENV) $(COMPOSE) logs -f $(SERVICE); \
 	else \
 		$(COMPOSE_ENV) $(COMPOSE) logs -f; \
 	fi
 
-update: ## Update to the published image (use NOTPLOY_VERSION=<tag> to pin)
-	@echo "==> updating edition=$(PRODUCT_WORD) image=$(NOTPLOY_IMAGE):$(NOTPLOY_VERSION)"
+update: ## Update to the published image (use AETHER_MEET_VERSION=<tag> to pin)
+	@echo "==> updating edition=$(PRODUCT_WORD) image=$(AETHER_MEET_IMAGE):$(AETHER_MEET_VERSION)"
 	@$(COMPOSE_ENV) $(COMPOSE) pull
 	@$(COMPOSE_ENV) $(COMPOSE) $(COMPOSE_UP_PROFILES) up -d --remove-orphans $(COMPOSE_UP_SERVICES)
 
 doctor: ## Check installation health
-	@echo "Notploy Doctor"
+	@echo "Aether Meet Doctor"
 	@echo "==============="
 	@echo ""
 	@echo "System:"
@@ -372,13 +372,13 @@ doctor: ## Check installation health
 	@docker compose ps 2>&1 | tail -5
 	@echo ""
 	@echo "Storage:"
-	@docker volume ls | grep notploy && echo "✓ Notploy volumes present" || echo "✗ No volumes found"
+	@docker volume ls | grep aether-meet && echo "✓ Aether Meet volumes present" || echo "✗ No volumes found"
 
 backup: ## Create backup of data volumes (not implemented yet)
 	@echo "Backup functionality - requires tar/rsync"
 	@echo "To backup manually:"
-	@echo "  docker run --rm -v notploy-postgres-data:/data -v \$PWD:/backup alpine tar czf /backup/postgres-$(shell date +%Y%m%d_%H%M%S).tar.gz -C /data ."
+	@echo "  docker run --rm -v aether-meet-postgres-data:/data -v \$PWD:/backup alpine tar czf /backup/postgres-$(shell date +%Y%m%d_%H%M%S).tar.gz -C /data ."
 
-uninstall: ## Remove Notploy (data preserved)
+uninstall: ## Remove Aether Meet (data preserved)
 	@chmod +x scripts/cleanup.sh
 	@./scripts/cleanup.sh

@@ -3,7 +3,7 @@ import {
 	getMetricStatus,
 	type MetricStatus,
 	type MetricThresholds,
-} from "@notploy/server/monitoring/status";
+} from "@aether-meet/server/monitoring/status";
 import type { Icon as IconType } from "@phosphor-icons/react";
 import type * as React from "react";
 import { Badge } from "@/components/ui/badge";

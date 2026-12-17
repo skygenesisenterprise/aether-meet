@@ -1,4 +1,4 @@
-# Notploy documentation site (web/apps/docs).
+# Aether Meet documentation site (web/apps/docs).
 # Build context is the repository root (the app lives in a pnpm workspace).
 #
 #   docker compose -f web/apps/docs/docker-compose.yml up --build
@@ -11,8 +11,8 @@ services:
       dockerfile: web/apps/docs/Dockerfile
       args:
         PNPM_VERSION: ${PNPM_VERSION:-12.23.0}
-    image: notploy-docs:local
-    container_name: notploy-docs
+    image: aether-meet-docs:local
+    container_name: aether-meet-docs
     restart: unless-stopped
     environment:
       NODE_ENV: production

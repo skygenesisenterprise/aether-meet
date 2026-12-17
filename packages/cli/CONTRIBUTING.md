@@ -1,18 +1,18 @@
-# Contributing to the Notploy CLI
+# Contributing to the Aether Meet CLI
 
-Thanks for your interest in improving `@notploy/cli`!
+Thanks for your interest in improving `@aether-meet/cli`!
 
-Before starting significant work, please discuss the change through a [GitHub issue](https://github.com/skygenesisenterprise/notploy/issues). The CLI is the official developer integration surface for Notploy, so changes to output, exit codes, authentication or the generated command contract need a clear rationale.
+Before starting significant work, please discuss the change through a [GitHub issue](https://github.com/skygenesisenterprise/aether-meet/issues). The CLI is the official developer integration surface for Aether Meet, so changes to output, exit codes, authentication or the generated command contract need a clear rationale.
 
 ## Requirements
 
 - Node.js 20.19 or later. The repository development environment uses Node.js 24.4.
 - pnpm 10.22 or later.
-- A Notploy instance for manual smoke tests. Automated tests use a local mock API and do not need a real server.
+- A Aether Meet instance for manual smoke tests. Automated tests use a local mock API and do not need a real server.
 
 ## Setup
 
-The CLI is part of the Notploy pnpm monorepo. Install dependencies from the repository root:
+The CLI is part of the Aether Meet pnpm monorepo. Install dependencies from the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -21,8 +21,8 @@ pnpm install --frozen-lockfile
 For a local instance, create a `.env` file in your working directory or export environment variables:
 
 ```env
-NOTPLOY_URL="http://localhost:3000"
-NOTPLOY_API_KEY="YOUR_API_KEY"
+AETHER_MEET_URL="http://localhost:3000"
+AETHER_MEET_API_KEY="YOUR_API_KEY"
 ```
 
 Do not commit `.env` files or API keys. The CLI reads `.env` without overriding variables that are already set in the shell.
@@ -32,13 +32,13 @@ Do not commit `.env` files or API keys. The CLI reads `.env` without overriding 
 Run scripts from the repository root:
 
 ```bash
-pnpm --filter=@notploy/cli run dev -- project all
-pnpm --filter=@notploy/cli run build
-pnpm --filter=@notploy/cli run generate
-pnpm --filter=@notploy/cli run generate:check
-pnpm --filter=@notploy/cli run typecheck
-pnpm --filter=@notploy/cli run test
-pnpm --filter=@notploy/cli run lint
+pnpm --filter=@aether-meet/cli run dev -- project all
+pnpm --filter=@aether-meet/cli run build
+pnpm --filter=@aether-meet/cli run generate
+pnpm --filter=@aether-meet/cli run generate:check
+pnpm --filter=@aether-meet/cli run typecheck
+pnpm --filter=@aether-meet/cli run test
+pnpm --filter=@aether-meet/cli run lint
 ```
 
 Or from `packages/cli`:
@@ -49,7 +49,7 @@ pnpm run build
 pnpm run test
 ```
 
-`pnpm run test` builds the package first because the end-to-end suite executes `dist/index.js`. The suite starts a local mock Notploy API; it does not contact a real instance.
+`pnpm run test` builds the package first because the end-to-end suite executes `dist/index.js`. The suite starts a local mock Aether Meet API; it does not contact a real instance.
 
 ### Package scripts
 
@@ -69,10 +69,10 @@ pnpm run test
 
 `src/generated/commands.ts` and `src/generated/meta.ts` are generated from `openapi.json`. **Never edit them manually.**
 
-1. Replace `openapi.json` with the latest maintained Notploy specification.
-2. Run `pnpm --filter=@notploy/cli run generate`.
+1. Replace `openapi.json` with the latest maintained Aether Meet specification.
+2. Run `pnpm --filter=@aether-meet/cli run generate`.
 3. Review the generated diff, especially new required options and changed types.
-4. Run `pnpm --filter=@notploy/cli run generate:check`.
+4. Run `pnpm --filter=@aether-meet/cli run generate:check`.
 5. Run the full test suite.
 6. Update `readme.md` if the command count, groups or documented examples changed.
 
@@ -90,25 +90,25 @@ Add tests for every behavior change. In particular:
 - **Generator output and schema types** — `tests/generator.test.ts`
 - **End-to-end CLI output, exit codes and auth** — `tests/cli.test.ts` with `tests/helpers/`
 
-The end-to-end tests run the built CLI in a child process with an isolated `NOTPLOY_CONFIG_DIR`, so they must not read or write your real credentials.
+The end-to-end tests run the built CLI in a child process with an isolated `AETHER_MEET_CONFIG_DIR`, so they must not read or write your real credentials.
 
 Before opening a pull request, run:
 
 ```bash
-pnpm --filter=@notploy/cli run generate:check
-pnpm --filter=@notploy/cli run typecheck
-pnpm --filter=@notploy/cli run test
-pnpm --filter=@notploy/cli run lint:ci
+pnpm --filter=@aether-meet/cli run generate:check
+pnpm --filter=@aether-meet/cli run typecheck
+pnpm --filter=@aether-meet/cli run test
+pnpm --filter=@aether-meet/cli run lint:ci
 ```
 
 ## Security expectations
 
 - Never print API keys, request headers or full config files.
 - Use the shared redaction helpers for any new error path that includes server-provided text.
-- Prefer `NOTPLOY_*` environment variables over token flags in documentation and CI examples.
-- Do not add secrets to `notploy.yaml`; the manifest validator rejects secret-looking keys.
+- Prefer `AETHER_MEET_*` environment variables over token flags in documentation and CI examples.
+- Do not add secrets to `aether-meet.yaml`; the manifest validator rejects secret-looking keys.
 - Keep config files at mode `0600` where the platform supports it.
-- Report vulnerabilities privately according to the root [SECURITY.md](https://github.com/skygenesisenterprise/notploy/blob/master/SECURITY.md).
+- Report vulnerabilities privately according to the root [SECURITY.md](https://github.com/skygenesisenterprise/aether-meet/blob/master/SECURITY.md).
 
 ## Commit convention
 

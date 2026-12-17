@@ -636,14 +636,14 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--buildServerId <value>", "Build Server Id (nullable: pass \"null\")")
 		.option("--buildRegistryId <value>", "Build Registry Id (nullable: pass \"null\")")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--isolatedNetwork [boolean]", "Isolated Network")
 		.option("--no-isolatedNetwork", "Set isolatedNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "application.update", "post", options, { required: ["applicationId"], types: {"args":"array?","autoDeploy":"boolean?","bitbucketBranch":"string?","bitbucketBuildPath":"string?","bitbucketId":"string?","bitbucketOwner":"string?","bitbucketRepository":"string?","bitbucketRepositorySlug":"string?","branch":"string?","buildArgs":"string?","buildPath":"string?","buildRegistryId":"string?","buildSecrets":"string?","buildServerId":"string?","cleanCache":"boolean?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","createEnvFile":"boolean","customGitBranch":"string?","customGitBuildPath":"string?","customGitSSHKeyId":"string?","customGitUrl":"string?","description":"string?","detachNotployNetwork":"boolean","dockerBuildStage":"string?","dockerContextPath":"string?","dockerfile":"string?","dockerImage":"string?","dropBuildPath":"string?","enabled":"boolean?","enableSubmodules":"boolean","endpointSpecSwarm":"object?","env":"string?","giteaBranch":"string?","giteaBuildPath":"string?","giteaId":"string?","giteaOwner":"string?","giteaRepository":"string?","githubId":"string?","gitlabBranch":"string?","gitlabBuildPath":"string?","gitlabId":"string?","gitlabOwner":"string?","gitlabPathNamespace":"string?","gitlabProjectId":"number?","gitlabRepository":"string?","healthCheckSwarm":"object?","herokuVersion":"string?","icon":"string?","isolatedNetwork":"boolean","isPreviewDeploymentsActive":"boolean?","isStaticSpa":"boolean?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","owner":"string?","password":"string?","placementSwarm":"object?","previewBuildArgs":"string?","previewBuildSecrets":"string?","previewCustomCertResolver":"string?","previewEnv":"string?","previewHttps":"boolean","previewLabels":"array?","previewLimit":"number?","previewPath":"string?","previewPort":"number?","previewRequireCollaboratorPermissions":"boolean?","previewWildcard":"string?","publishDirectory":"string?","railpackVersion":"string?","refreshToken":"string?","registryId":"string?","registryUrl":"string?","replicas":"number","repository":"string?","restartPolicySwarm":"object?","rollbackActive":"boolean?","rollbackConfigSwarm":"object?","rollbackRegistryId":"string?","stopGracePeriodSwarm":"number?","subtitle":"string?","title":"string?","triggerType":"string?","ulimitsSwarm":"array?","updateConfigSwarm":"object?","username":"string?","watchPaths":"array?"}, enums: {"applicationStatus":["idle","running","done","error"],"buildType":["dockerfile","heroku_buildpacks","paketo_buildpacks","nixpacks","static","railpack"],"previewCertificateType":["letsencrypt","none","custom"],"sourceType":["github","docker","git","gitlab","bitbucket","gitea","drop"],"triggerType":["push","tag"]} }),
+			runApiCommand(command, "application.update", "post", options, { required: ["applicationId"], types: {"args":"array?","autoDeploy":"boolean?","bitbucketBranch":"string?","bitbucketBuildPath":"string?","bitbucketId":"string?","bitbucketOwner":"string?","bitbucketRepository":"string?","bitbucketRepositorySlug":"string?","branch":"string?","buildArgs":"string?","buildPath":"string?","buildRegistryId":"string?","buildSecrets":"string?","buildServerId":"string?","cleanCache":"boolean?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","createEnvFile":"boolean","customGitBranch":"string?","customGitBuildPath":"string?","customGitSSHKeyId":"string?","customGitUrl":"string?","description":"string?","detachAetherMeetNetwork":"boolean","dockerBuildStage":"string?","dockerContextPath":"string?","dockerfile":"string?","dockerImage":"string?","dropBuildPath":"string?","enabled":"boolean?","enableSubmodules":"boolean","endpointSpecSwarm":"object?","env":"string?","giteaBranch":"string?","giteaBuildPath":"string?","giteaId":"string?","giteaOwner":"string?","giteaRepository":"string?","githubId":"string?","gitlabBranch":"string?","gitlabBuildPath":"string?","gitlabId":"string?","gitlabOwner":"string?","gitlabPathNamespace":"string?","gitlabProjectId":"number?","gitlabRepository":"string?","healthCheckSwarm":"object?","herokuVersion":"string?","icon":"string?","isolatedNetwork":"boolean","isPreviewDeploymentsActive":"boolean?","isStaticSpa":"boolean?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","owner":"string?","password":"string?","placementSwarm":"object?","previewBuildArgs":"string?","previewBuildSecrets":"string?","previewCustomCertResolver":"string?","previewEnv":"string?","previewHttps":"boolean","previewLabels":"array?","previewLimit":"number?","previewPath":"string?","previewPort":"number?","previewRequireCollaboratorPermissions":"boolean?","previewWildcard":"string?","publishDirectory":"string?","railpackVersion":"string?","refreshToken":"string?","registryId":"string?","registryUrl":"string?","replicas":"number","repository":"string?","restartPolicySwarm":"object?","rollbackActive":"boolean?","rollbackConfigSwarm":"object?","rollbackRegistryId":"string?","stopGracePeriodSwarm":"number?","subtitle":"string?","title":"string?","triggerType":"string?","ulimitsSwarm":"array?","updateConfigSwarm":"object?","username":"string?","watchPaths":"array?"}, enums: {"applicationStatus":["idle","running","done","error"],"buildType":["dockerfile","heroku_buildpacks","paketo_buildpacks","nixpacks","static","railpack"],"previewCertificateType":["letsencrypt","none","custom"],"sourceType":["github","docker","git","gitlab","bitbucket","gitea","drop"],"triggerType":["push","tag"]} }),
 		);
 	g_application
 		.command("update-traefik-config")
@@ -3070,14 +3070,14 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--endpointSpecSwarm <json>", "Endpoint Spec Swarm (nullable: pass \"null\") (JSON object)")
 		.option("--replicas <value>", "Replicas")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--createdAt <value>", "Created At")
 		.option("--environmentId <value>", "Environment Id")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "libsql.update", "post", options, { required: ["libsqlId"], types: {"command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","enableNamespaces":"boolean","endpointSpecSwarm":"object?","env":"string?","externalAdminPort":"number?","externalGRPCPort":"number?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","sqldPrimaryUrl":"string?","stopGracePeriodSwarm":"number?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"],"sqldNode":["primary","replica"]} }),
+			runApiCommand(command, "libsql.update", "post", options, { required: ["libsqlId"], types: {"command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","enableNamespaces":"boolean","endpointSpecSwarm":"object?","env":"string?","externalAdminPort":"number?","externalGRPCPort":"number?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","sqldPrimaryUrl":"string?","stopGracePeriodSwarm":"number?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"],"sqldNode":["primary","replica"]} }),
 		);
 	const g_mariadb = program.command("mariadb").description("mariadb commands");
 	g_mariadb
@@ -3277,12 +3277,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--createdAt <value>", "Created At")
 		.option("--environmentId <value>", "Environment Id")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "mariadb.update", "post", options, { required: ["mariadbId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
+			runApiCommand(command, "mariadb.update", "post", options, { required: ["mariadbId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
 		);
 	const g_mongo = program.command("mongo").description("mongo commands");
 	g_mongo
@@ -3481,12 +3481,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--replicaSets [boolean]", "Replica Sets")
 		.option("--no-replicaSets", "Set replicaSets to false")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "mongo.update", "post", options, { required: ["mongoId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","replicaSets":"boolean","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
+			runApiCommand(command, "mongo.update", "post", options, { required: ["mongoId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","replicaSets":"boolean","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
 		);
 	const g_mounts = program.command("mounts").description("mounts commands");
 	g_mounts
@@ -3764,12 +3764,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--createdAt <value>", "Created At")
 		.option("--environmentId <value>", "Environment Id")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "mysql.update", "post", options, { required: ["mysqlId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
+			runApiCommand(command, "mysql.update", "post", options, { required: ["mysqlId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
 		);
 	const g_network = program.command("network").description("network commands");
 	g_network
@@ -3979,12 +3979,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -3997,16 +3997,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createCustom", "post", options, { required: ["name","endpoint"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","headers":"object","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createCustom", "post", options, { required: ["name","endpoint"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","headers":"object","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-discord")
 		.description("Create Discord")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4016,16 +4016,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createDiscord", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl","decoration"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createDiscord", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl","decoration"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-email")
 		.description("Create Email")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4039,16 +4039,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createEmail", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","smtpServer","smtpPort","username","password","fromAddress","toAddresses"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","smtpPort":"number","toAddresses":"array","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createEmail", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","smtpServer","smtpPort","username","password","fromAddress","toAddresses"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","smtpPort":"number","toAddresses":"array","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-gotify")
 		.description("Create Gotify")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4060,16 +4060,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createGotify", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","serverUrl","appToken","priority","decoration"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createGotify", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","serverUrl","appToken","priority","decoration"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-lark")
 		.description("Create Lark")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4078,16 +4078,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createLark", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createLark", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-mattermost")
 		.description("Create Mattermost")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4098,16 +4098,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createMattermost", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createMattermost", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-ntfy")
 		.description("Create Ntfy")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4119,7 +4119,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createNtfy", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","serverUrl","topic","accessToken","priority"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createNtfy", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","serverUrl","topic","accessToken","priority"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-pushover")
@@ -4128,12 +4128,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4149,16 +4149,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createPushover", "post", options, { required: ["name","userKey","apiToken"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","expire":"number?","notployBackup":"boolean","notployRestart":"boolean","priority":"number","retry":"number?","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createPushover", "post", options, { required: ["name","userKey","apiToken"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","expire":"number?","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","retry":"number?","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-resend")
 		.description("Create Resend")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4169,16 +4169,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createResend", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","apiKey","fromAddress","toAddresses"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","toAddresses":"array","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createResend", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","apiKey","fromAddress","toAddresses"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","toAddresses":"array","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-slack")
 		.description("Create Slack")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4188,16 +4188,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createSlack", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl","channel"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createSlack", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl","channel"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-teams")
 		.description("Create Teams")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4206,16 +4206,16 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createTeams", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createTeams", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","webhookUrl"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("create-telegram")
 		.description("Create Telegram")
 		.option("--appBuildError [boolean]", "App Build Error [required]")
 		.option("--databaseBackup [boolean]", "Database Backup [required]")
-		.option("--notployBackup [boolean]", "Notploy Backup [required]")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup [required]")
 		.option("--volumeBackup [boolean]", "Volume Backup [required]")
-		.option("--notployRestart [boolean]", "Notploy Restart [required]")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart [required]")
 		.option("--name <value>", "Name [required]")
 		.option("--appDeploy [boolean]", "App Deploy [required]")
 		.option("--dockerCleanup [boolean]", "Docker Cleanup [required]")
@@ -4226,7 +4226,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.createTelegram", "post", options, { required: ["appBuildError","databaseBackup","notployBackup","volumeBackup","notployRestart","name","appDeploy","dockerCleanup","serverThreshold","botToken","chatId","messageThreadId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.createTelegram", "post", options, { required: ["appBuildError","databaseBackup","aether-meetBackup","volumeBackup","aether-meetRestart","name","appDeploy","dockerCleanup","serverThreshold","botToken","chatId","messageThreadId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("get-email-providers")
@@ -4248,7 +4248,7 @@ export function registerGeneratedCommands(program: Command) {
 	g_notification
 		.command("receive-notification")
 		.description("Receive Notification")
-		.option("--ServerType <value>", "Server Type (one of: Notploy, Remote) (default: \"Notploy\")")
+		.option("--ServerType <value>", "Server Type (one of: Aether Meet, Remote) (default: \"Aether Meet\")")
 		.option("--Type <value>", "Type [required] (one of: Memory, CPU)")
 		.option("--Value <value>", "Value [required]")
 		.option("--Threshold <value>", "Threshold [required]")
@@ -4258,7 +4258,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.receiveNotification", "post", options, { required: ["Type","Value","Threshold","Message","Timestamp","Token"], types: {"Threshold":"number","Value":"number"}, enums: {"ServerType":["Notploy","Remote"],"Type":["Memory","CPU"]} }),
+			runApiCommand(command, "notification.receiveNotification", "post", options, { required: ["Type","Value","Threshold","Message","Timestamp","Token"], types: {"Threshold":"number","Value":"number"}, enums: {"ServerType":["Aether Meet","Remote"],"Type":["Memory","CPU"]} }),
 		);
 	g_notification
 		.command("remove")
@@ -4410,12 +4410,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4431,7 +4431,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateCustom", "post", options, { required: ["notificationId","customId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","headers":"object","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateCustom", "post", options, { required: ["notificationId","customId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","headers":"object","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-discord")
@@ -4440,12 +4440,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4462,7 +4462,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateDiscord", "post", options, { required: ["notificationId","discordId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateDiscord", "post", options, { required: ["notificationId","discordId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-email")
@@ -4471,12 +4471,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4496,7 +4496,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateEmail", "post", options, { required: ["notificationId","emailId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","smtpPort":"number","toAddresses":"array","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateEmail", "post", options, { required: ["notificationId","emailId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","smtpPort":"number","toAddresses":"array","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-gotify")
@@ -4505,12 +4505,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4529,7 +4529,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateGotify", "post", options, { required: ["notificationId","gotifyId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateGotify", "post", options, { required: ["notificationId","gotifyId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","decoration":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-lark")
@@ -4538,12 +4538,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4558,7 +4558,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateLark", "post", options, { required: ["notificationId","larkId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateLark", "post", options, { required: ["notificationId","larkId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-mattermost")
@@ -4567,12 +4567,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4589,7 +4589,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateMattermost", "post", options, { required: ["notificationId","mattermostId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateMattermost", "post", options, { required: ["notificationId","mattermostId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-ntfy")
@@ -4598,12 +4598,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4621,7 +4621,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateNtfy", "post", options, { required: ["notificationId","ntfyId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateNtfy", "post", options, { required: ["notificationId","ntfyId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-pushover")
@@ -4638,12 +4638,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4654,7 +4654,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updatePushover", "post", options, { required: ["notificationId","pushoverId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","expire":"number?","notployBackup":"boolean","notployRestart":"boolean","priority":"number","retry":"number?","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updatePushover", "post", options, { required: ["notificationId","pushoverId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","expire":"number?","aether-meetBackup":"boolean","aether-meetRestart":"boolean","priority":"number","retry":"number?","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-resend")
@@ -4663,12 +4663,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4685,7 +4685,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateResend", "post", options, { required: ["notificationId","resendId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","toAddresses":"array","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateResend", "post", options, { required: ["notificationId","resendId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","toAddresses":"array","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-slack")
@@ -4694,12 +4694,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4715,7 +4715,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateSlack", "post", options, { required: ["notificationId","slackId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateSlack", "post", options, { required: ["notificationId","slackId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-teams")
@@ -4724,12 +4724,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4744,7 +4744,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateTeams", "post", options, { required: ["notificationId","teamsId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateTeams", "post", options, { required: ["notificationId","teamsId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	g_notification
 		.command("update-telegram")
@@ -4753,12 +4753,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--no-appBuildError", "Set appBuildError to false")
 		.option("--databaseBackup [boolean]", "Database Backup")
 		.option("--no-databaseBackup", "Set databaseBackup to false")
-		.option("--notployBackup [boolean]", "Notploy Backup")
-		.option("--no-notployBackup", "Set notployBackup to false")
+		.option("--aether-meetBackup [boolean]", "Aether Meet Backup")
+		.option("--no-aether-meetBackup", "Set aether-meetBackup to false")
 		.option("--volumeBackup [boolean]", "Volume Backup")
 		.option("--no-volumeBackup", "Set volumeBackup to false")
-		.option("--notployRestart [boolean]", "Notploy Restart")
-		.option("--no-notployRestart", "Set notployRestart to false")
+		.option("--aether-meetRestart [boolean]", "Aether Meet Restart")
+		.option("--no-aether-meetRestart", "Set aether-meetRestart to false")
 		.option("--name <value>", "Name")
 		.option("--appDeploy [boolean]", "App Deploy")
 		.option("--no-appDeploy", "Set appDeploy to false")
@@ -4775,7 +4775,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "notification.updateTelegram", "post", options, { required: ["notificationId","telegramId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","notployBackup":"boolean","notployRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
+			runApiCommand(command, "notification.updateTelegram", "post", options, { required: ["notificationId","telegramId"], types: {"appBuildError":"boolean","appDeploy":"boolean","databaseBackup":"boolean","dockerCleanup":"boolean","aether-meetBackup":"boolean","aether-meetRestart":"boolean","serverThreshold":"boolean","volumeBackup":"boolean"} }),
 		);
 	const g_objectStorage = program.command("object-storage").description("objectStorage commands");
 	g_objectStorage
@@ -4824,14 +4824,14 @@ export function registerGeneratedCommands(program: Command) {
 		.command("create-provider")
 		.description("Create Provider")
 		.option("--name <value>", "Name [required]")
-		.option("--providerType <value>", "Provider Type [required] (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, notploy-internal)")
+		.option("--providerType <value>", "Provider Type [required] (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, aether-meet-internal)")
 		.option("--category <value>", "Category [required] (one of: external, self-hosted, internal)")
 		.option("--config <json>", "Config [required] (JSON object)")
 		.option("--serverId <value>", "Server Id")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "objectStorage.createProvider", "post", options, { required: ["name","providerType","category","config"], types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","notploy-internal"]} }),
+			runApiCommand(command, "objectStorage.createProvider", "post", options, { required: ["name","providerType","category","config"], types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","aether-meet-internal"]} }),
 		);
 	g_objectStorage
 		.command("descriptors")
@@ -4899,7 +4899,7 @@ export function registerGeneratedCommands(program: Command) {
 		.command("test-connection")
 		.description("Test Connection")
 		.option("--objectStorageProviderId <value>", "Object Storage Provider Id")
-		.option("--providerType <value>", "Provider Type (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, notploy-internal)")
+		.option("--providerType <value>", "Provider Type (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, aether-meet-internal)")
 		.option("--category <value>", "Category (one of: external, self-hosted, internal)")
 		.option("--config <json>", "Config (JSON object)")
 		.option("--bucket <value>", "Bucket")
@@ -4907,7 +4907,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "objectStorage.testConnection", "post", options, { types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","notploy-internal"]} }),
+			runApiCommand(command, "objectStorage.testConnection", "post", options, { types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","aether-meet-internal"]} }),
 		);
 	g_objectStorage
 		.command("update-bucket")
@@ -4930,7 +4930,7 @@ export function registerGeneratedCommands(program: Command) {
 		.command("update-provider")
 		.description("Update Provider")
 		.option("--name <value>", "Name [required]")
-		.option("--providerType <value>", "Provider Type [required] (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, notploy-internal)")
+		.option("--providerType <value>", "Provider Type [required] (one of: aws, cloudflare-r2, scaleway, wasabi, digitalocean, backblaze, ovh, linode, storj, idrive, minio, rustfs, ceph, seaweedfs, garage, s3-compatible, aether-meet-internal)")
 		.option("--category <value>", "Category [required] (one of: external, self-hosted, internal)")
 		.option("--config <json>", "Config [required] (JSON object)")
 		.option("--serverId <value>", "Server Id")
@@ -4938,7 +4938,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "objectStorage.updateProvider", "post", options, { required: ["name","providerType","category","config","objectStorageProviderId"], types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","notploy-internal"]} }),
+			runApiCommand(command, "objectStorage.updateProvider", "post", options, { required: ["name","providerType","category","config","objectStorageProviderId"], types: {"config":"object"}, enums: {"category":["external","self-hosted","internal"],"providerType":["aws","cloudflare-r2","scaleway","wasabi","digitalocean","backblaze","ovh","linode","storj","idrive","minio","rustfs","ceph","seaweedfs","garage","s3-compatible","aether-meet-internal"]} }),
 		);
 	const g_onion = program.command("onion").description("onion commands");
 	g_onion
@@ -5553,12 +5553,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--createdAt <value>", "Created At")
 		.option("--environmentId <value>", "Environment Id")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "postgres.update", "post", options, { required: ["postgresId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
+			runApiCommand(command, "postgres.update", "post", options, { required: ["postgresId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
 		);
 	const g_previewDeployment = program.command("preview-deployment").description("previewDeployment commands");
 	g_previewDeployment
@@ -5946,12 +5946,12 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--replicas <value>", "Replicas")
 		.option("--environmentId <value>", "Environment Id")
 		.option("--networkIds <json>", "Network Ids (nullable: pass \"null\") (JSON array)")
-		.option("--detachNotployNetwork [boolean]", "Detach Notploy Network")
-		.option("--no-detachNotployNetwork", "Set detachNotployNetwork to false")
+		.option("--detachAetherMeetNetwork [boolean]", "Detach Aether Meet Network")
+		.option("--no-detachAetherMeetNetwork", "Set detachAetherMeetNetwork to false")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "redis.update", "post", options, { required: ["redisId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachNotployNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
+			runApiCommand(command, "redis.update", "post", options, { required: ["redisId"], types: {"args":"array?","command":"string?","cpuLimit":"string?","cpuReservation":"string?","description":"string?","detachAetherMeetNetwork":"boolean","endpointSpecSwarm":"object?","env":"string?","externalPort":"number?","healthCheckSwarm":"object?","labelsSwarm":"object?","memoryLimit":"string?","memoryReservation":"string?","modeSwarm":"object?","networkIds":"array?","networkSwarm":"array?","placementSwarm":"object?","replicas":"number","restartPolicySwarm":"object?","rollbackConfigSwarm":"object?","stopGracePeriodSwarm":"number?","ulimitsSwarm":"array?","updateConfigSwarm":"object?"}, enums: {"applicationStatus":["idle","running","done","error"]} }),
 		);
 	const g_registry = program.command("registry").description("registry commands");
 	g_registry
@@ -6190,7 +6190,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--appName <value>", "App Name")
 		.option("--serviceName <value>", "Service Name (nullable: pass \"null\")")
 		.option("--shellType <value>", "Shell Type (one of: bash, sh)")
-		.option("--scheduleType <value>", "Schedule Type (one of: application, compose, server, notploy-server)")
+		.option("--scheduleType <value>", "Schedule Type (one of: application, compose, server, aether-meet-server)")
 		.option("--command <value>", "Command [required]")
 		.option("--script <value>", "Script (nullable: pass \"null\")")
 		.option("--applicationId <value>", "Application Id (nullable: pass \"null\")")
@@ -6204,7 +6204,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "schedule.create", "post", options, { required: ["name","cronExpression","command"], types: {"applicationId":"string?","composeId":"string?","description":"string?","enabled":"boolean","organizationId":"string?","script":"string?","serverId":"string?","serviceName":"string?","timezone":"string?"}, enums: {"scheduleType":["application","compose","server","notploy-server"],"shellType":["bash","sh"]} }),
+			runApiCommand(command, "schedule.create", "post", options, { required: ["name","cronExpression","command"], types: {"applicationId":"string?","composeId":"string?","description":"string?","enabled":"boolean","organizationId":"string?","script":"string?","serverId":"string?","serviceName":"string?","timezone":"string?"}, enums: {"scheduleType":["application","compose","server","aether-meet-server"],"shellType":["bash","sh"]} }),
 		);
 	g_schedule
 		.command("delete")
@@ -6219,11 +6219,11 @@ export function registerGeneratedCommands(program: Command) {
 		.command("list")
 		.description("List")
 		.option("--id <value>", "Id [required]")
-		.option("--scheduleType <value>", "Schedule Type [required] (one of: application, compose, server, notploy-server)")
+		.option("--scheduleType <value>", "Schedule Type [required] (one of: application, compose, server, aether-meet-server)")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "schedule.list", "get", options, { required: ["id","scheduleType"], enums: {"scheduleType":["application","compose","server","notploy-server"]} }),
+			runApiCommand(command, "schedule.list", "get", options, { required: ["id","scheduleType"], enums: {"scheduleType":["application","compose","server","aether-meet-server"]} }),
 		);
 	g_schedule
 		.command("one")
@@ -6253,7 +6253,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--appName <value>", "App Name")
 		.option("--serviceName <value>", "Service Name (nullable: pass \"null\")")
 		.option("--shellType <value>", "Shell Type (one of: bash, sh)")
-		.option("--scheduleType <value>", "Schedule Type (one of: application, compose, server, notploy-server)")
+		.option("--scheduleType <value>", "Schedule Type (one of: application, compose, server, aether-meet-server)")
 		.option("--command <value>", "Command [required]")
 		.option("--script <value>", "Script (nullable: pass \"null\")")
 		.option("--applicationId <value>", "Application Id (nullable: pass \"null\")")
@@ -6267,7 +6267,7 @@ export function registerGeneratedCommands(program: Command) {
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "schedule.update", "post", options, { required: ["scheduleId","name","cronExpression","command"], types: {"applicationId":"string?","composeId":"string?","description":"string?","enabled":"boolean","organizationId":"string?","script":"string?","serverId":"string?","serviceName":"string?","timezone":"string?"}, enums: {"scheduleType":["application","compose","server","notploy-server"],"shellType":["bash","sh"]} }),
+			runApiCommand(command, "schedule.update", "post", options, { required: ["scheduleId","name","cronExpression","command"], types: {"applicationId":"string?","composeId":"string?","description":"string?","enabled":"boolean","organizationId":"string?","script":"string?","serverId":"string?","serviceName":"string?","timezone":"string?"}, enums: {"scheduleType":["application","compose","server","aether-meet-server"],"shellType":["bash","sh"]} }),
 		);
 	const g_scim = program.command("scim").description("scim commands");
 	g_scim
@@ -6692,20 +6692,20 @@ export function registerGeneratedCommands(program: Command) {
 			runApiCommand(command, "settings.getLogCleanupStatus", "get", options),
 		);
 	g_settings
-		.command("get-notploy-cloud-ips")
-		.description("Get Notploy Cloud Ips")
+		.command("get-aether-meet-cloud-ips")
+		.description("Get Aether Meet Cloud Ips")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "settings.getNotployCloudIps", "get", options),
+			runApiCommand(command, "settings.getAetherMeetCloudIps", "get", options),
 		);
 	g_settings
-		.command("get-notploy-version")
-		.description("Get Notploy Version")
+		.command("get-aether-meet-version")
+		.description("Get Aether Meet Version")
 		.option("--json", "Output machine-readable JSON")
 		.option("--profile <name>", "Configuration profile to use")
 		.action((options, command) =>
-			runApiCommand(command, "settings.getNotployVersion", "get", options),
+			runApiCommand(command, "settings.getAetherMeetVersion", "get", options),
 		);
 	g_settings
 		.command("get-open-api-document")

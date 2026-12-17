@@ -1,5 +1,5 @@
-import type { unboundDnsConfigSchema } from "@notploy/server/db/schema";
-import { execAsyncRemote } from "@notploy/server/utils/process/execAsync";
+import type { unboundDnsConfigSchema } from "@aether-meet/server/db/schema";
+import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
 import type { z } from "zod";
 import { stripTrailingDot, toSubdomain } from "../http";
 import type { DnsClient, DnsRecord, DnsZone } from "../types";

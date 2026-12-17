@@ -1,7 +1,7 @@
-# Notploy MCP Apps (ChatGPT UI) — technical spec (not implemented)
+# Aether Meet MCP Apps (ChatGPT UI) — technical spec (not implemented)
 
 > Statut : **spécification seule, aucune ressource UI runtime**.
-> Le serveur `@notploy/mcp` fonctionne sans UI ; les résultats restent
+> Le serveur `@aether-meet/mcp` fonctionne sans UI ; les résultats restent
 > utiles en conversationnel pur. N’implémenter une UI que si elle apporte
 > une valeur réelle avec les dépendances existantes (Hono static + MCP
 > resources), sans dupliquer la logique métier et sans affaiblir l’auth.
@@ -30,8 +30,8 @@ Apps : outils associés à des ressources UI, iframe + bridge) pour :
 
 - `src/apps/` : gabarits HTML statiques servis par Hono (`/apps/*`,
   `Content-Security-Policy` stricte, pas de secrets injectés).
-- Ressources MCP `notploy://apps/<view>` (`mimeType: text/html`) exposées
-  uniquement si `NOTPLOY_MCP_UI_ENABLED=true`.
+- Ressources MCP `aether-meet://apps/<view>` (`mimeType: text/html`) exposées
+  uniquement si `AETHER_MEET_MCP_UI_ENABLED=true`.
 - Outils annotés `_meta["ui/resourceUri"]` : `inspect_application_health`
   → dashboard, `get_deployment_status`/`diagnose_deployment` → deployment,
   `get_operation_status` → operations, `prepare_deployment` → deploy-form.
@@ -61,13 +61,13 @@ client, le workflow reste complet.
 
 - CSP `default-src 'none'; frame-ancestors` restreint au host ChatGPT ;
   pas de scripts inline avec secrets, pas de `eval`.
-- Contenus Notploy (logs, metadata repo) rendus comme texte, jamais
+- Contenus Aether Meet (logs, metadata repo) rendus comme texte, jamais
   interprétés ; protection contre prompt-injection conservée.
 - Redaction identique côté UI et API ; audit inchangé (décisions serveur).
 
 ## Étapes d’implémentation (si décidé)
 
-1. `NOTPLOY_MCP_UI_ENABLED` + `GET /apps/<view>` statique + tests
+1. `AETHER_MEET_MCP_UI_ENABLED` + `GET /apps/<view>` statique + tests
    no-secret-leak.
 2. `registerResource` conditionnel + `_meta ui/resourceUri` + tests
    Inspector.

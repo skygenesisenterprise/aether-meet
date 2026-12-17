@@ -1,4 +1,4 @@
-# Notploy GitHub App — development and operations tasks.
+# Aether Meet GitHub App — development and operations tasks.
 #
 # All commands run from this directory (packages/github). Docker targets build
 # from the repository root because the monorepo is a single pnpm workspace.
@@ -51,8 +51,8 @@ check: lint typecheck test ## Full local gate: lint + typecheck + tests
 # ------------------------------------------------------------------
 
 .PHONY: docker-build
-docker-build: ## Build the notploy-github image (context is the repo root)
-	docker build -f packages/github/Dockerfile -t notploy-github:local ..
+docker-build: ## Build the aether-meet-github image (context is the repo root)
+	docker build -f packages/github/Dockerfile -t aether-meet-github:local ..
 
 .PHONY: docker-up
 docker-up: ## Start the GitHub App service (requires a filled-in .env)
@@ -64,7 +64,7 @@ docker-down: ## Stop the GitHub App service
 
 .PHONY: docker-logs
 docker-logs: ## Follow the service logs
-	docker compose logs -f notploy-github
+	docker compose logs -f aether-meet-github
 
 .PHONY: docker-restart
 docker-restart: docker-down docker-up ## Restart the service with a fresh build

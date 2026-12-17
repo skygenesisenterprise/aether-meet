@@ -1,39 +1,39 @@
 ---
 title: Uninstall
-description: "Learn how to uninstall Notploy on your server"
+description: "Learn how to uninstall Aether Meet on your server"
 ---
 
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-Follow these steps to completely remove Notploy and its components from your server.
+Follow these steps to completely remove Aether Meet and its components from your server.
 
 <Steps>
 <Step>
-Remove the docker swarm services created by Notploy:
+Remove the docker swarm services created by Aether Meet:
 
    ```bash
-   docker service remove notploy notploy-traefik notploy-postgres notploy-redis
-   docker container remove -f notploy-traefik
+   docker service remove aether-meet aether-meet-traefik aether-meet-postgres aether-meet-redis
+   docker container remove -f aether-meet-traefik
    ```
  
 </Step>
  
 <Step>
  
-Remove the docker volumes created by Notploy:
+Remove the docker volumes created by Aether Meet:
 
    ```bash
-   docker volume remove -f notploy notploy-postgres notploy-redis
+   docker volume remove -f aether-meet aether-meet-postgres aether-meet-redis
    ```
  
 </Step>
 
 <Step>
  
-Remove the docker network created by Notploy:
+Remove the docker network created by Aether Meet:
 
    ```bash
-   docker network remove -f notploy-network
+   docker network remove -f aether-meet-network
    docker network remove -f ingress
    ```
  
@@ -52,7 +52,7 @@ If you were running a Cluster, then for each worker node, remove all it's servic
 
 <Step>
 
-Make the manager node (where Notploy is installed) leave the swarm (run it on all manager nodes if you had more than one):
+Make the manager node (where Aether Meet is installed) leave the swarm (run it on all manager nodes if you had more than one):
 
    ```bash
    docker swarm leave --force
@@ -75,10 +75,10 @@ Docker cleanup to remove leftovers:
  
 <Step>
 
-Remove the notploy files and directories from your server:
+Remove the aether-meet files and directories from your server:
 
    ```bash
-   sudo rm -rf /etc/notploy
+   sudo rm -rf /etc/aether-meet
    ```
  
 </Step>

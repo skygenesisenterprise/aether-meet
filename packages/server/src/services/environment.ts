@@ -1,9 +1,9 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateEnvironment,
 	type apiDuplicateEnvironment,
 	environments,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { asc, eq } from "drizzle-orm";
 import type { z } from "zod";

@@ -150,10 +150,10 @@ export const gitProviderCategoryDescriptions: Record<
 	GitProviderCategory,
 	string
 > = {
-	app: "Authorize Notploy through a provider app or an OAuth grant.",
+	app: "Authorize Aether Meet through a provider app or an OAuth grant.",
 	token: "Authenticate with an API token belonging to the connection.",
 	"self-hosted":
-		"Point Notploy at your own instance and supply its credentials.",
+		"Point Aether Meet at your own instance and supply its credentials.",
 	cloud:
 		"Use a cloud identity (AWS keys, Google Cloud token) for a managed forge.",
 };
@@ -267,7 +267,7 @@ export const gitProviderExternalUrl = (
 ): string | null => {
 	const github = provider.github;
 
-	// The official Notploy App has no per-connection App URL to open. Link to
+	// The official Aether Meet App has no per-connection App URL to open. Link to
 	// the GitHub account the connection is bound to, not to github.com.
 	if (
 		provider.providerType === "github" &&
@@ -286,7 +286,7 @@ export const gitProviderExternalUrl = (
 			const account = encodeURIComponent(login);
 			const installation = encodeURIComponent(github.githubInstallationId);
 			// Installation settings of the App on that account: this is the page
-			// that shows the Notploy App linked to the organization.
+			// that shows the Aether Meet App linked to the organization.
 			if (github.githubOfficialAccountType === "Organization") {
 				return `${origin}/organizations/${account}/settings/installations/${installation}`;
 			}
@@ -295,12 +295,12 @@ export const gitProviderExternalUrl = (
 			}
 			// Older rows do not store the account type: use the App page rather
 			// than a settings page that may 404.
-			return `${origin}/apps/notploy`;
+			return `${origin}/apps/aether-meet`;
 		}
 
 		// Not installed yet: the install page is the only useful destination.
-		// The device flow completes in Notploy, so no `gh_setup` state here.
-		return `${origin}/apps/notploy/installations/new`;
+		// The device flow completes in Aether Meet, so no `gh_setup` state here.
+		return `${origin}/apps/aether-meet/installations/new`;
 	}
 
 	const appUrl = gitProviderAppUrl(provider);

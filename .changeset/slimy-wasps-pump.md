@@ -1,5 +1,5 @@
 ---
-"@notploy/cli": patch
+"@aether-meet/cli": patch
 ---
 
 cloud command support

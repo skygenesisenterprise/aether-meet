@@ -16,7 +16,7 @@ import type {
 	DockerImage,
 	DockerNetwork,
 	DockerVolume,
-	NotployServer,
+	AetherMeetServer,
 	SwarmNode,
 } from "@/shared/domain";
 import type { ContainerActionRequest } from "@/shared/ipc";
@@ -25,7 +25,7 @@ import type { ConnectionManager } from "../connection/connection-manager";
 export class InfrastructureService {
 	constructor(private readonly manager: ConnectionManager) {}
 
-	async servers(): Promise<NotployServer[]> {
+	async servers(): Promise<AetherMeetServer[]> {
 		const client = await this.manager.authenticatedClient();
 		return await client.servers();
 	}

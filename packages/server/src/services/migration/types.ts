@@ -15,9 +15,9 @@
  * - every significant operation is auditable without sensitive data.
  */
 
-export type MigrationDirection = "dokploy-to-notploy" | "notploy-to-dokploy";
+export type MigrationDirection = "dokploy-to-aether-meet" | "aether-meet-to-dokploy";
 
-export type InstallationProduct = "dokploy" | "notploy" | "unknown";
+export type InstallationProduct = "dokploy" | "aether-meet" | "unknown";
 
 export type InstallationType = "swarm" | "compose" | "docker" | "unknown";
 

@@ -1,4 +1,4 @@
-import type { gandiDnsConfigSchema } from "@notploy/server/db/schema";
+import type { gandiDnsConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import { createDnsHttp, stripTrailingDot, toSubdomain } from "../http";
 import type { DnsClient, DnsRecordInput } from "../types";

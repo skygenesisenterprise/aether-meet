@@ -11,7 +11,7 @@ import {
 import {
 	type MockServer,
 	openApiDocument,
-	startNotployMockServer,
+	startAetherMeetMockServer,
 } from "../helpers/mock-server";
 
 let context: TempContext;
@@ -40,7 +40,7 @@ function healthyData(token?: string) {
 	return {
 		"GET settings.health": { status: "ok" },
 		...(token ? { "GET user.session": { user: { id: "u1" } } } : {}),
-		"GET settings.getNotployVersion": "0.30.6",
+		"GET settings.getAetherMeetVersion": "0.30.6",
 		"GET settings.isCloud": false,
 		"GET settings.getOpenApiDocument": openApiDocument([
 			"project",
@@ -55,8 +55,8 @@ function healthyData(token?: string) {
 
 describe("normalizeInstanceUrl", () => {
 	it("adds https when the scheme is missing", () => {
-		expect(normalizeInstanceUrl("notploy.example.com")).toBe(
-			"https://notploy.example.com",
+		expect(normalizeInstanceUrl("aether-meet.example.com")).toBe(
+			"https://aether-meet.example.com",
 		);
 	});
 
@@ -69,9 +69,9 @@ describe("normalizeInstanceUrl", () => {
 	it("drops the path, query and fragment of a pasted dashboard URL", () => {
 		expect(
 			normalizeInstanceUrl(
-				"https://notploy.example.com/dashboard/project/1?x=2",
+				"https://aether-meet.example.com/dashboard/project/1?x=2",
 			),
-		).toBe("https://notploy.example.com");
+		).toBe("https://aether-meet.example.com");
 	});
 
 	it("returns an empty string for unparseable input", () => {
@@ -117,7 +117,7 @@ describe("ConnectionManager", () => {
 	});
 
 	it("stores an API key in the secure store, never in the config file", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});
@@ -132,7 +132,7 @@ describe("ConnectionManager", () => {
 		const created = await manager.add({ name: "Local", url: server.url });
 		await manager.login(created.id, "npk_good");
 
-		expect(await secrets.get(`notploy.connection.${created.id}`)).toBe(
+		expect(await secrets.get(`aether-meet.connection.${created.id}`)).toBe(
 			"npk_good",
 		);
 		expect(await store.getCredential(created.id)).toBe("npk_good");
@@ -147,7 +147,7 @@ describe("ConnectionManager", () => {
 	});
 
 	it("never stores an API key the instance rejects", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});
@@ -163,12 +163,12 @@ describe("ConnectionManager", () => {
 			code: "unauthorized",
 		});
 		expect(
-			await secrets.get(`notploy.connection.${created.id}`),
+			await secrets.get(`aether-meet.connection.${created.id}`),
 		).toBeUndefined();
 	});
 
 	it("checks a connection and detects capabilities from the OpenAPI document", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});
@@ -189,7 +189,7 @@ describe("ConnectionManager", () => {
 	});
 
 	it("reports an unreachable instance without throwing", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			failWith: () => true,
 			data: healthyData(),
 		});
@@ -202,7 +202,7 @@ describe("ConnectionManager", () => {
 	});
 
 	it("reports a connection with no credential as disconnected", async () => {
-		server = await startNotployMockServer({ data: healthyData() });
+		server = await startAetherMeetMockServer({ data: healthyData() });
 		const manager = managerFor(context.userDataPath);
 		const created = await manager.add({ name: "Anon", url: server.url });
 
@@ -212,7 +212,7 @@ describe("ConnectionManager", () => {
 	});
 
 	it("clears the credential on logout", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});
@@ -229,12 +229,12 @@ describe("ConnectionManager", () => {
 		expect(afterLogout.hasCredential).toBe(false);
 		expect(afterLogout.status).toBe("unknown");
 		expect(
-			await secrets.get(`notploy.connection.${created.id}`),
+			await secrets.get(`aether-meet.connection.${created.id}`),
 		).toBeUndefined();
 	});
 
 	it("removes a connection and its credential, without touching the instance", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});
@@ -252,14 +252,14 @@ describe("ConnectionManager", () => {
 
 		expect(manager.list()).toEqual([]);
 		expect(
-			await secrets.get(`notploy.connection.${created.id}`),
+			await secrets.get(`aether-meet.connection.${created.id}`),
 		).toBeUndefined();
 		// Removing a connection is a local operation.
 		expect(server.requests.length).toBe(requestsBefore);
 	});
 
 	it("rebuilds the client when the credential changes", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_good",
 			data: healthyData("npk_good"),
 		});

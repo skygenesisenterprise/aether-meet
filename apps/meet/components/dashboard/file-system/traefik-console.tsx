@@ -31,7 +31,7 @@ export const TraefikConsole = ({ serverId }: Props) => {
 			<ConsoleHeader
 				icon={SidebarSimple}
 				title="Traefik File System"
-				description="Manage Traefik configuration files in /etc/notploy/traefik."
+				description="Manage Traefik configuration files in /etc/aether-meet/traefik."
 				status={
 					<div className="flex items-center gap-2 pt-2">
 						<span
@@ -70,7 +70,7 @@ export const TraefikConsole = ({ serverId }: Props) => {
 					<>
 						{overview.data?.status === "unavailable" && (
 							<AlertBlock type="warning">
-								Traefik unavailable. Notploy could not find a running Traefik
+								Traefik unavailable. Aether Meet could not find a running Traefik
 								container or service on this server.
 							</AlertBlock>
 						)}

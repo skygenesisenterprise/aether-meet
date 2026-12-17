@@ -113,7 +113,7 @@ export const CompleteStep = ({ projectId, environmentId, onFinish }: Props) => {
 				</Button>
 				<Button variant="ghost" asChild>
 					<Link
-						href="https://docs.notploy.com/docs/core"
+						href="https://docs.aethermeet.com/docs/core"
 						target="_blank"
 						className="flex items-center gap-1.5"
 					>

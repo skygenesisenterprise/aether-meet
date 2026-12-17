@@ -1,5 +1,5 @@
-import { docker } from "@notploy/server/constants";
-import { findServerById } from "@notploy/server/services/server";
+import { docker } from "@aether-meet/server/constants";
+import { findServerById } from "@aether-meet/server/services/server";
 import Dockerode from "dockerode";
 
 export const getRemoteDocker = async (serverId?: string | null) => {

@@ -10,8 +10,8 @@ import {
 	startOnionService,
 	stopOnionService,
 	updateOnionServiceDefinition,
-} from "@notploy/server";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { audit } from "@/server/api/utils/audit";

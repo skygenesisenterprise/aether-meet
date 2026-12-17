@@ -1,4 +1,4 @@
-import { createMetricUsage } from "@notploy/server/monitoring/status";
+import { createMetricUsage } from "@aether-meet/server/monitoring/status";
 import {
 	CircleNotch,
 	Cpu,

@@ -1,4 +1,4 @@
-import type { TrafficStatusClass } from "@notploy/server/db/schema/traffic";
+import type { TrafficStatusClass } from "@aether-meet/server/db/schema/traffic";
 import {
 	bucketStartFor,
 	DEFAULT_BUCKET_SECONDS,

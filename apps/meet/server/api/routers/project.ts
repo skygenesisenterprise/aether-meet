@@ -33,16 +33,16 @@ import {
 	isManagedCloud,
 	updateProjectById,
 	updateUser,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
 import {
 	addNewEnvironment,
 	addNewProject,
 	checkPermission,
 	checkProjectAccess,
 	findMemberByUserId,
-} from "@notploy/server/services/permission";
-import { serviceColumns } from "@notploy/server/services/project";
+} from "@aether-meet/server/services/permission";
+import { serviceColumns } from "@aether-meet/server/services/project";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";

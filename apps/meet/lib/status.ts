@@ -1,9 +1,9 @@
 /**
- * Bridge between the Notploy Console and a Notploy Status instance.
+ * Bridge between the Aether Meet Console and a Aether Meet Status instance.
  *
  * The console never touches the status database: it talks to the status
  * application over HTTP through the official integration client
- * (`StatusPublisher` from `@notploy/status/client`) with a scoped bearer
+ * (`StatusPublisher` from `@aether-meet/status/client`) with a scoped bearer
  * token, exactly like any other machine-to-machine consumer. That means an
  * incident introduced from this console, from the status admin UI or by the
  * monitoring agent all lands in the same platform — so the Incidents page
@@ -21,8 +21,8 @@ import type {
 	AdminIncidentDto,
 	AdminMaintenanceDto,
 	AdminPageDto,
-} from "@notploy/status";
-import { StatusPublisher, StatusPublisherError } from "@notploy/status";
+} from "@aether-meet/status";
+import { StatusPublisher, StatusPublisherError } from "@aether-meet/status";
 
 export type {
 	AdminComponentDto,
@@ -32,7 +32,7 @@ export type {
 	IncidentSeverity,
 	IncidentState,
 	MaintenanceState,
-} from "@notploy/status";
+} from "@aether-meet/status";
 
 /** Everything the console knows about one status page. */
 export interface StatusPageOverview {

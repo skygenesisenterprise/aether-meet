@@ -4,7 +4,7 @@ import {
 	describeIpScope,
 	isLocalIpScope,
 	isValidIpAddress,
-} from "@notploy/server/utils/ip-address";
+} from "@aether-meet/server/utils/ip-address";
 import { CaretUpDown } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -120,7 +120,7 @@ export const UpdateServerIp = ({ children }: Props) => {
 				<DialogHeader>
 					<DialogTitle>Update Server IP</DialogTitle>
 					<DialogDescription>
-						The address Notploy uses to build the URLs of your apps and domains.
+						The address Aether Meet uses to build the URLs of your apps and domains.
 						On a private network, declare the LAN address of this machine (for
 						example <code>192.168.1.122</code>) instead of the public IP.
 					</DialogDescription>
@@ -208,7 +208,7 @@ export const UpdateServerIp = ({ children }: Props) => {
 									</FormControl>
 									<FormDescription>
 										Use the LAN address of this machine so internal domains such
-										as <code>gitlab.notploy.lan</code> resolve inside your
+										as <code>gitlab.aether-meet.lan</code> resolve inside your
 										network.
 									</FormDescription>
 									{detectedScope && (

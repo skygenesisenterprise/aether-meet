@@ -1,11 +1,11 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	github,
 	githubDeviceAuthorization,
 	gitProvider,
-} from "@notploy/server/db/schema";
-import { decryptValue, encryptValue } from "@notploy/server/lib/encryption";
-import type { Github } from "@notploy/server/services/github";
+} from "@aether-meet/server/db/schema";
+import { decryptValue, encryptValue } from "@aether-meet/server/lib/encryption";
+import type { Github } from "@aether-meet/server/services/github";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import {
@@ -25,10 +25,10 @@ import {
 } from "../utils/providers/github-official";
 
 /**
- * Native GitHub device flow for the official Notploy App (#165).
+ * Native GitHub device flow for the official Aether Meet App (#165).
  *
  * Each instance calls github.com directly with the public client id. Nothing
- * here talks to a Notploy service, needs a public callback URL, or holds a
+ * here talks to a Aether Meet service, needs a public callback URL, or holds a
  * shared client secret. The private key of the App is not used at all: device
  * flow issues a *user* access token, which is a different credential from an
  * installation token (different owner, permissions and lifetime).
@@ -68,7 +68,7 @@ const requestGithub = async <T>(
 ): Promise<T> => {
 	const headers: Record<string, string> = {
 		Accept: "application/json",
-		"User-Agent": "Notploy",
+		"User-Agent": "Aether Meet",
 		...init?.headers,
 	};
 	let body: string | undefined;
@@ -111,7 +111,7 @@ const apiUrl = (path: string) => `${GITHUB_DEVICE_FLOW_ENDPOINTS.api}${path}`;
  * Numeric id of a GitHub account (user or organization).
  *
  * The install page accepts `suggested_target_id` to preselect the account, so a
- * user who already typed the organization in Notploy does not have to pick it
+ * user who already typed the organization in Aether Meet does not have to pick it
  * again on github.com. Best effort: a private, misspelled or unreachable login
  * returns `null`, and the caller falls back to the plain install page.
  */
@@ -830,7 +830,7 @@ export const getGithubUserToken = async (provider: Github): Promise<string> => {
 		throw new TRPCError({
 			code: "UNAUTHORIZED",
 			message:
-				"GitHub authorization expired. Reauthorize this connection with the official Notploy App.",
+				"GitHub authorization expired. Reauthorize this connection with the official Aether Meet App.",
 		});
 	}
 

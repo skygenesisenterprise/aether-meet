@@ -1,10 +1,10 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateBitbucket,
 	type apiUpdateBitbucket,
 	bitbucket,
 	gitProvider,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import type { z } from "zod";

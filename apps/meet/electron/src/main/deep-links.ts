@@ -1,5 +1,5 @@
 /**
- * `notploy://` deep links.
+ * `aether-meet://` deep links.
  *
  * Three platform behaviours have to be reconciled, which is most of this file:
  *
@@ -44,7 +44,7 @@ export interface DeepLinkOptions {
 }
 
 /**
- * Registers the app as the handler for `notploy://`.
+ * Registers the app as the handler for `aether-meet://`.
  *
  * Returns whether the registration succeeded, which is informational: the
  * failure mode is a user who has to pass `--url` explicitly, not a broken app.
@@ -56,23 +56,23 @@ export function registerProtocolClient(options: DeepLinkOptions): boolean {
 	const args = isDev ? [appPath] : [];
 	try {
 		const registered = app.setAsDefaultProtocolClient(
-			"notploy",
+			"aether-meet",
 			undefined,
 			args,
 		);
 		if (!registered) {
 			options.logger.warn(
-				"The operating system refused to register the notploy:// protocol",
+				"The operating system refused to register the aether-meet:// protocol",
 			);
 		}
 		return registered;
 	} catch (error) {
-		options.logger.warn("Registering the notploy:// protocol failed", error);
+		options.logger.warn("Registering the aether-meet:// protocol failed", error);
 		return false;
 	}
 }
 
-/** Extracts the first `notploy://` argument from a process command line. */
+/** Extracts the first `aether-meet://` argument from a process command line. */
 export function deepLinkFromArgv(argv: readonly string[]): string | undefined {
 	return argv.find((argument) => isDeepLink(argument));
 }
@@ -89,7 +89,7 @@ export function resolveDeepLink(
 	const target = parseDeepLink(url);
 	if (!target) {
 		// Do not echo the URL: it comes from outside the app.
-		logger.warn("Ignored an unparseable notploy:// link");
+		logger.warn("Ignored an unparseable aether-meet:// link");
 		return undefined;
 	}
 	return target;

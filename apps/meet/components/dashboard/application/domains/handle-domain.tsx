@@ -2,11 +2,11 @@ import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/stand
 import {
 	deriveInternalDnsZone,
 	getDomainRequirements,
-} from "@notploy/server/utils/domain-scope";
+} from "@aether-meet/server/utils/domain-scope";
 import {
 	INVALID_HOSTNAME_MESSAGE,
 	VALID_HOSTNAME_REGEX,
-} from "@notploy/server/utils/hostname-validation";
+} from "@aether-meet/server/utils/hostname-validation";
 import { ArrowsClockwise, Database, DiceFive, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -584,7 +584,7 @@ export const AddDomain = ({ id, type, domainId = "", children }: Props) => {
 																			: domainRequirements.scope === "local"
 																				? ".local domain. This hostname resolves over mDNS/Bonjour or your local DNS configuration."
 																				: domainRequirements.scope === "lan"
-																					? "LAN domain. This hostname must resolve to your Notploy server through your local DNS or hosts configuration."
+																					? "LAN domain. This hostname must resolve to your Aether Meet server through your local DNS or hosts configuration."
 																					: "Internal domain. Public DNS and Let's Encrypt are not required."}
 																	</FormDescription>
 																)}
@@ -626,7 +626,7 @@ export const AddDomain = ({ id, type, domainId = "", children }: Props) => {
 												<div className="flex gap-2">
 													<FormControl>
 														<Input
-															placeholder="api.notploy.com or gitlab.notploy.lan"
+															placeholder="api.aethermeet.com or gitlab.aether-meet.lan"
 															{...field}
 														/>
 													</FormControl>
@@ -675,14 +675,14 @@ export const AddDomain = ({ id, type, domainId = "", children }: Props) => {
 										domainRequirements.scope !== "localhost" &&
 										(internalDns?.available ? (
 											<AlertBlock type="info">
-												<strong>Notploy Internal DNS</strong> will register{" "}
+												<strong>Aether Meet Internal DNS</strong> will register{" "}
 												<code>{host}</code> in the{" "}
 												<code>{deriveInternalDnsZone(host)}</code> zone so it
 												resolves inside your network.
 											</AlertBlock>
 										) : (
 											<AlertBlock type="warning">
-												No Notploy Internal DNS provider is configured, so{" "}
+												No Aether Meet Internal DNS provider is configured, so{" "}
 												<code>{host}</code> will not resolve automatically. Add
 												one in the{" "}
 												<Link

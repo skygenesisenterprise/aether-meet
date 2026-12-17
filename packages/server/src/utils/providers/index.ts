@@ -1,4 +1,4 @@
-import type { gitProvider } from "@notploy/server/db/schema";
+import type { gitProvider } from "@aether-meet/server/db/schema";
 import { azureDevOpsGitProviderAdapter } from "./azure-devops";
 import { bitbucketGitProviderAdapter } from "./bitbucket";
 import { bitbucketDataCenterGitProviderAdapter } from "./bitbucket-datacenter";

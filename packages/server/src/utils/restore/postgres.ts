@@ -1,6 +1,6 @@
-import type { apiRestoreBackup } from "@notploy/server/db/schema";
-import type { Destination } from "@notploy/server/services/destination";
-import type { Postgres } from "@notploy/server/services/postgres";
+import type { apiRestoreBackup } from "@aether-meet/server/db/schema";
+import type { Destination } from "@aether-meet/server/services/destination";
+import type { Postgres } from "@aether-meet/server/services/postgres";
 import { quote } from "shell-quote";
 import type { z } from "zod";
 import { getS3Credentials } from "../backups/utils";

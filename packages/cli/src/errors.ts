@@ -140,11 +140,11 @@ function statusHint(status: number): string | undefined {
 		case 400:
 			return "Check the command options and the server's API expectations.";
 		case 401:
-			return "Check your API key with 'notploy auth status' or NOTPLOY_API_KEY.";
+			return "Check your API key with 'aether-meet auth status' or AETHER_MEET_API_KEY.";
 		case 403:
 			return "The API key is valid but lacks permission for this operation.";
 		case 404:
-			return "The endpoint is unavailable. The server may run an incompatible Notploy version.";
+			return "The endpoint is unavailable. The server may run an incompatible Aether Meet version.";
 		case 409:
 			return "The resource is in a conflicting state; refresh its status and retry.";
 		case 422:
@@ -153,7 +153,7 @@ function statusHint(status: number): string | undefined {
 			return "The server is rate limiting requests; wait and retry.";
 		default:
 			if (status >= 500) {
-				return "The Notploy server reported an internal error; retry or inspect its logs.";
+				return "The Aether Meet server reported an internal error; retry or inspect its logs.";
 			}
 			return undefined;
 	}
@@ -192,7 +192,7 @@ export function normalizeError(
 					: "Request timed out.",
 				{
 					code: ExitCode.Timeout,
-					hint: "Increase --timeout or NOTPLOY_TIMEOUT, or check the server.",
+					hint: "Increase --timeout or AETHER_MEET_TIMEOUT, or check the server.",
 					cause: error,
 				},
 			);
@@ -200,12 +200,12 @@ export function normalizeError(
 
 		if (!error.response) {
 			const networkCode = error.code ?? "NETWORK_ERROR";
-			const baseURL = error.config?.baseURL ?? "the Notploy server";
+			const baseURL = error.config?.baseURL ?? "the Aether Meet server";
 			return new CliError(
 				redactSecrets(`Cannot reach ${baseURL} (${networkCode}).`, secrets),
 				{
 					code: ExitCode.Api,
-					hint: "Check NOTPLOY_URL/server URL, network access and that the server is running.",
+					hint: "Check AETHER_MEET_URL/server URL, network access and that the server is running.",
 					cause: error,
 				},
 			);

@@ -129,7 +129,7 @@ describe("loadProjectConfig", () => {
 
 	it("overlays the selected environment", () => {
 		fs.writeFileSync(
-			path.join(dir, "notploy.yaml"),
+			path.join(dir, "aether-meet.yaml"),
 			`version: 1
 profile: staging
 applicationId: app_default
@@ -143,7 +143,7 @@ environments:
 		);
 		const loaded = loadProjectConfig({
 			cwd: dir,
-			env: { NOTPLOY_ENVIRONMENT: "production" },
+			env: { AETHER_MEET_ENVIRONMENT: "production" },
 		});
 		expect(loaded?.config).toMatchObject({
 			profile: "staging",
@@ -153,9 +153,9 @@ environments:
 		});
 	});
 
-	it("fails when NOTPLOY_ENVIRONMENT selects an undefined environment", () => {
+	it("fails when AETHER_MEET_ENVIRONMENT selects an undefined environment", () => {
 		fs.writeFileSync(
-			path.join(dir, "notploy.yaml"),
+			path.join(dir, "aether-meet.yaml"),
 			`version: 1
 environments:
   production:
@@ -165,14 +165,14 @@ environments:
 		expect(() =>
 			loadProjectConfig({
 				cwd: dir,
-				env: { NOTPLOY_ENVIRONMENT: "staging" },
+				env: { AETHER_MEET_ENVIRONMENT: "staging" },
 			}),
 		).toThrow(/not defined/);
 	});
 
 	it("rejects secrets written to the manifest", () => {
 		fs.writeFileSync(
-			path.join(dir, "notploy.yaml"),
+			path.join(dir, "aether-meet.yaml"),
 			`version: 1
 apiKey: super-secret
 `,
@@ -183,7 +183,7 @@ apiKey: super-secret
 
 describe("resolveProjectValue", () => {
 	const loaded = {
-		path: "/tmp/notploy.yaml",
+		path: "/tmp/aether-meet.yaml",
 		raw: { version: 1 as const, applicationId: "app_manifest" },
 		config: { version: 1 as const, applicationId: "app_manifest" },
 	};
@@ -191,7 +191,7 @@ describe("resolveProjectValue", () => {
 	it("prefers environment variables over the manifest", () => {
 		expect(
 			resolveProjectValue("applicationId", loaded, {
-				NOTPLOY_APPLICATION_ID: "app_env",
+				AETHER_MEET_APPLICATION_ID: "app_env",
 			}),
 		).toBe("app_env");
 		expect(resolveProjectValue("applicationId", loaded, {})).toBe(

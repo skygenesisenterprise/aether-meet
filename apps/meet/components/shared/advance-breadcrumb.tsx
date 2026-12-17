@@ -1,4 +1,4 @@
-import type { ServiceType } from "@notploy/server/db/schema";
+import type { ServiceType } from "@aether-meet/server/db/schema";
 import {
 	CaretDown,
 	CaretRight,

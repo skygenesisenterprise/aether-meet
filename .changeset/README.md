@@ -28,16 +28,16 @@ version and publish the packages in the pnpm workspace.
 
 Published to npmjs (public):
 
-- `@notploy/cli`
-- `@notploy/sdk`
-- `@notploy/trpc-openapi`
+- `@aether-meet/cli`
+- `@aether-meet/sdk`
+- `@aether-meet/trpc-openapi`
 
 Other workspace packages are not published by this workflow. Some may be
 versioned by Changesets or shipped as containers:
 
-- `@notploy/app` (the dashboard/server, shipped as a Docker image)
-- `@notploy/docs`, `@notploy/website` (deployed to GitHub Pages and Docker)
-- `@notploy/api`, `@notploy/schedules` (internal services, ignored by changesets)
+- `@aether-meet/app` (the dashboard/server, shipped as a Docker image)
+- `@aether-meet/docs`, `@aether-meet/website` (deployed to GitHub Pages and Docker)
+- `@aether-meet/api`, `@aether-meet/schedules` (internal services, ignored by changesets)
 
 ## Common commands
 

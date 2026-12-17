@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
-import type { FileConfig } from "@notploy/server/utils/traefik/file-types";
-import { applyTraefikConfig, checkTraefikRuntimeState, convergenceMs } from "@notploy/server/utils/traefik/application";
-import { withTraefikLock } from "@notploy/server/utils/traefik/lock";
+import type { FileConfig } from "@aether-meet/server/utils/traefik/file-types";
+import { applyTraefikConfig, checkTraefikRuntimeState, convergenceMs } from "@aether-meet/server/utils/traefik/application";
+import { withTraefikLock } from "@aether-meet/server/utils/traefik/lock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const expected: FileConfig = {
@@ -47,7 +47,7 @@ describe("Traefik runtime verification", () => {
 		[undefined, 5000], ["", 5000], [" \t", 5000], ["bad", 5000],
 		["-10", 5000], ["Infinity", 5000], [" 1200 ", 1200], ["0", 0], ["20000", 15000],
 	] as const)("uses a bounded window for %s", (value, ms) => {
-		vi.stubEnv("NOTPLOY_TRAEFIK_CONVERGE_MS", value);
+		vi.stubEnv("AETHER_MEET_TRAEFIK_CONVERGE_MS", value);
 		try { expect(convergenceMs()).toBe(ms); } finally { vi.unstubAllEnvs(); }
 	});
 	it("accepts provider-qualified router and service names", () => {
@@ -101,7 +101,7 @@ describe("last-known-good configuration management", () => {
 	};
 
 	beforeEach(() => {
-		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "notploy-lkg-"));
+		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aether-meet-lkg-"));
 		configPath = path.join(cwd, ".docker", "traefik", "dynamic", "app.yml");
 		snapshotPath = `${configPath}.last-good`;
 		fs.mkdirSync(path.dirname(configPath), { recursive: true });

@@ -1,1 +1,1 @@
-export * from "@notploy/server/db/schema";
+export * from "@aether-meet/server/db/schema";

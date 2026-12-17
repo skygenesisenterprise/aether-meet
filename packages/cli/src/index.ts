@@ -21,16 +21,16 @@ import {
 import { VERSION } from "./version.js";
 
 program
-	.name("notploy")
+	.name("aether-meet")
 	.version(VERSION)
 	.description(
-		"Notploy CLI - manage a Notploy instance from the terminal or CI",
+		"Aether Meet CLI - manage a Aether Meet instance from the terminal or CI",
 	)
 	.option("--profile <name>", "Configuration profile to use")
-	.option("--notploy-url <url>", "Server URL override (prefer NOTPLOY_URL)")
+	.option("--aether-meet-url <url>", "Server URL override (prefer AETHER_MEET_URL)")
 	.option(
-		"--notploy-token <key>",
-		"API key override (prefer NOTPLOY_API_KEY; flags are visible to other processes)",
+		"--aether-meet-token <key>",
+		"API key override (prefer AETHER_MEET_API_KEY; flags are visible to other processes)",
 	)
 	.option("--timeout <ms>", "Request timeout in milliseconds")
 	.option("--json", "Output machine-readable JSON on stdout")

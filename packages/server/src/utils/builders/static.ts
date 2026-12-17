@@ -1,4 +1,4 @@
-import { getDockerCommand } from "@notploy/server/utils/builders/docker-file";
+import { getDockerCommand } from "@aether-meet/server/utils/builders/docker-file";
 import { getCreateFileCommand } from "../docker/utils";
 import { getBuildAppDirectory } from "../filesystem/directory";
 import type { ApplicationNested } from ".";

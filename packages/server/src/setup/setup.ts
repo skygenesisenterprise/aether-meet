@@ -30,7 +30,7 @@ export const initializeNetwork = async () => {
 	} else {
 		await docker.createNetwork({
 			Attachable: true,
-			Name: "notploy-network",
+			Name: "aether-meet-network",
 			Driver: "overlay",
 		});
 		console.log("Network was initialized");
@@ -39,7 +39,7 @@ export const initializeNetwork = async () => {
 
 export const dockerNetworkInitialized = async () => {
 	try {
-		await docker.getNetwork("notploy-network").inspect();
+		await docker.getNetwork("aether-meet-network").inspect();
 		return true;
 	} catch {
 		return false;

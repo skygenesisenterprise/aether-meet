@@ -1,5 +1,5 @@
-import type { Domain } from "@notploy/server";
-import { createDomainLabels } from "@notploy/server";
+import type { Domain } from "@aether-meet/server";
+import { createDomainLabels } from "@aether-meet/server";
 import { describe, expect, it } from "vitest";
 
 describe("createDomainLabels", () => {
@@ -35,7 +35,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.routers.test-app-1-web.entrypoints=web",
 			"traefik.http.services.test-app-1-web.loadbalancer.server.port=8080",
 			"traefik.http.routers.test-app-1-web.service=test-app-1-web",
-   "traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file",
+   "traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file",
 		]);
 	});
 
@@ -46,7 +46,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.routers.test-app-1-websecure.entrypoints=websecure",
 			"traefik.http.services.test-app-1-websecure.loadbalancer.server.port=8080",
 			"traefik.http.routers.test-app-1-websecure.service=test-app-1-websecure",
-   "traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file",
+   "traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file",
 		]);
 	});
 
@@ -65,7 +65,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.routers.test-app-1-websecure.entrypoints=websecure",
 			"traefik.http.services.test-app-1-websecure.loadbalancer.server.port=8080",
 			"traefik.http.routers.test-app-1-websecure.service=test-app-1-websecure",
-   "traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file",
+   "traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file",
 		]);
 	});
 
@@ -191,7 +191,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.middlewares.stripprefix-test-app-1.stripprefix.prefixes=/api",
 		);
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file,stripprefix-test-app-1",
+			"traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file,stripprefix-test-app-1",
 		);
 	});
 
@@ -221,10 +221,10 @@ describe("createDomainLabels", () => {
 
 		// Both routers should reference the middleware
 		expect(webLabels).toContain(
-			"traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file,addprefix-test-app-1",
 		);
 		expect(websecureLabels).toContain(
-			"traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file,addprefix-test-app-1",
 		);
 	});
 
@@ -248,7 +248,7 @@ describe("createDomainLabels", () => {
 
 		// Websecure should have the addprefix middleware
 		expect(websecureLabels).toContain(
-			"traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file,addprefix-test-app-1",
 		);
 
 		// Middleware definition should only appear once (in web)
@@ -307,7 +307,7 @@ describe("createDomainLabels", () => {
 
 		// But should reference the middlewares
 		expect(websecureLabels).toContain(
-			"traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file,stripprefix-test-app-1,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file,stripprefix-test-app-1,addprefix-test-app-1",
 		);
 	});
 
@@ -323,7 +323,7 @@ describe("createDomainLabels", () => {
 		);
 
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file,auth@file",
+			"traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file,auth@file",
 		);
 	});
 
@@ -339,7 +339,7 @@ describe("createDomainLabels", () => {
 		);
 
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file,auth@file,rate-limit@file",
+			"traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file,auth@file,rate-limit@file",
 		);
 	});
 
@@ -369,7 +369,7 @@ describe("createDomainLabels", () => {
 
 		// stripprefix should come before custom middleware
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-web.middlewares=notploy-gateway-errors@file,stripprefix-test-app-1,auth@file",
+			"traefik.http.routers.test-app-1-web.middlewares=aether-meet-gateway-errors@file,stripprefix-test-app-1,auth@file",
 		);
 	});
 
@@ -415,7 +415,7 @@ describe("createDomainLabels", () => {
 
 		// Websecure should have custom middleware but not redirect-to-https
 		expect(websecureLabels).toContain(
-			"traefik.http.routers.test-app-1-websecure.middlewares=notploy-gateway-errors@file,auth@file",
+			"traefik.http.routers.test-app-1-websecure.middlewares=aether-meet-gateway-errors@file,auth@file",
 		);
 		expect(websecureLabels).not.toContain("redirect-to-https");
 	});
@@ -447,7 +447,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.routers.test-app-1-custom.entrypoints=custom",
 			"traefik.http.services.test-app-1-custom.loadbalancer.server.port=8080",
 			"traefik.http.routers.test-app-1-custom.service=test-app-1-custom",
-   "traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file",
+   "traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file",
 		]);
 	});
 
@@ -467,7 +467,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.routers.test-app-1-custom.entrypoints=custom",
 			"traefik.http.services.test-app-1-custom.loadbalancer.server.port=8080",
 			"traefik.http.routers.test-app-1-custom.service=test-app-1-custom",
-   "traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file",
+   "traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file",
 			"traefik.http.routers.test-app-1-custom.tls.certresolver=letsencrypt",
 		]);
 	});
@@ -488,7 +488,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.middlewares.stripprefix-test-app-1.stripprefix.prefixes=/api",
 		);
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file,stripprefix-test-app-1",
+			"traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file,stripprefix-test-app-1",
 		);
 	});
 
@@ -507,7 +507,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.middlewares.addprefix-test-app-1.addprefix.prefix=/hello",
 		);
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file,addprefix-test-app-1",
 		);
 	});
 
@@ -547,7 +547,7 @@ describe("createDomainLabels", () => {
 			"traefik.http.middlewares.addprefix-test-app-1.addprefix.prefix=/hello",
 		);
 		expect(labels).toContain(
-			"traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file,stripprefix-test-app-1,addprefix-test-app-1",
+			"traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file,stripprefix-test-app-1,addprefix-test-app-1",
 		);
 	});
 
@@ -565,6 +565,6 @@ describe("createDomainLabels", () => {
 
 		const middlewareLabel = labels.find((l) => l.includes(".middlewares="));
 		// Should not contain redirect-to-https since there's only one router
-		expect(middlewareLabel).toBe("traefik.http.routers.test-app-1-custom.middlewares=notploy-gateway-errors@file");
+		expect(middlewareLabel).toBe("traefik.http.routers.test-app-1-custom.middlewares=aether-meet-gateway-errors@file");
 	});
 });

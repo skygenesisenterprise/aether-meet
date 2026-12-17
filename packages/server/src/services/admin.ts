@@ -1,10 +1,10 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	invitation,
 	member,
 	organization,
 	user,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { IS_CLOUD } from "../constants";
@@ -104,9 +104,9 @@ export const removeUserById = async (userId: string) => {
 		.then((res) => res[0]);
 };
 
-export const getNotployUrl = async () => {
+export const getAetherMeetUrl = async () => {
 	if (IS_CLOUD) {
-		return "https://app.notploy.com";
+		return "https://app.aethermeet.com";
 	}
 	const settings = await getWebServerSettings();
 
@@ -115,7 +115,7 @@ export const getNotployUrl = async () => {
 		return `${protocol}://${settings?.host}`;
 	}
 	// Dashboard/frontend is served on port 3000 by default; do not depend on the API process PORT.
-	const port = process.env.NOTPLOY_DASHBOARD_PORT || "3000";
+	const port = process.env.AETHER_MEET_DASHBOARD_PORT || "3000";
 	return `http://${settings?.serverIp}:${port}`;
 };
 

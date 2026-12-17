@@ -74,7 +74,7 @@ export const DockerConsole = () => {
 			list.push({
 				id: "local",
 				serverId: undefined,
-				serverName: "Notploy instance",
+				serverName: "Aether Meet instance",
 				local: true,
 			});
 		}
@@ -150,7 +150,7 @@ export const DockerConsole = () => {
 									<SelectItem value="all">All engines</SelectItem>
 									{isCloud === false && (
 										<SelectItem value="local">
-											Notploy instance (Local)
+											Aether Meet instance (Local)
 										</SelectItem>
 									)}
 									{servers?.map((server) => (
@@ -185,7 +185,7 @@ export const DockerConsole = () => {
 					<ConsoleEmpty
 						icon={HardDrives}
 						title="No Docker Engine available"
-						description="Add a server to connect Notploy to a Docker Engine."
+						description="Add a server to connect Aether Meet to a Docker Engine."
 					>
 						{canCreateServer && (
 							<Button asChild>
@@ -202,12 +202,12 @@ export const DockerConsole = () => {
 								value={servers?.length ?? 0}
 								detail={
 									isCloud === false
-										? "Includes the local Notploy engine"
+										? "Includes the local Aether Meet engine"
 										: "All engines are remote"
 								}
 							/>
 							<SummaryMetric
-								label="Notploy instance"
+								label="Aether Meet instance"
 								value={isCloud === false ? "Local" : "Remote"}
 								detail={
 									isCloud === false
@@ -221,7 +221,7 @@ export const DockerConsole = () => {
 									selectedTarget === "all"
 										? "All engines"
 										: selectedTarget === "local"
-											? "Notploy instance"
+											? "Aether Meet instance"
 											: (selectedServer?.name ?? "Docker Engine")
 								}
 								detail={

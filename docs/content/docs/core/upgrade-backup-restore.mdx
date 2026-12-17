@@ -1,30 +1,30 @@
 ---
 title: Upgrade, backup and restore
-description: "Update Notploy, protect its data, and understand what uninstalling removes."
+description: "Update Aether Meet, protect its data, and understand what uninstalling removes."
 ---
 
-Running Notploy means maintaining it. This page covers the three operations every operator needs: **updating**, **backing up** and **restoring** — plus what uninstalling actually removes.
+Running Aether Meet means maintaining it. This page covers the three operations every operator needs: **updating**, **backing up** and **restoring** — plus what uninstalling actually removes.
 
-## Upgrading Notploy
+## Upgrading Aether Meet
 
 Update the platform to the latest release:
 
 ```bash
-curl -sSL https://notploy.com/install.sh | sh -s update
+curl -sSL https://aethermeet.com/install.sh | sh -s update
 ```
 
-To target a specific version, use the `install.sh` attached to that version's [GitHub release](https://github.com/skygenesisenterprise/notploy/releases):
+To target a specific version, use the `install.sh` attached to that version's [GitHub release](https://github.com/skygenesisenterprise/aether-meet/releases):
 
 ```bash
-curl -sL https://github.com/skygenesisenterprise/notploy/releases/download/v<version>/install.sh | sh -s update
+curl -sL https://github.com/skygenesisenterprise/aether-meet/releases/download/v<version>/install.sh | sh -s update
 ```
 
 <Callout type="info" title="Self and Cloud share one release">
-Self-hosted and Cloud run the **same** `ghcr.io/skygenesisenterprise/notploy` image and
+Self-hosted and Cloud run the **same** `ghcr.io/skygenesisenterprise/aether-meet` image and
 pull the **same** `vX.Y.Z` release tag. The edition stays a runtime setting; updating never
-switches it. On Cloud hosts you can also use `notploy cloud update`, which adds digest,
+switches it. On Cloud hosts you can also use `aether-meet cloud update`, which adds digest,
 signature, backup and rollback checks around the same image. Enterprise Cloud is operated
-by the Notploy team.
+by the Aether Meet team.
 </Callout>
 
 Before upgrading, take a backup (below). After upgrading, confirm the dashboard loads and a test deployment still succeeds.
@@ -35,17 +35,17 @@ Two kinds of data must be protected:
 
 | Data | Where it lives | How to protect it |
 | --- | --- | --- |
-| **Notploy configuration** (projects, services, settings) | The Notploy PostgreSQL database. | Back up the database. |
+| **Aether Meet configuration** (projects, services, settings) | The Aether Meet PostgreSQL database. | Back up the database. |
 | **Your application data** | Docker **named volumes** and database volumes. | Use [Volume Backups](/docs/core/volume-backups) and [database backups](/docs/core/databases/backups). |
 
-Application data is not stored in the Notploy database — back up both.
+Application data is not stored in the Aether Meet database — back up both.
 
 ## Backing up
 
 1. **Configure an S3 destination** once, under **Settings → S3 Destinations**. See [Object storage](/docs/core/s3-destinations).
 2. **Schedule backups** for each database and for relevant volumes. See [Backups](/docs/core/backups).
 
-The Notploy named Docker volumes (`notploy-postgres`, `notploy-redis`) are **preserved** by `docker compose down` — do not remove them if you need your configuration.
+The Aether Meet named Docker volumes (`aether-meet-postgres`, `aether-meet-redis`) are **preserved** by `docker compose down` — do not remove them if you need your configuration.
 
 <Callout type="warn">
 Bind mounts (the `../files` folder in Compose) are **not** covered by Volume Backups. If you
@@ -61,14 +61,14 @@ Restore a database from a backup using its **Backups** tab; see [Restore](/docs/
 
 ## Uninstalling
 
-Uninstalling removes the Notploy services, networks and volumes. Full steps are in [Uninstall](/docs/core/uninstall). In short:
+Uninstalling removes the Aether Meet services, networks and volumes. Full steps are in [Uninstall](/docs/core/uninstall). In short:
 
-- Notploy's own volumes (`notploy`, `notploy-postgres`, `notploy-redis`) are deleted — **your configuration goes with them**.
-- Any application data you stored in volumes outside Notploy's own volumes must be removed or backed up separately.
+- Aether Meet's own volumes (`aether-meet`, `aether-meet-postgres`, `aether-meet-redis`) are deleted — **your configuration goes with them**.
+- Any application data you stored in volumes outside Aether Meet's own volumes must be removed or backed up separately.
 - If the host is part of a cluster, worker nodes must leave the swarm first.
 
 <Callout type="warn" title="Irreversible">
-Uninstalling deletes the Notploy PostgreSQL database. Back up anything you need **before**
+Uninstalling deletes the Aether Meet PostgreSQL database. Back up anything you need **before**
 uninstalling.
 </Callout>
 

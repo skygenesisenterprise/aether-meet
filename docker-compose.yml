@@ -1,4 +1,4 @@
-# Notploy — canonical Compose topology (Notploy-style role architecture).
+# Aether Meet — canonical Compose topology (Aether Meet-style role architecture).
 #
 # Exactly five services, one definition per runtime role, with prod/dev selected
 # by profiles and build arguments rather than duplicated services:
@@ -10,85 +10,85 @@
 #   GROUP 5 — BACKEND      api       tRPC/OpenAPI, auth, WebSockets, workers, DNS
 #
 # No per-mode duplicate (`api-dev`, `client-dev`, …) and no second image name:
-# dev and prod use the same `notploy` image, only the mode (NOTPLOY_MODE /
+# dev and prod use the same `aether-meet` image, only the mode (AETHER_MEET_MODE /
 # NODE_ENV) and the build target differ. Both publish the same host ports and
 # volumes, so stop one before starting the other (`make docker-down`).
 #
-# All five services share ONE network (`notploy-network`), together with the
-# applications Notploy deploys. It is external so `docker compose down` never
+# All five services share ONE network (`aether-meet-network`), together with the
+# applications Aether Meet deploys. It is external so `docker compose down` never
 # deletes a network that deployed workloads still use; the Makefile creates it.
 #
 #   Production:  docker compose --profile prod up -d --build
-#   Development: NOTPLOY_BUILD_TARGET=dev NOTPLOY_MODE=development \
+#   Development: AETHER_MEET_BUILD_TARGET=dev AETHER_MEET_MODE=development \
 #                NODE_ENV=development docker compose --profile dev up --build --watch
 #
 # `make docker-up [self|cloud]` and `make docker-dev [...]` set the whole
 # environment; a Compose file cannot switch a build target from a profile.
 #
-# Two editions only: `self` and `cloud`. Both run the SAME `notploy` image —
-# there is no `notploy-cloud` artifact. The edition is a runtime decision
-# (NOTPLOY_FLAVOR / NOTPLOY_PRODUCT / IS_CLOUD, plus the product entitlement),
+# Two editions only: `self` and `cloud`. Both run the SAME `aether-meet` image —
+# there is no `aether-meet-cloud` artifact. The edition is a runtime decision
+# (AETHER_MEET_FLAVOR / AETHER_MEET_PRODUCT / IS_CLOUD, plus the product entitlement),
 # never a different build target or topology.
 #
 # One image for both application roles: `client` and `api` build the same
-# target/tag and differ only by NOTPLOY_ROLE at runtime, so the UI and backend
+# target/tag and differ only by AETHER_MEET_ROLE at runtime, so the UI and backend
 # can never drift apart. Only the `api` role receives the database/Redis
 # credentials, applies migrations, and needs the host Docker socket /
-# /etc/notploy config volume (Notploy-specific, not Docker-in-Docker).
+# /etc/aether-meet config volume (Aether Meet-specific, not Docker-in-Docker).
 #
 # The browser calls the client origin; Next rewrites `/api/*` to the internal
 # `api` service (API_INTERNAL_URL), while WebSockets connect to the published
 # API port using NEXT_PUBLIC_API_URL (baked into the browser bundle at build
 # time). PostgreSQL, Redis and the internal API endpoint are never published.
 
-name: notploy
+name: aether-meet
 
 # Shared control-plane configuration. Credentials are only injected into the
 # application services; PostgreSQL and Redis remain private-network services.
-x-notploy-environment: &notploy-environment
+x-aether-meet-environment: &aether-meet-environment
   NODE_ENV: ${NODE_ENV:-production}
   NODE_NO_WARNINGS: "1"
   TZ: ${TZ:-UTC}
   POSTGRES_HOST: postgres
   POSTGRES_PORT: "5432"
-  DATABASE_URL: postgres://${POSTGRES_USER:-notploy}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required — see .env.example}@postgres:5432/${POSTGRES_DB:-notploy}
+  DATABASE_URL: postgres://${POSTGRES_USER:-aether-meet}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required — see .env.example}@postgres:5432/${POSTGRES_DB:-aether-meet}
   # REDIS_PASSWORD is added here so the client and the API share one contract:
   # a plain redis:// URL would fail against the password-protected Redis below.
-  REDIS_URL: redis://:${REDIS_PASSWORD:-notploy-local-redis}@redis:6379
+  REDIS_URL: redis://:${REDIS_PASSWORD:-aether-meet-local-redis}@redis:6379
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required — see .env.example}
-  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://${NOTPLOY_APP_HOST:-app.notploy.localhost}}
-  BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://${NOTPLOY_APP_HOST:-app.notploy.localhost},http://api.notploy.localhost,http://localhost:3000,http://127.0.0.1:3000}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://${AETHER_MEET_APP_HOST:-app.aether-meet.localhost}}
+  BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://${AETHER_MEET_APP_HOST:-app.aether-meet.localhost},http://api.aether-meet.localhost,http://localhost:3000,http://127.0.0.1:3000}
   IS_CLOUD: ${IS_CLOUD:-false}
-  NOTPLOY_FLAVOR: ${NOTPLOY_FLAVOR:-selfhosted}
-  NOTPLOY_PRODUCT: ${NOTPLOY_PRODUCT:-self}
-  NOTPLOY_SKIP_IDENTITY: ${NOTPLOY_SKIP_IDENTITY:-0}
-  NOTPLOY_ENTITLEMENT: ${NOTPLOY_ENTITLEMENT:-}
-  NOTPLOY_ENTITLEMENT_FILE: ${NOTPLOY_ENTITLEMENT_FILE:-}
-  NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE: ${NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE:-/etc/notploy/identity/entitlement-ca.pub}
-  NOTPLOY_DNS_SERVER: ${NOTPLOY_DNS_SERVER:-true}
-  NOTPLOY_DNS_PORT: "53"
+  AETHER_MEET_FLAVOR: ${AETHER_MEET_FLAVOR:-selfhosted}
+  AETHER_MEET_PRODUCT: ${AETHER_MEET_PRODUCT:-self}
+  AETHER_MEET_SKIP_IDENTITY: ${AETHER_MEET_SKIP_IDENTITY:-0}
+  AETHER_MEET_ENTITLEMENT: ${AETHER_MEET_ENTITLEMENT:-}
+  AETHER_MEET_ENTITLEMENT_FILE: ${AETHER_MEET_ENTITLEMENT_FILE:-}
+  AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE: ${AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE:-/etc/aether-meet/identity/entitlement-ca.pub}
+  AETHER_MEET_DNS_SERVER: ${AETHER_MEET_DNS_SERVER:-true}
+  AETHER_MEET_DNS_PORT: "53"
   # Adaptive DNS / ACME controls. Empty means "use the built-in default":
   # - PUBLIC_DNS is the external resolver used for certificate eligibility and
   #   DNS-01 discovery. It is intentionally opt-in; private apps never get a
   #   public view without it.
   # - PRIVATE_DNS is the resolver used for the local view. Remote servers use
   #   their own resolver namespace over SSH instead.
-  NOTPLOY_PUBLIC_DNS: ${NOTPLOY_PUBLIC_DNS:-}
-  NOTPLOY_PRIVATE_DNS: ${NOTPLOY_PRIVATE_DNS:-}
-  NOTPLOY_DNS_UPSTREAM: ${NOTPLOY_DNS_UPSTREAM:-1.1.1.1,8.8.8.8}
-  NOTPLOY_ACME_STAGING: ${NOTPLOY_ACME_STAGING:-}
-  NOTPLOY_HTTP01: ${NOTPLOY_HTTP01:-}
-  NOTPLOY_DNS01_HOSTS: ${NOTPLOY_DNS01_HOSTS:-}
-  NOTPLOY_INGRESS_ADDRESSES: ${NOTPLOY_INGRESS_ADDRESSES:-}
-  NOTPLOY_LOCAL_INGRESS_ADDRESSES: ${NOTPLOY_LOCAL_INGRESS_ADDRESSES:-}
-  NOTPLOY_CUSTOM_CA_PEM: ${NOTPLOY_CUSTOM_CA_PEM:-}
-  NOTPLOY_TLS_VERIFY_INTERVAL_MS: ${NOTPLOY_TLS_VERIFY_INTERVAL_MS:-}
-  NOTPLOY_TLS_DEGRADED_RETRY_MS: ${NOTPLOY_TLS_DEGRADED_RETRY_MS:-}
-  NOTPLOY_TRAEFIK_CONVERGE_MS: ${NOTPLOY_TRAEFIK_CONVERGE_MS:-}
-  NOTPLOY_CONFIG_PATH: /etc/notploy
-  NOTPLOY_GATEWAY_ERRORS_IMAGE: ${NOTPLOY_GATEWAY_ERRORS_IMAGE:-${NOTPLOY_IMAGE:-ghcr.io/skygenesisenterprise/notploy}:${NOTPLOY_VERSION:-latest}}
-  NOTPLOY_GATEWAY_ERRORS_COMMAND: ${NOTPLOY_GATEWAY_ERRORS_COMMAND:-}
-  NOTPLOY_TEMPLATES_DIR: /app/templates/blueprints
+  AETHER_MEET_PUBLIC_DNS: ${AETHER_MEET_PUBLIC_DNS:-}
+  AETHER_MEET_PRIVATE_DNS: ${AETHER_MEET_PRIVATE_DNS:-}
+  AETHER_MEET_DNS_UPSTREAM: ${AETHER_MEET_DNS_UPSTREAM:-1.1.1.1,8.8.8.8}
+  AETHER_MEET_ACME_STAGING: ${AETHER_MEET_ACME_STAGING:-}
+  AETHER_MEET_HTTP01: ${AETHER_MEET_HTTP01:-}
+  AETHER_MEET_DNS01_HOSTS: ${AETHER_MEET_DNS01_HOSTS:-}
+  AETHER_MEET_INGRESS_ADDRESSES: ${AETHER_MEET_INGRESS_ADDRESSES:-}
+  AETHER_MEET_LOCAL_INGRESS_ADDRESSES: ${AETHER_MEET_LOCAL_INGRESS_ADDRESSES:-}
+  AETHER_MEET_CUSTOM_CA_PEM: ${AETHER_MEET_CUSTOM_CA_PEM:-}
+  AETHER_MEET_TLS_VERIFY_INTERVAL_MS: ${AETHER_MEET_TLS_VERIFY_INTERVAL_MS:-}
+  AETHER_MEET_TLS_DEGRADED_RETRY_MS: ${AETHER_MEET_TLS_DEGRADED_RETRY_MS:-}
+  AETHER_MEET_TRAEFIK_CONVERGE_MS: ${AETHER_MEET_TRAEFIK_CONVERGE_MS:-}
+  AETHER_MEET_CONFIG_PATH: /etc/aether-meet
+  AETHER_MEET_GATEWAY_ERRORS_IMAGE: ${AETHER_MEET_GATEWAY_ERRORS_IMAGE:-${AETHER_MEET_IMAGE:-ghcr.io/skygenesisenterprise/aether-meet}:${AETHER_MEET_VERSION:-latest}}
+  AETHER_MEET_GATEWAY_ERRORS_COMMAND: ${AETHER_MEET_GATEWAY_ERRORS_COMMAND:-}
+  AETHER_MEET_TEMPLATES_DIR: /app/templates/blueprints
   # Browser-facing API origin (WebSockets). Server-side `/api/*` calls use the
   # internal service name instead (API_INTERNAL_URL, client service only).
   NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
@@ -104,32 +104,32 @@ x-notploy-environment: &notploy-environment
 # `platform` in production and `dev` for hot reload; the edition (self | cloud)
 # is never baked into the image — it is selected at runtime by the environment
 # below. All five services are defined once and selected by the prod/dev profiles.
-x-notploy-build: &notploy-build
+x-aether-meet-build: &aether-meet-build
   context: .
   dockerfile: Dockerfile
-  target: ${NOTPLOY_BUILD_TARGET:-platform}
+  target: ${AETHER_MEET_BUILD_TARGET:-platform}
   args:
     PNPM_VERSION: ${PNPM_VERSION:-12.23.0}
-    NOTPLOY_VERSION: ${NOTPLOY_VERSION:-latest}
+    AETHER_MEET_VERSION: ${AETHER_MEET_VERSION:-latest}
     NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
 
 services:
   # -------------------------------------------------------------------------
   # GROUP 1 — DATABASE
-  # No host port is published: only services on notploy-network can reach it.
+  # No host port is published: only services on aether-meet-network can reach it.
   # -------------------------------------------------------------------------
   postgres:
     profiles: ["prod", "dev"]
     image: postgres:16-alpine
-    container_name: notploy-postgres
+    container_name: aether-meet-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-notploy}
+      POSTGRES_USER: ${POSTGRES_USER:-aether-meet}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required — see .env.example}
-      POSTGRES_DB: ${POSTGRES_DB:-notploy}
+      POSTGRES_DB: ${POSTGRES_DB:-aether-meet}
       POSTGRES_INITDB_ARGS: ${POSTGRES_INITDB_ARGS:---encoding=UTF8}
     volumes:
-      - notploy-postgres-data:/var/lib/postgresql/data
+      - aether-meet-postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -137,7 +137,7 @@ services:
       retries: 10
       start_period: 15s
     networks:
-      - notploy
+      - aether-meet
 
   # -------------------------------------------------------------------------
   # GROUP 2 — CACHE / QUEUE
@@ -146,16 +146,16 @@ services:
   redis:
     profiles: ["prod", "dev"]
     image: redis:7-alpine
-    container_name: notploy-redis
+    container_name: aether-meet-redis
     restart: unless-stopped
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-notploy-local-redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-aether-meet-local-redis}
     command:
       - sh
       - -c
       - exec redis-server --appendonly yes --appendfsync everysec --requirepass "$${REDIS_PASSWORD}"
     volumes:
-      - notploy-redis-data:/data
+      - aether-meet-redis-data:/data
     healthcheck:
       test:
         [
@@ -167,31 +167,31 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - notploy
+      - aether-meet
 
   # -------------------------------------------------------------------------
   # GROUP 3 — EDGE / REVERSE PROXY
-  # Traefik, the control plane and Notploy-managed deployments all share the
-  # single long-lived `notploy-network`.
+  # Traefik, the control plane and Aether Meet-managed deployments all share the
+  # single long-lived `aether-meet-network`.
   # -------------------------------------------------------------------------
   traefik:
     profiles: ["prod", "dev"]
     image: traefik:v${TRAEFIK_VERSION:-3.6.25}
-    container_name: notploy-traefik
+    container_name: aether-meet-traefik
     restart: unless-stopped
     # Static configuration lives here instead of a file in the shared volume:
-    # Traefik can start on a fresh `notploy-config` volume, before the api role
+    # Traefik can start on a fresh `aether-meet-config` volume, before the api role
     # has written anything. Dynamic config (deployed apps, gateway errors) is
-    # still read from /etc/notploy/traefik/dynamic.
+    # still read from /etc/aether-meet/traefik/dynamic.
     command:
       - --global.sendAnonymousUsage=false
       - --providers.swarm.exposedByDefault=false
       - --providers.swarm.watch=true
       - --providers.docker.exposedByDefault=false
       - --providers.docker.watch=true
-      - --providers.docker.network=notploy-network
+      - --providers.docker.network=aether-meet-network
       - --providers.docker.defaultRule=Host(`{{ trimPrefix "/" .Name }}.docker.localhost`)
-      - --providers.file.directory=/etc/notploy/traefik/dynamic
+      - --providers.file.directory=/etc/aether-meet/traefik/dynamic
       - --providers.file.watch=true
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
@@ -199,8 +199,8 @@ services:
       - --api.dashboard=true
       - --api.insecure=true
       - --entrypoints.traefik.address=127.0.0.1:8080
-      - --certificatesresolvers.letsencrypt.acme.email=developer@notploy.com
-      - --certificatesresolvers.letsencrypt.acme.storage=/etc/notploy/traefik/dynamic/acme.json
+      - --certificatesresolvers.letsencrypt.acme.email=developer@aethermeet.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/etc/aether-meet/traefik/dynamic/acme.json
       - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
     ports:
       - "${TRAEFIK_HTTP_PORT:-80}:80"
@@ -209,9 +209,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       # The api role writes the dynamic config here at startup.
-      - notploy-config:/etc/notploy
+      - aether-meet-config:/etc/aether-meet
     networks:
-      - notploy
+      - aether-meet
 
   # -------------------------------------------------------------------------
   # GROUP 4 — FRONTEND
@@ -220,19 +220,19 @@ services:
   # -------------------------------------------------------------------------
   client:
     profiles: ["prod", "dev"]
-    build: *notploy-build
-    image: ${NOTPLOY_IMAGE:-ghcr.io/skygenesisenterprise/notploy}:${NOTPLOY_VERSION:-latest}
-    container_name: notploy-client
+    build: *aether-meet-build
+    image: ${AETHER_MEET_IMAGE:-ghcr.io/skygenesisenterprise/aether-meet}:${AETHER_MEET_VERSION:-latest}
+    container_name: aether-meet-client
     # Docker's own restart policy would bring the container back on its own
     # after a crash, which looks like a restart "after x time" even though
-    # nothing changed. Dev disables it (NOTPLOY_RESTART_POLICY=no): the only
+    # nothing changed. Dev disables it (AETHER_MEET_RESTART_POLICY=no): the only
     # automatic recreate is Compose Watch's rebuild below, i.e. a real file
     # change. Prod keeps the default `unless-stopped` policy.
-    restart: ${NOTPLOY_RESTART_POLICY:-unless-stopped}
+    restart: ${AETHER_MEET_RESTART_POLICY:-unless-stopped}
     environment:
-      <<: *notploy-environment
-      NOTPLOY_ROLE: client
-      NOTPLOY_MODE: ${NOTPLOY_MODE:-production}
+      <<: *aether-meet-environment
+      AETHER_MEET_ROLE: client
+      AETHER_MEET_MODE: ${AETHER_MEET_MODE:-production}
       NEXT_TELEMETRY_DISABLED: "1"
       PORT: 3000
       HOST: 0.0.0.0
@@ -241,7 +241,7 @@ services:
       CHOKIDAR_USEPOLLING: ${DEV_POLLING:-true}
       WATCHPACK_POLLING: ${DEV_POLLING:-true}
     ports:
-      - "${NOTPLOY_PORT:-3000}:3000"
+      - "${AETHER_MEET_PORT:-3000}:3000"
     depends_on:
       api:
         # In development the API healthcheck stays pending while its first
@@ -261,27 +261,27 @@ services:
       start_period: 180s
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=notploy-network"
-      # Production: the public hostname must be set explicitly (NOTPLOY_APP_HOST).
-      - "traefik.http.routers.notploy-app.rule=Host(`${NOTPLOY_APP_HOST:-app.notploy.invalid}`)"
-      - "traefik.http.routers.notploy-app.entrypoints=web"
-      - "traefik.http.routers.notploy-app.service=notploy-app"
-      - "traefik.http.services.notploy-app.loadbalancer.server.port=3000"
-      # Development only: `make docker-dev` sets NOTPLOY_DEV_APP_HOST. In prod
+      - "traefik.docker.network=aether-meet-network"
+      # Production: the public hostname must be set explicitly (AETHER_MEET_APP_HOST).
+      - "traefik.http.routers.aether-meet-app.rule=Host(`${AETHER_MEET_APP_HOST:-app.aether-meet.invalid}`)"
+      - "traefik.http.routers.aether-meet-app.entrypoints=web"
+      - "traefik.http.routers.aether-meet-app.service=aether-meet-app"
+      - "traefik.http.services.aether-meet-app.loadbalancer.server.port=3000"
+      # Development only: `make docker-dev` sets AETHER_MEET_DEV_APP_HOST. In prod
       # the rule falls back to an unresolvable host, so this router never matches.
-      - "traefik.http.routers.notploy-app-dev.rule=Host(`${NOTPLOY_DEV_APP_HOST:-app.notploy.invalid}`)"
-      - "traefik.http.routers.notploy-app-dev.entrypoints=web"
-      - "traefik.http.routers.notploy-app-dev.service=notploy-app"
+      - "traefik.http.routers.aether-meet-app-dev.rule=Host(`${AETHER_MEET_DEV_APP_HOST:-app.aether-meet.invalid}`)"
+      - "traefik.http.routers.aether-meet-app-dev.entrypoints=web"
+      - "traefik.http.routers.aether-meet-app-dev.service=aether-meet-app"
     volumes:
       # Development hot reload: bind-mounted sources so `next dev` sees edits
       # immediately. Inert in the production image, which runs from /app.
-      - ./apps/notploy:/usr/src/app/apps/notploy
+      - ./apps/aether-meet:/usr/src/app/apps/aether-meet
       - ./packages:/usr/src/app/packages
       - ./templates:/usr/src/app/templates
       # Dependencies and Next's dev output stay owned by the image: host
       # node_modules holds native modules built for another platform.
-      - /usr/src/app/apps/notploy/node_modules
-      - /usr/src/app/apps/notploy/.next/dev
+      - /usr/src/app/apps/aether-meet/node_modules
+      - /usr/src/app/apps/aether-meet/.next/dev
     develop:
       watch:
         # Sources are bind-mounted above: Next.js hot-reloads them in place,
@@ -291,12 +291,12 @@ services:
         - action: rebuild
           path: pnpm-lock.yaml
     networks:
-      notploy:
-        # The api role's Traefik dynamic config targets http://notploy:3000.
+      aether-meet:
+        # The api role's Traefik dynamic config targets http://aether-meet:3000.
         # Keep that name resolvable so both the file-provider route and the
-        # labelled `app.notploy.localhost` route reach this same container.
+        # labelled `app.aether-meet.localhost` route reach this same container.
         aliases:
-          - notploy
+          - aether-meet
 
   # -------------------------------------------------------------------------
   # GROUP 5 — BACKEND
@@ -306,21 +306,21 @@ services:
   # -------------------------------------------------------------------------
   api:
     profiles: ["prod", "dev"]
-    build: *notploy-build
-    image: ${NOTPLOY_IMAGE:-ghcr.io/skygenesisenterprise/notploy}:${NOTPLOY_VERSION:-latest}
-    container_name: notploy-api
+    build: *aether-meet-build
+    image: ${AETHER_MEET_IMAGE:-ghcr.io/skygenesisenterprise/aether-meet}:${AETHER_MEET_VERSION:-latest}
+    container_name: aether-meet-api
     # See client: dev must not self-restart on a process exit, only when a
     # dependency file actually changes and Compose Watch rebuilds the image.
-    restart: ${NOTPLOY_RESTART_POLICY:-unless-stopped}
+    restart: ${AETHER_MEET_RESTART_POLICY:-unless-stopped}
     environment:
-      <<: *notploy-environment
-      NOTPLOY_ROLE: api
-      NOTPLOY_MODE: ${NOTPLOY_MODE:-production}
-      NOTPLOY_RUN_MIGRATIONS: ${NOTPLOY_RUN_MIGRATIONS:-1}
-      NOTPLOY_TEMPLATES_DIR: ${NOTPLOY_TEMPLATES_DIR:-/app/templates/blueprints}
-      NOTPLOY_GATEWAY_ERRORS_COMMAND: ${NOTPLOY_GATEWAY_ERRORS_COMMAND:-}
-      NOTPLOY_GATEWAY_ERRORS_WORKDIR: ${NOTPLOY_GATEWAY_ERRORS_WORKDIR:-}
-      NOTPLOY_ALLOW_UNLICENSED_DEV: ${NOTPLOY_ALLOW_UNLICENSED_DEV:-0}
+      <<: *aether-meet-environment
+      AETHER_MEET_ROLE: api
+      AETHER_MEET_MODE: ${AETHER_MEET_MODE:-production}
+      AETHER_MEET_RUN_MIGRATIONS: ${AETHER_MEET_RUN_MIGRATIONS:-1}
+      AETHER_MEET_TEMPLATES_DIR: ${AETHER_MEET_TEMPLATES_DIR:-/app/templates/blueprints}
+      AETHER_MEET_GATEWAY_ERRORS_COMMAND: ${AETHER_MEET_GATEWAY_ERRORS_COMMAND:-}
+      AETHER_MEET_GATEWAY_ERRORS_WORKDIR: ${AETHER_MEET_GATEWAY_ERRORS_WORKDIR:-}
+      AETHER_MEET_ALLOW_UNLICENSED_DEV: ${AETHER_MEET_ALLOW_UNLICENSED_DEV:-0}
       NEXT_TELEMETRY_DISABLED: "1"
       PORT: 4000
       HOST: 0.0.0.0
@@ -328,10 +328,10 @@ services:
       WATCHPACK_POLLING: ${DEV_POLLING:-false}
     ports:
       # WebSockets connect here directly (NEXT_PUBLIC_API_URL); API clients too.
-      - "${NOTPLOY_API_PORT:-4000}:4000"
+      - "${AETHER_MEET_API_PORT:-4000}:4000"
       # The DNS server runs inside this process, not as a sidecar.
-      - "${NOTPLOY_DNS_HOST_PORT:-53}:53/udp"
-      - "${NOTPLOY_DNS_HOST_PORT:-53}:53/tcp"
+      - "${AETHER_MEET_DNS_HOST_PORT:-53}:53/udp"
+      - "${AETHER_MEET_DNS_HOST_PORT:-53}:53/tcp"
     depends_on:
       postgres:
         condition: service_healthy
@@ -351,27 +351,27 @@ services:
       retries: 10
       start_period: 180s
     labels:
-      # Development only: `make docker-dev` sets NOTPLOY_DEV_API_HOST. The API
+      # Development only: `make docker-dev` sets AETHER_MEET_DEV_API_HOST. The API
       # is normally reached through the client's `/api/*` rewrite and the
       # published port for WebSockets; this router is for local domain access.
       - "traefik.enable=true"
-      - "traefik.http.routers.notploy-api-dev.rule=Host(`${NOTPLOY_DEV_API_HOST:-api.notploy.invalid}`)"
-      - "traefik.http.routers.notploy-api-dev.entrypoints=web"
-      - "traefik.http.routers.notploy-api-dev.service=notploy-api"
-      - "traefik.http.services.notploy-api.loadbalancer.server.port=4000"
+      - "traefik.http.routers.aether-meet-api-dev.rule=Host(`${AETHER_MEET_DEV_API_HOST:-api.aether-meet.invalid}`)"
+      - "traefik.http.routers.aether-meet-api-dev.entrypoints=web"
+      - "traefik.http.routers.aether-meet-api-dev.service=aether-meet-api"
+      - "traefik.http.services.aether-meet-api.loadbalancer.server.port=4000"
     volumes:
       # Host Docker Engine integration is intentional: not DinD.
       - /var/run/docker.sock:/var/run/docker.sock
-      - notploy-config:/etc/notploy
-      - notploy-docker:/root/.docker
+      - aether-meet-config:/etc/aether-meet
+      - aether-meet-docker:/root/.docker
       - ./templates:/app/templates:ro
       # Development hot reload. The API runs under `tsx watch` (pnpm dev:api),
       # so synchronised source changes reload in place, packages included.
-      - ./apps/notploy:/usr/src/app/apps/notploy
+      - ./apps/aether-meet:/usr/src/app/apps/aether-meet
       - ./packages:/usr/src/app/packages
       - ./templates:/usr/src/app/templates
-      - /usr/src/app/apps/notploy/node_modules
-      - /usr/src/app/apps/notploy/.next
+      - /usr/src/app/apps/aether-meet/node_modules
+      - /usr/src/app/apps/aether-meet/.next
       - /usr/src/app/packages/server/node_modules
     develop:
       watch:
@@ -381,22 +381,22 @@ services:
         - action: rebuild
           path: pnpm-lock.yaml
     networks:
-      - notploy
+      - aether-meet
 
 # ONE external network for the whole stack and for deployed workloads. It is
 # deliberately not owned by Compose: deployed applications outlive the stack and
 # Traefik must keep routing them. The Makefile creates it before `docker compose up`.
 networks:
-  notploy:
-    name: notploy-network
+  aether-meet:
+    name: aether-meet-network
     external: true
 
 volumes:
-  notploy-postgres-data:
-    name: notploy-postgres-data
-  notploy-redis-data:
-    name: notploy-redis-data
-  notploy-config:
-    name: notploy-config
-  notploy-docker:
-    name: notploy-docker
+  aether-meet-postgres-data:
+    name: aether-meet-postgres-data
+  aether-meet-redis-data:
+    name: aether-meet-redis-data
+  aether-meet-config:
+    name: aether-meet-config
+  aether-meet-docker:
+    name: aether-meet-docker

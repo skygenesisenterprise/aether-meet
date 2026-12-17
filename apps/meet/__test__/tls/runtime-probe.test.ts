@@ -3,7 +3,7 @@ import {
 	certificateFingerprint,
 	normalizeFingerprint,
 	probeTlsEndpoint,
-} from "@notploy/server/utils/tls/runtime-probe";
+} from "@aether-meet/server/utils/tls/runtime-probe";
 import { describe, expect, it } from "vitest";
 
 const selfSignedPem = () => {

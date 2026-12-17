@@ -1,5 +1,5 @@
 /**
- * Generates CLI commands from the Notploy OpenAPI spec.
+ * Generates CLI commands from the Aether Meet OpenAPI spec.
  *
  * Usage:
  *   tsx scripts/generate.ts            # write generated files

@@ -196,12 +196,12 @@ export const CustomDnsIcon = ({ className }: Props) => (
 );
 
 /**
- * First-party Notploy Internal DNS. Uses the Notploy brand mark published in
- * `public/notploy.png`.
+ * First-party Aether Meet Internal DNS. Uses the Aether Meet brand mark published in
+ * `public/aether-meet.png`.
  */
-export const NotployInternalIcon = ({ className }: Props) => (
+export const AetherMeetInternalIcon = ({ className }: Props) => (
 	<Image
-		src="/notploy.png"
+		src="/aether-meet.png"
 		alt=""
 		aria-hidden="true"
 		width={1254}
@@ -233,7 +233,7 @@ export const dnsProviderIcons = {
 	coredns: CorednsIcon,
 	unbound: UnboundIcon,
 	custom: CustomDnsIcon,
-	"notploy-internal": NotployInternalIcon,
+	"aether-meet-internal": AetherMeetInternalIcon,
 } as const;
 
 export type DnsProviderIconKey = keyof typeof dnsProviderIcons;

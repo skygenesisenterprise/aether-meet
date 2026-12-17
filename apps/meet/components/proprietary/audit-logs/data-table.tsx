@@ -1,4 +1,4 @@
-import type { AuditLog } from "@notploy/server/db/schema";
+import type { AuditLog } from "@aether-meet/server/db/schema";
 import {
 	CalendarDots,
 	CaretDown,
@@ -479,7 +479,7 @@ function AuditLogDetails({ entry }: { entry: AuditLog }) {
 				<DialogHeader>
 					<DialogTitle>Audit log details</DialogTitle>
 					<DialogDescription>
-						Recorded actor and resource information for this Notploy action.
+						Recorded actor and resource information for this Aether Meet action.
 					</DialogDescription>
 				</DialogHeader>
 				<div className="grid gap-x-4 gap-y-3 rounded-lg border p-4 text-sm sm:grid-cols-2">

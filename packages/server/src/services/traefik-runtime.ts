@@ -35,7 +35,7 @@ export async function verifyTraefikTls(params: {
 		expectedCertificatePem: params.certificatePem,
 		expectedFingerprint: params.expectedFingerprint,
 		verificationContext: params.verificationContext,
-		allowUntrustedChain: params.allowUntrustedChain ?? process.env.NOTPLOY_ACME_STAGING === "true",
+		allowUntrustedChain: params.allowUntrustedChain ?? process.env.AETHER_MEET_ACME_STAGING === "true",
 	});
 }
 
@@ -193,7 +193,7 @@ export function httpAuthorizationFailure(logs:string,host:string){
 }
 
 export async function failedHttpAuthorization(host:string,serverId:string|null){
-	const command="(docker logs --since 1h --tail 200 notploy-traefik 2>&1 || docker service logs --since 1h --tail 200 notploy-traefik 2>&1) | tail -c 131072";
+	const command="(docker logs --since 1h --tail 200 aether-meet-traefik 2>&1 || docker service logs --since 1h --tail 200 aether-meet-traefik 2>&1) | tail -c 131072";
 	try{
 		const {stdout}=serverId ? await execAsyncRemote(serverId,command) : await execAsync(command,{timeoutMs:4000});
 		return httpAuthorizationFailure(stdout,host);
@@ -514,7 +514,7 @@ export const getTraefikRuntimeOverview = async (serverId?: string | null, runtim
 	let status: TraefikRuntimeState = "unavailable";
 	let version: string | null = null;
 	let message: string | null = null;
-	let containerName = "notploy-traefik";
+	let containerName = "aether-meet-traefik";
 
 	const { config: staticConfig, parseError } = await getStaticConfig(serverId);
 	const configParseErrors = parseError ? 1 : 0;
@@ -529,7 +529,7 @@ export const getTraefikRuntimeOverview = async (serverId?: string | null, runtim
 	try {
 		const docker = await getRemoteDocker(serverId);
 		try {
-			const container = await docker.getContainer("notploy-traefik").inspect();
+			const container = await docker.getContainer("aether-meet-traefik").inspect();
 			if (container.State?.Running) {
 				status = "running";
 				version = (container.Config?.Image as string | undefined) ?? null;
@@ -539,7 +539,7 @@ export const getTraefikRuntimeOverview = async (serverId?: string | null, runtim
 			}
 		} catch {
 			try {
-				const service = await docker.getService("notploy-traefik").inspect();
+				const service = await docker.getService("aether-meet-traefik").inspect();
 				const tasks = await docker.listTasks({ filters: { service: [service.ID], desiredState: ["running"] } });
 				if (tasks.length > 0) {
 					containerName = tasks[0]?.Status?.ContainerStatus?.ContainerID || containerName;

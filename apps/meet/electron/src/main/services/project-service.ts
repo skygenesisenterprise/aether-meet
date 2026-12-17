@@ -2,7 +2,7 @@
  * Projects, environments, applications and Compose projects.
  *
  * Every method reads through the active connection's authenticated client, so a
- * missing or rejected API key surfaces as a `NotployError` the UI can explain
+ * missing or rejected API key surfaces as a `AetherMeetError` the UI can explain
  * rather than as an empty list.
  */
 

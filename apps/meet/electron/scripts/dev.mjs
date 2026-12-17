@@ -56,7 +56,7 @@ function startElectron() {
 	child = spawn(electronBinary, [path.join(root, ".."), ...electronArgs], {
 		cwd: root,
 		stdio: "inherit",
-		env: { ...process.env, NOTPLOY_DEV_SERVER_URL: devServerUrl },
+		env: { ...process.env, AETHER_MEET_DEV_SERVER_URL: devServerUrl },
 	});
 	child.on("exit", (code) => {
 		if (restarting) return;

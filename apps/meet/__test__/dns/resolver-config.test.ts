@@ -2,13 +2,13 @@ import {
 	parseResolverServers,
 	classifyResolverSetting,
 	publicResolver,
-} from "@notploy/server/utils/dns/resolution";
+} from "@aether-meet/server/utils/dns/resolution";
 import { afterEach, describe, expect, it } from "vitest";
 
-const previousPublicDns = process.env.NOTPLOY_PUBLIC_DNS;
+const previousPublicDns = process.env.AETHER_MEET_PUBLIC_DNS;
 afterEach(() => {
-	if (previousPublicDns === undefined) delete process.env.NOTPLOY_PUBLIC_DNS;
-	else process.env.NOTPLOY_PUBLIC_DNS = previousPublicDns;
+	if (previousPublicDns === undefined) delete process.env.AETHER_MEET_PUBLIC_DNS;
+	else process.env.AETHER_MEET_PUBLIC_DNS = previousPublicDns;
 });
 
 describe("adaptive DNS resolver configuration", () => {
@@ -29,11 +29,11 @@ describe("adaptive DNS resolver configuration", () => {
 	});
 
 	it("fails closed when the configured public resolver is invalid", () => {
-		process.env.NOTPLOY_PUBLIC_DNS = "dns.example.com";
+		process.env.AETHER_MEET_PUBLIC_DNS = "dns.example.com";
 		expect(() => publicResolver()).toThrow(/PUBLIC_DNS_RESOLVER_INVALID/);
-		process.env.NOTPLOY_PUBLIC_DNS = "1.1.1.1";
+		process.env.AETHER_MEET_PUBLIC_DNS = "1.1.1.1";
 		expect(() => publicResolver()).not.toThrow();
-		delete process.env.NOTPLOY_PUBLIC_DNS;
+		delete process.env.AETHER_MEET_PUBLIC_DNS;
 		expect(() => publicResolver()).toThrow(/PUBLIC_DNS_RESOLVER_REQUIRED/);
 	});
 

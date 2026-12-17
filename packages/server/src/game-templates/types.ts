@@ -1,4 +1,4 @@
-import type { GameServer } from "@notploy/server/db/schema";
+import type { GameServer } from "@aether-meet/server/db/schema";
 
 export type GameType = GameServer["gameType"];
 export type GameVariant = GameServer["variant"];

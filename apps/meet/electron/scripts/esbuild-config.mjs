@@ -19,7 +19,7 @@ export const root = path.resolve(
  *   "module"`), so an ESM main would work on current Electron, but a
  *   sandboxed preload must be CommonJS — and having both sides be CJS keeps
  *   `__dirname` and `require("electron")` available without shims.
- * - `electron` is the only external. `@notploy/sdk` is inlined so a packaged
+ * - `electron` is the only external. `@aether-meet/sdk` is inlined so a packaged
  *   app ships `dist/` and a manifest, and never a `node_modules` tree.
  */
 function sharedOptions({ entryPoints, outfile, production, onEnd }) {
@@ -82,7 +82,7 @@ export function preloadBuildOptions({ production = false, onEnd } = {}) {
  */
 function onEndPlugin(handler) {
 	return {
-		name: "notploy-on-end",
+		name: "aether-meet-on-end",
 		setup(build) {
 			build.onEnd(handler);
 		},

@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { paths } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
+import { paths } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateCertificate,
 	certificates,
 	domains,
 	server,
-} from "@notploy/server/db/schema";
-import { removeDirectoryIfExistsContent } from "@notploy/server/utils/filesystem/directory";
-import type { ParsedCertificate } from "@notploy/server/utils/tls/certificate";
-import { parseCertificate, privateKeyMatchesCertificate } from "@notploy/server/utils/tls/certificate";
+} from "@aether-meet/server/db/schema";
+import { removeDirectoryIfExistsContent } from "@aether-meet/server/utils/filesystem/directory";
+import type { ParsedCertificate } from "@aether-meet/server/utils/tls/certificate";
+import { parseCertificate, privateKeyMatchesCertificate } from "@aether-meet/server/utils/tls/certificate";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { quote } from "shell-quote";
@@ -43,7 +43,7 @@ export type CertificateInventoryItem = CertificatePublic & {
 };
 
 /**
- * Derives the lifecycle state Notploy displays. Mirrors the states of issue #59:
+ * Derives the lifecycle state Aether Meet displays. Mirrors the states of issue #59:
  * a certificate without validity dates cannot be judged yet, so it stays
  * `pending` until its metadata has been extracted.
  */
@@ -75,7 +75,7 @@ export const toPublicCertificate = (
 };
 
 /**
- * Extracts the metadata Notploy persists alongside the PEM so the inventory can
+ * Extracts the metadata Aether Meet persists alongside the PEM so the inventory can
  * show issuer, SANs and expiration without re-parsing on every read.
  */
 const certificateMetadata = (certificateData: string) => {
@@ -148,7 +148,7 @@ export const findResolverUsage = async (
 		settings?.certificateType === "custom" &&
 		settings.customCertResolver === resolver
 	) {
-		inUse.push({ domainId: "control-plane", host: "notploy dashboard" });
+		inUse.push({ domainId: "control-plane", host: "aether-meet dashboard" });
 	}
 
 	return inUse;
@@ -209,7 +209,7 @@ export const findTlsPlanCertificateUsage = async (certificate: Certificate) => {
 	const authRows = await db.query.forwardAuthSettings.findMany({ columns: { authDomain: true, tlsPlan: true } });
 	return [
 		...domainRows.filter((row) => matches(row.tlsPlan)).map((row) => ({ host: row.host })),
-		...settingsRows.filter((row) => matches(row.tlsPlan)).map((row) => ({ host: row.host ?? "notploy dashboard" })),
+		...settingsRows.filter((row) => matches(row.tlsPlan)).map((row) => ({ host: row.host ?? "aether-meet dashboard" })),
 		...authRows.filter((row) => matches(row.tlsPlan)).map((row) => ({ host: row.authDomain })),
 	];
 };

@@ -1,13 +1,13 @@
 /**
- * `@notploy/github` — official GitHub integration layer for Notploy.
+ * `@aether-meet/github` — official GitHub integration layer for Aether Meet.
  *
- * Provides a typed, testable abstraction over the GitHub API for Notploy:
+ * Provides a typed, testable abstraction over the GitHub API for Aether Meet:
  * GitHub App authentication, installations, repositories, branches, commits,
  * pull requests, deployments, deployment statuses, checks, releases and
  * webhook verification/parsing.
  *
  * This package is a library, not the deployment engine: it never builds,
- * ships or orchestrates Notploy deployments itself.
+ * ships or orchestrates Aether Meet deployments itself.
  */
 
 // Authentication (GitHub App + installations)

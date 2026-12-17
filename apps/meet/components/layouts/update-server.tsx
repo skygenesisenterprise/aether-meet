@@ -1,4 +1,4 @@
-import type { UpdateStatus } from "@notploy/server/services/update";
+import type { UpdateStatus } from "@aether-meet/server/services/update";
 import { DownloadSimple } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useAutoCheckUpdates } from "@/hooks/use-auto-check-updates";

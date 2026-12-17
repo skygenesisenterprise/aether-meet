@@ -51,8 +51,8 @@ const GLOBAL_KEYS = new Set([
 	"json",
 	"profile",
 	"ansi",
-	"notployUrl",
-	"notployToken",
+	"aether-meetUrl",
+	"aether-meetToken",
 	"timeout",
 ]);
 
@@ -185,7 +185,7 @@ function loadProjectSafe(
 
 /**
  * Applies the documented identifier precedence:
- * CLI flag > environment variable > notploy.yaml > unset.
+ * CLI flag > environment variable > aether-meet.yaml > unset.
  */
 function applyProjectFallbacks(
 	payload: Record<string, unknown>,
@@ -224,7 +224,7 @@ function buildPayload(
 		if (payload[key] === undefined || payload[key] === "") {
 			throw usageError(
 				`Missing required option --${key}.`,
-				"Pass the option, set the matching NOTPLOY_* variable, or define it in notploy.yaml.",
+				"Pass the option, set the matching AETHER_MEET_* variable, or define it in aether-meet.yaml.",
 			);
 		}
 	}
@@ -286,10 +286,10 @@ export async function runApiCommand(
 		const auth = resolveAuth({
 			profile: typeof merged.profile === "string" ? merged.profile : undefined,
 			url:
-				typeof merged.notployUrl === "string" ? merged.notployUrl : undefined,
+				typeof merged.aether-meetUrl === "string" ? merged.aether-meetUrl : undefined,
 			token:
-				typeof merged.notployToken === "string"
-					? merged.notployToken
+				typeof merged.aether-meetToken === "string"
+					? merged.aether-meetToken
 					: undefined,
 			manifestProfile: projectResult.project?.config.profile,
 			env,

@@ -1,4 +1,4 @@
-import type { InferResultType } from "@notploy/server/types/with";
+import type { InferResultType } from "@aether-meet/server/types/with";
 import type { CreateServiceOptions } from "dockerode";
 import { resolveServiceNetworks } from "../../services/network";
 import {

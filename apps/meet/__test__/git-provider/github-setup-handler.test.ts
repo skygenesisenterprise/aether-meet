@@ -7,8 +7,8 @@ const mockHasPermission = vi.hoisted(() => vi.fn());
 const mockCreateGithub = vi.hoisted(() => vi.fn());
 const mockOctokitRequest = vi.hoisted(() => vi.fn());
 
-vi.mock("@notploy/server", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@notploy/server")>();
+vi.mock("@aether-meet/server", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@aether-meet/server")>();
 	return {
 		...actual,
 		validateRequest: mockValidateRequest,
@@ -16,7 +16,7 @@ vi.mock("@notploy/server", async (importOriginal) => {
 	};
 });
 
-vi.mock("@notploy/server/services/permission", () => ({
+vi.mock("@aether-meet/server/services/permission", () => ({
 	hasPermission: mockHasPermission,
 }));
 
@@ -77,8 +77,8 @@ describe("github setup handler — host validation", () => {
 		mockHasPermission.mockResolvedValue(true);
 		mockOctokitRequest.mockResolvedValue({
 			data: {
-				name: "Notploy",
-				html_url: "https://acme.ghe.com/apps/notploy",
+				name: "Aether Meet",
+				html_url: "https://acme.ghe.com/apps/aether-meet",
 				id: 1,
 				client_id: "cid",
 				client_secret: "csecret",
@@ -108,7 +108,7 @@ describe("github setup handler — host validation", () => {
 		"https://www.github.com",
 	])("creates no custom App on github.com (%s)", async (githubUrl) => {
 		// github.com always uses the official App: a manifest posted there would
-		// create a stray private App instead of the Notploy one.
+		// create a stray private App instead of the Aether Meet one.
 		const res = await call(githubUrl);
 
 		expect(res.statusCode).toBe(400);

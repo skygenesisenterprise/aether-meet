@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const OPENAPI_URL = process.env.NOTPLOY_OPENAPI_URL ?? "https://docs.notploy.com/openapi.json";
+const OPENAPI_URL = process.env.AETHER_MEET_OPENAPI_URL ?? "https://docs.aethermeet.com/openapi.json";
 const OUTPUT_PATH = resolve(import.meta.dirname, "../openapi.json");
 
 async function main() {

@@ -213,7 +213,7 @@ function checkConfigPermissions(configDir: string): CloudCheck[] {
 			id: "config-permissions",
 			status: "fail",
 			message: `${configDir} is accessible by other users (mode ${dirMode.toString(8)}). It contains instance private keys.`,
-			hint: `Set the mode back to 700 (or 750 with NOTPLOY_CONFIG_GROUP): chmod 700 ${configDir}`,
+			hint: `Set the mode back to 700 (or 750 with AETHER_MEET_CONFIG_GROUP): chmod 700 ${configDir}`,
 		});
 	} else {
 		checks.push({
@@ -312,7 +312,7 @@ export async function runCloudDoctor(
 					status: "fail",
 					message:
 						installation.issues[0] ??
-						"No Notploy installation was detected on this host.",
+						"No Aether Meet installation was detected on this host.",
 					hint: "Run the command on the Cloud host, or check the Docker context.",
 				},
 	);
@@ -322,7 +322,7 @@ export async function runCloudDoctor(
 			? {
 					id: "product",
 					status: "ok",
-					message: "The installation identifies as Notploy Cloud.",
+					message: "The installation identifies as Aether Meet Cloud.",
 				}
 			: {
 					id: "product",
@@ -362,7 +362,7 @@ export async function runCloudDoctor(
 					id: "version",
 					status: "fail",
 					message: "The installed Cloud version cannot be determined.",
-					hint: "Check RELEASE_TAG on the 'notploy' service and the image tag.",
+					hint: "Check RELEASE_TAG on the 'aether-meet' service and the image tag.",
 				},
 	);
 
@@ -391,28 +391,28 @@ export async function runCloudDoctor(
 	checks.push(...checkConfigPermissions(installation.configDir));
 
 	if (installation.detected && installation.deployment === "swarm") {
-		const notploy = installation.services.find(
-			(service) => service.name === "notploy",
+		const aether-meet = installation.services.find(
+			(service) => service.name === "aether-meet",
 		);
 		checks.push(
-			notploy?.healthy
+			aether-meet?.healthy
 				? {
-						id: "service-notploy",
+						id: "service-aether-meet",
 						status: "ok",
-						message: `${notploy.runningReplicas}/${notploy.desiredReplicas} replicas running.`,
+						message: `${aether-meet.runningReplicas}/${aether-meet.desiredReplicas} replicas running.`,
 					}
 				: {
-						id: "service-notploy",
+						id: "service-aether-meet",
 						status: "fail",
-						message: notploy
-							? `The 'notploy' service is not healthy (${notploy.runningReplicas ?? "?"}/${notploy.desiredReplicas ?? "?"} running${notploy.state ? `, update state ${notploy.state}` : ""}).`
-							: "The 'notploy' service was not found.",
-						hint: "Inspect 'docker service ps notploy --no-trunc' and 'docker service logs notploy'.",
+						message: aether-meet
+							? `The 'aether-meet' service is not healthy (${aether-meet.runningReplicas ?? "?"}/${aether-meet.desiredReplicas ?? "?"} running${aether-meet.state ? `, update state ${aether-meet.state}` : ""}).`
+							: "The 'aether-meet' service was not found.",
+						hint: "Inspect 'docker service ps aether-meet --no-trunc' and 'docker service logs aether-meet'.",
 					},
 		);
 
 		const postgres = installation.services.find(
-			(service) => service.name === "notploy-postgres",
+			(service) => service.name === "aether-meet-postgres",
 		);
 		checks.push(
 			postgres?.healthy
@@ -430,7 +430,7 @@ export async function runCloudDoctor(
 		);
 
 		const traefik = installation.services.find(
-			(service) => service.name === "notploy-traefik",
+			(service) => service.name === "aether-meet-traefik",
 		);
 		checks.push(
 			traefik?.healthy
@@ -442,8 +442,8 @@ export async function runCloudDoctor(
 				: {
 						id: "service-traefik",
 						status: "warn",
-						message: "The 'notploy-traefik' container is not running.",
-						hint: "Published applications may be unreachable. Restarting Traefik is independent from updating Notploy.",
+						message: "The 'aether-meet-traefik' container is not running.",
+						hint: "Published applications may be unreachable. Restarting Traefik is independent from updating Aether Meet.",
 					},
 		);
 	}
@@ -550,7 +550,7 @@ export async function runCloudDoctor(
 								message:
 									probe.message ??
 									`Health endpoint answered with HTTP ${probe.status ?? "error"}.`,
-								hint: "Inspect 'docker service logs notploy' before starting any update.",
+								hint: "Inspect 'docker service logs aether-meet' before starting any update.",
 							},
 				);
 			} catch (error) {
@@ -626,7 +626,7 @@ export async function runCloudDoctor(
 					id: "state-dir",
 					status: "warn",
 					message: `${stateDir} is not writable by this account.`,
-					hint: "Mutating operations require write access (run with sudo, or set NOTPLOY_CLOUD_STATE_DIR).",
+					hint: "Mutating operations require write access (run with sudo, or set AETHER_MEET_CLOUD_STATE_DIR).",
 				},
 	);
 
@@ -658,7 +658,7 @@ export async function runCloudDoctor(
 			message: `Operation ${unfinished.id} is ${unfinished.status}${
 				unfinished.error ? `: ${unfinished.error}` : ""
 			}.`,
-			hint: `Inspect it with 'notploy cloud logs --operation ${unfinished.id}'. A failed update is not retried automatically.`,
+			hint: `Inspect it with 'aether-meet cloud logs --operation ${unfinished.id}'. A failed update is not retried automatically.`,
 		});
 	}
 
@@ -680,7 +680,7 @@ async function probeHealthDefault(
 	const response = await fetch(
 		`${url.replace(/\/$/, "")}/api/trpc/settings.health`,
 		{
-			headers: { "User-Agent": "notploy-cli" },
+			headers: { "User-Agent": "aether-meet-cli" },
 			signal: AbortSignal.timeout(5_000),
 		},
 	);

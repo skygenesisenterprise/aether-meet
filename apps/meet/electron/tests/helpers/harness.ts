@@ -22,7 +22,7 @@ export interface TempContext {
 }
 
 /** A fresh user-data directory, removed by `cleanup()`. */
-export function tempUserData(prefix = "notploy-desktop-test-"): TempContext {
+export function tempUserData(prefix = "aether-meet-desktop-test-"): TempContext {
 	const userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 	return {
 		userDataPath,

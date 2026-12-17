@@ -25,8 +25,8 @@ let env: NodeJS.ProcessEnv;
 beforeEach(() => {
 	dir = createTempDir();
 	env = {
-		NOTPLOY_CONFIG_DIR: dir,
-		NOTPLOY_NO_DOTENV: "1",
+		AETHER_MEET_CONFIG_DIR: dir,
+		AETHER_MEET_NO_DOTENV: "1",
 	};
 });
 
@@ -38,18 +38,18 @@ describe("getConfigDir", () => {
 	it("uses XDG_CONFIG_HOME on Linux", () => {
 		expect(
 			getConfigDir("linux", { XDG_CONFIG_HOME: "/tmp/xdg" }, "/home/dev"),
-		).toBe("/tmp/xdg/notploy");
+		).toBe("/tmp/xdg/aether-meet");
 	});
 
 	it("falls back to ~/.config on Linux", () => {
 		expect(getConfigDir("linux", {}, "/home/dev")).toBe(
-			"/home/dev/.config/notploy",
+			"/home/dev/.config/aether-meet",
 		);
 	});
 
 	it("uses Application Support on macOS", () => {
 		expect(getConfigDir("darwin", {}, "/Users/dev")).toBe(
-			"/Users/dev/Library/Application Support/notploy",
+			"/Users/dev/Library/Application Support/aether-meet",
 		);
 	});
 
@@ -60,38 +60,38 @@ describe("getConfigDir", () => {
 				{ APPDATA: "C:\\Users\\dev\\AppData\\Roaming" },
 				"C:\\Users\\dev",
 			),
-		).toBe("C:\\Users\\dev\\AppData\\Roaming\\notploy");
+		).toBe("C:\\Users\\dev\\AppData\\Roaming\\aether-meet");
 	});
 
-	it("lets NOTPLOY_CONFIG_DIR override the platform location", () => {
+	it("lets AETHER_MEET_CONFIG_DIR override the platform location", () => {
 		expect(
-			getConfigDir("linux", { NOTPLOY_CONFIG_DIR: dir }, "/home/dev"),
+			getConfigDir("linux", { AETHER_MEET_CONFIG_DIR: dir }, "/home/dev"),
 		).toBe(dir);
 	});
 });
 
 describe("normalizeServerUrl", () => {
 	it("removes trailing slashes and a trailing /api", () => {
-		expect(normalizeServerUrl("https://panel.notploy.com/")).toBe(
-			"https://panel.notploy.com",
+		expect(normalizeServerUrl("https://panel.aethermeet.com/")).toBe(
+			"https://panel.aethermeet.com",
 		);
-		expect(normalizeServerUrl("https://panel.notploy.com/api/")).toBe(
-			"https://panel.notploy.com",
+		expect(normalizeServerUrl("https://panel.aethermeet.com/api/")).toBe(
+			"https://panel.aethermeet.com",
 		);
 	});
 
 	it("adds https for remote hosts and http for localhost", () => {
-		expect(normalizeServerUrl("panel.notploy.com")).toBe(
-			"https://panel.notploy.com",
+		expect(normalizeServerUrl("panel.aethermeet.com")).toBe(
+			"https://panel.aethermeet.com",
 		);
 		expect(normalizeServerUrl("localhost:3000")).toBe("http://localhost:3000");
 	});
 
 	it("rejects embedded credentials and unsupported protocols", () => {
 		expect(() =>
-			normalizeServerUrl("https://user:pass@panel.notploy.com"),
+			normalizeServerUrl("https://user:pass@panel.aethermeet.com"),
 		).toThrow(/must not contain credentials/);
-		expect(() => normalizeServerUrl("ftp://panel.notploy.com")).toThrow(
+		expect(() => normalizeServerUrl("ftp://panel.aethermeet.com")).toThrow(
 			/Unsupported/,
 		);
 	});
@@ -120,7 +120,7 @@ describe("profiles", () => {
 	});
 
 	it("lists profiles sorted and supports switching/removal", () => {
-		saveProfile("production", "https://prod.notploy.com", "prod-token", {
+		saveProfile("production", "https://prod.aethermeet.com", "prod-token", {
 			env,
 		});
 		saveProfile("local", "http://localhost:3000", "local-token", {
@@ -158,8 +158,8 @@ describe("resolveAuth precedence", () => {
 		const withEnv = resolveAuth({
 			env: {
 				...env,
-				NOTPLOY_URL: "https://env.example",
-				NOTPLOY_API_KEY: "env-token",
+				AETHER_MEET_URL: "https://env.example",
+				AETHER_MEET_API_KEY: "env-token",
 			},
 			cwd: dir,
 		});
@@ -174,8 +174,8 @@ describe("resolveAuth precedence", () => {
 			token: "flag-token",
 			env: {
 				...env,
-				NOTPLOY_URL: "https://env.example",
-				NOTPLOY_API_KEY: "env-token",
+				AETHER_MEET_URL: "https://env.example",
+				AETHER_MEET_API_KEY: "env-token",
 			},
 			cwd: dir,
 		});
@@ -243,14 +243,14 @@ describe("legacy config and env helpers", () => {
 		const envFile = path.join(dir, ".env");
 		fs.writeFileSync(
 			envFile,
-			'NOTPLOY_URL="https://dotenv.example"\nNOTPLOY_API_KEY=dotenv-token\n',
+			'AETHER_MEET_URL="https://dotenv.example"\nAETHER_MEET_API_KEY=dotenv-token\n',
 		);
 		const localEnv: NodeJS.ProcessEnv = {
-			NOTPLOY_API_KEY: "already-set",
+			AETHER_MEET_API_KEY: "already-set",
 		};
 		loadEnvFile(dir, localEnv);
-		expect(localEnv.NOTPLOY_URL).toBe("https://dotenv.example");
-		expect(localEnv.NOTPLOY_API_KEY).toBe("already-set");
+		expect(localEnv.AETHER_MEET_URL).toBe("https://dotenv.example");
+		expect(localEnv.AETHER_MEET_API_KEY).toBe("already-set");
 	});
 
 	it("collects secret values for redaction", () => {
@@ -259,7 +259,7 @@ describe("legacy config and env helpers", () => {
 		});
 		const secrets = collectSecretValues({
 			...env,
-			NOTPLOY_API_KEY: "env-secret",
+			AETHER_MEET_API_KEY: "env-secret",
 		});
 		expect(secrets).toContain("env-secret");
 		expect(secrets).toContain("profile-secret");

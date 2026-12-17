@@ -1,5 +1,5 @@
-import { parseResolverServers } from "@notploy/server/utils/dns/resolution";
-import { remoteWriteCapabilities } from "@notploy/server/utils/process/remote-sftp";
+import { parseResolverServers } from "@aether-meet/server/utils/dns/resolution";
+import { remoteWriteCapabilities } from "@aether-meet/server/utils/process/remote-sftp";
 import { describe, expect, it } from "vitest";
 
 describe("resolver parsing hardening", () => {

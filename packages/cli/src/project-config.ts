@@ -145,7 +145,7 @@ function unquote(value: string): string {
 
 function parseScalar(value: string, source: string, line: number): unknown {
 	if (value.startsWith("|") || value.startsWith(">")) {
-		fail(source, line, "block scalars are not supported by notploy.yaml");
+		fail(source, line, "block scalars are not supported by aether-meet.yaml");
 	}
 	if (value.startsWith("&") || value.startsWith("*")) {
 		fail(source, line, "YAML anchors and aliases are not supported");
@@ -185,7 +185,7 @@ function parseScalar(value: string, source: string, line: number): unknown {
 }
 
 /**
- * Parses the constrained YAML subset documented for notploy.yaml.
+ * Parses the constrained YAML subset documented for aether-meet.yaml.
  *
  * Supported: nested mappings, scalar lists, quoted/unquoted scalars, JSON
  * flow collections and comments. Unsupported YAML features fail with a line
@@ -193,7 +193,7 @@ function parseScalar(value: string, source: string, line: number): unknown {
  */
 export function parseYamlSubset(
 	source: string,
-	file = "notploy.yaml",
+	file = "aether-meet.yaml",
 ): unknown {
 	const tokens: Token[] = [];
 	const lines = source
@@ -326,7 +326,7 @@ function validateOptionalString(
  */
 export function validateProjectConfig(
 	raw: unknown,
-	source = "notploy.yaml",
+	source = "aether-meet.yaml",
 ): ProjectConfig {
 	if (!isRecord(raw)) {
 		fail(source, undefined, "the manifest must be a mapping");
@@ -338,7 +338,7 @@ export function validateProjectConfig(
 				fail(
 					source,
 					undefined,
-					`"${key}" looks like a secret. notploy.yaml must never contain secrets; use profiles or environment variables`,
+					`"${key}" looks like a secret. aether-meet.yaml must never contain secrets; use profiles or environment variables`,
 				);
 			}
 			fail(
@@ -400,7 +400,7 @@ export function validateProjectConfig(
 						fail(
 							source,
 							undefined,
-							`"environments.${name}.${key}" looks like a secret; secrets are not allowed in notploy.yaml`,
+							`"environments.${name}.${key}" looks like a secret; secrets are not allowed in aether-meet.yaml`,
 						);
 					}
 					fail(source, undefined, `unknown key "environments.${name}.${key}"`);
@@ -438,7 +438,7 @@ export function validateProjectConfig(
 export function findProjectConfigPath(
 	cwd: string = process.cwd(),
 ): string | undefined {
-	for (const name of ["notploy.yaml", "notploy.yml"]) {
+	for (const name of ["aether-meet.yaml", "aether-meet.yml"]) {
 		const candidate = path.resolve(cwd, name);
 		if (fs.existsSync(candidate)) return candidate;
 	}
@@ -446,7 +446,7 @@ export function findProjectConfigPath(
 }
 
 /**
- * Loads notploy.yaml, validates it and overlays the selected environment.
+ * Loads aether-meet.yaml, validates it and overlays the selected environment.
  * Returns null when the optional manifest is absent.
  */
 export function loadProjectConfig(
@@ -467,7 +467,7 @@ export function loadProjectConfig(
 	}
 
 	const raw = validateProjectConfig(parseYamlSubset(source, file), file);
-	const selected = env.NOTPLOY_ENVIRONMENT?.trim() || raw.environment;
+	const selected = env.AETHER_MEET_ENVIRONMENT?.trim() || raw.environment;
 	if (!selected) {
 		return { path: file, config: raw, raw };
 	}
@@ -476,7 +476,7 @@ export function loadProjectConfig(
 	if (!environment) {
 		throw usageError(
 			`${file}: environment "${selected}" is not defined under "environments".`,
-			"Define it in notploy.yaml or unset NOTPLOY_ENVIRONMENT.",
+			"Define it in aether-meet.yaml or unset AETHER_MEET_ENVIRONMENT.",
 		);
 	}
 
@@ -489,10 +489,10 @@ export function loadProjectConfig(
 }
 
 const ENV_KEYS = {
-	projectId: "NOTPLOY_PROJECT_ID",
-	environmentId: "NOTPLOY_ENVIRONMENT_ID",
-	applicationId: "NOTPLOY_APPLICATION_ID",
-	serverId: "NOTPLOY_SERVER_ID",
+	projectId: "AETHER_MEET_PROJECT_ID",
+	environmentId: "AETHER_MEET_ENVIRONMENT_ID",
+	applicationId: "AETHER_MEET_APPLICATION_ID",
+	serverId: "AETHER_MEET_SERVER_ID",
 } as const;
 
 export type ProjectValueKey = keyof typeof ENV_KEYS;

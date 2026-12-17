@@ -7,10 +7,10 @@ import {
 	type InstanceCertificateInfo,
 	type InstanceIdentityDocument,
 	type InstanceIdentityStatus,
-	isNotployCapability,
-	isNotployProduct,
-	NOTPLOY_IDENTITY_EXTENSION_OID,
-	type NotployCapability,
+	isAetherMeetCapability,
+	isAetherMeetProduct,
+	AETHER_MEET_IDENTITY_EXTENSION_OID,
+	type AetherMeetCapability,
 } from "./types";
 
 /**
@@ -40,17 +40,17 @@ const validateIdentityDocument = (
 		typeof document.instanceId !== "string" ||
 		!document.instanceId ||
 		typeof document.product !== "string" ||
-		!isNotployProduct(document.product) ||
+		!isAetherMeetProduct(document.product) ||
 		!Array.isArray(document.capabilities) ||
 		typeof document.subjectKeyFingerprint !== "string" ||
 		typeof document.createdAt !== "string"
 	) {
-		throw new Error("The Notploy instance identity document is malformed");
+		throw new Error("The Aether Meet instance identity document is malformed");
 	}
 
 	const capabilities = document.capabilities.filter(
-		(value): value is NotployCapability =>
-			typeof value === "string" && isNotployCapability(value),
+		(value): value is AetherMeetCapability =>
+			typeof value === "string" && isAetherMeetCapability(value),
 	);
 
 	return {
@@ -64,7 +64,7 @@ const validateIdentityDocument = (
 };
 
 /**
- * Extracts the Notploy identity document from an instance certificate. Throws
+ * Extracts the Aether Meet identity document from an instance certificate. Throws
  * when the certificate does not carry a valid document.
  */
 export const parseIdentityDocument = (
@@ -73,12 +73,12 @@ export const parseIdentityDocument = (
 	// @types/node-forge mistypes the `id` option as a number; at runtime forge
 	// looks it up as the dotted OID string, so the cast is required.
 	const extension = certificate.getExtension({
-		id: NOTPLOY_IDENTITY_EXTENSION_OID,
+		id: AETHER_MEET_IDENTITY_EXTENSION_OID,
 	} as unknown as { id: number }) as { value?: unknown } | undefined;
 
 	if (!extension || typeof extension.value !== "string") {
 		throw new Error(
-			"The certificate has no Notploy instance identity extension",
+			"The certificate has no Aether Meet instance identity extension",
 		);
 	}
 
@@ -87,7 +87,7 @@ export const parseIdentityDocument = (
 		parsed = JSON.parse(extension.value);
 	} catch {
 		throw new Error(
-			"The Notploy instance identity extension is not valid JSON",
+			"The Aether Meet instance identity extension is not valid JSON",
 		);
 	}
 
@@ -102,7 +102,7 @@ export const parseIdentityDocumentJson = (
 	try {
 		parsed = JSON.parse(raw);
 	} catch {
-		throw new Error("The Notploy instance identity document is not valid JSON");
+		throw new Error("The Aether Meet instance identity document is not valid JSON");
 	}
 	return validateIdentityDocument(parsed);
 };

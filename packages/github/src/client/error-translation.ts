@@ -1,5 +1,5 @@
 /**
- * Error translation: Octokit `RequestError` -> structured Notploy GitHub errors.
+ * Error translation: Octokit `RequestError` -> structured Aether Meet GitHub errors.
  * Keeps useful metadata (status, docs/code, request id, rate limit) while
  * guaranteeing no token or private key ever lands in an error message.
  */

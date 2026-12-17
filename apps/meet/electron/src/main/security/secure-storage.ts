@@ -192,7 +192,7 @@ export class EncryptedSecureStorage implements SecureStorage {
  * self-describing and two connections can never collide.
  */
 export function credentialKey(connectionId: string): string {
-	return `notploy.connection.${connectionId}`;
+	return `aether-meet.connection.${connectionId}`;
 }
 
 /** Never log the key itself; only that an operation touched one. */

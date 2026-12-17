@@ -1,6 +1,6 @@
 // utils/github-utils.ts
 // This file contains client-safe utilities for GitHub integration.
-// Duplicates parseGithubBaseUrl from @notploy/server, which cannot be imported
+// Duplicates parseGithubBaseUrl from @aether-meet/server, which cannot be imported
 // here (node-only modules). Kept in step by github-url-parity.test.ts.
 
 export const DEFAULT_GITHUB_URL = "https://github.com";
@@ -49,7 +49,7 @@ export const resolveGithubBaseUrl = (value: string): ResolvedGithubBaseUrl => {
 };
 
 /**
- * App mode of a GitHub connection: the official Notploy App or a custom one.
+ * App mode of a GitHub connection: the official Aether Meet App or a custom one.
  *
  * The mode is never chosen in the UI. It follows the endpoint only, so the same
  * form always produces the same kind of connection.
@@ -122,7 +122,7 @@ export const resolveGithubAppAction = (options: {
 		return {
 			kind: "error",
 			message:
-				"Could not load the official Notploy GitHub App. Check that this instance can reach github.com, then try again. A custom GitHub App is not created automatically.",
+				"Could not load the official Aether Meet GitHub App. Check that this instance can reach github.com, then try again. A custom GitHub App is not created automatically.",
 		};
 	}
 
@@ -130,7 +130,7 @@ export const resolveGithubAppAction = (options: {
 		return {
 			kind: "error",
 			message:
-				"The official Notploy GitHub App is not available. Try again later, or use a GitHub Enterprise host with its own App.",
+				"The official Aether Meet GitHub App is not available. Try again later, or use a GitHub Enterprise host with its own App.",
 		};
 	}
 

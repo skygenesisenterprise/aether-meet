@@ -50,7 +50,7 @@ export function DashboardCanvas({
 	title,
 	description,
 	widgets,
-	dataSourceLabel = "Notploy API",
+	dataSourceLabel = "Aether Meet API",
 	emptyMessage = "No dashboard blocks are available.",
 }: DashboardCanvasProps) {
 	const [preferences, setPreferences] = useState<DashboardPreferences>({
@@ -62,7 +62,7 @@ export function DashboardCanvas({
 	const [isCustomizing, setIsCustomizing] = useState(false);
 	const widgetIds = widgets.map(({ id: widgetId }) => widgetId);
 	const widgetIdKey = widgetIds.join(",");
-	const storageKey = `notploy.dashboard.${id}.layout.v1`;
+	const storageKey = `aether-meet.dashboard.${id}.layout.v1`;
 
 	useEffect(() => {
 		setPreferencesLoaded(false);

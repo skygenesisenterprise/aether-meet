@@ -1,11 +1,11 @@
-import { IS_CLOUD } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
+import { IS_CLOUD } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
 import {
 	forwardAuthSettings,
 	server,
 	ssoProvider,
-} from "@notploy/server/db/schema";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
+} from "@aether-meet/server/db/schema";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import {
 	deriveBaseDomain,
 	deriveCookieSecret,
@@ -14,13 +14,13 @@ import {
 	isForwardAuthRunning,
 	removeForwardAuth,
 	setupForwardAuth,
-} from "@notploy/server/setup/forward-auth-setup";
-import { manageDomain } from "@notploy/server/utils/traefik/domain";
+} from "@aether-meet/server/setup/forward-auth-setup";
+import { manageDomain } from "@aether-meet/server/utils/traefik/domain";
 import {
 	manageForwardAuthDomain,
 	removeForwardAuthDomain,
 	removeForwardAuthMiddleware,
-} from "@notploy/server/utils/traefik/forward-auth";
+} from "@aether-meet/server/utils/traefik/forward-auth";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { findApplicationById } from "../application";
@@ -266,7 +266,7 @@ export const getForwardAuthServerStatus = async (organizationId: string) => {
 			: [
 					{
 						serverId: null,
-						name: "Notploy Server (local)",
+						name: "Aether Meet Server (local)",
 						ipAddress: null,
 					},
 				]),

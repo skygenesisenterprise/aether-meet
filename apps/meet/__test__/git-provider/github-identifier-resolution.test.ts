@@ -17,16 +17,16 @@ const mockDb = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("@notploy/server/db", () => ({ db: mockDb }));
-vi.mock("@notploy/server/services/preview-deployment", () => ({
+vi.mock("@aether-meet/server/db", () => ({ db: mockDb }));
+vi.mock("@aether-meet/server/services/preview-deployment", () => ({
 	updatePreviewDeployment: vi.fn(),
 }));
-vi.mock("@notploy/server/services/github-device-flow", () => ({
+vi.mock("@aether-meet/server/services/github-device-flow", () => ({
 	getGithubUserToken: vi.fn(),
 }));
 vi.mock("@octokit/auth-app", () => ({ createAppAuth: vi.fn() }));
 
-import { resolveGithubConnection } from "@notploy/server/services/github";
+import { resolveGithubConnection } from "@aether-meet/server/services/github";
 
 const githubRow = {
 	githubId: "gh-row-1",

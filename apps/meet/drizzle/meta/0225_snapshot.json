@@ -1926,8 +1926,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -6861,8 +6861,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -7142,8 +7142,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -7401,8 +7401,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -7900,8 +7900,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -8599,15 +8599,15 @@
           "notNull": true,
           "default": false
         },
-        "notployRestart": {
-          "name": "notployRestart",
+        "aether-meetRestart": {
+          "name": "aether-meetRestart",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
         },
-        "notployBackup": {
-          "name": "notployBackup",
+        "aether-meetBackup": {
+          "name": "aether-meetBackup",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -10137,8 +10137,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -10668,8 +10668,8 @@
           "notNull": false,
           "default": "'{}'"
         },
-        "detachNotployNetwork": {
-          "name": "detachNotployNetwork",
+        "detachAetherMeetNetwork": {
+          "name": "detachAetherMeetNetwork",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -13558,7 +13558,7 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true,
-          "default": "'{\"server\":{\"type\":\"Notploy\",\"refreshRate\":60,\"port\":4500,\"token\":\"\",\"retentionDays\":2,\"cronJob\":\"\",\"urlCallback\":\"\",\"thresholds\":{\"cpu\":0,\"memory\":0}},\"containers\":{\"refreshRate\":60,\"services\":{\"include\":[],\"exclude\":[]}}}'::jsonb"
+          "default": "'{\"server\":{\"type\":\"Aether Meet\",\"refreshRate\":60,\"port\":4500,\"token\":\"\",\"retentionDays\":2,\"cronJob\":\"\",\"urlCallback\":\"\",\"thresholds\":{\"cpu\":0,\"memory\":0}},\"containers\":{\"refreshRate\":60,\"services\":{\"include\":[],\"exclude\":[]}}}'::jsonb"
         },
         "whitelabelingConfig": {
           "name": "whitelabelingConfig",
@@ -13790,7 +13790,7 @@
         "coredns",
         "unbound",
         "custom",
-        "notploy-internal"
+        "aether-meet-internal"
       ]
     },
     "public.dnsRecordType": {
@@ -13938,7 +13938,7 @@
         "seaweedfs",
         "garage",
         "s3-compatible",
-        "notploy-internal"
+        "aether-meet-internal"
       ]
     },
     "public.onionServiceStatus": {
@@ -14053,7 +14053,7 @@
         "application",
         "compose",
         "server",
-        "notploy-server"
+        "aether-meet-server"
       ]
     },
     "public.shellType": {

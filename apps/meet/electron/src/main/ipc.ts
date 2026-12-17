@@ -6,14 +6,14 @@
  * - **In.** Every argument is validated here (`requireId`, `requireHttpUrl`, …).
  *   A renderer bug — or a compromised one — must not be able to make the main
  *   process read an arbitrary path or open a `file://` URL.
- * - **Out.** Only `NotployError.toSerialized()` crosses the boundary, so a raw
+ * - **Out.** Only `AetherMeetError.toSerialized()` crosses the boundary, so a raw
  *   SDK error body, a stack trace or a token can never reach the renderer.
  *
  * **Senders are checked twice, and the second check is the important one.**
  * `isTrustedSender` confirms the frame belongs to a window this app created.
  * On top of that, every channel that is not in {@link NATIVE_CHANNELS} —
  * connections, preferences — additionally requires the sender frame to be the
- * bundled gate page (`file://`). The loaded Notploy instance is remote content
+ * bundled gate page (`file://`). The loaded Aether Meet instance is remote content
  * with a session cookie: it must never be able to list, switch or delete the
  * user's other connections, or read the local preferences, no matter what the
  * preload happens to expose.
@@ -35,7 +35,7 @@ import {
 	IPC_CHANNELS,
 	NATIVE_CHANNELS,
 } from "@/shared/ipc";
-import { NotployError, toNotployError } from "./client/errors";
+import { AetherMeetError, toAetherMeetError } from "./client/errors";
 import type { ConnectionManager } from "./connection/connection-manager";
 import type { Logger } from "./logging";
 import type { PreferencesService } from "./preferences";
@@ -70,8 +70,8 @@ export interface IpcHandlersOptions {
 // Input validation
 // ---------------------------------------------------------------------------
 
-function invalid(reason: string): NotployError {
-	return new NotployError({
+function invalid(reason: string): AetherMeetError {
+	return new AetherMeetError({
 		code: "bad-request",
 		userMessage: "The request was rejected because it was malformed.",
 		detail: reason,
@@ -153,9 +153,9 @@ export function registerIpcHandlers(options: IpcHandlersOptions): void {
 	const { ipcMain, logger, manager, preferences } = options;
 
 	const serialize = (error: unknown, channel: string): SerializedError => {
-		if (error instanceof NotployError) return error.toSerialized();
-		const normalized = toNotployError(error, { operation: channel });
-		// A non-NotployError is a bug here, not a server problem: it is worth a
+		if (error instanceof AetherMeetError) return error.toSerialized();
+		const normalized = toAetherMeetError(error, { operation: channel });
+		// A non-AetherMeetError is a bug here, not a server problem: it is worth a
 		// log line, while the renderer only sees the normalized message.
 		logger.error(`Unhandled failure in ${channel}`, error);
 		return normalized.toSerialized();
@@ -173,14 +173,14 @@ export function registerIpcHandlers(options: IpcHandlersOptions): void {
 		ipcMain.handle(channel, async (event, ...args) => {
 			if (!options.isTrustedSender(event)) {
 				return forbidden(
-					"This window is not allowed to call the Notploy API.",
+					"This window is not allowed to call the Aether Meet API.",
 				) as IpcResult<IpcResultOf<K>>;
 			}
 			// Gate channels are for the app's own page only: a remote instance
 			// page, however it got a handle to the bridge, stops here.
 			if (!isNativeChannel(channel) && !options.isTrustedLocalFrame(event)) {
 				return forbidden(
-					"Only the local Notploy Desktop gate may manage connections.",
+					"Only the local Aether Meet Desktop gate may manage connections.",
 				) as IpcResult<IpcResultOf<K>>;
 			}
 			try {

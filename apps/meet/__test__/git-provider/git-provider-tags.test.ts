@@ -2,8 +2,8 @@ import {
 	getGitProviderAdapter,
 	getGitProviderCapabilities,
 	gitProviderTypes,
-} from "@notploy/server/utils/providers";
-import { listGitProviderTags } from "@notploy/server/services/git-provider";
+} from "@aether-meet/server/utils/providers";
+import { listGitProviderTags } from "@aether-meet/server/services/git-provider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockDb = vi.hoisted(() => ({
@@ -14,7 +14,7 @@ const mockDb = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("@notploy/server/db", () => ({ db: mockDb }));
+vi.mock("@aether-meet/server/db", () => ({ db: mockDb }));
 
 const jsonResponse = (body: unknown) =>
 	new Response(JSON.stringify(body), {

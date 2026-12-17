@@ -18,8 +18,8 @@ const pushPayload = JSON.stringify({
 	forced: false,
 	repository: {
 		id: 503873119,
-		name: "notploy",
-		full_name: "skygenesisenterprise/notploy",
+		name: "aether-meet",
+		full_name: "skygenesisenterprise/aether-meet",
 		default_branch: "main",
 		owner: { login: "skygenesisenterprise" },
 	},
@@ -48,13 +48,13 @@ const pullRequestPayload = JSON.stringify({
 			sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 		},
 		base: { ref: "main" },
-		html_url: "https://github.com/skygenesisenterprise/notploy/pull/42",
+		html_url: "https://github.com/skygenesisenterprise/aether-meet/pull/42",
 		user: { login: "octocat" },
 	},
 	repository: {
 		id: 503873119,
-		name: "notploy",
-		full_name: "skygenesisenterprise/notploy",
+		name: "aether-meet",
+		full_name: "skygenesisenterprise/aether-meet",
 		default_branch: "main",
 		owner: { login: "skygenesisenterprise" },
 	},
@@ -110,7 +110,7 @@ describe("webhooks.parse", () => {
 		const event = wh.parse({ payload: pushPayload, eventName: "push" });
 		expect(event.type).toBe("push");
 		if (event.type === "push") {
-			expect(event.repository.fullName).toBe("skygenesisenterprise/notploy");
+			expect(event.repository.fullName).toBe("skygenesisenterprise/aether-meet");
 			expect(event.after).toBe("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 			expect(event.commits).toHaveLength(1);
 			expect(event.senderLogin).toBe("octocat");

@@ -1,5 +1,5 @@
-import type { BackupSchedule } from "@notploy/server/services/backup";
-import { getBackupCommand } from "@notploy/server/utils/backups/utils";
+import type { BackupSchedule } from "@aether-meet/server/services/backup";
+import { getBackupCommand } from "@aether-meet/server/utils/backups/utils";
 import { describe, expect, it } from "vitest";
 
 const buildBackup = (

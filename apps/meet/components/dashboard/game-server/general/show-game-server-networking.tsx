@@ -79,7 +79,7 @@ export const ShowGameServerNetworking = ({ gameServerId }: Props) => {
 		<div className="flex flex-col gap-4">
 			<AlertBlock type="info">
 				Game traffic is published directly on the host. Ports must be reachable
-				from your players network; Notploy does not configure router port
+				from your players network; Aether Meet does not configure router port
 				forwarding. The RCON/admin port is never published publicly.
 			</AlertBlock>
 

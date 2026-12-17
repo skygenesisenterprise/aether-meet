@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mockHasPermission = vi.hoisted(() => vi.fn());
 const mockFindMember = vi.hoisted(() => vi.fn());
 const mockCheckServiceAccess = vi.hoisted(() => vi.fn());
-vi.mock("@notploy/server/services/permission", () => ({
+vi.mock("@aether-meet/server/services/permission", () => ({
 	hasPermission: mockHasPermission,
 	findMemberByUserId: mockFindMember,
 	checkServiceAccess: mockCheckServiceAccess,
 }));
 
 const mockGetAccessibleServerIds = vi.hoisted(() => vi.fn());
-vi.mock("@notploy/server", () => ({
+vi.mock("@aether-meet/server", () => ({
 	getAccessibleServerIds: mockGetAccessibleServerIds,
 }));
 

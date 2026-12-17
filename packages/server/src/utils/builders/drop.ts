@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path, { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { Application } from "@notploy/server/services/application";
-import { findServerById } from "@notploy/server/services/server";
-import { readValidDirectory } from "@notploy/server/wss/utils";
+import { paths } from "@aether-meet/server/constants";
+import type { Application } from "@aether-meet/server/services/application";
+import { findServerById } from "@aether-meet/server/services/server";
+import { readValidDirectory } from "@aether-meet/server/wss/utils";
 import AdmZip from "adm-zip";
 import { Client, type SFTPWrapper } from "ssh2";
 import {

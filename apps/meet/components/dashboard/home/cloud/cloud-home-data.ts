@@ -137,7 +137,7 @@ export const buildCloudHomeModel = (data: CloudHomeData): CloudHomeModel => {
 				canReadServices,
 				stats,
 				statsState,
-				note: "Recorded from the last deployment state Notploy stored for each workload. This is not a live uptime measurement, and it covers this workspace only.",
+				note: "Recorded from the last deployment state Aether Meet stored for each workload. This is not a live uptime measurement, and it covers this workspace only.",
 			}),
 		],
 		activity: buildActivityPanel({

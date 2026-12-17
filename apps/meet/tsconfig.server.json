@@ -9,7 +9,7 @@
 		"moduleResolution": "bundler",
 		"paths": {
 			"@/*": ["./*"],
-			"@notploy/server/*": ["../../packages/server/src/*"]
+			"@aether-meet/server/*": ["../../packages/server/src/*"]
 		}
 	},
 	"include": ["next-env.d.ts", "./server/**/*"]

@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
-# Notploy GitHub integration image.
+# Aether Meet GitHub integration image.
 #
 # Build from the repository root (the root pnpm-workspace.yaml is the single
 # workspace for the whole monorepo):
 #   docker build -f packages/github/Dockerfile .
 #
-# The image runs the Notploy GitHub App service (webhook receiver + app
+# The image runs the Aether Meet GitHub App service (webhook receiver + app
 # installation sync). It is intentionally thin: it depends on
-# @notploy/github for GitHub API access and does not contain any deployment
+# @aether-meet/github for GitHub API access and does not contain any deployment
 # engine logic.
 
 # ----- Build Stage -----
@@ -25,17 +25,17 @@ COPY packages/github/package.json ./packages/github/
 
 # Install dependencies and build the package
 FROM base AS builder
-RUN --mount=type=cache,id=notploy-github-${TARGETARCH},target=/pnpm/store \
-	pnpm install --filter=@notploy/github... --frozen-lockfile
+RUN --mount=type=cache,id=aether-meet-github-${TARGETARCH},target=/pnpm/store \
+	pnpm install --filter=@aether-meet/github... --frozen-lockfile
 COPY packages/github ./packages/github
-RUN pnpm --filter=@notploy/github run build
+RUN pnpm --filter=@aether-meet/github run build
 
 # ----- Production Stage -----
 FROM base AS runtime
 
 # Install only production dependencies
-RUN --mount=type=cache,id=notploy-github-${TARGETARCH},target=/pnpm/store \
-	pnpm install --filter=@notploy/github --prod --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=aether-meet-github-${TARGETARCH},target=/pnpm/store \
+	pnpm install --filter=@aether-meet/github --prod --frozen-lockfile --ignore-scripts
 
 # Copy built artifacts
 COPY --from=builder /usr/src/app/packages/github/dist ./packages/github/dist

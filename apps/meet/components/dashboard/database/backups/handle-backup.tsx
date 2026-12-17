@@ -231,7 +231,7 @@ export const HandleBackup = ({
 		defaultValues: {
 			database:
 				databaseType === "web-server"
-					? "notploy"
+					? "aether-meet"
 					: databaseType === "libsql"
 						? "iku.db"
 						: "",
@@ -272,7 +272,7 @@ export const HandleBackup = ({
 			database: backup?.database
 				? backup?.database
 				: databaseType === "web-server"
-					? "notploy"
+					? "aether-meet"
 					: databaseType === "libsql"
 						? "iku.db"
 						: "",
@@ -635,7 +635,7 @@ export const HandleBackup = ({
 														databaseType === "web-server" ||
 														databaseType === "libsql"
 													}
-													placeholder={"notploy"}
+													placeholder={"aether-meet"}
 													{...field}
 												/>
 											</FormControl>
@@ -655,7 +655,7 @@ export const HandleBackup = ({
 										<FormItem>
 											<FormLabel>Prefix Destination</FormLabel>
 											<FormControl>
-												<Input placeholder={"notploy/"} {...field} />
+												<Input placeholder={"aether-meet/"} {...field} />
 											</FormControl>
 											<FormDescription>
 												Use if you want to back up in a specific path of your

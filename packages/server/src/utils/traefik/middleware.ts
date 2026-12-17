@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { Domain } from "@notploy/server/services/domain";
+import { paths } from "@aether-meet/server/constants";
+import type { Domain } from "@aether-meet/server/services/domain";
 import { parse } from "yaml";
 import type { ApplicationNested } from "../builders";
 import { execAsyncRemote } from "../process/execAsync";

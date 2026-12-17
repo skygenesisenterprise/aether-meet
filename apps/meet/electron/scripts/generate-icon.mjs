@@ -1,11 +1,11 @@
 /**
  * Generates the desktop app's identity from the same geometry as the VS Code
- * extension (`packages/vscode/media/notploy-activity.svg`), so the two clients
+ * extension (`packages/vscode/media/aether-meet-activity.svg`), so the two clients
  * are recognisably the same product.
  *
  * Emits:
  *
- * - `assets/notploy.svg` — the vector mark, kept here as the single source of
+ * - `assets/aether-meet.svg` — the vector mark, kept here as the single source of
  *   truth for the geometry. The renderer masks it with `currentColor` to tint it
  *   per theme, and the PNG below is rasterised from the same polygons.
  * - `assets/icon.png` — a 1024×1024 RGBA PNG. One size is enough: electron-builder
@@ -202,7 +202,7 @@ function encodePng(pixels) {
 
 /** The vector mark, identical in geometry to the rasterised icon. */
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <title>Notploy</title>
+  <title>Aether Meet</title>
   <path fill="currentColor" fill-rule="evenodd"
     d="M12 2.5 20.5 7.4v9.2L12 21.5 3.5 16.6V7.4L12 2.5Zm0 2.9L6 8.9v6.2l6 3.5 6-3.5V8.9l-6-3.5Z" />
   <path fill="currentColor" d="M11.15 7.6h1.7v4.1h2L12 15.5 9.15 11.7h2V7.6Z" />
@@ -213,7 +213,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const assets = path.join(root, "assets");
 mkdirSync(assets, { recursive: true });
 
-const svgTarget = path.join(assets, "notploy.svg");
+const svgTarget = path.join(assets, "aether-meet.svg");
 writeFileSync(svgTarget, SVG, "utf8");
 
 const png = encodePng(renderPixels());

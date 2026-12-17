@@ -2,11 +2,11 @@ import {
 	getAllBackupsForOrganization,
 	getAllDomainsForOrganization,
 	getAllServicesForOrganization,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import {
 	findMemberByUserId,
 	hasPermission,
-} from "@notploy/server/services/permission";
+} from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure, withPermission } from "../trpc";
 

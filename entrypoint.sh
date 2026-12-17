@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Notploy container entrypoint — the single place that decides how a container
+# Aether Meet container entrypoint — the single place that decides how a container
 # starts. Every target of the root Dockerfile calls this script, and the role is
-# selected by NOTPLOY_ROLE (or by the first argument, which is how the one-shot
+# selected by AETHER_MEET_ROLE (or by the first argument, which is how the one-shot
 # `migrate` job asks for the migrations):
 #
 #   api       backend: identity, wait for PostgreSQL, optionally migrate,
@@ -22,17 +22,17 @@
 #   6. exec the server
 #
 # Escape hatches:
-#   NOTPLOY_ROLE=api|client|migrate|status  select the role explicitly
-#   NOTPLOY_MODE=development                force dev mode
-#   NOTPLOY_SKIP_IDENTITY=1                 skip the identity bootstrap
-#   NOTPLOY_SKIP_DB_WAIT=1                  skip the wait-for-postgres step
-#   NOTPLOY_SKIP_MIGRATIONS=1               skip migrations
-#   NOTPLOY_RUN_MIGRATIONS=1                migrate before starting the API
-#   NOTPLOY_COMMAND="<cmd>"                 run an arbitrary command instead
+#   AETHER_MEET_ROLE=api|client|migrate|status  select the role explicitly
+#   AETHER_MEET_MODE=development                force dev mode
+#   AETHER_MEET_SKIP_IDENTITY=1                 skip the identity bootstrap
+#   AETHER_MEET_SKIP_DB_WAIT=1                  skip the wait-for-postgres step
+#   AETHER_MEET_SKIP_MIGRATIONS=1               skip migrations
+#   AETHER_MEET_RUN_MIGRATIONS=1                migrate before starting the API
+#   AETHER_MEET_COMMAND="<cmd>"                 run an arbitrary command instead
 #   <entrypoint> shell                      drop into a bash shell
 set -euo pipefail
 
-ROLE="${1:-${NOTPLOY_ROLE:-api}}"
+ROLE="${1:-${AETHER_MEET_ROLE:-api}}"
 case "$ROLE" in
 api | client | migrate | status | healthcheck) ;;
 *)
@@ -40,7 +40,7 @@ api | client | migrate | status | healthcheck) ;;
 	;;
 esac
 
-MODE="${NOTPLOY_MODE:-${NODE_ENV:-production}}"
+MODE="${AETHER_MEET_MODE:-${NODE_ENV:-production}}"
 case "$MODE" in
 dev | development) MODE="development" ;;
 prod | production) MODE="production" ;;
@@ -49,17 +49,17 @@ prod | production) MODE="production" ;;
 	;;
 esac
 
-log() { printf '[notploy] %s\n' "$*"; }
+log() { printf '[aether-meet] %s\n' "$*"; }
 
 # --- Healthcheck ------------------------------------------------------------
 # One image serves every role, so the Docker HEALTHCHECK cannot hard-code a
 # single path: it asks the entrypoint, which probes the *container* role
-# (NOTPLOY_ROLE) on its own port. Exits 0 when the app answers.
+# (AETHER_MEET_ROLE) on its own port. Exits 0 when the app answers.
 if [ "$ROLE" = "healthcheck" ]; then
-	probe_role="${NOTPLOY_ROLE:-api}"
+	probe_role="${AETHER_MEET_ROLE:-api}"
 	case "$probe_role" in
 	client)
-		# Notploy has no /login route: `/` is the login/onboarding page (and may
+		# Aether Meet has no /login route: `/` is the login/onboarding page (and may
 		# redirect to /dashboard/home or /register), so accept any non-5xx reply.
 		probe="http://127.0.0.1:${PORT:-3000}/"
 		exec node -e 'fetch(process.argv[1]).then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))' "$probe"
@@ -78,16 +78,16 @@ fi
 if [ "${1:-}" = "shell" ] || [ "${2:-}" = "shell" ]; then
 	exec bash
 fi
-if [ -n "${NOTPLOY_COMMAND:-}" ]; then
-	log "running custom command: ${NOTPLOY_COMMAND}"
-	exec bash -lc "${NOTPLOY_COMMAND}"
+if [ -n "${AETHER_MEET_COMMAND:-}" ]; then
+	log "running custom command: ${AETHER_MEET_COMMAND}"
+	exec bash -lc "${AETHER_MEET_COMMAND}"
 fi
 
-# The api role needs root (/etc/notploy, Docker socket). The client role does
+# The api role needs root (/etc/aether-meet, Docker socket). The client role does
 # not: drop to the unprivileged user created in the platform image when present.
 run_unprivileged() {
-	if [ "$(id -u)" = "0" ] && id -u notploy >/dev/null 2>&1 && command -v gosu >/dev/null 2>&1; then
-		exec gosu notploy "$@"
+	if [ "$(id -u)" = "0" ] && id -u aether-meet >/dev/null 2>&1 && command -v gosu >/dev/null 2>&1; then
+		exec gosu aether-meet "$@"
 	fi
 	exec "$@"
 }
@@ -117,11 +117,11 @@ if [ "$ROLE" = "client" ]; then
 	CLIENT_BIND_HOST="${HOST:-${HOSTNAME:-0.0.0.0}}"
 	if [ "$MODE" = "development" ]; then
 		log "role: client (development, port ${CLIENT_CONTAINER_PORT})"
-		if [ -d ./apps/notploy ]; then
-			cd apps/notploy
+		if [ -d ./apps/aether-meet ]; then
+			cd apps/aether-meet
 		fi
 		# Webpack, not Turbopack: the console imports server-only modules
-		# (@notploy/server, @notploy/status) from getServerSideProps pages, which
+		# (@aether-meet/server, @aether-meet/status) from getServerSideProps pages, which
 		# Turbopack 16 tries to bundle into the client graph (node:fs panic).
 		run_unprivileged pnpm exec next dev --webpack -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
 	fi
@@ -130,11 +130,11 @@ if [ "$ROLE" = "client" ]; then
 fi
 
 # --- Locate the backend application ----------------------------------------
-if [ -n "${NOTPLOY_APP_DIR:-}" ]; then
-	cd "${NOTPLOY_APP_DIR}"
-elif [ ! -f "./dist/server.mjs" ] && [ -f "./apps/notploy/package.json" ]; then
-	# Dev image: we are at the monorepo root, the app lives in apps/notploy.
-	cd apps/notploy
+if [ -n "${AETHER_MEET_APP_DIR:-}" ]; then
+	cd "${AETHER_MEET_APP_DIR}"
+elif [ ! -f "./dist/server.mjs" ] && [ -f "./apps/aether-meet/package.json" ]; then
+	# Dev image: we are at the monorepo root, the app lives in apps/aether-meet.
+	cd apps/aether-meet
 fi
 
 if [ "$MODE" = "development" ]; then
@@ -157,12 +157,12 @@ fi
 # Self-hosted generates it locally, cloud verifies a signed entitlement.
 # install.sh doubles as a library here, so the container and the host installer
 # share one implementation and can never drift.
-if [ "${NOTPLOY_SKIP_IDENTITY:-0}" != "1" ]; then
-	if [ -f /usr/local/bin/notploy-install.sh ]; then
-		log "bootstrapping the instance identity (product: ${NOTPLOY_PRODUCT:-self})..."
-		export NOTPLOY_SOURCE_ONLY=1
+if [ "${AETHER_MEET_SKIP_IDENTITY:-0}" != "1" ]; then
+	if [ -f /usr/local/bin/aether-meet-install.sh ]; then
+		log "bootstrapping the instance identity (product: ${AETHER_MEET_PRODUCT:-self})..."
+		export AETHER_MEET_SOURCE_ONLY=1
 		# shellcheck source=/dev/null
-		source /usr/local/bin/notploy-install.sh
+		source /usr/local/bin/aether-meet-install.sh
 		bootstrap_identity
 	else
 		log "identity bootstrap library not found, skipping"
@@ -170,7 +170,7 @@ if [ "${NOTPLOY_SKIP_IDENTITY:-0}" != "1" ]; then
 fi
 
 # --- Wait for PostgreSQL ---------------------------------------------------
-if [ "${NOTPLOY_SKIP_DB_WAIT:-0}" != "1" ]; then
+if [ "${AETHER_MEET_SKIP_DB_WAIT:-0}" != "1" ]; then
 	if [ -f "${SCRIPT_DIR}/wait-for-postgres.${SCRIPT_EXT}" ]; then
 		log "waiting for the database to accept connections..."
 		"${RUNNER[@]}" "${SCRIPT_DIR}/wait-for-postgres.${SCRIPT_EXT}"
@@ -178,18 +178,18 @@ if [ "${NOTPLOY_SKIP_DB_WAIT:-0}" != "1" ]; then
 		log "wait-for-postgres script not found, skipping"
 	fi
 else
-	log "database wait disabled (NOTPLOY_SKIP_DB_WAIT=1)"
+	log "database wait disabled (AETHER_MEET_SKIP_DB_WAIT=1)"
 fi
 
 # --- Migrations ------------------------------------------------------------
 # Only the `migrate` job and an explicitly opted-in API run them: two API
 # replicas must never race on the same schema.
 RUN_MIGRATIONS="0"
-if [ "$ROLE" = "migrate" ] || [ "${NOTPLOY_RUN_MIGRATIONS:-0}" = "1" ]; then
+if [ "$ROLE" = "migrate" ] || [ "${AETHER_MEET_RUN_MIGRATIONS:-0}" = "1" ]; then
 	RUN_MIGRATIONS="1"
 fi
 
-if [ "$RUN_MIGRATIONS" = "1" ] && [ "${NOTPLOY_SKIP_MIGRATIONS:-0}" != "1" ]; then
+if [ "$RUN_MIGRATIONS" = "1" ] && [ "${AETHER_MEET_SKIP_MIGRATIONS:-0}" != "1" ]; then
 	if [ -f "${SCRIPT_DIR}/migration.${SCRIPT_EXT}" ]; then
 		log "applying database migrations..."
 		"${RUNNER[@]}" "${SCRIPT_DIR}/migration.${SCRIPT_EXT}"
@@ -205,5 +205,5 @@ if [ "$ROLE" = "migrate" ]; then
 fi
 
 # --- Start -----------------------------------------------------------------
-log "starting Notploy (${ROLE})..."
+log "starting Aether Meet (${ROLE})..."
 exec "${SERVER_CMD[@]}"

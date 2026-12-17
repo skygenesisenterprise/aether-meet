@@ -21,9 +21,9 @@ import {
 	readContainerFile,
 	uploadFileToContainer,
 	writeContainerFile,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { checkPermission } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { checkPermission } from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -138,7 +138,7 @@ export const dockerRouter = createTRPCRouter({
 			});
 			const targets = [
 				...(!IS_CLOUD
-					? [{ serverId: null, name: "Notploy instance", local: true }]
+					? [{ serverId: null, name: "Aether Meet instance", local: true }]
 					: []),
 				...configuredServers
 					.filter((item) => accessibleIds.has(item.serverId) && item.sshKeyId)

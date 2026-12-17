@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api } from "@/utils/api";
 
-const NOTPLOY_SERVER = "notploy-server";
+const AETHER_MEET_SERVER = "aether-meet-server";
 
 interface Props {
 	children: (serverId?: string) => ReactNode;
@@ -33,7 +33,7 @@ export const ServerFilter = ({ children, emptyAction }: Props) => {
 	const selectedServer = servers?.find(
 		(server) => server.serverId === queryServerId,
 	);
-	// Cloud has no local Notploy server, so fall back to the first remote server
+	// Cloud has no local Aether Meet server, so fall back to the first remote server
 	const serverId = selectedServer
 		? selectedServer.serverId
 		: isCloud
@@ -84,7 +84,7 @@ export const ServerFilter = ({ children, emptyAction }: Props) => {
 
 	return (
 		<div className="flex flex-col gap-4 w-full">
-			<Fragment key={serverId ?? NOTPLOY_SERVER}>{children(serverId)}</Fragment>
+			<Fragment key={serverId ?? AETHER_MEET_SERVER}>{children(serverId)}</Fragment>
 		</div>
 	);
 };

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-	isNotployError,
-	NotployError,
+	isAetherMeetError,
+	AetherMeetError,
 	redact,
-	toNotployError,
+	toAetherMeetError,
 } from "@/main/client/errors";
 
 describe("redact", () => {
@@ -35,38 +35,38 @@ describe("redact", () => {
 	});
 });
 
-describe("toNotployError", () => {
+describe("toAetherMeetError", () => {
 	const context = { operation: "project.all", connectionName: "Staging" };
 
-	it("returns the same error when one is already a NotployError", () => {
-		const original = new NotployError({ code: "timeout", userMessage: "slow" });
-		expect(toNotployError(original, context)).toBe(original);
+	it("returns the same error when one is already a AetherMeetError", () => {
+		const original = new AetherMeetError({ code: "timeout", userMessage: "slow" });
+		expect(toAetherMeetError(original, context)).toBe(original);
 	});
 
 	it("maps a TimeoutError to the timeout code", () => {
 		const error = new DOMException("too slow", "TimeoutError");
-		expect(toNotployError(error, context).code).toBe("timeout");
+		expect(toAetherMeetError(error, context).code).toBe("timeout");
 	});
 
 	it("maps an abort to the cancelled code", () => {
 		const error = new DOMException("stopped", "AbortError");
-		expect(toNotployError(error, context).code).toBe("cancelled");
+		expect(toAetherMeetError(error, context).code).toBe("cancelled");
 	});
 
 	it("maps HTTP statuses to codes", () => {
-		expect(toNotployError({ status: 401 }, context).code).toBe("unauthorized");
-		expect(toNotployError({ status: 403 }, context).code).toBe("forbidden");
-		expect(toNotployError({ status: 404 }, context).code).toBe("not-found");
-		expect(toNotployError({ status: 422 }, context).code).toBe("bad-request");
-		expect(toNotployError({ status: 504 }, context).code).toBe("timeout");
-		expect(toNotployError({ status: 500 }, context).code).toBe("server-error");
+		expect(toAetherMeetError({ status: 401 }, context).code).toBe("unauthorized");
+		expect(toAetherMeetError({ status: 403 }, context).code).toBe("forbidden");
+		expect(toAetherMeetError({ status: 404 }, context).code).toBe("not-found");
+		expect(toAetherMeetError({ status: 422 }, context).code).toBe("bad-request");
+		expect(toAetherMeetError({ status: 504 }, context).code).toBe("timeout");
+		expect(toAetherMeetError({ status: 500 }, context).code).toBe("server-error");
 	});
 
 	it("maps tRPC error codes to codes", () => {
-		expect(toNotployError({ code: "UNAUTHORIZED" }, context).code).toBe(
+		expect(toAetherMeetError({ code: "UNAUTHORIZED" }, context).code).toBe(
 			"unauthorized",
 		);
-		expect(toNotployError({ code: "TOO_MANY_REQUESTS" }, context).code).toBe(
+		expect(toAetherMeetError({ code: "TOO_MANY_REQUESTS" }, context).code).toBe(
 			"connection",
 		);
 	});
@@ -74,17 +74,17 @@ describe("toNotployError", () => {
 	it("maps a refused connection to the connection code", () => {
 		const error = new TypeError("fetch failed");
 		Object.assign(error, { cause: { code: "ECONNREFUSED" } });
-		expect(toNotployError(error, context).code).toBe("connection");
+		expect(toAetherMeetError(error, context).code).toBe("connection");
 	});
 
 	it("names the connection in the user message", () => {
-		expect(toNotployError(new TypeError("x"), context).userMessage).toContain(
+		expect(toAetherMeetError(new TypeError("x"), context).userMessage).toContain(
 			'"Staging"',
 		);
 	});
 
 	it("never lets a credential reach the detail field", () => {
-		const error = toNotployError(
+		const error = toAetherMeetError(
 			new Error("failed with x-api-key: npk_secretvalue123456"),
 			context,
 		);
@@ -92,10 +92,10 @@ describe("toNotployError", () => {
 	});
 
 	it("serializes to the shape the renderer receives", () => {
-		const error = toNotployError({ status: 403 }, context);
+		const error = toAetherMeetError({ status: 403 }, context);
 		const serialized = error.toSerialized();
 		expect(serialized.code).toBe("forbidden");
 		expect(serialized.status).toBe(403);
-		expect(isNotployError(error)).toBe(true);
+		expect(isAetherMeetError(error)).toBe(true);
 	});
 });

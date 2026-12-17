@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
+import { paths } from "@aether-meet/server/constants";
 import { TRPCError } from "@trpc/server";
 import { quote } from "shell-quote";
 import { execAsync, execAsyncRemote } from "../utils/process/execAsync";

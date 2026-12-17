@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { NotployClient } from "@/main/client/notploy-client";
+import { AetherMeetClient } from "@/main/client/aether-meet-client";
 import { noopLogger } from "@/main/logging";
 import {
 	type MockServer,
 	openApiDocument,
-	startNotployMockServer,
+	startAetherMeetMockServer,
 } from "../helpers/mock-server";
 
 let server: MockServer | undefined;
@@ -17,8 +17,8 @@ afterEach(async () => {
 function clientFor(
 	url: string,
 	options: { token?: string; timeout?: number } = {},
-): NotployClient {
-	return new NotployClient({
+): AetherMeetClient {
+	return new AetherMeetClient({
 		origin: url,
 		token: options.token,
 		timeout: options.timeout ?? 5_000,
@@ -27,15 +27,15 @@ function clientFor(
 	});
 }
 
-describe("NotployClient", () => {
+describe("AetherMeetClient", () => {
 	it("normalises the origin and builds the API base URL", () => {
-		const client = clientFor("https://notploy.example.com/");
-		expect(client.origin).toBe("https://notploy.example.com");
-		expect(client.apiBaseUrl).toBe("https://notploy.example.com/api");
+		const client = clientFor("https://aether-meet.example.com/");
+		expect(client.origin).toBe("https://aether-meet.example.com");
+		expect(client.apiBaseUrl).toBe("https://aether-meet.example.com/api");
 	});
 
 	it("reads health from an anonymous endpoint", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: { "GET settings.health": { status: "ok" } },
 		});
 		const client = clientFor(server.url);
@@ -44,7 +44,7 @@ describe("NotployClient", () => {
 	});
 
 	it("sends the API key as x-api-key", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "npk_secret",
 			data: {
 				"GET user.session": {
@@ -60,7 +60,7 @@ describe("NotployClient", () => {
 	});
 
 	it("resolves to null when the credential is rejected", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			token: "expected",
 			data: { "GET user.session": { user: { id: "u1" } } },
 		});
@@ -71,7 +71,7 @@ describe("NotployClient", () => {
 	});
 
 	it("maps a forbidden response to the forbidden code", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: { "GET server.all": [] },
 			status: { "GET server.all": 403 },
 		});
@@ -80,7 +80,7 @@ describe("NotployClient", () => {
 	});
 
 	it("maps an unreachable instance to the connection code", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			failWith: () => true,
 			data: { "GET settings.health": { status: "ok" } },
 		});
@@ -89,13 +89,13 @@ describe("NotployClient", () => {
 	});
 
 	it("reports a missing procedure as not-found", async () => {
-		server = await startNotployMockServer({ data: {} });
+		server = await startAetherMeetMockServer({ data: {} });
 		const client = clientFor(server.url);
 		await expect(client.version()).rejects.toMatchObject({ code: "not-found" });
 	});
 
 	it("sends the application id in the deploy body", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: { "POST application.deploy": { ok: true } },
 		});
 		const client = clientFor(server.url);
@@ -104,7 +104,7 @@ describe("NotployClient", () => {
 	});
 
 	it("reads the OpenAPI document", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: {
 				"GET settings.getOpenApiDocument": openApiDocument([
 					"project",
@@ -120,7 +120,7 @@ describe("NotployClient", () => {
 	});
 
 	it("returns an empty list when a procedure answers with null", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: { "GET project.all": null },
 		});
 		const client = clientFor(server.url);
@@ -129,7 +129,7 @@ describe("NotployClient", () => {
 
 	it("walks every page of applications", async () => {
 		let call = 0;
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: {
 				"GET application.search": () => {
 					call += 1;
@@ -149,7 +149,7 @@ describe("NotployClient", () => {
 	});
 
 	it("normalises the volume listing to Docker's field names", async () => {
-		server = await startNotployMockServer({
+		server = await startAetherMeetMockServer({
 			data: {
 				"GET dockerVolume.getVolumes": [
 					{ name: "data", driver: "local", scope: "local" },

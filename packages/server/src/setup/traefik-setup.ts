@@ -44,7 +44,7 @@ export const initializeStandaloneTraefik = async ({
 }: TraefikOptions = {}) => {
 	const { MAIN_TRAEFIK_PATH, DYNAMIC_TRAEFIK_PATH } = paths(!!serverId);
 	const imageName = `traefik:v${TRAEFIK_VERSION}`;
-	const containerName = "notploy-traefik";
+	const containerName = "aether-meet-traefik";
 
 	const exposedPorts: Record<string, {}> = {
 		[`${TRAEFIK_PORT}/tcp`]: {},
@@ -81,7 +81,7 @@ export const initializeStandaloneTraefik = async ({
 		Image: imageName,
 		NetworkingConfig: {
 			EndpointsConfig: {
-				"notploy-network": {},
+				"aether-meet-network": {},
 			},
 		},
 		ExposedPorts: exposedPorts,
@@ -91,7 +91,7 @@ export const initializeStandaloneTraefik = async ({
 			},
 			Binds: [
 				`${MAIN_TRAEFIK_PATH}/traefik.yml:/etc/traefik/traefik.yml`,
-				`${DYNAMIC_TRAEFIK_PATH}:/etc/notploy/traefik/dynamic`,
+				`${DYNAMIC_TRAEFIK_PATH}:/etc/aether-meet/traefik/dynamic`,
 				"/var/run/docker.sock:/var/run/docker.sock",
 			],
 			PortBindings: portBindings,
@@ -133,7 +133,7 @@ export const initializeTraefikService = async ({
 }: TraefikOptions) => {
 	const { MAIN_TRAEFIK_PATH, DYNAMIC_TRAEFIK_PATH } = paths(!!serverId);
 	const imageName = `traefik:v${TRAEFIK_VERSION}`;
-	const appName = "notploy-traefik";
+	const appName = "aether-meet-traefik";
 
 	const settings: CreateServiceOptions = {
 		Name: appName,
@@ -150,7 +150,7 @@ export const initializeTraefikService = async ({
 					{
 						Type: "bind",
 						Source: DYNAMIC_TRAEFIK_PATH,
-						Target: "/etc/notploy/traefik/dynamic",
+						Target: "/etc/aether-meet/traefik/dynamic",
 					},
 					{
 						Type: "bind",
@@ -159,7 +159,7 @@ export const initializeTraefikService = async ({
 					},
 				],
 			},
-			Networks: [{ Target: "notploy-network" }],
+			Networks: [{ Target: "aether-meet-network" }],
 			Placement: {
 				Constraints: ["node.role==manager"],
 			},
@@ -224,14 +224,14 @@ export const initializeTraefikService = async ({
 
 export const createDefaultServerTraefikConfig = () => {
 	const { DYNAMIC_TRAEFIK_PATH } = paths();
-	const configFilePath = path.join(DYNAMIC_TRAEFIK_PATH, "notploy.yml");
+	const configFilePath = path.join(DYNAMIC_TRAEFIK_PATH, "aether-meet.yml");
 
 	if (existsSync(configFilePath)) {
 		console.log("Default traefik config already exists");
 		return;
 	}
 
-	const appName = "notploy";
+	const appName = "aether-meet";
 	const serviceURLDefault = `http://${appName}:3000`;
 	const config: FileConfig = {
 		http: {
@@ -283,11 +283,11 @@ export const getDefaultTraefikConfig = () => {
 						docker: {
 							exposedByDefault: false,
 							watch: true,
-							network: "notploy-network",
+							network: "aether-meet-network",
 						},
 					}),
 			file: {
-				directory: "/etc/notploy/traefik/dynamic",
+				directory: "/etc/aether-meet/traefik/dynamic",
 				watch: true,
 			},
 		},
@@ -316,7 +316,7 @@ export const getDefaultTraefikConfig = () => {
 				letsencrypt: {
 					acme: {
 						email: "test@localhost.com",
-						storage: "/etc/notploy/traefik/dynamic/acme.json",
+						storage: "/etc/aether-meet/traefik/dynamic/acme.json",
 						httpChallenge: {
 							entryPoint: "web",
 						},
@@ -341,10 +341,10 @@ export const getDefaultServerTraefikConfig = () => {
 			docker: {
 				exposedByDefault: false,
 				watch: true,
-				network: "notploy-network",
+				network: "aether-meet-network",
 			},
 			file: {
-				directory: "/etc/notploy/traefik/dynamic",
+				directory: "/etc/aether-meet/traefik/dynamic",
 				watch: true,
 			},
 		},
@@ -370,7 +370,7 @@ export const getDefaultServerTraefikConfig = () => {
 			letsencrypt: {
 				acme: {
 					email: "test@localhost.com",
-					storage: "/etc/notploy/traefik/dynamic/acme.json",
+					storage: "/etc/aether-meet/traefik/dynamic/acme.json",
 					httpChallenge: {
 						entryPoint: "web",
 					},

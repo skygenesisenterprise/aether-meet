@@ -11,7 +11,7 @@
  * - a deployment that was already finished when the app started never notifies;
  * - the queue being re-listed on every poll does not produce duplicate alerts.
  *
- * Polling, not streaming: the Notploy API has no WebSocket or server-sent-events
+ * Polling, not streaming: the Aether Meet API has no WebSocket or server-sent-events
  * route. The interval is a preference, and `0` disables the watcher entirely.
  *
  * The notifier and the clock are injected, so the whole thing is unit-testable

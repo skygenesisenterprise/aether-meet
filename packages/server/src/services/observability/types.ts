@@ -1,7 +1,7 @@
 /**
  * Phase 1 — shared observability contracts for Prometheus/Grafana.
  *
- * These types are intentionally transport-agnostic: the Notploy console must
+ * These types are intentionally transport-agnostic: the Aether Meet console must
  * not be coupled to whether metrics come from the managed stack or from an
  * external Prometheus/Grafana pair. Adapters (Phase 3) implement these
  * contracts; the console (Phase 4) only consumes them.
@@ -12,7 +12,7 @@
  * - Prometheus read paths must not depend on Grafana at runtime.
  */
 
-/** Stable resource identity used to join Notploy objects to metric series. */
+/** Stable resource identity used to join Aether Meet objects to metric series. */
 export interface ObservableResourceRef {
 	organizationId: string;
 	serverId?: string;
@@ -32,30 +32,30 @@ export interface ObservableResourceRef {
 }
 
 /**
- * Mastered Prometheus label set for Notploy series.
+ * Mastered Prometheus label set for Aether Meet series.
  * Keep cardinality bounded: no secrets, no unbounded/free-form values.
  */
 export type ObservabilityLabelKey =
-	| "notploy_org_id"
-	| "notploy_server_id"
-	| "notploy_project_id"
-	| "notploy_environment_id"
-	| "notploy_service_id"
-	| "notploy_service_type"
-	| "notploy_container_name";
+	| "aether-meet_org_id"
+	| "aether-meet_server_id"
+	| "aether-meet_project_id"
+	| "aether-meet_environment_id"
+	| "aether-meet_service_id"
+	| "aether-meet_service_type"
+	| "aether-meet_container_name";
 
 export type ObservabilityLabels = Partial<
 	Record<ObservabilityLabelKey, string>
 >;
 
 const OBSERVABILITY_LABEL_KEYS: ReadonlySet<string> = new Set([
-	"notploy_org_id",
-	"notploy_server_id",
-	"notploy_project_id",
-	"notploy_environment_id",
-	"notploy_service_id",
-	"notploy_service_type",
-	"notploy_container_name",
+	"aether-meet_org_id",
+	"aether-meet_server_id",
+	"aether-meet_project_id",
+	"aether-meet_environment_id",
+	"aether-meet_service_id",
+	"aether-meet_service_type",
+	"aether-meet_container_name",
 ]);
 
 /** Guard against secret, high-cardinality, or unbounded label keys. */
@@ -66,13 +66,13 @@ export const toObservabilityLabels = (
 	ref: ObservableResourceRef,
 ): ObservabilityLabels => {
 	const labels: ObservabilityLabels = {};
-	if (ref.organizationId) labels.notploy_org_id = ref.organizationId;
-	if (ref.serverId) labels.notploy_server_id = ref.serverId;
-	if (ref.projectId) labels.notploy_project_id = ref.projectId;
-	if (ref.environmentId) labels.notploy_environment_id = ref.environmentId;
-	if (ref.serviceId) labels.notploy_service_id = ref.serviceId;
-	if (ref.serviceType) labels.notploy_service_type = ref.serviceType;
-	if (ref.containerName) labels.notploy_container_name = ref.containerName;
+	if (ref.organizationId) labels.aether-meet_org_id = ref.organizationId;
+	if (ref.serverId) labels.aether-meet_server_id = ref.serverId;
+	if (ref.projectId) labels.aether-meet_project_id = ref.projectId;
+	if (ref.environmentId) labels.aether-meet_environment_id = ref.environmentId;
+	if (ref.serviceId) labels.aether-meet_service_id = ref.serviceId;
+	if (ref.serviceType) labels.aether-meet_service_type = ref.serviceType;
+	if (ref.containerName) labels.aether-meet_container_name = ref.containerName;
 	return labels;
 };
 

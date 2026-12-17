@@ -1,4 +1,4 @@
-import { getEnvironmentVariablesObject } from "@notploy/server/index";
+import { getEnvironmentVariablesObject } from "@aether-meet/server/index";
 import { describe, expect, it } from "vitest";
 
 const projectEnv = `

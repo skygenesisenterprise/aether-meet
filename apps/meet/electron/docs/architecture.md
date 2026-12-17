@@ -1,19 +1,19 @@
-# Notploy Desktop — architecture
+# Aether Meet Desktop — architecture
 
-Notploy Desktop is a **client of Notploy Platform**, not a second implementation
+Aether Meet Desktop is a **client of Aether Meet Platform**, not a second implementation
 of it. It renders what an instance reports, performs the actions the API
 defines, and adds the things an operating system can do and a browser cannot.
 
 ```text
-Notploy Platform
+Aether Meet Platform
 ├── API  ·  Authentication  ·  RBAC  ·  Deployments
 ├── Infrastructure  ·  Monitoring  ·  Events  ·  Capabilities
                         │
                         ▼
-                  @notploy/sdk          (packages/sdk, generated from OpenAPI)
+                  @aether-meet/sdk          (packages/sdk, generated from OpenAPI)
                         │
                         ▼
-                 Notploy Desktop
+                 Aether Meet Desktop
 ```
 
 Nothing between the SDK and the UI re-implements the API: no second client, no
@@ -36,7 +36,7 @@ Preload                                    src/preload
 
 Renderer                                   src/renderer
 └── React 19 + Vite + Tailwind 4
-    ├── App on Notploy App's design tokens  styles.css
+    ├── App on Aether Meet App's design tokens  styles.css
     ├── components ported from App          components/ui/
     ├── one page per section                pages/
     └── the five configuration catalogs     pages/operations-page.tsx
@@ -46,12 +46,12 @@ Shared contract                            src/shared
 ├── IPC channels, payload types, bridge     ipc.ts
 ├── domain model                            domain.ts
 ├── status vocabulary (UI + tray)           status.ts
-└── `notploy://` codec (main + renderer)    deep-link.ts
+└── `aether-meet://` codec (main + renderer)    deep-link.ts
 ```
 
 The three layers share exactly one contract, `src/shared/ipc.ts`. `IpcInvokeMap`
 is the single source of truth: the main process registers handlers against it and
-the preload implements `NotployBridge` from it, so **adding a channel without a
+the preload implements `AetherMeetBridge` from it, so **adding a channel without a
 handler is a type error**.
 
 `src/shared/*` must stay free of `node:` and `electron` imports — the renderer
@@ -79,14 +79,14 @@ the instance's own document.
 
 ## The client layer
 
-`src/main/client/notploy-client.ts` is the only module allowed to import
+`src/main/client/aether-meet-client.ts` is the only module allowed to import
 generated SDK operations. Everything above it deals in `src/shared/domain` types.
 
 - **One client per connection.** The SDK ships a process-wide `client`
   singleton; the desktop never uses it, because one window is routinely
   connected to several instances at once.
 - **A per-request timeout**, enforced through an injected `fetch`.
-- **Every failure becomes a `NotployError`** with a user-safe message. Only
+- **Every failure becomes a `AetherMeetError`** with a user-safe message. Only
   `toSerialized()` crosses the IPC boundary, so a raw SDK error body, a stack
   trace or a token can never reach the renderer.
 - **One deliberate `as` cast per generated operation**, in the database dispatch
@@ -113,7 +113,7 @@ One service per concern, each holding a `ConnectionManager` and nothing else:
 | `monitoring-service` | Container health and Docker disk usage (admin-only, reported as such). |
 
 A service method that reads through `authenticatedClient()` surfaces a missing or
-rejected API key as a `NotployError` the UI can explain, rather than as an empty
+rejected API key as a `AetherMeetError` the UI can explain, rather than as an empty
 list.
 
 ## Ownership of state

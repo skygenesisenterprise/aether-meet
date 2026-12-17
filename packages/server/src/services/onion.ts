@@ -1,21 +1,21 @@
 import { existsSync, readFileSync } from "node:fs";
-import { IS_CLOUD, NOTPLOY_TOR_IMAGE } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
+import { IS_CLOUD, AETHER_MEET_TOR_IMAGE } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateOnionService,
 	type apiDeleteOnionService,
 	type apiUpdateOnionService,
 	ONION_VIRTUAL_PORT_DEFAULT,
 	onionServices,
-} from "@notploy/server/db/schema";
-import { loadDockerCompose, loadDockerComposeRemote } from "@notploy/server/utils/docker/domain";
-import { toDockerHostPath } from "@notploy/server/utils/docker/host-path";
-import { getComposeContainer } from "@notploy/server/utils/docker/utils";
+} from "@aether-meet/server/db/schema";
+import { loadDockerCompose, loadDockerComposeRemote } from "@aether-meet/server/utils/docker/domain";
+import { toDockerHostPath } from "@aether-meet/server/utils/docker/host-path";
+import { getComposeContainer } from "@aether-meet/server/utils/docker/utils";
 import {
 	generateOnionIdentity,
 	isOnionHostname,
 	onionIdentityFiles,
-} from "@notploy/server/utils/onion/address";
+} from "@aether-meet/server/utils/onion/address";
 import {
 	assertDockerNetworkName,
 	assertOnionRuntimeInputs,
@@ -29,7 +29,7 @@ import {
 	getRestartOnionServiceCommand,
 	getStartOnionServiceCommand,
 	getStopOnionServiceCommand,
-} from "@notploy/server/utils/onion/commands";
+} from "@aether-meet/server/utils/onion/commands";
 import {
 	assertOnionPort,
 	assertOnionServiceName,
@@ -38,8 +38,8 @@ import {
 	onionStatusFromDockerState,
 	renderTorrc,
 	sanitizeOnionError,
-} from "@notploy/server/utils/onion/config";
-import { execAsync, execAsyncRemote } from "@notploy/server/utils/process/execAsync";
+} from "@aether-meet/server/utils/onion/config";
+import { execAsync, execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -60,7 +60,7 @@ import { findComposeById } from "./compose";
  * never published on a host port.
  *
  * Managed Onion Services stay opt-in on hosted Cloud: `IS_CLOUD` refuses them
- * unless the operator deliberately sets `NOTPLOY_ALLOW_CLOUD_ONION_SERVICES`.
+ * unless the operator deliberately sets `AETHER_MEET_ALLOW_CLOUD_ONION_SERVICES`.
  */
 
 export type OnionService = typeof onionServices.$inferSelect;
@@ -71,7 +71,7 @@ export type OnionCompose = OnionServiceWithCompose["compose"];
 
 const cloudOnionServicesOptIn = () =>
 	["1", "true", "yes"].includes(
-		(process.env.NOTPLOY_ALLOW_CLOUD_ONION_SERVICES ?? "").toLowerCase(),
+		(process.env.AETHER_MEET_ALLOW_CLOUD_ONION_SERVICES ?? "").toLowerCase(),
 	);
 
 /**
@@ -84,7 +84,7 @@ export const assertManagedOnionServicesEnabled = () => {
 		throw new TRPCError({
 			code: "FORBIDDEN",
 			message:
-				"Managed Tor Onion Services are disabled on Notploy Cloud. Enable them deliberately with NOTPLOY_ALLOW_CLOUD_ONION_SERVICES after a security review.",
+				"Managed Tor Onion Services are disabled on Aether Meet Cloud. Enable them deliberately with AETHER_MEET_ALLOW_CLOUD_ONION_SERVICES after a security review.",
 		});
 	}
 };
@@ -109,7 +109,7 @@ const assertComposeSupportsOnionServices = (compose: OnionCompose) => {
 
 /**
  * Service names of a Compose project. Raw projects keep their file in the
- * database; every other source is read from disk (or over SSH) because Notploy
+ * database; every other source is read from disk (or over SSH) because Aether Meet
  * never parses the file it deployed from memory.
  */
 export const listComposeServiceNames = async (
@@ -140,7 +140,7 @@ const ensureTargetServiceExists = async (
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message:
-				"The Compose file of this project could not be read. Deploy the project once so Notploy can inspect its services, then try again",
+				"The Compose file of this project could not be read. Deploy the project once so Aether Meet can inspect its services, then try again",
 		});
 	}
 
@@ -369,7 +369,7 @@ export const createOnionService = async (
 		targetPort,
 		virtualPort,
 	});
-	const image = NOTPLOY_TOR_IMAGE;
+	const image = AETHER_MEET_TOR_IMAGE;
 
 	try {
 		assertOnionRuntimeInputs({
@@ -570,7 +570,7 @@ export const startOnionService = async (onionServiceId: string) => {
 			getStartOnionServiceCommand({
 				paths,
 				bindSources,
-				image: NOTPLOY_TOR_IMAGE,
+				image: AETHER_MEET_TOR_IMAGE,
 				network,
 				onionServiceId: onionService.onionServiceId,
 				composeId: compose.composeId,

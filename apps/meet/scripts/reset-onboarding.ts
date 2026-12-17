@@ -1,6 +1,6 @@
-import { findUserById, updateUser } from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { member, projects, server, user } from "@notploy/server/db/schema";
+import { findUserById, updateUser } from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { member, projects, server, user } from "@aether-meet/server/db/schema";
 import { eq } from "drizzle-orm";
 
 /**

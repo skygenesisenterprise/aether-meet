@@ -1,5 +1,5 @@
 /**
- * GitHub App authentication for Notploy.
+ * GitHub App authentication for Aether Meet.
  *
  * Wraps `@octokit/auth-app` to provide the chain:
  *

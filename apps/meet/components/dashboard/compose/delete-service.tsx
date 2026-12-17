@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import type { ServiceType } from "@notploy/server/db/schema";
+import type { ServiceType } from "@aether-meet/server/db/schema";
 import { Copy, Trash } from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
 import { useRouter } from "next/router";

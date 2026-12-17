@@ -1,4 +1,4 @@
-import type { linodeDnsConfigSchema } from "@notploy/server/db/schema";
+import type { linodeDnsConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import {
 	createDnsHttp,

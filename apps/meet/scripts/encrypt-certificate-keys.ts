@@ -7,13 +7,13 @@
  * rewritten. This script re-encrypts every existing row in place.
  *
  * Usage:
- *   npx tsx apps/notploy/scripts/encrypt-certificate-keys.ts [--dry-run]
+ *   npx tsx apps/aether-meet/scripts/encrypt-certificate-keys.ts [--dry-run]
  *
  * Safe to run more than once: values already prefixed with `enc:v1:` are skipped.
  */
-import { db } from "@notploy/server/db";
-import { certificates } from "@notploy/server/db/schema";
-import { isEncrypted } from "@notploy/server/lib/encryption";
+import { db } from "@aether-meet/server/db";
+import { certificates } from "@aether-meet/server/db/schema";
+import { isEncrypted } from "@aether-meet/server/lib/encryption";
 import { eq } from "drizzle-orm";
 
 const DRY_RUN = process.argv.includes("--dry-run");

@@ -2,7 +2,7 @@ import {
 	type BackupScheduleList,
 	isExternalJobsEnabled,
 	removeScheduleBackup,
-} from "@notploy/server/index";
+} from "@aether-meet/server/index";
 
 type QueueJob =
 	| {

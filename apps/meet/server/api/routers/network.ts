@@ -11,7 +11,7 @@ import {
 	recreateNetwork,
 	removeNetwork,
 	resyncNetwork,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";

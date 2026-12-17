@@ -1,9 +1,9 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { getDomainRequirements } from "@notploy/server/utils/domain-scope";
+import { getDomainRequirements } from "@aether-meet/server/utils/domain-scope";
 import {
 	INVALID_HOSTNAME_MESSAGE,
 	VALID_HOSTNAME_REGEX,
-} from "@notploy/server/utils/hostname-validation";
+} from "@aether-meet/server/utils/hostname-validation";
 import { Globe } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -160,7 +160,7 @@ export const WebDomain = () => {
 				const internalDns = result === true ? null : (result as any)?.internalDns;
 				if (internalDns?.status === "no-provider") {
 					toast.warning(
-						"Domain saved, but no Notploy Internal DNS provider is configured",
+						"Domain saved, but no Aether Meet Internal DNS provider is configured",
 					);
 				} else if (internalDns?.status === "no-ip") {
 					toast.warning(
@@ -183,8 +183,8 @@ export const WebDomain = () => {
 					Instance URL
 				</h2>
 				<p className="text-sm text-muted-foreground">
-					Configure the hostname of the Notploy control plane. Use a public
-					hostname or an internal/LAN one (e.g. console.notploy.lan).
+					Configure the hostname of the Aether Meet control plane. Use a public
+					hostname or an internal/LAN one (e.g. console.aether-meet.lan).
 				</p>
 			</header>
 			<Form {...form}>
@@ -202,12 +202,12 @@ export const WebDomain = () => {
 									<FormControl>
 										<Input
 											className="w-full"
-											placeholder="notploy.example.com"
+											placeholder="aether-meet.example.com"
 											{...field}
 										/>
 									</FormControl>
 									<FormDescription>
-										Public or internal (LAN) hostname used as the Notploy URL in
+										Public or internal (LAN) hostname used as the Aether Meet URL in
 										generated callbacks.
 									</FormDescription>
 									<FormMessage />
@@ -249,7 +249,7 @@ export const WebDomain = () => {
 									<div className="space-y-0.5">
 										<FormLabel>HTTPS</FormLabel>
 										<FormDescription>
-											Expose the Notploy dashboard over HTTPS via Traefik.
+											Expose the Aether Meet dashboard over HTTPS via Traefik.
 										</FormDescription>
 									</div>
 									<FormControl>

@@ -1,5 +1,5 @@
 # Build context: repository root
-#   docker build -f web/apps/docs/Dockerfile -t notploy-docs .
+#   docker build -f web/apps/docs/Dockerfile -t aether-meet-docs .
 
 # Dependencies / build outputs (rebuilt inside the image)
 node_modules
@@ -12,7 +12,7 @@ node_modules
 coverage
 .source
 
-# Monorepo areas not required to build @notploy/docs
+# Monorepo areas not required to build @aether-meet/docs
 apps
 packages
 templates

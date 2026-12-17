@@ -3,7 +3,7 @@ import { registerAuthCommand } from "./src/commands/auth.js";
 import { registerGeneratedCommands } from "./src/generated/commands.js";
 
 const program = new Command();
-program.name("notploy").version("0.0.0");
+program.name("aether-meet").version("0.0.0");
 
 registerAuthCommand(program);
 registerGeneratedCommands(program);

@@ -71,7 +71,7 @@ export class TrayService {
 				.createFromPath(this.options.iconPath)
 				.resize({ width: 16, height: 16 });
 			this.tray = new Tray(image);
-			this.tray.setToolTip("Notploy");
+			this.tray.setToolTip("Aether Meet");
 			this.tray.on("click", () => this.options.showWindow());
 			this.available = true;
 			this.render();
@@ -99,8 +99,8 @@ export class TrayService {
 
 		this.tray.setToolTip(
 			active
-				? `Notploy — ${active.name} · ${status.label}`
-				: `Notploy ${app.getVersion()} — no instance selected`,
+				? `Aether Meet — ${active.name} · ${status.label}`
+				: `Aether Meet ${app.getVersion()} — no instance selected`,
 		);
 
 		const connections: MenuItemConstructorOptions[] = this.summaries.map(
@@ -120,7 +120,7 @@ export class TrayService {
 				enabled: false,
 			},
 			{ type: "separator" },
-			{ label: "Open Notploy", click: () => this.options.showWindow() },
+			{ label: "Open Aether Meet", click: () => this.options.showWindow() },
 			{
 				label: "Command Palette…",
 				click: () => this.options.sendCommand({ type: "command-palette" }),
@@ -163,8 +163,8 @@ export class TrayService {
 				},
 			},
 			{ type: "separator" },
-			{ label: `Notploy ${app.getVersion()}`, enabled: false },
-			{ label: "Quit Notploy", click: () => this.options.quit() },
+			{ label: `Aether Meet ${app.getVersion()}`, enabled: false },
+			{ label: "Quit Aether Meet", click: () => this.options.quit() },
 		];
 
 		this.tray.setContextMenu(Menu.buildFromTemplate(template));

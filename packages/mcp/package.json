@@ -1,10 +1,10 @@
 {
-  "name": "@notploy/mcp",
+  "name": "@aether-meet/mcp",
   "version": "1.0.0",
-  "description": "MCP Server for Notploy API",
+  "description": "MCP Server for Aether Meet API",
   "main": "build/index.js",
   "bin": {
-    "notploy-mcp": "build/index.js"
+    "aether-meet-mcp": "build/index.js"
   },
   "files": [
     "build"
@@ -35,19 +35,19 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/skygenesisenterprise/notploy.git",
+    "url": "https://github.com/skygenesisenterprise/aether-meet.git",
     "directory": "packages/mcp"
   },
   "keywords": [
     "modelcontextprotocol",
     "mcp",
-    "notploy"
+    "aether-meet"
   ],
   "author": "Sky Genesis Enterprise <developer@skygenesisenterprise.com>",
   "bugs": {
-    "url": "https://github.com/skygenesisenterprise/notploy/issues"
+    "url": "https://github.com/skygenesisenterprise/aether-meet/issues"
   },
-  "homepage": "https://github.com/skygenesisenterprise/notploy/tree/master/packages/mcp#readme",
+  "homepage": "https://github.com/skygenesisenterprise/aether-meet/tree/master/packages/mcp#readme",
   "license": "MIT",
   "type": "module",
   "dependencies": {

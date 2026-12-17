@@ -1,37 +1,37 @@
 import path from "node:path";
-import { paths } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
+import { paths } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiTransferService,
 	deployments,
 	network,
 	type ServiceType,
-} from "@notploy/server/db/schema";
-import { removeService } from "@notploy/server/utils/docker/utils";
+} from "@aether-meet/server/db/schema";
+import { removeService } from "@aether-meet/server/utils/docker/utils";
 import {
 	removeDirectoryCode,
 	removeMonitoringDirectory,
-} from "@notploy/server/utils/filesystem/directory";
+} from "@aether-meet/server/utils/filesystem/directory";
 import {
 	execAsync,
 	execAsyncRemote,
-} from "@notploy/server/utils/process/execAsync";
-import { pipeBetweenServers } from "@notploy/server/utils/process/remoteStream";
+} from "@aether-meet/server/utils/process/execAsync";
+import { pipeBetweenServers } from "@aether-meet/server/utils/process/remoteStream";
 import {
 	readConfig,
 	readRemoteConfig,
 	removeTraefikConfig,
 	writeConfig,
 	writeConfigRemote,
-} from "@notploy/server/utils/traefik/application";
-import { manageDomain } from "@notploy/server/utils/traefik/domain";
-import { removeForwardAuthMiddleware } from "@notploy/server/utils/traefik/forward-auth";
+} from "@aether-meet/server/utils/traefik/application";
+import { manageDomain } from "@aether-meet/server/utils/traefik/domain";
+import { removeForwardAuthMiddleware } from "@aether-meet/server/utils/traefik/forward-auth";
 import {
 	deleteAllMiddlewares,
 	removePathMiddlewares,
-} from "@notploy/server/utils/traefik/middleware";
-import { createRedirectMiddleware } from "@notploy/server/utils/traefik/redirect";
-import { createSecurityMiddleware } from "@notploy/server/utils/traefik/security";
+} from "@aether-meet/server/utils/traefik/middleware";
+import { createRedirectMiddleware } from "@aether-meet/server/utils/traefik/redirect";
+import { createSecurityMiddleware } from "@aether-meet/server/utils/traefik/security";
 import { TRPCError } from "@trpc/server";
 import { eq, inArray, sql } from "drizzle-orm";
 import { quote } from "shell-quote";
@@ -529,8 +529,8 @@ export const transferService = async (
 		}
 	}
 
-	const sourceName = service.server?.name ?? "Notploy Server";
-	const targetName = targetServer?.name ?? "Notploy Server";
+	const sourceName = service.server?.name ?? "Aether Meet Server";
+	const targetName = targetServer?.name ?? "Aether Meet Server";
 	const originalNetworkIds =
 		"networkIds" in service ? service.networkIds : undefined;
 	let switched = false;

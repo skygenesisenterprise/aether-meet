@@ -96,7 +96,7 @@ export const AddApplication = ({ environmentId, projectName }: Props) => {
 	});
 
 	const onSubmit = async (data: AddTemplate) => {
-		const serverId = data.serverId === "notploy" ? undefined : data.serverId;
+		const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
 		try {
 			await validate(serverId);
 		} catch (error) {
@@ -224,22 +224,22 @@ export const AddApplication = ({ environmentId, projectName }: Props) => {
 										<Select
 											onValueChange={field.onChange}
 											defaultValue={
-												field.value || (showLocalOption ? "notploy" : undefined)
+												field.value || (showLocalOption ? "aether-meet" : undefined)
 											}
 										>
 											<SelectTrigger>
 												<SelectValue
 													placeholder={
-														showLocalOption ? "Notploy" : "Select a Server"
+														showLocalOption ? "Aether Meet" : "Select a Server"
 													}
 												/>
 											</SelectTrigger>
 											<SelectContent>
 												<SelectGroup>
 													{showLocalOption && (
-														<SelectItem value="notploy">
+														<SelectItem value="aether-meet">
 															<span className="flex items-center gap-2 justify-between w-full">
-																<span>Notploy</span>
+																<span>Aether Meet</span>
 																<span className="text-muted-foreground text-xs self-center">
 																	Default
 																</span>

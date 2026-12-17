@@ -35,7 +35,7 @@ export const webServerSettings = pgTable("webServerSettings", {
 	metricsConfig: jsonb("metricsConfig")
 		.$type<{
 			server: {
-				type: "Notploy" | "Remote";
+				type: "Aether Meet" | "Remote";
 				refreshRate: number;
 				port: number;
 				token: string;
@@ -58,7 +58,7 @@ export const webServerSettings = pgTable("webServerSettings", {
 		.notNull()
 		.default({
 			server: {
-				type: "Notploy",
+				type: "Aether Meet",
 				refreshRate: 60,
 				port: 4500,
 				token: "",
@@ -150,7 +150,7 @@ export const apiUpdateWebServerSettings = createSchema.omit({ tlsPlan:true }).pa
 	metricsConfig: z
 		.object({
 			server: z.object({
-				type: z.enum(["Notploy", "Remote"]),
+				type: z.enum(["Aether Meet", "Remote"]),
 				refreshRate: z.number(),
 				port: z.number(),
 				token: z.string(),

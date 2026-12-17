@@ -251,7 +251,7 @@ function HomeDataChartBlock({
 					Operational datasets
 				</h2>
 				<p className="text-xs text-muted-foreground">
-					Choose a real Notploy dataset and visualization.
+					Choose a real Aether Meet dataset and visualization.
 				</p>
 			</div>
 			<Card>
@@ -870,7 +870,7 @@ function DashboardSummaryBlock({
 						Operations at a glance
 					</h2>
 					<p className="text-xs text-muted-foreground">
-						Real-time status across your accessible Notploy workloads.
+						Real-time status across your accessible Aether Meet workloads.
 					</p>
 				</div>
 				{isLoading && (

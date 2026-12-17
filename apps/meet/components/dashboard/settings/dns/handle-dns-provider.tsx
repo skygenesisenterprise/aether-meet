@@ -73,7 +73,7 @@ const PROVIDER_TYPES = [
 	"coredns",
 	"unbound",
 	"custom",
-	"notploy-internal",
+	"aether-meet-internal",
 ] as const;
 
 type ProviderType = (typeof PROVIDER_TYPES)[number];
@@ -101,7 +101,7 @@ const CATEGORY_BY_TYPE: Record<ProviderType, string> = {
 	coredns: "self-hosted",
 	unbound: "self-hosted",
 	custom: "managed",
-	"notploy-internal": "internal",
+	"aether-meet-internal": "internal",
 };
 
 const ovhEndpointLabels = {
@@ -345,9 +345,9 @@ const buildConfig = (data: DnsProviderForm) => {
 				zones,
 				allowInsecureTls: data.allowInsecureTls,
 			};
-		case "notploy-internal":
+		case "aether-meet-internal":
 			return {
-				providerType: "notploy-internal" as const,
+				providerType: "aether-meet-internal" as const,
 				defaultTtl: Number(data.defaultTtl || 300),
 			};
 	}
@@ -628,7 +628,7 @@ export const HandleDnsProvider = ({
 				return textField("apiToken", "API Token", {
 					type: "password",
 					description:
-						"Create a scoped token for the zones Notploy should manage.",
+						"Create a scoped token for the zones Aether Meet should manage.",
 				});
 			case "route53":
 				return (
@@ -764,9 +764,9 @@ export const HandleDnsProvider = ({
 			case "bind":
 				return (
 					<>
-						{textField("serverId", "Notploy server", {
+						{textField("serverId", "Aether Meet server", {
 							description:
-								"Registered server Notploy connects to over SSH to run nsupdate.",
+								"Registered server Aether Meet connects to over SSH to run nsupdate.",
 						})}
 						{textField("serverAddress", "Nameserver address", {
 							placeholder: "dns01.sge.internal",
@@ -801,7 +801,7 @@ export const HandleDnsProvider = ({
 						/>
 						{textField("tsigSecret", "TSIG secret", { type: "password" })}
 						{zonesField(
-							"BIND exposes no zone discovery, so list the zones Notploy may update.",
+							"BIND exposes no zone discovery, so list the zones Aether Meet may update.",
 						)}
 					</>
 				);
@@ -827,9 +827,9 @@ export const HandleDnsProvider = ({
 			case "unbound":
 				return (
 					<>
-						{textField("serverId", "Notploy server", {
+						{textField("serverId", "Aether Meet server", {
 							description:
-								"Registered server Notploy connects to over SSH to run unbound-control.",
+								"Registered server Aether Meet connects to over SSH to run unbound-control.",
 						})}
 						{textField("configPath", "unbound.conf path", {
 							placeholder: "/etc/unbound/unbound.conf",
@@ -843,7 +843,7 @@ export const HandleDnsProvider = ({
 						{textField("baseUrl", "Base URL", {
 							placeholder: "https://dns.example.com/api",
 							description:
-								"Endpoint implementing Notploy's documented DNS adapter contract.",
+								"Endpoint implementing Aether Meet's documented DNS adapter contract.",
 						})}
 						{textField("apiToken", "API Token", { type: "password" })}
 						{zonesField("Optional zones to expose before discovery.")}
@@ -854,11 +854,11 @@ export const HandleDnsProvider = ({
 						)}
 					</>
 				);
-			case "notploy-internal":
+			case "aether-meet-internal":
 				return (
 					<>
 						<AlertBlock type="info">
-							Notploy stores these zones and records itself, so no external DNS
+							Aether Meet stores these zones and records itself, so no external DNS
 							dependency is required. Ideal for private networks and internal
 							domains such as <code>sge.lan</code>.
 						</AlertBlock>
@@ -907,7 +907,7 @@ export const HandleDnsProvider = ({
 						{dnsProviderId ? "Update DNS Provider" : "Add DNS Provider"}
 					</DialogTitle>
 					<DialogDescription>
-						Connect a DNS provider so Notploy can create records for your
+						Connect a DNS provider so Aether Meet can create records for your
 						domains automatically instead of setting them up by hand.
 					</DialogDescription>
 				</DialogHeader>
@@ -972,11 +972,11 @@ export const HandleDnsProvider = ({
 									<FormDescription>
 										{dnsProviderCategoryLabels[CATEGORY_BY_TYPE[providerType]]}
 										{" · "}
-										{providerType === "notploy-internal"
+										{providerType === "aether-meet-internal"
 											? "No external dependency."
 											: providerType === "custom"
 												? "Your own DNS platform."
-												: "Notploy manages records through its API."}
+												: "Aether Meet manages records through its API."}
 									</FormDescription>
 									<FormMessage />
 								</FormItem>

@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-# Notploy docs (web/apps/docs) — production image.
+# Aether Meet docs (web/apps/docs) — production image.
 # Build context: repository root.
 #
-#   docker build -f web/apps/docs/Dockerfile -t notploy-docs .
-#   docker run --rm -p 3001:3001 notploy-docs
+#   docker build -f web/apps/docs/Dockerfile -t aether-meet-docs .
+#   docker run --rm -p 3001:3001 aether-meet-docs
 
 FROM node:24.4.0-slim AS base
 ENV PNPM_HOME="/pnpm"
@@ -24,7 +24,7 @@ COPY web/apps/docs/package.json ./web/apps/docs/package.json
 
 # --ignore-scripts: fumadocs-mdx postinstall needs source files copied later.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --filter=@notploy/docs... --ignore-scripts
+    pnpm install --frozen-lockfile --filter=@aether-meet/docs... --ignore-scripts
 
 # ---------------------------------------------------------------------------
 # Build (Next.js standalone output)
@@ -43,8 +43,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_OUTPUT=standalone
 
 # Re-run the fumadocs-mdx codegen that postinstall would have done.
-RUN pnpm --filter=@notploy/docs exec fumadocs-mdx
-RUN pnpm --filter=@notploy/docs build
+RUN pnpm --filter=@aether-meet/docs exec fumadocs-mdx
+RUN pnpm --filter=@aether-meet/docs build
 
 # ---------------------------------------------------------------------------
 # Runtime (standalone)

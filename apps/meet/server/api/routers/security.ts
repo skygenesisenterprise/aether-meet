@@ -3,8 +3,8 @@ import {
 	deleteSecurityById,
 	findSecurityById,
 	updateSecurityById,
-} from "@notploy/server";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { audit } from "@/server/api/utils/audit";
 import {

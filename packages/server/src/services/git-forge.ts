@@ -1,9 +1,9 @@
-import { db } from "@notploy/server/db";
-import { gitForgeConnection, gitProvider } from "@notploy/server/db/schema";
+import { db } from "@aether-meet/server/db";
+import { gitForgeConnection, gitProvider } from "@aether-meet/server/db/schema";
 import {
 	type GitForgeProviderType,
 	gitForgeProviderTypes,
-} from "@notploy/server/utils/providers";
+} from "@aether-meet/server/utils/providers";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 

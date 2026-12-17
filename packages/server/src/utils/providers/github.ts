@@ -1,9 +1,9 @@
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { apiFindGithubBranches } from "@notploy/server/db/schema";
-import { findGithubById, type Github } from "@notploy/server/services/github";
-import { getGithubUserToken } from "@notploy/server/services/github-device-flow";
-import type { InferResultType } from "@notploy/server/types/with";
+import { paths } from "@aether-meet/server/constants";
+import type { apiFindGithubBranches } from "@aether-meet/server/db/schema";
+import { findGithubById, type Github } from "@aether-meet/server/services/github";
+import { getGithubUserToken } from "@aether-meet/server/services/github-device-flow";
+import type { InferResultType } from "@aether-meet/server/types/with";
 import { createAppAuth } from "@octokit/auth-app";
 import { TRPCError } from "@trpc/server";
 import { Octokit } from "octokit";
@@ -78,7 +78,7 @@ export const deriveGithubApiUrl = (githubUrl?: string | null): string => {
 };
 
 /**
- * True for a connection of the official public Notploy App.
+ * True for a connection of the official public Aether Meet App.
  *
  * Such a connection holds a GitHub *user* access token obtained with the
  * device flow. It never holds the App private key or client secret, and it
@@ -413,7 +413,7 @@ export const getGithubBranches = async (
  * GitHub implementation of the normalized provider contract.
  *
  * Two credential modes share this adapter: a custom App installation token,
- * and — for the official Notploy App — a user token from the device flow. Each
+ * and — for the official Aether Meet App — a user token from the device flow. Each
  * branch differs only where the credential differs (identity, repository list,
  * clone token); branches, tags, commits and permissions reuse the same calls.
  */

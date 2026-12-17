@@ -1,11 +1,11 @@
-import { db } from "@notploy/server/db";
-import { type apiCreateRegistry, registry } from "@notploy/server/db/schema";
-import { execAsync } from "@notploy/server/utils/process/execAsync";
+import { db } from "@aether-meet/server/db";
+import { type apiCreateRegistry, registry } from "@aether-meet/server/db/schema";
+import { execAsync } from "@aether-meet/server/utils/process/execAsync";
 import {
 	createOciRegistryAdapter,
 	normalizeRegistryEndpoint,
 	type RegistryCredentials,
-} from "@notploy/server/utils/registry";
+} from "@aether-meet/server/utils/registry";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import type { z } from "zod";

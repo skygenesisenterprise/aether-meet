@@ -6,7 +6,7 @@ interface Props {
 }
 
 /**
- * Official single-colour marks for the Git forges that ship with Notploy.
+ * Official single-colour marks for the Git forges that ship with Aether Meet.
  *
  * The paths come from `simple-icons`, so each forge keeps its own official
  * glyph instead of falling back to a generic Git branch. AWS and Azure marks

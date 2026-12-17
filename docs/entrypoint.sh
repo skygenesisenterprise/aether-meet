@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-# Entrypoint for the Notploy documentation site (Next.js / Fumadocs).
+# Entrypoint for the Aether Meet documentation site (Next.js / Fumadocs).
 # Listens on HOST:PORT (defaults: 0.0.0.0:3001).
 
 HOST="${HOST:-0.0.0.0}"

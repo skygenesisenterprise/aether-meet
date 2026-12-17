@@ -6,15 +6,15 @@ import { describe, expect, it, vi } from "vitest";
  * unable to load repositories for an official connection whose installation
  * column held a value that is not an installation id.
  */
-vi.mock("@notploy/server/services/github", () => ({
+vi.mock("@aether-meet/server/services/github", () => ({
 	findGithubById: vi.fn(),
 }));
-vi.mock("@notploy/server/services/github-device-flow", () => ({
+vi.mock("@aether-meet/server/services/github-device-flow", () => ({
 	getGithubUserToken: vi.fn(),
 }));
 vi.mock("@octokit/auth-app", () => ({ createAppAuth: vi.fn() }));
 
-import { normalizeGithubInstallationId } from "@notploy/server/utils/providers/github";
+import { normalizeGithubInstallationId } from "@aether-meet/server/utils/providers/github";
 
 describe("normalizeGithubInstallationId", () => {
 	it("keeps a real installation id", () => {

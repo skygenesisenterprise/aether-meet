@@ -34,19 +34,19 @@ export const getGatewayErrorPageConfig = (
 	env: Record<string, string | undefined> = process.env,
 ): GatewayErrorPageConfig => {
 	const brandName =
-		readString(env.NOTPLOY_GATEWAY_BRAND_NAME)?.slice(
+		readString(env.AETHER_MEET_GATEWAY_BRAND_NAME)?.slice(
 			0,
 			MAX_BRAND_NAME_LENGTH,
-		) ?? "Notploy";
-	const locale = readString(env.NOTPLOY_GATEWAY_LOCALE);
+		) ?? "Aether Meet";
+	const locale = readString(env.AETHER_MEET_GATEWAY_LOCALE);
 	const isCloud =
-		env.IS_CLOUD === "true" || env.NOTPLOY_PRODUCT === "cloud";
+		env.IS_CLOUD === "true" || env.AETHER_MEET_PRODUCT === "cloud";
 
 	return {
-		brandName: brandName || "Notploy",
-		docsUrl: safeHttpUrl(env.NOTPLOY_GATEWAY_DOCS_URL),
-		statusUrl: safeHttpUrl(env.NOTPLOY_GATEWAY_STATUS_URL),
-		supportUrl: safeHttpUrl(env.NOTPLOY_GATEWAY_SUPPORT_URL),
+		brandName: brandName || "Aether Meet",
+		docsUrl: safeHttpUrl(env.AETHER_MEET_GATEWAY_DOCS_URL),
+		statusUrl: safeHttpUrl(env.AETHER_MEET_GATEWAY_STATUS_URL),
+		supportUrl: safeHttpUrl(env.AETHER_MEET_GATEWAY_SUPPORT_URL),
 		locale: locale && LOCALE_PATTERN.test(locale) ? locale : "en",
 		isCloud,
 	};

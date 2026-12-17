@@ -9,22 +9,22 @@ import {
 	runVolumeBackup,
 	scheduleVolumeBackup,
 	updateVolumeBackup,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
 import {
 	createVolumeBackupSchema,
 	updateVolumeBackupSchema,
 	VOLUME_NAME_MESSAGE,
 	VOLUME_NAME_REGEX,
 	volumeBackups,
-} from "@notploy/server/db/schema";
-import { findDestinationById } from "@notploy/server/services/destination";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
-import { findServerById } from "@notploy/server/services/server";
+} from "@aether-meet/server/db/schema";
+import { findDestinationById } from "@aether-meet/server/services/destination";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
+import { findServerById } from "@aether-meet/server/services/server";
 import {
 	execAsyncRemote,
 	execAsyncStream,
-} from "@notploy/server/utils/process/execAsync";
+} from "@aether-meet/server/utils/process/execAsync";
 import { TRPCError } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
 import { desc, eq } from "drizzle-orm";

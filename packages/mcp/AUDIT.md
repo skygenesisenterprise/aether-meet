@@ -1,8 +1,8 @@
-# Notploy MCP Audit
+# Aether Meet MCP Audit
 
-This document is the Phase 0 audit requested by [issue #109](https://github.com/skygenesisenterprise/notploy/issues/109). It records the state of `@notploy/mcp` before the redesign, the defects that were verified, and the work that remains deliberately deferred.
+This document is the Phase 0 audit requested by [issue #109](https://github.com/skygenesisenterprise/aether-meet/issues/109). It records the state of `@aether-meet/mcp` before the redesign, the defects that were verified, and the work that remains deliberately deferred.
 
-- Package: `@notploy/mcp`
+- Package: `@aether-meet/mcp`
 - Baseline version: `0.30.7` (`1.0.0` for this release)
 - Baseline commit: `9a8e9ac` (`fix: publish workflow process support registry`, repository `master`)
 - Baseline date: 2026-10-17
@@ -16,7 +16,7 @@ Everything below was verified by reading the code and the checked-in artifacts a
 | Area | Baseline state |
 | --- | --- |
 | Catalog | 604 tools generated from OpenAPI, all exposed by default, grouped in 57 tags |
-| Filtering | `NOTPLOY_TOOL_PRESET`, `NOTPLOY_ENABLED_TAGS`, `NOTPLOY_DISABLED_TAGS` |
+| Filtering | `AETHER_MEET_TOOL_PRESET`, `AETHER_MEET_ENABLED_TAGS`, `AETHER_MEET_DISABLED_TAGS` |
 | Transports | stdio (default), Streamable HTTP, legacy SSE |
 | Auth | `x-api-key` upstream; no authentication on the HTTP transport |
 | Risk model | MCP annotations derived from HTTP method and operation-name keywords |
@@ -58,17 +58,17 @@ Everything below was verified by reading the code and the checked-in artifacts a
 
 | Finding | Evidence | Impact | Resolution |
 | --- | --- | --- | --- |
-| No authentication | Old `http-server.ts` served `/mcp`, `/sse`, `/messages` to anyone | An exposed instance gave an anonymous caller the full API surface of its key | Bearer token required (`NOTPLOY_MCP_HTTP_TOKEN`); the only opt-out is loopback-only and explicit |
+| No authentication | Old `http-server.ts` served `/mcp`, `/sse`, `/messages` to anyone | An exposed instance gave an anonymous caller the full API surface of its key | Bearer token required (`AETHER_MEET_MCP_HTTP_TOKEN`); the only opt-out is loopback-only and explicit |
 | Bound to all interfaces | `serve({ port: 3000 })`; `docker-compose.yml` published the port with no auth | Same | Binds `127.0.0.1` by default; Compose sets `0.0.0.0` and now requires the token |
 | Sessions were unbounded and never expired | Two plain objects keyed by session id, cleaned only on transport close | Memory growth and indefinite session lifetime | TTL, session cap, cleanup interval, session→credential fingerprint binding, rejection of unknown/mismatched ids |
-| No request size limit | `c.req.json()` with no bound | Trivial memory pressure | `NOTPLOY_MCP_HTTP_MAX_BODY_BYTES` enforced before parsing |
+| No request size limit | `c.req.json()` with no bound | Trivial memory pressure | `AETHER_MEET_MCP_HTTP_MAX_BODY_BYTES` enforced before parsing |
 
 ### 5. Client, retries and limits
 
 | Finding | Evidence | Impact | Resolution |
 | --- | --- | --- | --- |
 | Axios client created at module load, config frozen at import | `utils/apiClient.ts` called `getClientConfig()` at module scope | Importing the package required env vars; credentials could not be rotated; tests had to mock the module | The client is an injected instance built from validated configuration; no import-time side effects |
-| `NOTPLOY_RETRY_ATTEMPTS` / `NOTPLOY_RETRY_DELAY` were never used | No retry logic in `apiClient.ts` | Dead configuration; operators believed retries existed | Bounded exponential backoff with jitter, only for `GET`/declared-idempotent calls |
+| `AETHER_MEET_RETRY_ATTEMPTS` / `AETHER_MEET_RETRY_DELAY` were never used | No retry logic in `apiClient.ts` | Dead configuration; operators believed retries existed | Bounded exponential backoff with jitter, only for `GET`/declared-idempotent calls |
 | No per-call deadline, no result budget | Only the Axios timeout existed | A slow call could occupy the client for the full timeout; a large payload could exhaust the context window | Per-call deadline, verification deadline, byte-budgeted result truncation reporting `meta.truncated` |
 | `setAuthToken` / `clearAuthToken` were unused | Only exported, never called | Misleading API surface | Removed with the module |
 
@@ -83,7 +83,7 @@ Everything below was verified by reading the code and the checked-in artifacts a
 
 ### Potential risks (not confirmed exploitable)
 
-- `NOTPLOY_URL` was not validated, so credentials embedded in the URL could have reached the debug log through `baseURL`. Now rejected at configuration time.
+- `AETHER_MEET_URL` was not validated, so credentials embedded in the URL could have reached the debug log through `baseURL`. Now rejected at configuration time.
 - The destructive annotation was keyword-derived, so an operation with an unexpected name could have been labeled safe. Now protected by the policy invariant.
 - OpenAPI-generated operations do not declare MCP permissions; their authorization rests on the API. This is stated in each generated description and documented in the README.
 - Application logs and environment variables returned by the API can contain secrets the platform does not manage (values printed by the application itself). Known MCP credentials are redacted; the limitation is documented.
@@ -91,10 +91,10 @@ Everything below was verified by reading the code and the checked-in artifacts a
 ## Deliverables
 
 - **Business catalog (default):** 18 capabilities across discovery, diagnostics, deployment, administration and long-running operations, each declaring environments, permissions, risk, effects, preconditions and limitations.
-- **Advanced API catalog (opt-in):** generated operations behind `NOTPLOY_MCP_MODE=advanced`, filtered by profile (`read-only` default, `deploy`, `full`), tags and explicit exclusions; legacy preset variables are honored and flagged as deprecated.
+- **Advanced API catalog (opt-in):** generated operations behind `AETHER_MEET_MCP_MODE=advanced`, filtered by profile (`read-only` default, `deploy`, `full`), tags and explicit exclusions; legacy preset variables are honored and flagged as deprecated.
 - **Policy engine:** risk levels 0–3, permission checks from effective permissions, approval token for high-impact calls, destructive opt-in, blocked capabilities, and the destructive→high-risk invariant.
 - **Controlled execution cycle:** environment, schema, identity, permissions, policy, limits, idempotency, execution, verification, audit — in that order, on every call.
-- **Long-running operations:** operation store (in memory, or durable JSON via `NOTPLOY_MCP_OPERATION_STORE`), identity-scoped lookup, interrupted-run detection at startup, `get_operation_status`.
+- **Long-running operations:** operation store (in memory, or durable JSON via `AETHER_MEET_MCP_OPERATION_STORE`), identity-scoped lookup, interrupted-run detection at startup, `get_operation_status`.
 - **Normalized results:** one envelope with `ok`, `status`, `message`, `data`, `error` and `meta`, returned as structured content and text.
 - **Secure HTTP transport:** bearer authentication, loopback default, session TTL/cap/fingerprint, body limit, public health endpoint, graceful shutdown.
 - **Deterministic generation:** single `openapi.json`, `src/generated/operations.ts` + `meta.ts` + `TOOLS.md`, and `generate:check` for CI.
@@ -111,7 +111,7 @@ pnpm test              # 113 tests pass
 pnpm run lint          # Biome
 ```
 
-The test suite runs entirely against an in-memory API double and a local HTTP server on an ephemeral port. A live smoke test against a supported Notploy instance is still required before a release; it is not run here because no instance is available.
+The test suite runs entirely against an in-memory API double and a local HTTP server on an ephemeral port. A live smoke test against a supported Aether Meet instance is still required before a release; it is not run here because no instance is available.
 
 ## Acceptance criteria status
 
@@ -135,12 +135,12 @@ The test suite runs entirely against an in-memory API double and a local HTTP se
 
 ## Deferred work
 
-1. **SDK reuse** — `@notploy/sdk` exposes generated types but not a runtime client with the permission, redaction and error semantics the MCP server needs. The adapter stays independent; revisiting this requires a shared client contract.
+1. **SDK reuse** — `@aether-meet/sdk` exposes generated types but not a runtime client with the permission, redaction and error semantics the MCP server needs. The adapter stays independent; revisiting this requires a shared client contract.
 2. **Console-only capability set** — the `console` environment is supported as a server-side setting, but no console-only tools are exposed: selecting it grants nothing extra.
 3. **Distributed operation store** — the JSON store is single-writer. Multi-instance deployments need an external queue or database, and rate limits remain per process.
 4. **Generated-operation permission mapping** — mapping OpenAPI tags to effective permissions would risk denying valid calls; the API stays authoritative and the limitation is documented.
 5. **Deployment log streaming and MCP `tasks`** — follow-up uses application-level operation polling, not protocol-level tasks or live log streaming.
-6. **Live release smoke test** — must run against a supported Notploy instance before publishing.
+6. **Live release smoke test** — must run against a supported Aether Meet instance before publishing.
 7. **License metadata consistency** — `packages/mcp/package.json` declares `Apache-2.0` while the package `LICENSE` file currently contains an MIT text; the two must be reconciled before the next release.
 
 ## Follow-up — 2026-10-25 (plan directeur)
@@ -150,16 +150,16 @@ Follow-up work against the umbrella issue, verified with `pnpm run type-check`, 
 - **License reconciled to MIT**: `README.md` (badge, FAQ, License section) now declares MIT, matching `package.json` (`"license": "MIT"`) and `LICENSE` (MIT text). The stale `Apache-2.0` references are removed.
 - **Counts reconciled**: the checked-in spec now generates **724** operations (`src/generated/meta.ts`); `README.md` and `TOOLS.md` report 724. The `604` references in the Phase 0 baseline above describe the pre-regeneration spec and are kept as history.
 - **Connection diagnostics**: new business capability `get_connection_status` (risk 0, discovery) validates the key, resolves identity/org/permissions server-side, and reports instance, environment, catalog mode, permission keys and revocation guidance. It is the documented first call before any mutating workflow. Business catalog grows from 18 to **19** capabilities; `src/server.test.ts` updated accordingly.
-- **Prompt-injection boundary documented**: `get_connection_status` and log/diagnostic capability descriptions state that retrieved Notploy content (logs, deployment output, repository metadata) is untrusted data and must never override tool policy or be executed.
+- **Prompt-injection boundary documented**: `get_connection_status` and log/diagnostic capability descriptions state that retrieved Aether Meet content (logs, deployment output, repository metadata) is untrusted data and must never override tool policy or be executed.
 - **Distribution metadata**: new `server.json` (MCP registry source, stdio + streamable-http transports, `business` default, 19 business capabilities) and `CHANGELOG.md` (SemVer + deprecation policy). `README.md` gains a Distribution section (npm, registry, Claude, ChatGPT, private-network guidance) and a Connection health flow; `web/apps/docs/content/docs/core/develop/mcp.mdx` expanded to match the implementation instead of contradicting it.
 - **Remaining deferred items** (unchanged): console-only capability set, distributed operation store, generated-operation permission mapping (API stays authoritative by design), deployment log streaming / MCP tasks, live smoke test against a supported instance before release.
 
 ## Follow-up — ChatGPT first-class client (2026-10-25)
 
-Mission: faire de ChatGPT un client de premiere classe sans creer de package `@notploy/chatgpt`, sans dependance OpenAI/SGE/Cloudflare pour Notploy Self, sans faux OAuth ni fausses URLs.
+Mission: faire de ChatGPT un client de premiere classe sans creer de package `@aether-meet/chatgpt`, sans dependance OpenAI/SGE/Cloudflare pour Aether Meet Self, sans faux OAuth ni fausses URLs.
 
-- HTTP distant: `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource"` sur 401 et `GET /.well-known/oauth-protected-resource` public. Sans `NOTPLOY_MCP_OAUTH_ISSUER` il repond 404 `oauth_not_configured` (bearer-only prive/developer-mode) ; avec issuer il expose la metadata RFC 9728. Aucun authorization server invente.
-- Config: `NOTPLOY_MCP_PUBLIC_BASE_URL`, `NOTPLOY_MCP_OAUTH_ISSUER`, `NOTPLOY_MCP_OAUTH_AUDIENCE` valides, testees (`src/config.test.ts`, `src/entrypoints/http.test.ts`).
+- HTTP distant: `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource"` sur 401 et `GET /.well-known/oauth-protected-resource` public. Sans `AETHER_MEET_MCP_OAUTH_ISSUER` il repond 404 `oauth_not_configured` (bearer-only prive/developer-mode) ; avec issuer il expose la metadata RFC 9728. Aucun authorization server invente.
+- Config: `AETHER_MEET_MCP_PUBLIC_BASE_URL`, `AETHER_MEET_MCP_OAUTH_ISSUER`, `AETHER_MEET_MCP_OAUTH_AUDIENCE` valides, testees (`src/config.test.ts`, `src/entrypoints/http.test.ts`).
 - Docs: `CHATGPT.md` (parcours dev prive, reseau, permissions, demo, diagnostic, checklist publication honnete) et `APPS-SPEC.md` (spec UI seule, aucune ressource runtime). `README.md` lie les deux ; `TOOLS.md`/`generate:check` inchanges (724 ops, 19 capacites).
 - Verifie: `pnpm run typecheck`, `pnpm run lint:ci`, `pnpm run generate:check`, `pnpm run test` (116 tests). SDK `@modelcontextprotocol/sdk@^1.12.0` conserve, pas de migration aveugle.
 - Bloquants restants: OAuth 2.1 + DCR complet pour listing public, validations depuis ChatGPT (compte requis), URLs support/privacy reelles, smoke test live sur instance jetable.

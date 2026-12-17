@@ -1,4 +1,4 @@
-# Docker Compose for the Notploy GitHub App service.
+# Docker Compose for the Aether Meet GitHub App service.
 #
 # All credentials are injected at runtime from the environment or a .env file
 # (never committed). Nothing secret is baked into the image.
@@ -8,12 +8,12 @@
 #   docker compose up -d
 
 services:
-  notploy-github:
+  aether-meet-github:
     build:
       context: ../..
       dockerfile: packages/github/Dockerfile
-    image: notploy-github:local
-    container_name: notploy-github
+    image: aether-meet-github:local
+    container_name: aether-meet-github
     ports:
       - "${EXTERNAL_PORT:-3000}:3000"
     environment:
@@ -26,8 +26,8 @@ services:
       - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET:?set GITHUB_WEBHOOK_SECRET in your .env}
       # GitHub instance (github.com, GHES or ghe.com data-residency tenant)
       - GITHUB_BASE_URL=${GITHUB_BASE_URL:-https://api.github.com}
-      # Where the Notploy API can be reached for callbacks
-      - NOTPLOY_API_URL=${NOTPLOY_API_URL:-http://host.docker.internal:3000}
+      # Where the Aether Meet API can be reached for callbacks
+      - AETHER_MEET_API_URL=${AETHER_MEET_API_URL:-http://host.docker.internal:3000}
       - NODE_ENV=production
     restart: unless-stopped
     extra_hosts:

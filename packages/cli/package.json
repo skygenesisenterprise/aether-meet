@@ -1,21 +1,21 @@
 {
-	"name": "@notploy/cli",
-	"description": "A CLI to manage notploy server remotely",
+	"name": "@aether-meet/cli",
+	"description": "A CLI to manage aether-meet server remotely",
 	"version": "1.0.3",
 	"author": "Sky Genesis Enterprise",
 	"licenses": [
 		{
 			"type": "MIT",
-			"url": "https://github.com/skygenesisenterprise/notploy/blob/master/packages/cli/LICENSE.md"
+			"url": "https://github.com/skygenesisenterprise/aether-meet/blob/master/packages/cli/LICENSE.md"
 		}
 	],
 	"publishConfig": {
 		"access": "public"
 	},
 	"bin": {
-		"notploy": "./dist/index.js"
+		"aether-meet": "./dist/index.js"
 	},
-	"bugs": "https://github.com/skygenesisenterprise/notploy/issues",
+	"bugs": "https://github.com/skygenesisenterprise/aether-meet/issues",
 	"dependencies": {
 		"axios": "^1.7.2",
 		"chalk": "^5.3.0",
@@ -34,9 +34,9 @@
 	"files": [
 		"/dist"
 	],
-	"homepage": "https://github.com/skygenesisenterprise/notploy/tree/master/packages/cli",
+	"homepage": "https://github.com/skygenesisenterprise/aether-meet/tree/master/packages/cli",
 	"keywords": [
-		"notploy",
+		"aether-meet",
 		"cli"
 	],
 	"license": "MIT",
@@ -44,7 +44,7 @@
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/skygenesisenterprise/notploy.git",
+		"url": "https://github.com/skygenesisenterprise/aether-meet.git",
 		"directory": "packages/cli"
 	},
 	"scripts": {

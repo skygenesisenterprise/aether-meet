@@ -3,26 +3,26 @@ import { docker } from "../constants";
 import { pullImage } from "../utils/docker/utils";
 export const initializePostgres = async () => {
 	const imageName = "postgres:16";
-	const containerName = "notploy-postgres";
+	const containerName = "aether-meet-postgres";
 	const settings: CreateServiceOptions = {
 		Name: containerName,
 		TaskTemplate: {
 			ContainerSpec: {
 				Image: imageName,
 				Env: [
-					"POSTGRES_USER=notploy",
-					"POSTGRES_DB=notploy",
+					"POSTGRES_USER=aether-meet",
+					"POSTGRES_DB=aether-meet",
 					"POSTGRES_PASSWORD=amukds4wi9001583845717ad2",
 				],
 				Mounts: [
 					{
 						Type: "volume",
-						Source: "notploy-postgres",
+						Source: "aether-meet-postgres",
 						Target: "/var/lib/postgresql/data",
 					},
 				],
 			},
-			Networks: [{ Target: "notploy-network" }],
+			Networks: [{ Target: "aether-meet-network" }],
 			Placement: {
 				Constraints: ["node.role==manager"],
 			},

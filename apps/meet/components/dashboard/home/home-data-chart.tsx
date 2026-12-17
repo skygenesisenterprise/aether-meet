@@ -84,7 +84,7 @@ function getDefaultPanels(sources: HomeChartSource[]): HomeDataPanel[] {
 }
 
 export function HomeDataChart({ dashboardId, sources }: HomeDataChartProps) {
-	const storageKey = `notploy.dashboard.${dashboardId}.chart.v${STORAGE_VERSION}`;
+	const storageKey = `aether-meet.dashboard.${dashboardId}.chart.v${STORAGE_VERSION}`;
 	const defaultSource = sources[0];
 	const [panels, setPanels] = useState<HomeDataPanel[]>([]);
 	const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);

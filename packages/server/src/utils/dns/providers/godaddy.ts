@@ -1,4 +1,4 @@
-import type { godaddyDnsConfigSchema } from "@notploy/server/db/schema";
+import type { godaddyDnsConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import { createDnsHttp, stripTrailingDot, toSubdomain } from "../http";
 import type { DnsClient, DnsRecordInput } from "../types";

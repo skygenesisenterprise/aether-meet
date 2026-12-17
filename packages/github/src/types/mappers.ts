@@ -1,5 +1,5 @@
 /**
- * Internal mapping helpers: raw Octokit responses -> Notploy domain models.
+ * Internal mapping helpers: raw Octokit responses -> Aether Meet domain models.
  * These are private to the package; consumers only see the typed models.
  */
 

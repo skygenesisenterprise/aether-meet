@@ -7,8 +7,8 @@ import { buildCatalog, CapabilityRegistry } from "./registry.js";
 
 function config(overrides: Partial<McpConfig> = {}): McpConfig {
   const base = loadConfig({
-    NOTPLOY_URL: "https://notploy.example.com",
-    NOTPLOY_API_KEY: "test-api-key-12345678",
+    AETHER_MEET_URL: "https://aether-meet.example.com",
+    AETHER_MEET_API_KEY: "test-api-key-12345678",
   } as NodeJS.ProcessEnv);
   return {
     ...base,
@@ -142,7 +142,7 @@ describe("buildCatalog", () => {
       }),
     );
     expect(
-      catalog.warnings.some((warning) => warning.includes("Unknown NOTPLOY_TOOL_PRESET")),
+      catalog.warnings.some((warning) => warning.includes("Unknown AETHER_MEET_TOOL_PRESET")),
     ).toBe(true);
   });
 });

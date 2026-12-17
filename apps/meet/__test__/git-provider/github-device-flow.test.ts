@@ -27,8 +27,8 @@ const mockDb = vi.hoisted(() => ({
 	delete: vi.fn(),
 }));
 
-vi.mock("@notploy/server/db", () => ({ db: mockDb }));
-vi.mock("@notploy/server/lib/encryption", () => ({
+vi.mock("@aether-meet/server/db", () => ({ db: mockDb }));
+vi.mock("@aether-meet/server/lib/encryption", () => ({
 	encryptValue: (value: string) => `enc:${value}`,
 	decryptValue: (value: string) =>
 		value.startsWith("enc:") ? value.slice(4) : value,
@@ -40,7 +40,7 @@ const {
 	getGithubUserToken,
 	pollGithubDeviceFlow,
 	startGithubDeviceFlow,
-} = await import("@notploy/server/services/github-device-flow");
+} = await import("@aether-meet/server/services/github-device-flow");
 
 const googleProvider = (overrides: Row = {}): Row => ({
 	githubId: "gh1",

@@ -71,12 +71,12 @@ const BACKUPS_DIR = "backups";
 const STALE_LOCK_MS = 6 * 60 * 60 * 1000;
 
 export function getCloudStateDir(env: NodeJS.ProcessEnv = process.env): string {
-	const override = env.NOTPLOY_CLOUD_STATE_DIR?.trim();
+	const override = env.AETHER_MEET_CLOUD_STATE_DIR?.trim();
 	if (override) return path.resolve(override);
 	const installDir =
-		env.NOTPLOY_CONFIG_PATH?.trim() ||
-		env.NOTPLOY_INSTALL_DIR?.trim() ||
-		"/etc/notploy";
+		env.AETHER_MEET_CONFIG_PATH?.trim() ||
+		env.AETHER_MEET_INSTALL_DIR?.trim() ||
+		"/etc/aether-meet";
 	return path.join(path.resolve(installDir), "cli");
 }
 
@@ -206,15 +206,15 @@ export function acquireLock(
 
 	if (assessment.lock && !assessment.stale) {
 		throw usageError(
-			`Another Notploy maintenance operation is already running (pid ${assessment.lock.pid} on ${assessment.lock.host}, started ${assessment.lock.startedAt}).`,
-			"Wait for it to finish. If the process crashed, inspect 'notploy cloud logs' and clear it with 'notploy cloud update --force-unlock'.",
+			`Another Aether Meet maintenance operation is already running (pid ${assessment.lock.pid} on ${assessment.lock.host}, started ${assessment.lock.startedAt}).`,
+			"Wait for it to finish. If the process crashed, inspect 'aether-meet cloud logs' and clear it with 'aether-meet cloud update --force-unlock'.",
 		);
 	}
 	if (assessment.lock && assessment.stale) {
 		if (!options.force) {
 			throw usageError(
 				`A stale maintenance lock exists (${assessment.reason}).`,
-				"Verify no update is running, then retry with --force-unlock. Use 'notploy cloud logs' to inspect the previous operation.",
+				"Verify no update is running, then retry with --force-unlock. Use 'aether-meet cloud logs' to inspect the previous operation.",
 			);
 		}
 		fs.rmSync(assessment.path, { force: true });
@@ -244,7 +244,7 @@ export function acquireLock(
 			}`,
 			{
 				code: ExitCode.Usage,
-				hint: "Run the command with an account that can write to the Notploy state directory, or set NOTPLOY_CLOUD_STATE_DIR to a writable location.",
+				hint: "Run the command with an account that can write to the Aether Meet state directory, or set AETHER_MEET_CLOUD_STATE_DIR to a writable location.",
 			},
 		);
 	}
@@ -299,7 +299,7 @@ export class OperationJournal {
 			startedAt: startedAt.toISOString(),
 			host: os.hostname(),
 			operator:
-				env.NOTPLOY_OPERATOR?.trim() ||
+				env.AETHER_MEET_OPERATOR?.trim() ||
 				env.SUDO_USER?.trim() ||
 				env.USER?.trim() ||
 				"unknown",

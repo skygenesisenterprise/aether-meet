@@ -2,14 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
-import type { FileConfig } from "@notploy/server/utils/traefik/file-types";
+import type { FileConfig } from "@aether-meet/server/utils/traefik/file-types";
 import {
 	applyTraefikConfig,
 	verifyAppliedTraefikConfig,
-} from "@notploy/server/utils/traefik/application";
+} from "@aether-meet/server/utils/traefik/application";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@notploy/server/services/traefik-runtime", () => ({
+vi.mock("@aether-meet/server/services/traefik-runtime", () => ({
 	getTraefikRuntimeOverview: vi.fn(async () => ({
 		status: "running",
 		runtimeAvailable: true,
@@ -58,7 +58,7 @@ describe("applyTraefikConfig", () => {
 	let configPath: string;
 
 	beforeEach(() => {
-		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "notploy-apply-"));
+		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aether-meet-apply-"));
 		configPath = path.join(cwd, ".docker", "traefik", "dynamic", "app.yml");
 		fs.mkdirSync(path.dirname(configPath), { recursive: true });
 		vi.spyOn(process, "cwd").mockReturnValue(cwd);

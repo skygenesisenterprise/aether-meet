@@ -25,7 +25,7 @@ export interface ResolveAuthOptions {
 	profile?: string;
 	url?: string;
 	token?: string;
-	/** Profile selected by an optional notploy.yaml manifest. */
+	/** Profile selected by an optional aether-meet.yaml manifest. */
 	manifestProfile?: string;
 	env?: NodeJS.ProcessEnv;
 	cwd?: string;
@@ -50,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Returns the OS-appropriate directory for user-level CLI configuration.
  *
- * `NOTPLOY_CONFIG_DIR` takes precedence and is useful for tests, CI and
+ * `AETHER_MEET_CONFIG_DIR` takes precedence and is useful for tests, CI and
  * sandboxed environments.
  */
 export function getConfigDir(
@@ -58,7 +58,7 @@ export function getConfigDir(
 	env: NodeJS.ProcessEnv = process.env,
 	home: string = os.homedir(),
 ): string {
-	const override = env.NOTPLOY_CONFIG_DIR?.trim();
+	const override = env.AETHER_MEET_CONFIG_DIR?.trim();
 	if (override) {
 		return path.resolve(override);
 	}
@@ -71,18 +71,18 @@ export function getConfigDir(
 			appData && pathImpl.isAbsolute(appData)
 				? appData
 				: pathImpl.join(home, "AppData", "Roaming"),
-			"notploy",
+			"aether-meet",
 		);
 	}
 
 	if (platform === "darwin") {
-		return pathImpl.join(home, "Library", "Application Support", "notploy");
+		return pathImpl.join(home, "Library", "Application Support", "aether-meet");
 	}
 
 	const xdg = env.XDG_CONFIG_HOME?.trim();
 	return pathImpl.join(
 		xdg && pathImpl.isAbsolute(xdg) ? xdg : pathImpl.join(home, ".config"),
-		"notploy",
+		"aether-meet",
 	);
 }
 
@@ -104,14 +104,14 @@ export function getLegacyConfigPath(): string {
 
 /**
  * Loads a .env file from the working directory without overriding variables
- * that are already present in the environment. Set NOTPLOY_NO_DOTENV=1 to
+ * that are already present in the environment. Set AETHER_MEET_NO_DOTENV=1 to
  * disable it.
  */
 export function loadEnvFile(
 	cwd: string = process.cwd(),
 	env: NodeJS.ProcessEnv = process.env,
 ): void {
-	if (env.NOTPLOY_NO_DOTENV === "1") return;
+	if (env.AETHER_MEET_NO_DOTENV === "1") return;
 
 	const envPath = path.resolve(cwd, ".env");
 	if (!fs.existsSync(envPath)) return;
@@ -223,7 +223,7 @@ export function readConfigFile(
 		} catch (error) {
 			throw usageError(
 				`Cannot read ${configPath}: ${error instanceof Error ? error.message : String(error)}`,
-				"Fix or remove the file, then run 'notploy auth' again.",
+				"Fix or remove the file, then run 'aether-meet auth' again.",
 			);
 		}
 		return { config: parseConfig(raw, configPath), path: configPath };
@@ -379,7 +379,7 @@ export function setCurrentProfile(
 	if (!loaded.config.profiles[profileName]) {
 		throw usageError(
 			`Profile "${profileName}" does not exist.`,
-			`Run 'notploy profile list' to see available profiles.`,
+			`Run 'aether-meet profile list' to see available profiles.`,
 		);
 	}
 	writeConfigFile({ ...loaded.config, currentProfile: profileName }, options);
@@ -414,7 +414,7 @@ export function normalizeServerUrl(input: string): string {
 	}
 	if (url.username || url.password) {
 		throw usageError(
-			"Server URL must not contain credentials. Use NOTPLOY_API_KEY or 'notploy auth'.",
+			"Server URL must not contain credentials. Use AETHER_MEET_API_KEY or 'aether-meet auth'.",
 		);
 	}
 
@@ -440,7 +440,7 @@ export function resolveAuth(options: ResolveAuthOptions = {}): ResolvedAuth {
 	const config = loaded.config;
 
 	const explicitProfile = options.profile?.trim();
-	const envProfile = env.NOTPLOY_PROFILE?.trim();
+	const envProfile = env.AETHER_MEET_PROFILE?.trim();
 	const manifestProfile = options.manifestProfile?.trim();
 	const selectedName =
 		explicitProfile ??
@@ -457,14 +457,14 @@ export function resolveAuth(options: ResolveAuthOptions = {}): ResolvedAuth {
 	) {
 		throw usageError(
 			`Profile "${selectedName}" does not exist.`,
-			`Run 'notploy profile list' to see available profiles.`,
+			`Run 'aether-meet profile list' to see available profiles.`,
 		);
 	}
 
 	const flagUrl = options.url?.trim();
 	const flagToken = options.token?.trim();
-	const envUrl = env.NOTPLOY_URL?.trim();
-	const envToken = (env.NOTPLOY_API_KEY ?? env.NOTPLOY_AUTH_TOKEN)?.trim();
+	const envUrl = env.AETHER_MEET_URL?.trim();
+	const envToken = (env.AETHER_MEET_API_KEY ?? env.AETHER_MEET_AUTH_TOKEN)?.trim();
 
 	const url = flagUrl || envUrl || selected?.url;
 	const token = flagToken || envToken || selected?.token;
@@ -472,19 +472,19 @@ export function resolveAuth(options: ResolveAuthOptions = {}): ResolvedAuth {
 	if (!url && !token) {
 		throw usageError(
 			"Not authenticated. No server URL or API key was found.",
-			`Run 'notploy auth --url <url> --token <key>', set NOTPLOY_URL and NOTPLOY_API_KEY, or create a profile. Config: ${loaded.path}`,
+			`Run 'aether-meet auth --url <url> --token <key>', set AETHER_MEET_URL and AETHER_MEET_API_KEY, or create a profile. Config: ${loaded.path}`,
 		);
 	}
 	if (!url) {
 		throw usageError(
 			"Server URL is not configured.",
-			"Set NOTPLOY_URL, pass --server-url, or run 'notploy auth'.",
+			"Set AETHER_MEET_URL, pass --server-url, or run 'aether-meet auth'.",
 		);
 	}
 	if (!token) {
 		throw usageError(
 			"API key is not configured.",
-			"Set NOTPLOY_API_KEY, pass --api-token, or run 'notploy auth'.",
+			"Set AETHER_MEET_API_KEY, pass --api-token, or run 'aether-meet auth'.",
 		);
 	}
 
@@ -510,7 +510,7 @@ export function resolveTimeout(
 	env: NodeJS.ProcessEnv = process.env,
 	fallbackMs: number = DEFAULT_TIMEOUT_MS,
 ): number {
-	const raw = flagValue ?? env.NOTPLOY_TIMEOUT;
+	const raw = flagValue ?? env.AETHER_MEET_TIMEOUT;
 	if (raw === undefined || raw === null || raw === "") {
 		return fallbackMs;
 	}
@@ -536,7 +536,7 @@ export function collectSecretValues(
 	env: NodeJS.ProcessEnv = process.env,
 ): string[] {
 	const secrets = new Set<string>();
-	for (const key of ["NOTPLOY_API_KEY", "NOTPLOY_AUTH_TOKEN"]) {
+	for (const key of ["AETHER_MEET_API_KEY", "AETHER_MEET_AUTH_TOKEN"]) {
 		const value = env[key];
 		if (value) secrets.add(value);
 	}

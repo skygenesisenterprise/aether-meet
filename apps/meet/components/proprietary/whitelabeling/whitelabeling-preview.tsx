@@ -17,7 +17,7 @@ interface WhitelabelingPreviewProps {
 }
 
 export function WhitelabelingPreview({ config }: WhitelabelingPreviewProps) {
-	const appName = config.appName || "Notploy";
+	const appName = config.appName || "Aether Meet";
 
 	return (
 		<Card className="bg-transparent">

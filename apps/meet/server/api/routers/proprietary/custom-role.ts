@@ -1,11 +1,11 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	member,
 	organization,
 	organizationRole,
 	user,
-} from "@notploy/server/db/schema";
-import { statements } from "@notploy/server/lib/access-control";
+} from "@aether-meet/server/db/schema";
+import { statements } from "@aether-meet/server/lib/access-control";
 import { TRPCError } from "@trpc/server";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";

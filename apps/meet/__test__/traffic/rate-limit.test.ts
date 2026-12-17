@@ -1,10 +1,10 @@
-import { createRateLimiter } from "@notploy/server/utils/rate-limit";
+import { createRateLimiter } from "@aether-meet/server/utils/rate-limit";
 import {
 	adminRole,
 	memberRole,
 	ownerRole,
 	statements,
-} from "@notploy/server/lib/access-control";
+} from "@aether-meet/server/lib/access-control";
 import { describe, expect, it } from "vitest";
 
 describe("createRateLimiter", () => {

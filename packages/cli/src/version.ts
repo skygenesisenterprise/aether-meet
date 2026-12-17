@@ -5,4 +5,4 @@ const packageJson = JSON.parse(
 ) as { version: string };
 
 export const VERSION = packageJson.version;
-export const USER_AGENT = `notploy-cli/${VERSION}`;
+export const USER_AGENT = `aether-meet-cli/${VERSION}`;

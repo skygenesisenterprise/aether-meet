@@ -2,8 +2,8 @@ import { hostRule, routerTls } from "../tls/strategy";
 import { randomUUID } from "node:crypto";
 import { renameSync, lstatSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { webServerSettings } from "@notploy/server/db/schema/web-server-settings";
+import { paths } from "@aether-meet/server/constants";
+import type { webServerSettings } from "@aether-meet/server/db/schema/web-server-settings";
 import { parse, stringify } from "yaml";
 import {
 	loadOrCreateConfig,
@@ -17,10 +17,10 @@ export const updateServerTraefik = async (
 	settings: typeof webServerSettings.$inferSelect | null,
 	newHost: string | null,
 ) => {
-	await withTraefikLock({ resource: "file:notploy" }, async () => {
+	await withTraefikLock({ resource: "file:aether-meet" }, async () => {
 		if (!newHost) return;
 		const config = dashboardConfig(settings, newHost);
-		await applyTraefikConfig(config, "notploy", { requireRuntime: true });
+		await applyTraefikConfig(config, "aether-meet", { requireRuntime: true });
 	});
 };
 
@@ -29,7 +29,7 @@ export const dashboardConfig = (
 	newHost: string,
 ) => {
 	const { https } = settings || {};
-	const appName = "notploy";
+	const appName = "aether-meet";
 	const config: FileConfig = loadOrCreateConfig(appName);
 
 	config.http = config.http || { routers: {}, services: {} };
@@ -37,36 +37,36 @@ export const dashboardConfig = (
 	config.http.services = config.http.services || {};
 
 	const routers = config.http.routers;
-	const service = "notploy-service-app";
+	const service = "aether-meet-service-app";
 	const rule = hostRule(newHost);
-	const http = routers["notploy-router-app"];
+	const http = routers["aether-meet-router-app"];
 	const redirect = (name: string) => /^redirect-to-https(@file)?$/.test(name);
 	const middlewares = (http?.middlewares ?? []).filter((name, index, list) =>
 		!redirect(name) || (https && index === list.findIndex(redirect)));
 	if (https && !middlewares.some(redirect)) middlewares.push("redirect-to-https");
-	routers["notploy-router-app"] = {
+	routers["aether-meet-router-app"] = {
 		...http,
 		service, rule, middlewares,
 		entryPoints: ["web"],
 	};
-	delete routers["notploy-router-app"].tls;
-	// Compose aliases the client as notploy; Swarm uses the service name.
+	delete routers["aether-meet-router-app"].tls;
+	// Compose aliases the client as aether-meet; Swarm uses the service name.
 	config.http.services[service] ??= {
-		loadBalancer: { servers: [{ url: "http://notploy:3000" }], passHostHeader: true },
+		loadBalancer: { servers: [{ url: "http://aether-meet:3000" }], passHostHeader: true },
 	};
 
 	if (https) {
-		const secure = routers["notploy-router-app-secure"];
+		const secure = routers["aether-meet-router-app-secure"];
 		const tls = { ...secure?.tls };
 		delete tls.certResolver;
-		routers["notploy-router-app-secure"] = {
+		routers["aether-meet-router-app-secure"] = {
 			...secure,
 			rule, service,
 			entryPoints: ["websecure"],
 			tls: { ...tls, ...routerTls({ ...settings, host: newHost }) },
 		};
 	} else {
-		delete routers["notploy-router-app-secure"];
+		delete routers["aether-meet-router-app-secure"];
 	}
 	return config;
 };
@@ -95,10 +95,10 @@ const updateLetsEncryptEmailUnlocked = async (newEmail: string | null) => {
  acme.email = newEmail;
  const {reloadDockerResource} = await import("../../services/settings");
  replace(stringify(config));
- try { await reloadDockerResource("notploy-traefik"); }
+ try { await reloadDockerResource("aether-meet-traefik"); }
  catch {
   replace(old);
-  await reloadDockerResource("notploy-traefik").catch(()=>undefined);
+  await reloadDockerResource("aether-meet-traefik").catch(()=>undefined);
   throw new Error("TRAEFIK_CONFIGURATION_FAILED");
  }
 };

@@ -1,5 +1,5 @@
-import type { ComposeSpecification } from "@notploy/server";
-import { addSuffixToAllConfigs, generateRandomHash } from "@notploy/server";
+import type { ComposeSpecification } from "@aether-meet/server";
+import { addSuffixToAllConfigs, generateRandomHash } from "@aether-meet/server";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 

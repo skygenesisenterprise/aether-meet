@@ -1,4 +1,4 @@
-import type { IUpdateStatusData } from "@notploy/server/index";
+import type { IUpdateStatusData } from "@aether-meet/server/index";
 import {
 	ArrowsCounterClockwise,
 	Bug,
@@ -86,7 +86,7 @@ export const UpdateServer = ({
 	const [isChecking, setIsChecking] = useState(false);
 	const { refetch: refetchUpdateStatus } =
 		api.settings.getUpdateStatus.useQuery(undefined, { enabled: false });
-	const { data: notployVersion } = api.settings.getNotployVersion.useQuery();
+	const { data: aether-meetVersion } = api.settings.getAetherMeetVersion.useQuery();
 	const { data: releaseTag } = api.settings.getReleaseTag.useQuery();
 	const [isOpenInternal, setIsOpenInternal] = useState(false);
 
@@ -179,11 +179,11 @@ export const UpdateServer = ({
 					<DialogTitle className="text-2xl font-semibold mr-auto">
 						Web Server Update
 					</DialogTitle>
-					{notployVersion && (
+					{aether-meetVersion && (
 						<div className="flex items-center gap-1.5 rounded-full px-3 py-1 bg-muted">
 							<HardDrives className="h-4 w-4 text-muted-foreground" />
 							<span className="text-sm text-muted-foreground">
-								{notployVersion}{" "}
+								{aether-meetVersion}{" "}
 								{(releaseTag === "canary" || releaseTag === "feature") &&
 									`(${releaseTag})`}
 							</span>
@@ -201,7 +201,7 @@ export const UpdateServer = ({
 				{!hasCheckedUpdate && (
 					<div className="mb-8">
 						<p className="text text-muted-foreground">
-							Check for new releases and update Notploy.
+							Check for new releases and update Aether Meet.
 							<br />
 							<br />
 							We recommend checking for updates regularly to ensure you have the
@@ -346,7 +346,7 @@ export const UpdateServer = ({
 								<Link
 									href={
 										updateData?.releaseUrl ??
-										"https://github.com/skygenesisenterprise/notploy/releases"
+										"https://github.com/skygenesisenterprise/aether-meet/releases"
 									}
 									target="_blank"
 									className="text-white underline hover:text-zinc-200"

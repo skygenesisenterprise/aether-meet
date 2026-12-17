@@ -1,31 +1,31 @@
 # syntax=docker/dockerfile:1
 #
-# Notploy — single canonical Dockerfile for the main product.
+# Aether Meet — single canonical Dockerfile for the main product.
 #
 # Built from the repository root: the whole monorepo is one pnpm workspace with
 # a single `pnpm-lock.yaml`, so only the root context is ever used.
 #
-#   docker build -t notploy .                  # the single platform image (default)
-#   docker build --target dev -t notploy:dev . # same image, dev mode
+#   docker build -t aether-meet .                  # the single platform image (default)
+#   docker build --target dev -t aether-meet:dev . # same image, dev mode
 #
 # Stages / targets
 #   base           Node + pnpm toolchain
 #   dev            sources + dependencies + deployment tooling, no production build
-#   builder        installs + compiles the app, deploys a pruned /prod/notploy
+#   builder        installs + compiles the app, deploys a pruned /prod/aether-meet
 #   platform       the ONE production image: client AND api (LAST => default)
 #
 # Two editions only: `self` and `cloud`. They share the SAME image — no
-# `notploy-cloud` artifact. The edition is selected at runtime by NOTPLOY_FLAVOR
-# / NOTPLOY_PRODUCT / IS_CLOUD (Compose, installer or orchestrator), and so is
-# the container role (NOTPLOY_ROLE):
+# `aether-meet-cloud` artifact. The edition is selected at runtime by AETHER_MEET_FLAVOR
+# / AETHER_MEET_PRODUCT / IS_CLOUD (Compose, installer or orchestrator), and so is
+# the container role (AETHER_MEET_ROLE):
 #
-#   NOTPLOY_ROLE=client   `next start`                     (port 3000)
-#   NOTPLOY_ROLE=api      `node dist/server.mjs`           (port 4000, DNS 53)
-#   NOTPLOY_ROLE=migrate  one-shot migrations, then exit
+#   AETHER_MEET_ROLE=client   `next start`                     (port 3000)
+#   AETHER_MEET_ROLE=api      `node dist/server.mjs`           (port 4000, DNS 53)
+#   AETHER_MEET_ROLE=migrate  one-shot migrations, then exit
 #
-# Notploy-specific requirement kept from the previous architecture: the control
+# Aether Meet-specific requirement kept from the previous architecture: the control
 # plane manages the host Docker Engine through the mounted /var/run/docker.sock
-# (not DinD) and writes instance identity + Traefik config to /etc/notploy. The
+# (not DinD) and writes instance identity + Traefik config to /etc/aether-meet. The
 # `api` role therefore runs as root; the `client` role drops to an unprivileged
 # user in entrypoint.sh. The deployment tooling is installed by
 # docker/install-deploy-tooling.sh in both `dev` and `platform`, so the one image
@@ -56,7 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # ---------------------------------------------------------------------------
 # Development image (sources + dependencies + deployment tooling; never runs a
-# production build). Compose bind-mounts apps/notploy and packages over these
+# production build). Compose bind-mounts apps/aether-meet and packages over these
 # sources, so the dev servers always run the code from the host.
 # ---------------------------------------------------------------------------
 FROM base AS native
@@ -75,7 +75,7 @@ RUN /tmp/install-deploy-tooling.sh && rm -f /tmp/install-deploy-tooling.sh
 COPY --from=buildpacksio/pack:0.39.1 /usr/local/bin/pack /usr/local/bin/pack
 
 COPY . .
-RUN --mount=type=cache,id=notploy-${TARGETARCH},target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=aether-meet-${TARGETARCH},target=/pnpm/store pnpm install --frozen-lockfile
 
 ENV NODE_ENV=development
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -89,9 +89,9 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 # All launch logic (identity, wait for DB, migrations, server) lives here.
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
-# install.sh doubles as a library (NOTPLOY_SOURCE_ONLY=1): the entrypoint sources
+# install.sh doubles as a library (AETHER_MEET_SOURCE_ONLY=1): the entrypoint sources
 # it to bootstrap the instance identity with a single source of truth.
-COPY --chmod=0755 install.sh /usr/local/bin/notploy-install.sh
+COPY --chmod=0755 install.sh /usr/local/bin/aether-meet-install.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # ---------------------------------------------------------------------------
@@ -100,11 +100,11 @@ ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 FROM native AS builder
 # Keep the native dependency layer independent of application source edits.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-COPY apps/notploy/package.json apps/notploy/
+COPY apps/aether-meet/package.json apps/aether-meet/
 COPY packages/server/package.json packages/server/
 COPY packages/status/package.json packages/status/
 COPY packages/sdk/package.json packages/sdk/
-RUN --mount=type=cache,id=notploy-${TARGETARCH},target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=aether-meet-${TARGETARCH},target=/pnpm/store pnpm install --frozen-lockfile
 COPY . .
 
 # Next.js otherwise phones home during the build; disabling it removes a network
@@ -122,15 +122,15 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # Server bundle (esbuild: dist/server.mjs, dist/migration.mjs, …), the status
 # engine used by the dashboard, then the Next build of the main app. There is no
 # standalone status page/image: everything ships in this one platform image.
-RUN pnpm --filter=@notploy/server build
-RUN pnpm --filter=@notploy/status build
-RUN --mount=type=cache,id=notploy-next-${TARGETARCH},target=/usr/src/app/apps/notploy/.next/cache \
-    pnpm --filter=./apps/notploy run build
+RUN pnpm --filter=@aether-meet/server build
+RUN pnpm --filter=@aether-meet/status build
+RUN --mount=type=cache,id=aether-meet-next-${TARGETARCH},target=/usr/src/app/apps/aether-meet/.next/cache \
+    pnpm --filter=./apps/aether-meet run build
 
 # Pruned production deployment: package.json + the node_modules subset needed at
 # runtime, with the workspace packages resolved.
-RUN --mount=type=cache,id=notploy-${TARGETARCH},target=/pnpm/store \
-    pnpm --filter=./apps/notploy --prod deploy --legacy /prod/notploy
+RUN --mount=type=cache,id=aether-meet-${TARGETARCH},target=/pnpm/store \
+    pnpm --filter=./apps/aether-meet --prod deploy --legacy /prod/aether-meet
 
 # ---------------------------------------------------------------------------
 # Platform — the single image of an edition, shared by `client` and `api`.
@@ -141,8 +141,8 @@ RUN --mount=type=cache,id=notploy-${TARGETARCH},target=/pnpm/store \
 #                 workers and the internal DNS server. Only this role receives
 #                 the database/Redis credentials and applies the migrations.
 #
-# Root is kept for the api role (identity + Traefik config in /etc/notploy and
-# Docker socket access); entrypoint.sh drops to `notploy` for the client role.
+# Root is kept for the api role (identity + Traefik config in /etc/aether-meet and
+# Docker socket access); entrypoint.sh drops to `aether-meet` for the client role.
 # ---------------------------------------------------------------------------
 FROM base AS platform
 WORKDIR /app
@@ -166,26 +166,26 @@ RUN /tmp/install-deploy-tooling.sh && rm -f /tmp/install-deploy-tooling.sh
 COPY --from=buildpacksio/pack:0.39.1 /usr/local/bin/pack /usr/local/bin/pack
 
 # Unprivileged user used by the client role. The api role needs root.
-RUN groupadd --system --gid 1001 notploy \
-    && useradd --system --uid 1001 --gid notploy --home-dir /app notploy \
-    && chown notploy:notploy /app
+RUN groupadd --system --gid 1001 aether-meet \
+    && useradd --system --uid 1001 --gid aether-meet --home-dir /app aether-meet \
+    && chown aether-meet:aether-meet /app
 
-COPY --from=builder --chown=notploy:notploy /prod/notploy/package.json ./package.json
-COPY --from=builder --chown=notploy:notploy /prod/notploy/node_modules ./node_modules
-COPY --from=builder --chown=notploy:notploy /prod/notploy/drizzle ./drizzle
-COPY --from=builder --chown=notploy:notploy /usr/src/app/apps/notploy/dist ./dist
-COPY --from=builder --chown=notploy:notploy /prod/notploy/next.config.mjs ./next.config.mjs
-COPY --from=builder --chown=notploy:notploy /prod/notploy/public ./public
-COPY --from=builder --chown=notploy:notploy /usr/src/app/apps/notploy/.next ./.next
+COPY --from=builder --chown=aether-meet:aether-meet /prod/aether-meet/package.json ./package.json
+COPY --from=builder --chown=aether-meet:aether-meet /prod/aether-meet/node_modules ./node_modules
+COPY --from=builder --chown=aether-meet:aether-meet /prod/aether-meet/drizzle ./drizzle
+COPY --from=builder --chown=aether-meet:aether-meet /usr/src/app/apps/aether-meet/dist ./dist
+COPY --from=builder --chown=aether-meet:aether-meet /prod/aether-meet/next.config.mjs ./next.config.mjs
+COPY --from=builder --chown=aether-meet:aether-meet /prod/aether-meet/public ./public
+COPY --from=builder --chown=aether-meet:aether-meet /usr/src/app/apps/aether-meet/.next ./.next
 
-# No edition is baked in: NOTPLOY_FLAVOR / NOTPLOY_PRODUCT / IS_CLOUD come from
+# No edition is baked in: AETHER_MEET_FLAVOR / AETHER_MEET_PRODUCT / IS_CLOUD come from
 # the runtime environment (Compose, installer or orchestrator).
-ARG NOTPLOY_VERSION=dev
-ENV NOTPLOY_ROLE=api
-LABEL org.opencontainers.image.title="notploy" \
-      org.opencontainers.image.description="Notploy — dashboard, server and build tooling" \
-      org.opencontainers.image.source="https://github.com/skygenesisenterprise/notploy" \
-      org.opencontainers.image.version="${NOTPLOY_VERSION}" \
+ARG AETHER_MEET_VERSION=dev
+ENV AETHER_MEET_ROLE=api
+LABEL org.opencontainers.image.title="aether-meet" \
+      org.opencontainers.image.description="Aether Meet — dashboard, server and build tooling" \
+      org.opencontainers.image.source="https://github.com/skygenesisenterprise/aether-meet" \
+      org.opencontainers.image.version="${AETHER_MEET_VERSION}" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 # Client (3000), API (4000) and the internal DNS server (53/udp + 53/tcp).
@@ -197,7 +197,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=5 \
 
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
 # install.sh doubles as the identity bootstrap library for the api role.
-COPY --chmod=0755 install.sh /usr/local/bin/notploy-install.sh
+COPY --chmod=0755 install.sh /usr/local/bin/aether-meet-install.sh
 
 # tini reaps child processes left defunct by the server.
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]

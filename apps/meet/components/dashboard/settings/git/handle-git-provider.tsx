@@ -385,7 +385,7 @@ export const HandleGitProvider = ({
 				}&userId=${session?.user?.id ?? ""}&githubUrl=${encodeURIComponent(
 					githubBase.baseUrl,
 				)}`,
-				name: `Notploy-${format(new Date(), "yyyy-MM-dd")}-${randomString()}`,
+				name: `Aether Meet-${format(new Date(), "yyyy-MM-dd")}-${randomString()}`,
 				url: origin,
 				hook_attributes: { url: `${origin}/api/deploy/github` },
 				callback_urls: [`${origin}/api/providers/github/setup`],
@@ -1330,7 +1330,7 @@ export const HandleGitProvider = ({
 					<DialogDescription>
 						{isEdit
 							? "Update this connection's name, endpoint and credentials."
-							: "Connect a Git forge so Notploy can list, clone and deploy from its repositories."}
+							: "Connect a Git forge so Aether Meet can list, clone and deploy from its repositories."}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -1460,7 +1460,7 @@ export const HandleGitProvider = ({
 
 								{githubAppAction.kind === "loading" && (
 									<AlertBlock type="info">
-										Loading the official Notploy GitHub App…
+										Loading the official Aether Meet GitHub App…
 									</AlertBlock>
 								)}
 
@@ -1474,7 +1474,7 @@ export const HandleGitProvider = ({
 									<>
 										<AlertBlock type="info">
 											This host needs its own GitHub App. Creating it opens
-											GitHub; Notploy then registers the connection
+											GitHub; Aether Meet then registers the connection
 											automatically.
 										</AlertBlock>
 										<input

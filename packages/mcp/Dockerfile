@@ -16,17 +16,17 @@ COPY packages/mcp/package.json ./packages/mcp/
 
 # Install dependencies and build
 FROM base AS builder
-RUN --mount=type=cache,id=notploy-mcp-${TARGETARCH},target=/pnpm/store \
-    pnpm install --filter=@notploy/mcp... --frozen-lockfile
+RUN --mount=type=cache,id=aether-meet-mcp-${TARGETARCH},target=/pnpm/store \
+    pnpm install --filter=@aether-meet/mcp... --frozen-lockfile
 COPY packages/mcp ./packages/mcp
-RUN pnpm --filter=@notploy/mcp run build
+RUN pnpm --filter=@aether-meet/mcp run build
 
 # ----- Production Stage -----
 FROM base AS runtime
 
 # Install only production dependencies
-RUN --mount=type=cache,id=notploy-mcp-${TARGETARCH},target=/pnpm/store \
-    pnpm install --filter=@notploy/mcp --prod --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=aether-meet-mcp-${TARGETARCH},target=/pnpm/store \
+    pnpm install --filter=@aether-meet/mcp --prod --frozen-lockfile --ignore-scripts
 
 # Copy built artifacts
 COPY --from=builder /usr/src/app/packages/mcp/build ./packages/mcp/build

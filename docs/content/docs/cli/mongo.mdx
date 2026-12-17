@@ -1,27 +1,27 @@
 ---
 title: "MongoDB"
-description: "Provision and operate MongoDB databases, including backups and external ports. Generated from the `notploy` command surface."
+description: "Provision and operate MongoDB databases, including backups and external ports. Generated from the `aether-meet` command surface."
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Provision and operate MongoDB databases, including backups and external ports.
 
-`notploy mongo` exposes **16 commands**. They map one-to-one onto the `mongo.*` API operations, so anything reachable from the dashboard is reachable from here.
+`aether-meet mongo` exposes **16 commands**. They map one-to-one onto the `mongo.*` API operations, so anything reachable from the dashboard is reachable from here.
 
 <Callout>
-	Run `notploy mongo --help` to list these commands in your terminal, or
-	`notploy mongo <command> --help` for a single command.
+	Run `aether-meet mongo --help` to list these commands in your terminal, or
+	`aether-meet mongo <command> --help` for a single command.
 </Callout>
 
 ## Commands
 
-### `notploy mongo change-password`
+### `aether-meet mongo change-password`
 
 Calls `POST /api/trpc/mongo.changePassword`.
 
 ```bash
-notploy mongo change-password --mongoId <value> --password <value> [options]
+aether-meet mongo change-password --mongoId <value> --password <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -30,12 +30,12 @@ notploy mongo change-password --mongoId <value> --password <value> [options]
 | `--password <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo change-status`
+### `aether-meet mongo change-status`
 
 Calls `POST /api/trpc/mongo.changeStatus`.
 
 ```bash
-notploy mongo change-status --mongoId <value> --applicationStatus <value> [options]
+aether-meet mongo change-status --mongoId <value> --applicationStatus <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -44,12 +44,12 @@ notploy mongo change-status --mongoId <value> --applicationStatus <value> [optio
 | `--applicationStatus <value>` | string | Yes | `idle`, `running`, `done`, `error` |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo create`
+### `aether-meet mongo create`
 
 Calls `POST /api/trpc/mongo.create`.
 
 ```bash
-notploy mongo create --name <value> --environmentId <value> --databaseUser <value> --databasePassword <value> [options]
+aether-meet mongo create --name <value> --environmentId <value> --databaseUser <value> --databasePassword <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -66,12 +66,12 @@ notploy mongo create --name <value> --environmentId <value> --databaseUser <valu
 | `--no-replicaSets` | boolean | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo deploy`
+### `aether-meet mongo deploy`
 
 Calls `POST /api/trpc/mongo.deploy`.
 
 ```bash
-notploy mongo deploy --mongoId <value> [options]
+aether-meet mongo deploy --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -79,12 +79,12 @@ notploy mongo deploy --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo move`
+### `aether-meet mongo move`
 
 Calls `POST /api/trpc/mongo.move`.
 
 ```bash
-notploy mongo move --mongoId <value> --targetEnvironmentId <value> [options]
+aether-meet mongo move --mongoId <value> --targetEnvironmentId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -93,12 +93,12 @@ notploy mongo move --mongoId <value> --targetEnvironmentId <value> [options]
 | `--targetEnvironmentId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo one`
+### `aether-meet mongo one`
 
 Calls `GET /api/trpc/mongo.one`.
 
 ```bash
-notploy mongo one --mongoId <value> [options]
+aether-meet mongo one --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -106,12 +106,12 @@ notploy mongo one --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo read-logs`
+### `aether-meet mongo read-logs`
 
 Calls `GET /api/trpc/mongo.readLogs`.
 
 ```bash
-notploy mongo read-logs --mongoId <value> [options]
+aether-meet mongo read-logs --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -122,12 +122,12 @@ notploy mongo read-logs --mongoId <value> [options]
 | `--search <value>` | string | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo rebuild`
+### `aether-meet mongo rebuild`
 
 Calls `POST /api/trpc/mongo.rebuild`.
 
 ```bash
-notploy mongo rebuild --mongoId <value> [options]
+aether-meet mongo rebuild --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -135,12 +135,12 @@ notploy mongo rebuild --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo reload`
+### `aether-meet mongo reload`
 
 Calls `POST /api/trpc/mongo.reload`.
 
 ```bash
-notploy mongo reload --mongoId <value> --appName <value> [options]
+aether-meet mongo reload --mongoId <value> --appName <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -149,12 +149,12 @@ notploy mongo reload --mongoId <value> --appName <value> [options]
 | `--appName <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo remove`
+### `aether-meet mongo remove`
 
 Calls `POST /api/trpc/mongo.remove`.
 
 ```bash
-notploy mongo remove --mongoId <value> [options]
+aether-meet mongo remove --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -162,12 +162,12 @@ notploy mongo remove --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo save-environment`
+### `aether-meet mongo save-environment`
 
 Calls `POST /api/trpc/mongo.saveEnvironment`.
 
 ```bash
-notploy mongo save-environment --mongoId <value> --env <value> [options]
+aether-meet mongo save-environment --mongoId <value> --env <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -176,12 +176,12 @@ notploy mongo save-environment --mongoId <value> --env <value> [options]
 | `--env <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo save-external-port`
+### `aether-meet mongo save-external-port`
 
 Calls `POST /api/trpc/mongo.saveExternalPort`.
 
 ```bash
-notploy mongo save-external-port --mongoId <value> --externalPort <value> [options]
+aether-meet mongo save-external-port --mongoId <value> --externalPort <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -190,12 +190,12 @@ notploy mongo save-external-port --mongoId <value> --externalPort <value> [optio
 | `--externalPort <value>` | number | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo search`
+### `aether-meet mongo search`
 
 Calls `GET /api/trpc/mongo.search`.
 
 ```bash
-notploy mongo search [options]
+aether-meet mongo search [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -210,12 +210,12 @@ notploy mongo search [options]
 | `--offset <value>` | number | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo start`
+### `aether-meet mongo start`
 
 Calls `POST /api/trpc/mongo.start`.
 
 ```bash
-notploy mongo start --mongoId <value> [options]
+aether-meet mongo start --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -223,12 +223,12 @@ notploy mongo start --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo stop`
+### `aether-meet mongo stop`
 
 Calls `POST /api/trpc/mongo.stop`.
 
 ```bash
-notploy mongo stop --mongoId <value> [options]
+aether-meet mongo stop --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -236,12 +236,12 @@ notploy mongo stop --mongoId <value> [options]
 | `--mongoId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy mongo update`
+### `aether-meet mongo update`
 
 Calls `POST /api/trpc/mongo.update`.
 
 ```bash
-notploy mongo update --mongoId <value> [options]
+aether-meet mongo update --mongoId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -279,6 +279,6 @@ notploy mongo update --mongoId <value> [options]
 | `--replicaSets [boolean]` | boolean | No | — |
 | `--no-replicaSets` | boolean | No | — |
 | `--networkIds <json>` | array | No | — |
-| `--detachNotployNetwork [boolean]` | boolean | No | — |
-| `--no-detachNotployNetwork` | boolean | No | — |
+| `--detachAetherMeetNetwork [boolean]` | boolean | No | — |
+| `--no-detachAetherMeetNetwork` | boolean | No | — |
 | `--profile <name>` | string | No | — |

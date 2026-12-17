@@ -1,7 +1,7 @@
 {
-	"name": "@notploy/github",
+	"name": "@aether-meet/github",
 	"version": "0.1.0",
-	"description": "Official GitHub integration layer for Notploy: typed repositories, deployments, checks, webhooks and GitHub App authentication",
+	"description": "Official GitHub integration layer for Aether Meet: typed repositories, deployments, checks, webhooks and GitHub App authentication",
 	"type": "module",
 	"main": "./dist/index.js",
 	"module": "./dist/index.js",
@@ -26,24 +26,24 @@
 		"prepublishOnly": "pnpm run build"
 	},
 	"keywords": [
-		"notploy",
+		"aether-meet",
 		"github",
 		"octokit",
 		"github-app",
 		"deployments",
 		"webhooks"
 	],
-	"author": "Notploy",
+	"author": "Aether Meet",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/skygenesisenterprise/notploy.git",
+		"url": "git+https://github.com/skygenesisenterprise/aether-meet.git",
 		"directory": "packages/github"
 	},
 	"bugs": {
-		"url": "https://github.com/skygenesisenterprise/notploy/issues"
+		"url": "https://github.com/skygenesisenterprise/aether-meet/issues"
 	},
-	"homepage": "https://github.com/skygenesisenterprise/notploy/tree/master/packages/github#readme",
+	"homepage": "https://github.com/skygenesisenterprise/aether-meet/tree/master/packages/github#readme",
 	"publishConfig": {
 		"access": "public"
 	},

@@ -26,7 +26,7 @@ const lastUpdatedLabel = (lastUpdatedAt: number): string => {
 };
 
 /**
- * Notploy Console — the internal operator workbench.
+ * Aether Meet Console — the internal operator workbench.
  *
  * The page is organised by operational question rather than by product page:
  * what needs attention, what changed, what capacity remains, and which
@@ -75,8 +75,8 @@ export const ConsoleHome = () => {
 		<HomeShell>
 			<HomeHeader
 				title="Platform overview"
-				description="Operator workbench for Notploy Cloud: incidents, operations, measured capacity and the dependencies Notploy records."
-				scope="Notploy Console"
+				description="Operator workbench for Aether Meet Cloud: incidents, operations, measured capacity and the dependencies Aether Meet records."
+				scope="Aether Meet Console"
 				scopeDetail="Status platform · this console host · this organization"
 				actions={
 					<>

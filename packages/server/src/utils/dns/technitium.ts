@@ -1,4 +1,4 @@
-import type { technitiumDnsConfigSchema } from "@notploy/server/db/schema";
+import type { technitiumDnsConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import { type DnsClient, dnsFetch } from "./types";
 

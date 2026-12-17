@@ -27,7 +27,7 @@
 		/* Path Aliases */
 		"paths": {
 			"@/*": ["./*"],
-			"@notploy/server/*": ["../../packages/server/src/*"]
+			"@aether-meet/server/*": ["../../packages/server/src/*"]
 		}
 	},
 	"include": [
@@ -42,7 +42,7 @@
 	],
 	"exclude": [
 		"node_modules",
-		"notploy",
+		"aether-meet",
 		"config",
 		"dist",
 		"electron",

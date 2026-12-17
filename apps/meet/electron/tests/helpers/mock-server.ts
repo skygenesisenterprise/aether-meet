@@ -1,10 +1,10 @@
 /**
- * A tiny, in-process stand-in for the Notploy REST API.
+ * A tiny, in-process stand-in for the Aether Meet REST API.
  *
  * It speaks the same protocol as the real thing — procedures under `/api`
  * addressed as `/<router>.<procedure>`, authentication through the `x-api-key`
- * header — so the tests exercise the real `@notploy/sdk` client and the real
- * request/error paths without a running Notploy instance.
+ * header — so the tests exercise the real `@aether-meet/sdk` client and the real
+ * request/error paths without a running Aether Meet instance.
  */
 
 import http from "node:http";
@@ -36,7 +36,7 @@ export interface MockServer {
 	close(): Promise<void>;
 }
 
-export async function startNotployMockServer(
+export async function startAetherMeetMockServer(
 	options: MockServerOptions = {},
 ): Promise<MockServer> {
 	const requests: RecordedRequest[] = [];
@@ -158,7 +158,7 @@ export function openApiDocument(routers: string[]): {
 	paths: Record<string, unknown>;
 } {
 	return {
-		info: { title: "Notploy", version: "1.0.0" },
+		info: { title: "Aether Meet", version: "1.0.0" },
 		paths: Object.fromEntries(routers.map((router) => [`/${router}.all`, {}])),
 	};
 }

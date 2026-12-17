@@ -1,4 +1,4 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	libsql,
 	mariadb,
@@ -6,13 +6,13 @@ import {
 	mysql,
 	postgres,
 	redis,
-} from "@notploy/server/db/schema";
-import { deployLibsql } from "@notploy/server/services/libsql";
-import { deployMariadb } from "@notploy/server/services/mariadb";
-import { deployMongo } from "@notploy/server/services/mongo";
-import { deployMySql } from "@notploy/server/services/mysql";
-import { deployPostgres } from "@notploy/server/services/postgres";
-import { deployRedis } from "@notploy/server/services/redis";
+} from "@aether-meet/server/db/schema";
+import { deployLibsql } from "@aether-meet/server/services/libsql";
+import { deployMariadb } from "@aether-meet/server/services/mariadb";
+import { deployMongo } from "@aether-meet/server/services/mongo";
+import { deployMySql } from "@aether-meet/server/services/mysql";
+import { deployPostgres } from "@aether-meet/server/services/postgres";
+import { deployRedis } from "@aether-meet/server/services/redis";
 import { eq } from "drizzle-orm";
 import { quote } from "shell-quote";
 import { removeService } from "../docker/utils";

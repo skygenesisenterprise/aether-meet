@@ -28,7 +28,7 @@ export interface OutputOption {
 export interface CreateCheckRunOptions {
 	owner: string;
 	repository: string;
-	/** Name of the check shown in the GitHub UI, e.g. "Notploy Build". */
+	/** Name of the check shown in the GitHub UI, e.g. "Aether Meet Build". */
 	name: string;
 	/** Commit SHA the check is attached to. */
 	headSha: string;

@@ -56,8 +56,8 @@ type PermissionsOutput =
 /**
  * Deployment environments a navigation node can target.
  *
- * - `self`    self-hosted Notploy
- * - `cloud`   managed Notploy Cloud
+ * - `self`    self-hosted Aether Meet
+ * - `cloud`   managed Aether Meet Cloud
  * - `console` platform operator console
  */
 export type NavigationEnvironment = "self" | "cloud" | "console";
@@ -738,7 +738,7 @@ type ExternalNavigationDestination = {
 const EXTERNAL_DESTINATIONS = {
 	documentation: {
 		label: "Documentation",
-		href: "https://docs.notploy.com/docs/core",
+		href: "https://docs.aethermeet.com/docs/core",
 		icon: Book,
 	},
 	support: {

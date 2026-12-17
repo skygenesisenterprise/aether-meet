@@ -2,7 +2,7 @@ import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/stand
 import {
 	ADDITIONAL_FLAG_ERROR,
 	ADDITIONAL_FLAG_REGEX,
-} from "@notploy/server/db/validations/destination";
+} from "@aether-meet/server/db/validations/destination";
 import { NotePencil, Plus, Trash } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -353,7 +353,7 @@ export const HandleDestinations = ({ destinationId }: Props) => {
 										<FormLabel>Bucket</FormLabel>
 									</div>
 									<FormControl>
-										<Input placeholder={"notploy-bucket"} {...field} />
+										<Input placeholder={"aether-meet-bucket"} {...field} />
 									</FormControl>
 									<FormMessage />
 								</FormItem>

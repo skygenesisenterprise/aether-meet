@@ -2,8 +2,8 @@ import {
 	findRollbackById,
 	removeRollbackById,
 	rollback,
-} from "@notploy/server";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { audit } from "@/server/api/utils/audit";
 import { apiFindOneRollback } from "@/server/db/schema";

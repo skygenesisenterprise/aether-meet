@@ -34,7 +34,7 @@ export const getApiWebSocketUrl = (
 	const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
 	const api = configured ? new URL(configured, page.href) : page;
 
-	// A configured origin without a port (http://api.notploy.localhost) keeps
+	// A configured origin without a port (http://api.aether-meet.localhost) keeps
 	// the standard published API port. A public origin that omits the port
 	// (https://api.example.com) keeps the default one for its protocol.
 	const apiPort =

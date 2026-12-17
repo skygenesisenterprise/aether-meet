@@ -21,9 +21,9 @@ import {
 	startGithubDeviceFlow,
 	updateGithub,
 	updateGitProvider,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { github } from "@notploy/server/db/schema";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { github } from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -128,7 +128,7 @@ export const githubRouter = createTRPCRouter({
 	 *
 	 * Delegates to the normalized provider service, so the repository list, the
 	 * credential refresh and the error messages are the same as everywhere else
-	 * in Notploy instead of a second GitHub-only implementation.
+	 * in Aether Meet instead of a second GitHub-only implementation.
 	 */
 	getGithubRepositories: protectedProcedure
 		.input(apiFindOneGithub)
@@ -159,7 +159,7 @@ export const githubRouter = createTRPCRouter({
 			return branches.map(toGithubBranch);
 		}),
 	/**
-	 * Public identifiers of the official Notploy App. The private key and client
+	 * Public identifiers of the official Aether Meet App. The private key and client
 	 * secret are not part of this app on any instance, and the device flow uses
 	 * only the public client id.
 	 */
@@ -173,7 +173,7 @@ export const githubRouter = createTRPCRouter({
 	 * Creates the local connection, then starts a native device authorization.
 	 *
 	 * The browser shows the code GitHub returns and the user approves it on
-	 * github.com. No callback URL, no Notploy service and no client secret take
+	 * github.com. No callback URL, no Aether Meet service and no client secret take
 	 * part: the instance polls github.com itself.
 	 */
 	startDeviceFlow: withPermission("gitProviders", "create")
@@ -202,7 +202,7 @@ export const githubRouter = createTRPCRouter({
 				throw new TRPCError({
 					code: "PRECONDITION_FAILED",
 					message:
-						"The official Notploy GitHub App is only available on github.com. Create a custom GitHub App for this host.",
+						"The official Aether Meet GitHub App is only available on github.com. Create a custom GitHub App for this host.",
 				});
 			}
 
@@ -352,7 +352,7 @@ export const githubRouter = createTRPCRouter({
 			if (provider.githubAppMode !== "official") {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message: "Only the official Notploy App uses the device flow",
+					message: "Only the official Aether Meet App uses the device flow",
 				});
 			}
 

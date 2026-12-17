@@ -1,5 +1,5 @@
-import type { ComposeSpecification } from "@notploy/server";
-import { addSuffixToNetworksRoot, generateRandomHash } from "@notploy/server";
+import type { ComposeSpecification } from "@aether-meet/server";
+import { addSuffixToNetworksRoot, generateRandomHash } from "@aether-meet/server";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 
@@ -286,13 +286,13 @@ services:
   web:
     image: nginx:latest
     networks:
-      - notploy-network
+      - aether-meet-network
 
 networks:
-  notploy-network:
+  aether-meet-network:
 `;
 
-test("It shouldn't add suffix to notploy-network", () => {
+test("It shouldn't add suffix to aether-meet-network", () => {
 	const composeData = parse(composeFile7) as ComposeSpecification;
 
 	const suffix = generateRandomHash();
@@ -304,6 +304,6 @@ test("It shouldn't add suffix to notploy-network", () => {
 
 	expect(networks).toBeDefined();
 	for (const networkKey of Object.keys(networks)) {
-		expect(networkKey).toContain("notploy-network");
+		expect(networkKey).toContain("aether-meet-network");
 	}
 });

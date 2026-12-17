@@ -19,7 +19,7 @@ import {
 } from "../helpers/harness";
 import {
 	type MockServer,
-	startNotployMockServer,
+	startAetherMeetMockServer,
 } from "../helpers/mock-server";
 
 const TOKEN = "npk_watcher_key";
@@ -46,7 +46,7 @@ interface Harness {
 
 async function harnessFor(): Promise<Harness> {
 	let deployments: unknown[] = [];
-	server = await startNotployMockServer({
+	server = await startAetherMeetMockServer({
 		token: TOKEN,
 		data: {
 			"GET settings.health": { status: "ok" },

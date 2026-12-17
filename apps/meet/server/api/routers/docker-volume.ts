@@ -8,7 +8,7 @@ import {
 	readVolumeFile,
 	removeVolume,
 	writeVolumeFile,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { audit } from "@/server/api/utils/audit";

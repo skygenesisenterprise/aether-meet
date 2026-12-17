@@ -94,7 +94,7 @@ export const postgres = pgTable("postgres", {
 		onDelete: "cascade",
 	}),
 	networkIds: text("networkIds").array().default([]),
-	detachNotployNetwork: boolean("detachNotployNetwork")
+	detachAetherMeetNetwork: boolean("detachAetherMeetNetwork")
 		.notNull()
 		.default(false),
 });
@@ -152,7 +152,7 @@ const createSchema = createInsertSchema(postgres, {
 	endpointSpecSwarm: EndpointSpecSwarmSchema.nullable(),
 	ulimitsSwarm: UlimitsSwarmSchema.nullable(),
 	networkIds: z.array(z.string()).optional(),
-	detachNotployNetwork: z.boolean().optional(),
+	detachAetherMeetNetwork: z.boolean().optional(),
 });
 
 export const apiCreatePostgres = createSchema.pick({

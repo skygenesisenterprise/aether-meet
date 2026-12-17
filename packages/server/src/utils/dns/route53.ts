@@ -8,7 +8,7 @@ import {
 import type {
 	DnsRecordType,
 	route53DnsConfigSchema,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import type { DnsClient } from "./types";
 

@@ -1,6 +1,6 @@
 import { promises as fsPromises } from "node:fs";
 import { parse as parseEnv } from "dotenv";
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateGameServer,
 	type apiCreateGameServerPort,
@@ -11,23 +11,23 @@ import {
 	gameServers,
 	mounts,
 	ports,
-} from "@notploy/server/db/schema";
-import { getGameTemplate } from "@notploy/server/game-templates";
-import { getAdvancedStats } from "@notploy/server/monitoring/utils";
+} from "@aether-meet/server/db/schema";
+import { getGameTemplate } from "@aether-meet/server/game-templates";
+import { getAdvancedStats } from "@aether-meet/server/monitoring/utils";
 import {
 	buildGameServerDeployScript,
 	buildGameServerEnvFile,
 	getGameServerDirectory,
 	type GameServerPortMapping,
-} from "@notploy/server/utils/builders/game-server";
-import { getContainerLogs } from "@notploy/server/services/docker";
+} from "@aether-meet/server/utils/builders/game-server";
+import { getContainerLogs } from "@aether-meet/server/services/docker";
 import {
 	execAsync,
 	execAsyncRemote,
-} from "@notploy/server/utils/process/execAsync";
-import { redactSecrets } from "@notploy/server/utils/security/redact";
-import { findPortConflict } from "@notploy/server/utils/network/ports";
-import { generatePassword } from "@notploy/server/templates";
+} from "@aether-meet/server/utils/process/execAsync";
+import { redactSecrets } from "@aether-meet/server/utils/security/redact";
+import { findPortConflict } from "@aether-meet/server/utils/network/ports";
+import { generatePassword } from "@aether-meet/server/templates";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { quote } from "shell-quote";

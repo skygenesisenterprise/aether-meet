@@ -779,7 +779,7 @@ export const SwarmConsole = ({ serverId }: Props) => {
 					<ConsoleEmpty
 						icon={WarningCircle}
 						title="Swarm is not initialized on this Docker Engine"
-						description={`Docker reports the local Swarm state as "${data.state}". Initialize or join a cluster using your existing Docker administration process; Notploy does not expose a Swarm initialization action.`}
+						description={`Docker reports the local Swarm state as "${data.state}". Initialize or join a cluster using your existing Docker administration process; Aether Meet does not expose a Swarm initialization action.`}
 					/>
 				) : !data.controlPlaneAvailable ? (
 					<ConsoleEmpty

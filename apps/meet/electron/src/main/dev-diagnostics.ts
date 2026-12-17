@@ -69,7 +69,7 @@ async function probeRenderer(
 		const report = (await window.webContents.executeJavaScript(
 			`(() => ({
 				rootChildren: document.getElementById("root")?.childElementCount ?? -1,
-				bridge: typeof window.notploy === "object" && window.notploy !== null,
+				bridge: typeof window.aether-meet === "object" && window.aether-meet !== null,
 			}))()`,
 		)) as { rootChildren: number; bridge: boolean };
 

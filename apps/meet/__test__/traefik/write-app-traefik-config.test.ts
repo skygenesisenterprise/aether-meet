@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { writeAppTraefikConfig } from "@notploy/server/utils/traefik/application";
+import { writeAppTraefikConfig } from "@aether-meet/server/utils/traefik/application";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 	writeFileRemote: vi.fn(),
 }));
 
-vi.mock("@notploy/server/services/traefik-runtime", () => ({
+vi.mock("@aether-meet/server/services/traefik-runtime", () => ({
 	getTraefikRuntimeOverview: vi.fn(async () => ({
 		status: "unavailable",
 		runtimeAvailable: false,
@@ -19,10 +19,10 @@ vi.mock("@notploy/server/services/traefik-runtime", () => ({
 	})),
 }));
 
-vi.mock("@notploy/server/utils/process/execAsync", async (importOriginal) => {
+vi.mock("@aether-meet/server/utils/process/execAsync", async (importOriginal) => {
 	const actual =
 		await importOriginal<
-			typeof import("@notploy/server/utils/process/execAsync")
+			typeof import("@aether-meet/server/utils/process/execAsync")
 		>();
 	return {
 		...actual,
@@ -37,8 +37,8 @@ describe("writeAppTraefikConfig", () => {
 	let remoteContent: string | null;
 
 	beforeEach(() => {
-		vi.stubEnv("NOTPLOY_TRAEFIK_CONVERGE_MS", "0");
-		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "notploy-traefik-"));
+		vi.stubEnv("AETHER_MEET_TRAEFIK_CONVERGE_MS", "0");
+		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aether-meet-traefik-"));
 		dynamicPath = path.join(cwd, ".docker", "traefik", "dynamic");
 		fs.mkdirSync(dynamicPath, { recursive: true });
 		vi.spyOn(process, "cwd").mockReturnValue(cwd);

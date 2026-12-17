@@ -5,7 +5,7 @@
  * The window loads two very different kinds of document, and the contract says
  * so explicitly:
  *
- * - **The Notploy application** (an instance dashboard, Notploy Cloud, or the
+ * - **The Aether Meet application** (an instance dashboard, Aether Meet Cloud, or the
  *   local dev server) is *remote content served by an instance*. It needs no
  *   bridge to work — it talks to its own API with the user's session — so it
  *   receives only {@link NativeBridge}: version info, `openExternal`,
@@ -207,7 +207,7 @@ export type IpcResultOf<K extends IpcChannelName> = IpcInvokeMap[K]["result"];
 /**
  * The surface every document in the app window receives.
  *
- * Deliberately tiny: the loaded Notploy application is remote content, and
+ * Deliberately tiny: the loaded Aether Meet application is remote content, and
  * these three operations are the only ones it cannot perform itself (reading
  * the app's own version, opening a link in the *system* browser, and writing
  * to the OS clipboard through a permission-denied session).

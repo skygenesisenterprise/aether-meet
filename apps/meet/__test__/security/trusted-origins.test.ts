@@ -4,7 +4,7 @@ import {
 	getEnvTrustedOrigins,
 	getRequestTrustedOrigins,
 	splitTrustedOriginList,
-} from "@notploy/server/lib/trusted-origins";
+} from "@aether-meet/server/lib/trusted-origins";
 import { describe, expect, it } from "vitest";
 
 const baseEnv = { PORT: "3000" };
@@ -68,14 +68,14 @@ describe("getRequestTrustedOrigins", () => {
 		const origins = getRequestTrustedOrigins(
 			request({
 				host: "api:4000",
-				"x-forwarded-host": "notploy.example.com",
+				"x-forwarded-host": "aether-meet.example.com",
 				"x-forwarded-proto": "https",
 			}),
 			baseEnv,
 		);
 
-		expect(origins).toContain("https://notploy.example.com");
-		expect(origins).toContain("https://notploy.example.com:3000");
+		expect(origins).toContain("https://aether-meet.example.com");
+		expect(origins).toContain("https://aether-meet.example.com:3000");
 	});
 });
 
@@ -84,12 +84,12 @@ describe("buildTrustedOrigins", () => {
 		const origins = buildTrustedOrigins({
 			env: {
 				...baseEnv,
-				BETTER_AUTH_URL: "https://notploy.example.com",
+				BETTER_AUTH_URL: "https://aether-meet.example.com",
 				BETTER_AUTH_TRUSTED_ORIGINS: "http://192.168.1.20:3000",
 			},
 			storedOrigins: ["https://sso.example.com/"],
 			serverIp: "10.0.0.5",
-			host: "notploy.example.com",
+			host: "aether-meet.example.com",
 			https: true,
 			request: {
 				headers: {
@@ -100,7 +100,7 @@ describe("buildTrustedOrigins", () => {
 			includeLocalDefaults: false,
 		});
 
-		expect(origins).toContain("https://notploy.example.com");
+		expect(origins).toContain("https://aether-meet.example.com");
 		expect(origins).toContain("http://192.168.1.20:3000");
 		expect(origins).toContain("https://sso.example.com");
 		expect(origins).toContain("http://10.0.0.5:3000");

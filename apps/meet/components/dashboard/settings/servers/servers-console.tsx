@@ -279,7 +279,7 @@ export const ServersConsole = ({ serverId }: Props) => {
 				<ConsoleHeader
 					icon={HardDrives}
 					title="Servers"
-					description="Manage the execution servers Notploy can use to run workloads."
+					description="Manage the execution servers Aether Meet can use to run workloads."
 					actions={
 						<>
 							<ConsoleRefresh
@@ -372,7 +372,7 @@ export const ServersConsole = ({ serverId }: Props) => {
 						<ConsoleEmpty
 							icon={HardDrives}
 							title="No execution servers configured"
-							description="Servers are the machines Notploy connects to run and manage your workloads. Add a server to start managing your infrastructure."
+							description="Servers are the machines Aether Meet connects to run and manage your workloads. Add a server to start managing your infrastructure."
 						>
 							{canCreateServer && <HandleServers />}
 						</ConsoleEmpty>

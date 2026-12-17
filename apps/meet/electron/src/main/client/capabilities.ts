@@ -20,8 +20,8 @@ import {
 	EMPTY_CAPABILITIES,
 	type InstanceCapabilities,
 } from "@/shared/domain";
-import { isNotployError, toNotployError } from "./errors";
-import type { NotployClient } from "./notploy-client";
+import { isAetherMeetError, toAetherMeetError } from "./errors";
+import type { AetherMeetClient } from "./aether-meet-client";
 
 /** Router name the Kubernetes adapter is waiting for. */
 export const KUBERNETES_ROUTER = "kubernetes";
@@ -106,7 +106,7 @@ export function capabilitiesFromRouters(
 interface ProbeDefinition {
 	readonly router: string;
 	readonly capability: keyof InstanceCapabilities;
-	readonly run: (client: NotployClient) => Promise<unknown>;
+	readonly run: (client: AetherMeetClient) => Promise<unknown>;
 	readonly optional?: boolean;
 }
 
@@ -199,7 +199,7 @@ export interface DetectCapabilitiesOptions {
 }
 
 export async function detectCapabilities(
-	client: NotployClient,
+	client: AetherMeetClient,
 	options: DetectCapabilitiesOptions = {},
 ): Promise<CapabilityReport> {
 	const notes: string[] = [];
@@ -229,7 +229,7 @@ export async function detectCapabilities(
 		}
 	} catch (error) {
 		notes.push(
-			isNotployError(error) && error.code === "forbidden"
+			isAetherMeetError(error) && error.code === "forbidden"
 				? "Reading the OpenAPI document is not permitted for this credential; capabilities were probed instead."
 				: "The OpenAPI document could not be read; capabilities were probed instead.",
 		);
@@ -252,7 +252,7 @@ export async function detectCapabilities(
 }
 
 async function probeCapabilities(
-	client: NotployClient,
+	client: AetherMeetClient,
 	context: { version?: string; cloud: boolean; notes: string[] },
 ): Promise<CapabilityReport> {
 	const capabilities: InstanceCapabilities = {
@@ -272,7 +272,7 @@ async function probeCapabilities(
 				capabilities[probe.capability] = true;
 				routers.push(probe.router);
 			} catch (error) {
-				const failure = toNotployError(error, {
+				const failure = toAetherMeetError(error, {
 					operation: `probe /${probe.router}`,
 				});
 				if (failure.code === "forbidden") {
@@ -330,7 +330,7 @@ const CAPABILITY_LABELS: Array<[keyof InstanceCapabilities, string]> = [
 	["destinations", "Backup destinations"],
 	["auditLogs", "Audit logs"],
 	["notifications", "Notifications"],
-	["cloud", "Notploy Cloud"],
+	["cloud", "Aether Meet Cloud"],
 	["kubernetes", "Kubernetes"],
 ];
 
@@ -347,7 +347,7 @@ export function describeCapabilities(report: CapabilityReport): Array<{
 			return {
 				label,
 				enabled,
-				note: "The Notploy API exposes no Kubernetes router, so no Kubernetes resources can be listed.",
+				note: "The Aether Meet API exposes no Kubernetes router, so no Kubernetes resources can be listed.",
 			};
 		}
 		return { label, enabled };

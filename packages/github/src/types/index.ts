@@ -1,7 +1,7 @@
 /**
- * Domain models exposed by `@notploy/github`.
+ * Domain models exposed by `@aether-meet/github`.
  *
- * These are Notploy-facing projections of the GitHub REST API responses. They
+ * These are Aether Meet-facing projections of the GitHub REST API responses. They
  * intentionally expose a small, stable surface: internal consumers must not
  * depend on the full GitHub payload shape, so fields can be added here without
  * leaking upstream API churn.

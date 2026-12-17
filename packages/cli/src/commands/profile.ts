@@ -40,7 +40,7 @@ function label(text: string): string {
 export function registerProfileCommand(program: Command): void {
 	const profile = program
 		.command("profile")
-		.description("Manage named Notploy connection profiles");
+		.description("Manage named Aether Meet connection profiles");
 
 	profile
 		.command("add <name>")
@@ -62,7 +62,7 @@ export function registerProfileCommand(program: Command): void {
 				const input = await collectLoginInput({
 					url: optionString(merged.url),
 					token:
-						optionString(merged.token) ?? optionString(merged.notployToken),
+						optionString(merged.token) ?? optionString(merged.aether-meetToken),
 					allowInput: merged.input !== false && isInteractive(),
 				});
 				const result = await saveVerifiedProfile({
@@ -116,7 +116,7 @@ export function registerProfileCommand(program: Command): void {
 				if (json) {
 					printResult(report);
 				} else if (report.profiles.length === 0) {
-					printLine("No profiles configured. Run 'notploy auth' to add one.");
+					printLine("No profiles configured. Run 'aether-meet auth' to add one.");
 				} else {
 					for (const entry of report.profiles) {
 						const marker = entry.current ? "*" : " ";
@@ -146,14 +146,14 @@ export function registerProfileCommand(program: Command): void {
 				if (!profileName) {
 					throw usageError(
 						"No profile selected.",
-						"Pass a profile name or run 'notploy profile use <name>'.",
+						"Pass a profile name or run 'aether-meet profile use <name>'.",
 					);
 				}
 				const stored = getProfile(profileName);
 				if (!stored) {
 					throw usageError(
 						`Profile "${profileName}" does not exist.`,
-						"Run 'notploy profile list' to see available profiles.",
+						"Run 'aether-meet profile list' to see available profiles.",
 					);
 				}
 
@@ -212,7 +212,7 @@ export function registerProfileCommand(program: Command): void {
 				if (!result.removed) {
 					throw usageError(
 						`Profile "${name}" does not exist.`,
-						"Run 'notploy profile list' to see available profiles.",
+						"Run 'aether-meet profile list' to see available profiles.",
 					);
 				}
 				if (json) {
@@ -226,7 +226,7 @@ export function registerProfileCommand(program: Command): void {
 					if (result.currentProfile) {
 						printLine(`Current profile is now "${result.currentProfile}".`);
 					} else {
-						printLine("No profiles remain. Run 'notploy auth' to add one.");
+						printLine("No profiles remain. Run 'aether-meet auth' to add one.");
 					}
 				}
 			} catch (error) {

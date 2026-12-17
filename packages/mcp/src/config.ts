@@ -53,7 +53,7 @@ export interface AdvancedSelection {
 }
 
 export interface McpConfig {
-  notployUrl: string;
+  aether-meetUrl: string;
   apiKey: string;
   customHeaders: Record<string, string>;
   timeoutMs: number;
@@ -126,28 +126,28 @@ function parseChoice<T extends string>(
 }
 
 /**
- * Validates the Notploy base URL.
+ * Validates the Aether Meet base URL.
  *
  * Credentials in the URL, a query string or a fragment are rejected: they
  * would leak into logs or change which endpoint is targeted without being
  * visible in the configuration. Only http(s) is accepted.
  */
-export function validateNotployUrl(raw: string): string {
+export function validateAetherMeetUrl(raw: string): string {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new Error("Environment variable NOTPLOY_URL must be a valid absolute URL");
+    throw new Error("Environment variable AETHER_MEET_URL must be a valid absolute URL");
   }
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("Environment variable NOTPLOY_URL must use http:// or https://");
+    throw new Error("Environment variable AETHER_MEET_URL must use http:// or https://");
   }
   if (url.username || url.password) {
-    throw new Error("Environment variable NOTPLOY_URL must not contain credentials");
+    throw new Error("Environment variable AETHER_MEET_URL must not contain credentials");
   }
   if (url.search || url.hash) {
-    throw new Error("Environment variable NOTPLOY_URL must not contain a query string or fragment");
+    throw new Error("Environment variable AETHER_MEET_URL must not contain a query string or fragment");
   }
 
   return `${url.origin}${url.pathname}`.replace(/\/+$/, "");
@@ -156,91 +156,91 @@ export function validateNotployUrl(raw: string): string {
 function validateApiKey(raw: string | undefined): string {
   const value = raw?.trim();
   if (!value) {
-    throw new Error("Environment variable NOTPLOY_API_KEY is not defined");
+    throw new Error("Environment variable AETHER_MEET_API_KEY is not defined");
   }
   if (value.length > 4096) {
-    throw new Error("Environment variable NOTPLOY_API_KEY is too long");
+    throw new Error("Environment variable AETHER_MEET_API_KEY is too long");
   }
   // Reject control characters explicitly: an API key must be a single printable token.
   // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional control-character validation
   if (/[\s\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error("Environment variable NOTPLOY_API_KEY must not contain whitespace");
+    throw new Error("Environment variable AETHER_MEET_API_KEY must not contain whitespace");
   }
   return value;
 }
 
 function loadPolicy(env: NodeJS.ProcessEnv): PolicyConfig {
   const maxAutomaticRisk = parseInteger(
-    "NOTPLOY_MCP_MAX_RISK",
-    env.NOTPLOY_MCP_MAX_RISK,
+    "AETHER_MEET_MCP_MAX_RISK",
+    env.AETHER_MEET_MCP_MAX_RISK,
     1,
     0,
     3,
   ) as RiskLevel;
 
-  const approvalToken = env.NOTPLOY_MCP_APPROVAL_TOKEN?.trim() || undefined;
+  const approvalToken = env.AETHER_MEET_MCP_APPROVAL_TOKEN?.trim() || undefined;
   if (approvalToken !== undefined && approvalToken.length < 16) {
     throw new Error(
-      "Environment variable NOTPLOY_MCP_APPROVAL_TOKEN must be at least 16 characters",
+      "Environment variable AETHER_MEET_MCP_APPROVAL_TOKEN must be at least 16 characters",
     );
   }
 
   return {
     maxAutomaticRisk,
-    allowHighRiskWithApproval: parseBoolean(env.NOTPLOY_MCP_ALLOW_HIGH_RISK, true),
-    allowDestructive: parseBoolean(env.NOTPLOY_MCP_ALLOW_DESTRUCTIVE, false),
+    allowHighRiskWithApproval: parseBoolean(env.AETHER_MEET_MCP_ALLOW_HIGH_RISK, true),
+    allowDestructive: parseBoolean(env.AETHER_MEET_MCP_ALLOW_DESTRUCTIVE, false),
     ...(approvalToken ? { approvalToken } : {}),
-    blockedCapabilities: new Set(parseList(env.NOTPLOY_MCP_BLOCKED_CAPABILITIES)),
+    blockedCapabilities: new Set(parseList(env.AETHER_MEET_MCP_BLOCKED_CAPABILITIES)),
   };
 }
 
 function loadLimits(env: NodeJS.ProcessEnv): ExecutionLimits {
   return {
     toolTimeoutMs: parseInteger(
-      "NOTPLOY_MCP_TIMEOUT_MS",
-      env.NOTPLOY_MCP_TIMEOUT_MS,
+      "AETHER_MEET_MCP_TIMEOUT_MS",
+      env.AETHER_MEET_MCP_TIMEOUT_MS,
       DEFAULT_TIMEOUT_MS,
       1_000,
       MAX_TIMEOUT_MS,
     ),
     maxResultBytes: parseInteger(
-      "NOTPLOY_MCP_MAX_RESULT_BYTES",
-      env.NOTPLOY_MCP_MAX_RESULT_BYTES,
+      "AETHER_MEET_MCP_MAX_RESULT_BYTES",
+      env.AETHER_MEET_MCP_MAX_RESULT_BYTES,
       DEFAULT_MAX_RESULT_BYTES,
       1_024,
       8 * 1024 * 1024,
     ),
     maxRequestsPerMinute: parseInteger(
-      "NOTPLOY_MCP_RATE_LIMIT",
-      env.NOTPLOY_MCP_RATE_LIMIT,
+      "AETHER_MEET_MCP_RATE_LIMIT",
+      env.AETHER_MEET_MCP_RATE_LIMIT,
       120,
       1,
       10_000,
     ),
     maxConcurrentRequests: parseInteger(
-      "NOTPLOY_MCP_MAX_CONCURRENCY",
-      env.NOTPLOY_MCP_MAX_CONCURRENCY,
+      "AETHER_MEET_MCP_MAX_CONCURRENCY",
+      env.AETHER_MEET_MCP_MAX_CONCURRENCY,
       4,
       1,
       64,
     ),
     operationRetentionMs: parseInteger(
-      "NOTPLOY_MCP_OPERATION_RETENTION_MS",
-      env.NOTPLOY_MCP_OPERATION_RETENTION_MS,
+      "AETHER_MEET_MCP_OPERATION_RETENTION_MS",
+      env.AETHER_MEET_MCP_OPERATION_RETENTION_MS,
       24 * 60 * 60 * 1000,
       60_000,
       30 * 24 * 60 * 60 * 1000,
     ),
     verificationTimeoutMs: parseInteger(
-      "NOTPLOY_MCP_VERIFICATION_TIMEOUT_MS",
-      env.NOTPLOY_MCP_VERIFICATION_TIMEOUT_MS,
+      "AETHER_MEET_MCP_VERIFICATION_TIMEOUT_MS",
+      env.AETHER_MEET_MCP_VERIFICATION_TIMEOUT_MS,
       10 * 60 * 1000,
       5_000,
       60 * 60 * 1000,
     ),
     verificationIntervalMs: parseInteger(
-      "NOTPLOY_MCP_VERIFICATION_INTERVAL_MS",
-      env.NOTPLOY_MCP_VERIFICATION_INTERVAL_MS,
+      "AETHER_MEET_MCP_VERIFICATION_INTERVAL_MS",
+      env.AETHER_MEET_MCP_VERIFICATION_INTERVAL_MS,
       5_000,
       500,
       60_000,
@@ -269,55 +269,55 @@ function parseOptionalHttpUrl(name: string, value: string | undefined): string |
 }
 
 function loadHttp(env: NodeJS.ProcessEnv): HttpConfig {
-  const token = env.NOTPLOY_MCP_HTTP_TOKEN?.trim() || undefined;
+  const token = env.AETHER_MEET_MCP_HTTP_TOKEN?.trim() || undefined;
   if (token !== undefined && token.length < 16) {
-    throw new Error("Environment variable NOTPLOY_MCP_HTTP_TOKEN must be at least 16 characters");
+    throw new Error("Environment variable AETHER_MEET_MCP_HTTP_TOKEN must be at least 16 characters");
   }
 
   return {
     port: parseInteger("MCP_PORT", env.MCP_PORT ?? env.PORT, 3000, 1, 65_535),
-    host: env.NOTPLOY_MCP_HTTP_HOST?.trim() || "127.0.0.1",
+    host: env.AETHER_MEET_MCP_HTTP_HOST?.trim() || "127.0.0.1",
     ...(token ? { token } : {}),
-    allowUnauthenticated: parseBoolean(env.NOTPLOY_MCP_HTTP_ALLOW_UNAUTHENTICATED, false),
+    allowUnauthenticated: parseBoolean(env.AETHER_MEET_MCP_HTTP_ALLOW_UNAUTHENTICATED, false),
     sessionTtlMs: parseInteger(
-      "NOTPLOY_MCP_HTTP_SESSION_TTL_MS",
-      env.NOTPLOY_MCP_HTTP_SESSION_TTL_MS,
+      "AETHER_MEET_MCP_HTTP_SESSION_TTL_MS",
+      env.AETHER_MEET_MCP_HTTP_SESSION_TTL_MS,
       30 * 60 * 1000,
       60_000,
       24 * 60 * 60 * 1000,
     ),
     maxSessions: parseInteger(
-      "NOTPLOY_MCP_HTTP_MAX_SESSIONS",
-      env.NOTPLOY_MCP_HTTP_MAX_SESSIONS,
+      "AETHER_MEET_MCP_HTTP_MAX_SESSIONS",
+      env.AETHER_MEET_MCP_HTTP_MAX_SESSIONS,
       50,
       1,
       1_000,
     ),
     maxBodyBytes: parseInteger(
-      "NOTPLOY_MCP_HTTP_MAX_BODY_BYTES",
-      env.NOTPLOY_MCP_HTTP_MAX_BODY_BYTES,
+      "AETHER_MEET_MCP_HTTP_MAX_BODY_BYTES",
+      env.AETHER_MEET_MCP_HTTP_MAX_BODY_BYTES,
       1024 * 1024,
       1_024,
       16 * 1024 * 1024,
     ),
-    ...(parseOptionalHttpUrl("NOTPLOY_MCP_PUBLIC_BASE_URL", env.NOTPLOY_MCP_PUBLIC_BASE_URL)
+    ...(parseOptionalHttpUrl("AETHER_MEET_MCP_PUBLIC_BASE_URL", env.AETHER_MEET_MCP_PUBLIC_BASE_URL)
       ? {
           publicBaseUrl: parseOptionalHttpUrl(
-            "NOTPLOY_MCP_PUBLIC_BASE_URL",
-            env.NOTPLOY_MCP_PUBLIC_BASE_URL,
+            "AETHER_MEET_MCP_PUBLIC_BASE_URL",
+            env.AETHER_MEET_MCP_PUBLIC_BASE_URL,
           ) as string,
         }
       : {}),
-    ...(parseOptionalHttpUrl("NOTPLOY_MCP_OAUTH_ISSUER", env.NOTPLOY_MCP_OAUTH_ISSUER)
+    ...(parseOptionalHttpUrl("AETHER_MEET_MCP_OAUTH_ISSUER", env.AETHER_MEET_MCP_OAUTH_ISSUER)
       ? {
           oauthIssuer: parseOptionalHttpUrl(
-            "NOTPLOY_MCP_OAUTH_ISSUER",
-            env.NOTPLOY_MCP_OAUTH_ISSUER,
+            "AETHER_MEET_MCP_OAUTH_ISSUER",
+            env.AETHER_MEET_MCP_OAUTH_ISSUER,
           ) as string,
         }
       : {}),
-    ...(env.NOTPLOY_MCP_OAUTH_AUDIENCE?.trim() || undefined
-      ? { oauthAudience: (env.NOTPLOY_MCP_OAUTH_AUDIENCE as string).trim() }
+    ...(env.AETHER_MEET_MCP_OAUTH_AUDIENCE?.trim() || undefined
+      ? { oauthAudience: (env.AETHER_MEET_MCP_OAUTH_AUDIENCE as string).trim() }
       : {}),
   };
 }
@@ -328,9 +328,9 @@ function loadMode(env: NodeJS.ProcessEnv): {
   advanced: AdvancedSelection;
 } {
   const legacySelection: LegacyToolSelection = {
-    ...(env.NOTPLOY_TOOL_PRESET ? { preset: env.NOTPLOY_TOOL_PRESET.trim() } : {}),
-    enabledTags: parseList(env.NOTPLOY_ENABLED_TAGS),
-    disabledTags: parseList(env.NOTPLOY_DISABLED_TAGS),
+    ...(env.AETHER_MEET_TOOL_PRESET ? { preset: env.AETHER_MEET_TOOL_PRESET.trim() } : {}),
+    enabledTags: parseList(env.AETHER_MEET_ENABLED_TAGS),
+    disabledTags: parseList(env.AETHER_MEET_DISABLED_TAGS),
   };
 
   const hasLegacySelection =
@@ -338,9 +338,9 @@ function loadMode(env: NodeJS.ProcessEnv): {
     legacySelection.enabledTags.length > 0 ||
     legacySelection.disabledTags.length > 0;
 
-  const explicitMode = env.NOTPLOY_MCP_MODE?.trim();
+  const explicitMode = env.AETHER_MEET_MCP_MODE?.trim();
   const mode = explicitMode
-    ? parseChoice("NOTPLOY_MCP_MODE", explicitMode, CATALOG_MODES, "business")
+    ? parseChoice("AETHER_MEET_MCP_MODE", explicitMode, CATALOG_MODES, "business")
     : hasLegacySelection
       ? "advanced"
       : "business";
@@ -348,8 +348,8 @@ function loadMode(env: NodeJS.ProcessEnv): {
   // Legacy presets exposed every generated operation, so they keep the `full`
   // profile. An explicit advanced mode defaults to read-only.
   const profile = parseChoice(
-    "NOTPLOY_MCP_ADVANCED_PROFILE",
-    env.NOTPLOY_MCP_ADVANCED_PROFILE,
+    "AETHER_MEET_MCP_ADVANCED_PROFILE",
+    env.AETHER_MEET_MCP_ADVANCED_PROFILE,
     ADVANCED_PROFILES,
     hasLegacySelection ? "full" : "read-only",
   );
@@ -359,43 +359,43 @@ function loadMode(env: NodeJS.ProcessEnv): {
     legacySelection,
     advanced: {
       profile,
-      enabledTags: parseList(env.NOTPLOY_MCP_ADVANCED_TAGS),
-      disabledTags: parseList(env.NOTPLOY_MCP_ADVANCED_DISABLED_TAGS),
-      excludedOperations: parseList(env.NOTPLOY_MCP_ADVANCED_EXCLUDE),
+      enabledTags: parseList(env.AETHER_MEET_MCP_ADVANCED_TAGS),
+      disabledTags: parseList(env.AETHER_MEET_MCP_ADVANCED_DISABLED_TAGS),
+      excludedOperations: parseList(env.AETHER_MEET_MCP_ADVANCED_EXCLUDE),
     },
   };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
-  const rawUrl = env.NOTPLOY_URL;
+  const rawUrl = env.AETHER_MEET_URL;
   if (!rawUrl) {
-    throw new Error("Environment variable NOTPLOY_URL is not defined");
+    throw new Error("Environment variable AETHER_MEET_URL is not defined");
   }
 
-  const parsedFields = parseList(env.NOTPLOY_REDACT_FIELDS);
+  const parsedFields = parseList(env.AETHER_MEET_REDACT_FIELDS);
   const { mode, legacySelection, advanced } = loadMode(env);
 
-  const operationStorePath = env.NOTPLOY_MCP_OPERATION_STORE?.trim();
-  const auditLogPath = env.NOTPLOY_MCP_AUDIT_LOG?.trim();
+  const operationStorePath = env.AETHER_MEET_MCP_OPERATION_STORE?.trim();
+  const auditLogPath = env.AETHER_MEET_MCP_AUDIT_LOG?.trim();
 
   const config: McpConfig = {
-    notployUrl: validateNotployUrl(rawUrl),
-    apiKey: validateApiKey(env.NOTPLOY_API_KEY),
-    customHeaders: parseCustomHeaders(env.NOTPLOY_CUSTOM_HEADERS),
+    aether-meetUrl: validateAetherMeetUrl(rawUrl),
+    apiKey: validateApiKey(env.AETHER_MEET_API_KEY),
+    customHeaders: parseCustomHeaders(env.AETHER_MEET_CUSTOM_HEADERS),
     timeoutMs: parseInteger(
-      "NOTPLOY_TIMEOUT",
-      env.NOTPLOY_TIMEOUT,
+      "AETHER_MEET_TIMEOUT",
+      env.AETHER_MEET_TIMEOUT,
       DEFAULT_TIMEOUT_MS,
       1_000,
       MAX_TIMEOUT_MS,
     ),
-    retryAttempts: parseInteger("NOTPLOY_RETRY_ATTEMPTS", env.NOTPLOY_RETRY_ATTEMPTS, 2, 0, 5),
-    retryDelayMs: parseInteger("NOTPLOY_RETRY_DELAY", env.NOTPLOY_RETRY_DELAY, 1_000, 100, 30_000),
-    redactEnv: parseBoolean(env.NOTPLOY_REDACT_ENV, true),
+    retryAttempts: parseInteger("AETHER_MEET_RETRY_ATTEMPTS", env.AETHER_MEET_RETRY_ATTEMPTS, 2, 0, 5),
+    retryDelayMs: parseInteger("AETHER_MEET_RETRY_DELAY", env.AETHER_MEET_RETRY_DELAY, 1_000, 100, 30_000),
+    redactEnv: parseBoolean(env.AETHER_MEET_REDACT_ENV, true),
     redactFields: parsedFields.length > 0 ? parsedFields : DEFAULT_REDACTED_FIELDS,
     environment: parseChoice(
-      "NOTPLOY_MCP_ENVIRONMENT",
-      env.NOTPLOY_MCP_ENVIRONMENT,
+      "AETHER_MEET_MCP_ENVIRONMENT",
+      env.AETHER_MEET_MCP_ENVIRONMENT,
       ENVIRONMENTS,
       "self",
     ),
@@ -408,8 +408,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
     ...(operationStorePath ? { operationStorePath } : {}),
     ...(auditLogPath ? { auditLogPath } : {}),
     logLevel: parseChoice(
-      "NOTPLOY_MCP_LOG_LEVEL",
-      env.NOTPLOY_MCP_LOG_LEVEL,
+      "AETHER_MEET_MCP_LOG_LEVEL",
+      env.AETHER_MEET_MCP_LOG_LEVEL,
       ["error", "warn", "info", "debug"] as const,
       "info",
     ),

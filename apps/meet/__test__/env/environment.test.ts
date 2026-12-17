@@ -1,7 +1,7 @@
 import {
 	prepareEnvironmentVariables,
 	prepareEnvironmentVariablesForShell,
-} from "@notploy/server/index";
+} from "@aether-meet/server/index";
 import { describe, expect, it } from "vitest";
 
 const projectEnv = `

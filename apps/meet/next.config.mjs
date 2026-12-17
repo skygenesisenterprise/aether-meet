@@ -20,8 +20,8 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 // design system's React hit a null dispatcher (`Cannot read properties of null
 // (reading 'useId')`).
 const turbopackAliases = {
-	"@notploy/status": "../../packages/status/src",
-	"@notploy/server": "../../packages/server/src",
+	"@aether-meet/status": "../../packages/status/src",
+	"@aether-meet/server": "../../packages/server/src",
 	react: "./node_modules/react",
 	"react-dom": "./node_modules/react-dom",
 };
@@ -29,8 +29,8 @@ const turbopackAliases = {
 // Webpack (production build) takes absolute paths and pins React explicitly.
 const webpackAliases = {
 	...turbopackAliases,
-	"@notploy/status": path.resolve(__dirname, "../../packages/status/src"),
-	"@notploy/server": path.resolve(__dirname, "../../packages/server/src"),
+	"@aether-meet/status": path.resolve(__dirname, "../../packages/status/src"),
+	"@aether-meet/server": path.resolve(__dirname, "../../packages/server/src"),
 	react: path.resolve(__dirname, "node_modules/react"),
 	"react-dom": path.resolve(__dirname, "node_modules/react-dom"),
 };
@@ -61,7 +61,7 @@ const nextConfig = {
 	experimental: {
 		proxyTimeout: 60_000,
 	},
-	transpilePackages: ["@notploy/server", "@notploy/status"],
+	transpilePackages: ["@aether-meet/server", "@aether-meet/status"],
 	/**
 	 * The client container only serves the frontend: every `/api/*` call is proxied
 	 * to the API service (GROUP 4), which owns authentication, tRPC/OpenAPI, the
@@ -78,7 +78,7 @@ const nextConfig = {
 		// In production the rewrite below is baked into .next/routes-manifest.json
 		// at build time, so the api role strips it before Next starts (server.ts).
 		// This runtime check covers `next dev`, which reads this file on boot.
-		if (process.env.NOTPLOY_ROLE === "api") return [];
+		if (process.env.AETHER_MEET_ROLE === "api") return [];
 
 		const apiInternalUrl = process.env.API_INTERNAL_URL ?? "http://api:4000";
 		return {

@@ -20,9 +20,9 @@ import {
 	syncGithubOfficialConnection,
 	updateGitForgeConnection,
 	updateGitProvider,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { findMemberByUserId } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { findMemberByUserId } from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
 import { desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";

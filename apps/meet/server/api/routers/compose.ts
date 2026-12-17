@@ -33,25 +33,25 @@ import {
 	updateCompose,
 	updateDeploymentStatus,
 	validateDeploymentTarget,
-} from "@notploy/server";
-import { paths } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
-import { canEditDeployGitSource } from "@notploy/server/services/git-provider";
+} from "@aether-meet/server";
+import { paths } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
+import { canEditDeployGitSource } from "@aether-meet/server/services/git-provider";
 import {
 	addNewService,
 	checkServiceAccess,
 	checkServicePermissionAndAccess,
 	findMemberByUserId,
-} from "@notploy/server/services/permission";
-import { assertServiceMoveAllowed } from "@notploy/server/services/service-move";
-import { processTemplate } from "@notploy/server/templates/processors";
+} from "@aether-meet/server/services/permission";
+import { assertServiceMoveAllowed } from "@aether-meet/server/services/service-move";
+import { processTemplate } from "@aether-meet/server/templates/processors";
 import {
 	type CompleteTemplate,
 	getTemplatesLogoBaseUrl,
 	resolveTemplateFiles,
 	resolveTemplateLogo,
 	resolveTemplatesList,
-} from "@notploy/server/templates/resolver";
+} from "@aether-meet/server/templates/resolver";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import _ from "lodash";

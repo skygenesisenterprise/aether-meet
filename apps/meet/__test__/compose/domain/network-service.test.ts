@@ -1,33 +1,33 @@
-import { addNotployNetworkToService } from "@notploy/server";
+import { addAetherMeetNetworkToService } from "@aether-meet/server";
 import { describe, expect, it } from "vitest";
 
-describe("addNotployNetworkToService", () => {
+describe("addAetherMeetNetworkToService", () => {
 	it("should add network to an empty array", () => {
-		const result = addNotployNetworkToService([]);
-		expect(result).toEqual(["notploy-network", "default"]);
+		const result = addAetherMeetNetworkToService([]);
+		expect(result).toEqual(["aether-meet-network", "default"]);
 	});
 
 	it("should not add duplicate network to an array", () => {
-		const result = addNotployNetworkToService(["notploy-network"]);
-		expect(result).toEqual(["notploy-network", "default"]);
+		const result = addAetherMeetNetworkToService(["aether-meet-network"]);
+		expect(result).toEqual(["aether-meet-network", "default"]);
 	});
 
 	it("should add network to an existing array with other networks", () => {
-		const result = addNotployNetworkToService(["other-network"]);
-		expect(result).toEqual(["other-network", "notploy-network", "default"]);
+		const result = addAetherMeetNetworkToService(["other-network"]);
+		expect(result).toEqual(["other-network", "aether-meet-network", "default"]);
 	});
 
 	it("should add network to an object if networks is an object", () => {
-		const result = addNotployNetworkToService({ "other-network": {} });
+		const result = addAetherMeetNetworkToService({ "other-network": {} });
 		expect(result).toEqual({
 			"other-network": {},
-			"notploy-network": {},
+			"aether-meet-network": {},
 			default: {},
 		});
 	});
 
 	it("should not duplicate default network when already present", () => {
-		const result = addNotployNetworkToService(["default", "notploy-network"]);
-		expect(result).toEqual(["default", "notploy-network"]);
+		const result = addAetherMeetNetworkToService(["default", "aether-meet-network"]);
+		expect(result).toEqual(["default", "aether-meet-network"]);
 	});
 });

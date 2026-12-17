@@ -1,6 +1,6 @@
 /**
  * Typed webhook events: a small discriminated union of the GitHub events
- * Notploy actually consumes. Unknown events are reported as "unsupported"
+ * Aether Meet actually consumes. Unknown events are reported as "unsupported"
  * rather than forcing consumers to handle every GitHub event type.
  */
 
@@ -273,8 +273,8 @@ const mapCommitItem = (item: unknown) => {
 };
 
 /**
- * Maps a raw webhook payload to a typed Notploy event.
- * Returns `null` for event names Notploy does not consume, or payloads
+ * Maps a raw webhook payload to a typed Aether Meet event.
+ * Returns `null` for event names Aether Meet does not consume, or payloads
  * missing the discriminator fields.
  */
 export const parseWebhookPayload = (input: {

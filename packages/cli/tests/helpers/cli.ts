@@ -21,7 +21,7 @@ export interface RunOptions {
 	timeoutMs?: number;
 }
 
-export function createTempDir(prefix = "notploy-cli-"): string {
+export function createTempDir(prefix = "aether-meet-cli-"): string {
 	return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -36,7 +36,7 @@ function isolatedEnv(
 	const env: NodeJS.ProcessEnv = { ...process.env };
 	for (const key of Object.keys(env)) {
 		if (
-			key.startsWith("NOTPLOY_") ||
+			key.startsWith("AETHER_MEET_") ||
 			key === "CI" ||
 			key === "NO_COLOR" ||
 			key === "FORCE_COLOR"
@@ -47,8 +47,8 @@ function isolatedEnv(
 	Object.assign(env, {
 		CI: "true",
 		NO_COLOR: "1",
-		NOTPLOY_NO_DOTENV: "1",
-		NOTPLOY_CONFIG_DIR: configDir,
+		AETHER_MEET_NO_DOTENV: "1",
+		AETHER_MEET_CONFIG_DIR: configDir,
 		...overrides,
 	});
 	for (const [key, value] of Object.entries(env)) {

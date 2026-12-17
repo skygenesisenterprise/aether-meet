@@ -9,9 +9,9 @@ const API_KEY = "test-api-key-12345678";
 
 function testConfig(overrides: Record<string, string> = {}): McpConfig {
   return loadConfig({
-    NOTPLOY_URL: "https://notploy.example.com",
-    NOTPLOY_API_KEY: API_KEY,
-    NOTPLOY_MCP_HTTP_TOKEN: TOKEN,
+    AETHER_MEET_URL: "https://aether-meet.example.com",
+    AETHER_MEET_API_KEY: API_KEY,
+    AETHER_MEET_MCP_HTTP_TOKEN: TOKEN,
     ...overrides,
   } as NodeJS.ProcessEnv);
 }
@@ -29,22 +29,22 @@ const initializeBody = {
 
 describe("assertHttpSecurity", () => {
   it("requires a token when unauthenticated HTTP is not explicitly allowed", () => {
-    const config = testConfig({ NOTPLOY_MCP_HTTP_TOKEN: "" });
-    expect(() => assertHttpSecurity(config.http)).toThrow(/NOTPLOY_MCP_HTTP_TOKEN/);
+    const config = testConfig({ AETHER_MEET_MCP_HTTP_TOKEN: "" });
+    expect(() => assertHttpSecurity(config.http)).toThrow(/AETHER_MEET_MCP_HTTP_TOKEN/);
   });
 
   it("only allows the unauthenticated opt-out on loopback", () => {
     const publicConfig = testConfig({
-      NOTPLOY_MCP_HTTP_TOKEN: "",
-      NOTPLOY_MCP_HTTP_ALLOW_UNAUTHENTICATED: "true",
-      NOTPLOY_MCP_HTTP_HOST: "0.0.0.0",
+      AETHER_MEET_MCP_HTTP_TOKEN: "",
+      AETHER_MEET_MCP_HTTP_ALLOW_UNAUTHENTICATED: "true",
+      AETHER_MEET_MCP_HTTP_HOST: "0.0.0.0",
     });
     expect(() => assertHttpSecurity(publicConfig.http)).toThrow(/loopback/);
 
     const loopbackConfig = testConfig({
-      NOTPLOY_MCP_HTTP_TOKEN: "",
-      NOTPLOY_MCP_HTTP_ALLOW_UNAUTHENTICATED: "true",
-      NOTPLOY_MCP_HTTP_HOST: "127.0.0.1",
+      AETHER_MEET_MCP_HTTP_TOKEN: "",
+      AETHER_MEET_MCP_HTTP_ALLOW_UNAUTHENTICATED: "true",
+      AETHER_MEET_MCP_HTTP_HOST: "127.0.0.1",
     });
     expect(() => assertHttpSecurity(loopbackConfig.http)).not.toThrow();
   });
@@ -151,7 +151,7 @@ describe("HTTP transport", () => {
   });
 
   it("enforces the configured body size limit", async () => {
-    const { baseUrl } = await start(testConfig({ NOTPLOY_MCP_HTTP_MAX_BODY_BYTES: "1024" }));
+    const { baseUrl } = await start(testConfig({ AETHER_MEET_MCP_HTTP_MAX_BODY_BYTES: "1024" }));
 
     const response = await fetch(`${baseUrl}/mcp`, {
       method: "POST",
@@ -178,8 +178,8 @@ describe("HTTP transport", () => {
   it("serves RFC 9728 metadata when an OAuth issuer is configured", async () => {
     const { baseUrl } = await start(
       testConfig({
-        NOTPLOY_MCP_OAUTH_ISSUER: "https://auth.example.com",
-        NOTPLOY_MCP_PUBLIC_BASE_URL: "https://mcp.example.com",
+        AETHER_MEET_MCP_OAUTH_ISSUER: "https://auth.example.com",
+        AETHER_MEET_MCP_PUBLIC_BASE_URL: "https://mcp.example.com",
       }),
     );
 

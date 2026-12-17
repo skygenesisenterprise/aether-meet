@@ -49,7 +49,7 @@ export class InstallationsNamespace {
 
 	/**
 	 * Adds a repository to an installation (App JWT required).
-	 * Used when a user selects additional repositories for Notploy.
+	 * Used when a user selects additional repositories for Aether Meet.
 	 */
 	async addRepository(parameters: {
 		installationId: number | string;

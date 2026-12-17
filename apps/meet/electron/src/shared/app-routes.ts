@@ -1,9 +1,9 @@
 /**
- * The bridge between a `notploy://` deep-link target and the **real routes of
- * the Notploy web application** (`apps/notploy/pages/dashboard`).
+ * The bridge between a `aether-meet://` deep-link target and the **real routes of
+ * the Aether Meet web application** (`apps/aether-meet/pages/dashboard`).
  *
  * The desktop window no longer ships its own pages: it loads the application
- * itself — a self-hosted instance, Notploy Cloud, or the local dev server.
+ * itself — a self-hosted instance, Aether Meet Cloud, or the local dev server.
  * A deep link or a menu item therefore has to become a URL on that instance,
  * and this module is the one place that knows the mapping. It is pure (no
  * Electron, no `node:`) so it can be unit-tested, and it derives the section

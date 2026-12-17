@@ -1,18 +1,18 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateMongo,
 	backups,
 	buildAppName,
 	compose,
 	mongo,
-} from "@notploy/server/db/schema";
-import { generatePassword } from "@notploy/server/templates";
-import { buildMongo } from "@notploy/server/utils/databases/mongo";
+} from "@aether-meet/server/db/schema";
+import { generatePassword } from "@aether-meet/server/templates";
+import { buildMongo } from "@aether-meet/server/utils/databases/mongo";
 import {
 	pullImage,
 	waitForSwarmServiceConvergence,
-} from "@notploy/server/utils/docker/utils";
-import { execAsyncRemote } from "@notploy/server/utils/process/execAsync";
+} from "@aether-meet/server/utils/docker/utils";
+import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
 import { TRPCError } from "@trpc/server";
 import { eq, getTableColumns } from "drizzle-orm";
 import { quote } from "shell-quote";

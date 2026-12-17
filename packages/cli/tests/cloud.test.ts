@@ -125,11 +125,11 @@ function serviceSpec(options: {
 					Image: options.image,
 					Env: [
 						`RELEASE_TAG=${options.releaseTag}`,
-						"NOTPLOY_FLAVOR=cloud",
+						"AETHER_MEET_FLAVOR=cloud",
 						"IS_CLOUD=true",
-						"DATABASE_URL=postgres://notploy:super-secret@notploy-postgres:5432/notploy",
+						"DATABASE_URL=postgres://aether-meet:super-secret@aether-meet-postgres:5432/aether-meet",
 					],
-					Mounts: [{ Source: options.configDir, Target: "/etc/notploy" }],
+					Mounts: [{ Source: options.configDir, Target: "/etc/aether-meet" }],
 				},
 			},
 			Mode: { Replicated: { Replicas: options.replicas } },
@@ -144,9 +144,9 @@ function dockerHandler(
 	state: { image?: string } = {},
 ): Handler {
 	const manifestDigestValue = manifestDigest(manifestBody());
-	const configDir = options.configDir ?? "/tmp/notploy-test-install";
+	const configDir = options.configDir ?? "/tmp/aether-meet-test-install";
 	const image =
-		options.image ?? `ghcr.io/skygenesisenterprise/notploy:${CURRENT_TAG}`;
+		options.image ?? `ghcr.io/skygenesisenterprise/aether-meet:${CURRENT_TAG}`;
 	const releaseTag = options.installedVersion
 		? `v${options.installedVersion}`
 		: CURRENT_TAG;
@@ -164,14 +164,14 @@ function dockerHandler(
 			}
 			if (
 				joined.startsWith(
-					"docker ps -a --filter label=com.docker.compose.service=notploy",
+					"docker ps -a --filter label=com.docker.compose.service=aether-meet",
 				)
 			) {
 				return {
 					code: 0,
 					stdout: `${JSON.stringify({
 						ID: "compose-id",
-						Image: "ghcr.io/skygenesisenterprise/notploy:v1.1.5",
+						Image: "ghcr.io/skygenesisenterprise/aether-meet:v1.1.5",
 					})}\n`,
 					stderr: "",
 				};
@@ -184,7 +184,7 @@ function dockerHandler(
 				return {
 					code: 0,
 					stdout: `${JSON.stringify([
-						`NOTPLOY_FLAVOR=${options.composeFlavor ?? "cloud"}`,
+						`AETHER_MEET_FLAVOR=${options.composeFlavor ?? "cloud"}`,
 					])}\n`,
 					stderr: "",
 				};
@@ -213,12 +213,12 @@ function dockerHandler(
 		}
 		// Both roles come from the one image and are updated together.
 		if (
-			joined === "docker service inspect notploy-api" ||
-			joined === "docker service inspect notploy"
+			joined === "docker service inspect aether-meet-api" ||
+			joined === "docker service inspect aether-meet"
 		) {
 			return { code: 0, stdout: "{}\n", stderr: "" };
 		}
-		if (joined === "docker service inspect notploy --format {{json .}}") {
+		if (joined === "docker service inspect aether-meet --format {{json .}}") {
 			return {
 				code: 0,
 				stdout: `${serviceSpec({
@@ -235,7 +235,7 @@ function dockerHandler(
 		if (
 			args[0] === "service" &&
 			args[1] === "inspect" &&
-			(args[2] === "notploy" || args[2] === "notploy-api") &&
+			(args[2] === "aether-meet" || args[2] === "aether-meet-api") &&
 			args.includes(
 				"{{.UpdateStatus.State}}|{{.Spec.Mode.Replicated.Replicas}}",
 			)
@@ -249,7 +249,7 @@ function dockerHandler(
 		if (
 			args[0] === "service" &&
 			args[1] === "inspect" &&
-			args[2] === "notploy" &&
+			args[2] === "aether-meet" &&
 			args.some((arg) => arg.includes("ContainerSpec.Image"))
 		) {
 			return {
@@ -263,7 +263,7 @@ function dockerHandler(
 		if (
 			args[0] === "service" &&
 			args[1] === "ps" &&
-			(args[2] === "notploy" || args[2] === "notploy-api")
+			(args[2] === "aether-meet" || args[2] === "aether-meet-api")
 		) {
 			return {
 				code: 0,
@@ -274,7 +274,7 @@ function dockerHandler(
 		if (
 			args[0] === "service" &&
 			args[1] === "inspect" &&
-			args[2] === "notploy-postgres"
+			args[2] === "aether-meet-postgres"
 		) {
 			return {
 				code: 0,
@@ -292,11 +292,11 @@ function dockerHandler(
 		if (
 			args[0] === "service" &&
 			args[1] === "ps" &&
-			args[2] === "notploy-postgres"
+			args[2] === "aether-meet-postgres"
 		) {
 			return { code: 0, stdout: "Running 2 minutes ago\n", stderr: "" };
 		}
-		if (joined.startsWith("docker inspect notploy-traefik")) {
+		if (joined.startsWith("docker inspect aether-meet-traefik")) {
 			return {
 				code: 0,
 				stdout: `${JSON.stringify({ Status: "running" })}|"traefik:v3.6.25"\n`,
@@ -306,11 +306,11 @@ function dockerHandler(
 		if (
 			args[0] === "ps" &&
 			args[1] === "--filter" &&
-			args[2] === "name=notploy-postgres"
+			args[2] === "name=aether-meet-postgres"
 		) {
 			return {
 				code: 0,
-				stdout: "pg-container|notploy-postgres.1.abc|running|postgres:16\n",
+				stdout: "pg-container|aether-meet-postgres.1.abc|running|postgres:16\n",
 				stderr: "",
 			};
 		}
@@ -322,7 +322,7 @@ function dockerHandler(
 			return {
 				code: 0,
 				stdout: JSON.stringify([
-					`ghcr.io/skygenesisenterprise/notploy@${manifestDigestValue}`,
+					`ghcr.io/skygenesisenterprise/aether-meet@${manifestDigestValue}`,
 				]),
 				stderr: "",
 			};
@@ -356,7 +356,7 @@ async function createInstallation(
 	state: { image?: string } = {},
 ) {
 	const configDir =
-		options.configDir ?? createTempDir("notploy-cloud-install-");
+		options.configDir ?? createTempDir("aether-meet-cloud-install-");
 	options.configDir = configDir;
 	fs.mkdirSync(path.join(configDir, "identity"), { recursive: true });
 	fs.writeFileSync(
@@ -379,7 +379,7 @@ async function createInstallation(
 const RELEASE_PAYLOAD = [
 	{
 		tag_name: TARGET_TAG,
-		html_url: `https://github.com/skygenesisenterprise/notploy/releases/tag/${TARGET_TAG}`,
+		html_url: `https://github.com/skygenesisenterprise/aether-meet/releases/tag/${TARGET_TAG}`,
 		published_at: "2026-10-20T00:00:00Z",
 		draft: false,
 		prerelease: false,
@@ -387,7 +387,7 @@ const RELEASE_PAYLOAD = [
 	},
 	{
 		tag_name: CURRENT_TAG,
-		html_url: `https://github.com/skygenesisenterprise/notploy/releases/tag/${CURRENT_TAG}`,
+		html_url: `https://github.com/skygenesisenterprise/aether-meet/releases/tag/${CURRENT_TAG}`,
 		published_at: "2026-10-10T00:00:00Z",
 		draft: false,
 		prerelease: false,
@@ -482,7 +482,7 @@ function basePlanOptions(
 let stateDir: string;
 
 beforeEach(() => {
-	stateDir = createTempDir("notploy-cloud-state-");
+	stateDir = createTempDir("aether-meet-cloud-state-");
 });
 
 afterEach(() => {
@@ -505,13 +505,13 @@ describe("Cloud installation detection", () => {
 			expect(installation.installedVersion).toBe("1.1.5");
 			expect(installation.releaseTag).toBe(CURRENT_TAG);
 			expect(installation.image).toBe(
-				`ghcr.io/skygenesisenterprise/notploy:${CURRENT_TAG}`,
+				`ghcr.io/skygenesisenterprise/aether-meet:${CURRENT_TAG}`,
 			);
 			expect(installation.capabilities.update).toBe(true);
 			expect(installation.services.map((service) => service.name)).toEqual([
-				"notploy",
-				"notploy-postgres",
-				"notploy-traefik",
+				"aether-meet",
+				"aether-meet-postgres",
+				"aether-meet-traefik",
 			]);
 			expect(installation.issues).toEqual([]);
 		} finally {
@@ -531,7 +531,7 @@ describe("Cloud installation detection", () => {
 	});
 
 	it("detects a Compose deployment read-only and refuses updates", async () => {
-		const configDir = createTempDir("notploy-cloud-compose-");
+		const configDir = createTempDir("aether-meet-cloud-compose-");
 		try {
 			const runner = new FakeRunner(
 				dockerHandler({ compose: true, configDir }),
@@ -630,7 +630,7 @@ describe("artifact integrity", () => {
 	it("rejects a digest that does not match the returned manifest bytes", async () => {
 		const fetch = fakeFetch({ digestOverride: `sha256:${"0".repeat(64)}` });
 		await expect(
-			resolveImageManifest("ghcr.io/skygenesisenterprise/notploy:v1.2.0", {
+			resolveImageManifest("ghcr.io/skygenesisenterprise/aether-meet:v1.2.0", {
 				fetchImpl: fetch.impl,
 				env: {},
 			}),
@@ -639,7 +639,7 @@ describe("artifact integrity", () => {
 
 	it("validates image references against path traversal", () => {
 		expect(() =>
-			parseImageReference("ghcr.io/skygenesisenterprise/../notploy:tag"),
+			parseImageReference("ghcr.io/skygenesisenterprise/../aether-meet:tag"),
 		).toThrow();
 		expect(() => parseImageReference("ghcr.io/repo:tag;rm -rf /")).toThrow();
 	});
@@ -918,7 +918,7 @@ describe("Cloud update execution", () => {
 		const { installation, runner, fetch, plan } = await preparedUpdate();
 		const docker = dockerHandler({ installedVersion: "1.1.5" });
 		const notRunning = new FakeRunner((command, args) => {
-			if (args[0] === "service" && args[1] === "ps" && args[2] === "notploy") {
+			if (args[0] === "service" && args[1] === "ps" && args[2] === "aether-meet") {
 				return { code: 0, stdout: "Starting 1 second ago\n", stderr: "" };
 			}
 			return docker(command, args);
@@ -1021,7 +1021,7 @@ describe("Cloud update execution", () => {
 
 	it("masks database credentials in errors and journals", () => {
 		const text =
-			"failed: postgres://notploy:super-secret@notploy-postgres:5432/notploy";
+			"failed: postgres://aether-meet:super-secret@aether-meet-postgres:5432/aether-meet";
 		expect(redactSecrets(text)).not.toContain("super-secret");
 		expect(redactSecrets(text)).toContain("[REDACTED]");
 	});
@@ -1089,7 +1089,7 @@ function journalSuccessfulUpdate(options: {
 		toVersion: options.toVersion ?? "1.2.0",
 		toTag: TARGET_TAG,
 		toDigest: manifestDigest(manifestBody()),
-		previousImage: `ghcr.io/skygenesisenterprise/notploy:${CURRENT_TAG}`,
+		previousImage: `ghcr.io/skygenesisenterprise/aether-meet:${CURRENT_TAG}`,
 		previousTag: CURRENT_TAG,
 		steps: ["preflight"],
 		env: {},

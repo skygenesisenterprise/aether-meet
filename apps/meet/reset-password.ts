@@ -1,6 +1,6 @@
-import { findOwner, generateRandomPassword } from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { account, user } from "@notploy/server/db/schema";
+import { findOwner, generateRandomPassword } from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { account, user } from "@aether-meet/server/db/schema";
 import { and, eq } from "drizzle-orm";
 
 (async () => {

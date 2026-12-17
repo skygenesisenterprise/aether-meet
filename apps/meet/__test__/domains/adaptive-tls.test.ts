@@ -1,9 +1,9 @@
 import { describe,expect,it,vi } from "vitest";
-import { analyzeHostname } from "@notploy/server/utils/domain-scope";
-import { classifyViews,discoverChallenge,dnsStatus,isGlobalAddress,resolver,resolveAddresses,type DnsResolutionResult } from "@notploy/server/utils/dns/resolution";
-import { routerTls,selectChallenge,hostRule } from "@notploy/server/utils/tls/strategy";
-import { completeOrder,retryPolicy,waitForTxt,type PendingOrder } from "@notploy/server/utils/tls/order";
-import { hostnameMatchesCertificate,validateCertificate,verifyChain } from "@notploy/server/utils/tls/certificate";
+import { analyzeHostname } from "@aether-meet/server/utils/domain-scope";
+import { classifyViews,discoverChallenge,dnsStatus,isGlobalAddress,resolver,resolveAddresses,type DnsResolutionResult } from "@aether-meet/server/utils/dns/resolution";
+import { routerTls,selectChallenge,hostRule } from "@aether-meet/server/utils/tls/strategy";
+import { completeOrder,retryPolicy,waitForTxt,type PendingOrder } from "@aether-meet/server/utils/tls/order";
+import { hostnameMatchesCertificate,validateCertificate,verifyChain } from "@aether-meet/server/utils/tls/certificate";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync,readFileSync,rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -88,7 +88,7 @@ describe("native DNS-01",()=>{
 		expect(hostRule("*.dev.example.com")).toContain("^[^.]+\\.dev\\.example\\.com$");
 	});
 	it.each(["rsa:2048","ec"])("parses %s keys, checks SAN precedence and rejects untrusted chains",kind=>{
-		const dir=mkdtempSync(join(tmpdir(),"notploy-cert-"));
+		const dir=mkdtempSync(join(tmpdir(),"aether-meet-cert-"));
 		try {
 			const key=join(dir,"test.key");
 			const cert=execFileSync("openssl",["req","-x509","-newkey",kind,...(kind==="ec"?["-pkeyopt","ec_paramgen_curve:prime256v1"]:[]),"-nodes","-keyout",key,"-subj","/CN=wrong.example.com","-addext","subjectAltName=DNS:*.dev.example.com"],{encoding:"utf8",stdio:["ignore","pipe","pipe"]});

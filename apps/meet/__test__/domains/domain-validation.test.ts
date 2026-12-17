@@ -2,7 +2,7 @@ import os from "node:os";
 import {
 	getServerIpCandidates,
 	validateDomain,
-} from "@notploy/server/services/domain";
+} from "@aether-meet/server/services/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -18,19 +18,19 @@ vi.mock("node:dns/promises", () => ({
  Resolver:class { resolve4=mocks.resolve4; resolve6=mocks.resolve6; },
 }));
 
-vi.mock("@notploy/server/utils/process/execAsync", () => ({
+vi.mock("@aether-meet/server/utils/process/execAsync", () => ({
 	execAsyncRemote: mocks.execAsyncRemote,
 }));
 
-vi.mock("@notploy/server/services/server", () => ({
+vi.mock("@aether-meet/server/services/server", () => ({
 	findServerById: mocks.findServerById,
 }));
 
-vi.mock("@notploy/server/services/web-server-settings", () => ({
+vi.mock("@aether-meet/server/services/web-server-settings", () => ({
 	getWebServerSettings: mocks.getWebServerSettings,
 }));
 
-vi.mock("@notploy/server/wss/utils", () => ({
+vi.mock("@aether-meet/server/wss/utils", () => ({
 	getPublicIpWithFallback: mocks.getPublicIpWithFallback,
 }));
 
@@ -64,7 +64,7 @@ describe("getServerIpCandidates", () => {
 		);
 	});
 
-	it("includes every address assigned to the local Notploy host", async () => {
+	it("includes every address assigned to the local Aether Meet host", async () => {
 		mocks.getWebServerSettings.mockResolvedValue({
 			serverIp: "10.0.0.10",
 		});
@@ -147,7 +147,7 @@ describe("validateDomain", () => {
 			reason: expect.stringContaining("local DNS"),
 		});
 		await expect(
-			validateDomain("gitlab.notploy.local"),
+			validateDomain("gitlab.aether-meet.local"),
 		).resolves.toMatchObject({
 			isValid: true,
 			skipped: true,

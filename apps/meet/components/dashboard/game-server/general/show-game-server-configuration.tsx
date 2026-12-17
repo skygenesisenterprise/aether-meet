@@ -144,7 +144,7 @@ export const ShowGameServerConfiguration = ({ gameServerId }: Props) => {
 							Minecraft EULA required before deployment
 						</span>
 						<span>
-							Notploy never accepts the Minecraft EULA on your behalf. Read it
+							Aether Meet never accepts the Minecraft EULA on your behalf. Read it
 							at{" "}
 							<a
 								href="https://aka.ms/MinecraftEULA"
@@ -242,7 +242,7 @@ export const ShowGameServerConfiguration = ({ gameServerId }: Props) => {
 										<FormLabel>Message of the day</FormLabel>
 										<FormControl>
 											<Textarea
-												placeholder="A Notploy powered server"
+												placeholder="A Aether Meet powered server"
 												{...field}
 											/>
 										</FormControl>

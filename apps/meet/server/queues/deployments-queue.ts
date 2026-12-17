@@ -8,7 +8,7 @@ import {
 	updateApplicationStatus,
 	updateCompose,
 	updatePreviewDeployment,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import type { InMemoryJob } from "./in-memory-queue";
 
 /**

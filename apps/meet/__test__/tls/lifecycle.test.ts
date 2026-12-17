@@ -5,8 +5,8 @@ import {
 	nextSchedule,
 	normalizeLifecycle,
 	verificationIntervalMs,
-} from "@notploy/server/utils/tls/lifecycle";
-import { evaluateCertificateTrust } from "@notploy/server/utils/tls/runtime-probe";
+} from "@aether-meet/server/utils/tls/lifecycle";
+import { evaluateCertificateTrust } from "@aether-meet/server/utils/tls/runtime-probe";
 import { describe, expect, it } from "vitest";
 
 describe("certificate lifecycle scheduling", () => {

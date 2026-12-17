@@ -1,5 +1,5 @@
-import { db } from "@notploy/server/db";
-import { webServerSettings } from "@notploy/server/db/schema";
+import { db } from "@aether-meet/server/db";
+import { webServerSettings } from "@aether-meet/server/db/schema";
 import { eq } from "drizzle-orm";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -57,7 +57,7 @@ type DashboardInput = Pick<Settings, "host"> & Partial<Pick<Settings,
 
 const dashboardFiles = () => {
 	const { MAIN_TRAEFIK_PATH, DYNAMIC_TRAEFIK_PATH } = paths();
-	const route = join(DYNAMIC_TRAEFIK_PATH, "notploy.yml");
+	const route = join(DYNAMIC_TRAEFIK_PATH, "aether-meet.yml");
 	return { route, good: `${route}.last-good`, journal: join(MAIN_TRAEFIK_PATH, ".dashboard.pending") };
 };
 const read = (file: string) => existsSync(file) ? readFileSync(file, "utf8") : null;
@@ -100,7 +100,7 @@ async function recoverPending(current: Settings) {
 			if (JSON.stringify(active) !== JSON.stringify(old)) throw new Error("ROLLBACK_FAILED");
 			writeMainConfig(previous.staticConfig);
 			const { reloadDockerResource } = await import("./settings");
-			await reloadDockerResource("notploy-traefik");
+			await reloadDockerResource("aether-meet-traefik");
 		}
 	}
 	rmSync(files.journal);
@@ -108,7 +108,7 @@ async function recoverPending(current: Settings) {
 
 export async function recoverDashboardAssignment() {
 	if (!existsSync(dashboardFiles().journal)) return;
-	await withTraefikLock({ resource: "file:notploy" }, () =>
+	await withTraefikLock({ resource: "file:aether-meet" }, () =>
 		withTraefikLock({ resource: "static:traefik.yml" }, async () => {
 			const current = await getWebServerSettings();
 			if (!current) throw new Error("ROLLBACK_FAILED");
@@ -117,7 +117,7 @@ export async function recoverDashboardAssignment() {
 }
 
 export async function assignDashboardDomain(input: DashboardInput, organizationId: string) {
-	return withTraefikLock({ resource: "file:notploy" }, (lock) =>
+	return withTraefikLock({ resource: "file:aether-meet" }, (lock) =>
 		withTraefikLock({ resource: "static:traefik.yml" }, async (staticLock) => {
 			const current = await getWebServerSettings();
 			if (!current) throw new Error("SETTINGS_NOT_FOUND");

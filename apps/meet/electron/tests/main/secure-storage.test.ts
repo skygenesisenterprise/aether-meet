@@ -146,7 +146,7 @@ describe("MemorySecureStorage", () => {
 
 describe("credentialKey", () => {
 	it("namespaces the key per connection", () => {
-		expect(credentialKey("abc")).toBe("notploy.connection.abc");
+		expect(credentialKey("abc")).toBe("aether-meet.connection.abc");
 		expect(credentialKey("abc")).not.toBe(credentialKey("def"));
 	});
 });

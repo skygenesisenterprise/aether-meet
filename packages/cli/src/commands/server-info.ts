@@ -44,12 +44,12 @@ export function registerServerInfoCommand(program: Command): void {
 					profile:
 						typeof merged.profile === "string" ? merged.profile : undefined,
 					url:
-						typeof merged.notployUrl === "string"
-							? merged.notployUrl
+						typeof merged.aether-meetUrl === "string"
+							? merged.aether-meetUrl
 							: undefined,
 					token:
-						typeof merged.notployToken === "string"
-							? merged.notployToken
+						typeof merged.aether-meetToken === "string"
+							? merged.aether-meetToken
 							: undefined,
 				});
 				const timeout = resolveTimeout(timeoutValue(merged.timeout));

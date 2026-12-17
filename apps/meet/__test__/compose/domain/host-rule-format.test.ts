@@ -1,5 +1,5 @@
-import type { Domain } from "@notploy/server";
-import { createDomainLabels } from "@notploy/server";
+import type { Domain } from "@aether-meet/server";
+import { createDomainLabels } from "@aether-meet/server";
 import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 
@@ -10,7 +10,7 @@ import { parse, stringify } from "yaml";
  * - Host(`domain.com`) - with opening and closing parentheses
  * - Host(`domain.com`) && PathPrefix(`/path`) - for path-based routing
  *
- * Issue: https://github.com/skygenesisenterprise/notploy/issues/3161
+ * Issue: https://github.com/skygenesisenterprise/aether-meet/issues/3161
  * The bug caused Host rules to be malformed as Host`domain.com`)
  * (missing opening parenthesis) which broke all domain routing.
  */

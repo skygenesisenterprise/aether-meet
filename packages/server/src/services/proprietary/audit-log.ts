@@ -1,6 +1,6 @@
-import { db } from "@notploy/server/db";
-import type { AuditAction, AuditResourceType } from "@notploy/server/db/schema";
-import { auditLog } from "@notploy/server/db/schema";
+import { db } from "@aether-meet/server/db";
+import type { AuditAction, AuditResourceType } from "@aether-meet/server/db/schema";
+import { auditLog } from "@aether-meet/server/db/schema";
 import { and, asc, desc, eq, gte, ilike, lte, or } from "drizzle-orm";
 
 export type { AuditAction, AuditResourceType };

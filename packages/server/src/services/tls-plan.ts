@@ -126,11 +126,11 @@ export async function planTls(route:RouteTls & {customEntrypoint?:string|null},t
 	const {config}=await getStaticConfig(serverId);
 	const acme=config?.certificatesResolvers?.letsencrypt?.acme;
 	const view=await networkContext(hostname,serverId);
-	const forced=process.env.NOTPLOY_DNS01_HOSTS?.split(",").map(h=>h.trim()).filter(Boolean).some(h=>hostnameMatchesCertificate(hostname,h));
-	const http=forced || route.customEntrypoint || !acme?.httpChallenge || process.env.NOTPLOY_HTTP01==="disabled" ? "unavailable"
-		: process.env.NOTPLOY_HTTP01==="verified" ? "compatible" : "unknown";
-	let strategy=selectChallenge(view,http,!!process.env.NOTPLOY_PUBLIC_DNS?.trim());
-	if(strategy==="traefik-http-01" && process.env.NOTPLOY_PUBLIC_DNS?.trim() &&
+	const forced=process.env.AETHER_MEET_DNS01_HOSTS?.split(",").map(h=>h.trim()).filter(Boolean).some(h=>hostnameMatchesCertificate(hostname,h));
+	const http=forced || route.customEntrypoint || !acme?.httpChallenge || process.env.AETHER_MEET_HTTP01==="disabled" ? "unavailable"
+		: process.env.AETHER_MEET_HTTP01==="verified" ? "compatible" : "unknown";
+	let strategy=selectChallenge(view,http,!!process.env.AETHER_MEET_PUBLIC_DNS?.trim());
+	if(strategy==="traefik-http-01" && process.env.AETHER_MEET_PUBLIC_DNS?.trim() &&
 		await failedHttpAuthorization(hostname,serverId)) strategy="native-dns-01";
 	// A persisted native route stays under the same owner across API retries.
 	// The organization and server must both match the verified target.
@@ -152,7 +152,7 @@ export async function planTls(route:RouteTls & {customEntrypoint?:string|null},t
 		if(await traefikOwns(serverId,hostname)) {
 			return {...planResult,strategy:"existing-certificate",renewalOwner:"traefik-acme",certificateId:null,certificatePath:null};
 		}
-		if(!process.env.NOTPLOY_PUBLIC_DNS?.trim()) throw new Error("PUBLIC_DNS_RESOLVER_REQUIRED");
+		if(!process.env.AETHER_MEET_PUBLIC_DNS?.trim()) throw new Error("PUBLIC_DNS_RESOLVER_REQUIRED");
 		await challengeTarget(organizationId,hostname);
 		return planResult;
 	}else await validate();
@@ -245,7 +245,7 @@ export async function reconcileTlsPlans(options:{persist?:boolean}={}):Promise<T
 	// therefore has no organization column; it can only reuse an explicit
 	// persisted plan owner that still exists. Never pick the first organization.
 	try {
-		await withTraefikLock({ resource: "file:notploy" }, async (lock) => {
+		await withTraefikLock({ resource: "file:aether-meet" }, async (lock) => {
 			await recoverDashboardAssignment();
 			const settings = await getWebServerSettings();
 			if (!settings?.https || !settings.host || settings.certificateType !== "letsencrypt") return;

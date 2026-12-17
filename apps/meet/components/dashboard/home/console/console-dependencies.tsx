@@ -140,7 +140,7 @@ export const ConsoleDependencyPanel = ({
 	return (
 		<HomePanel
 			title="Platform dependencies"
-			description="Relations Notploy actually records, from workload to host and from incident to component"
+			description="Relations Aether Meet actually records, from workload to host and from incident to component"
 		>
 			{body}
 		</HomePanel>

@@ -1,4 +1,4 @@
-import { createMetricUsage } from "@notploy/server/monitoring/status";
+import { createMetricUsage } from "@aether-meet/server/monitoring/status";
 import {
 	CaretDown,
 	Check,
@@ -418,8 +418,8 @@ export function MonitoringOverview() {
 				)}
 
 				{workspace.type === "global" && !isResolvingWorkspace && (
-					<section aria-label="Default Notploy instance monitoring">
-						<ContainerFreeMonitoring appName="notploy" />
+					<section aria-label="Default Aether Meet instance monitoring">
+						<ContainerFreeMonitoring appName="aether-meet" />
 					</section>
 				)}
 

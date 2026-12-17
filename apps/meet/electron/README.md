@@ -1,8 +1,8 @@
-# Notploy Desktop
+# Aether Meet Desktop
 
-Native client to control and operate one or several [Notploy](https://notploy.com) instances from a single window.
+Native client to control and operate one or several [Aether Meet](https://aethermeet.com) instances from a single window.
 
-Notploy is an open-source, self-hostable platform for deploying and operating applications. The web dashboard remains the full administration interface; the desktop client is the **operational control centre** — what is running, where, and what needs attention — and it talks to Notploy Cloud, a self-hosted instance, a local one, or several at once, over the same public API the CLI, the TypeScript SDK, the MCP server and the VS Code extension use.
+Aether Meet is an open-source, self-hostable platform for deploying and operating applications. The web dashboard remains the full administration interface; the desktop client is the **operational control centre** — what is running, where, and what needs attention — and it talks to Aether Meet Cloud, a self-hosted instance, a local one, or several at once, over the same public API the CLI, the TypeScript SDK, the MCP server and the VS Code extension use.
 
 ## What you can do
 
@@ -15,15 +15,15 @@ Notploy is an open-source, self-hostable platform for deploying and operating ap
 - Manage databases as services: PostgreSQL, MySQL, MariaDB, MongoDB, Redis and LibSQL, with their lifecycle actions, logs and password rotation.
 - See what an instance has configured for the services that run on it — tags, TLS certificates, SSH keys, container registries and backup destinations — with the values worth reusing (a public key, a registry URL, a certificate path) copyable in one click.
 - Have the instance's real capabilities reported rather than guessed: the client reads the instance's own OpenAPI document and says which routers exist, so a trimmed-down self-hosted install explains itself instead of showing empty pages.
-- Get told what happened: a system tray icon with live state, OS notifications when a deployment finishes or a connection drops, and `notploy://` links that open a specific instance, section or service.
+- Get told what happened: a system tray icon with live state, OS notifications when a deployment finishes or a connection drops, and `aether-meet://` links that open a specific instance, section or service.
 
 ## Requirements
 
 - Node.js **24.4 or later in the 24.x line** and pnpm **10.22 or later** for development.
-- A reachable Notploy instance — install one with the [Notploy documentation](https://docs.notploy.com/docs/core/installation), or sign in to [Notploy Cloud](https://app.notploy.com).
-- An **API key** for that instance, generated in the Notploy dashboard under **Settings → API Keys**.
+- A reachable Aether Meet instance — install one with the [Aether Meet documentation](https://docs.aethermeet.com/docs/core/installation), or sign in to [Aether Meet Cloud](https://app.aethermeet.com).
+- An **API key** for that instance, generated in the Aether Meet dashboard under **Settings → API Keys**.
 
-Notploy's public API authenticates with that key sent as an `x-api-key` header. There is no OAuth or interactive login in the API, so "signing in" means storing an API key for a connection.
+Aether Meet's public API authenticates with that key sent as an `x-api-key` header. There is no OAuth or interactive login in the API, so "signing in" means storing an API key for a connection.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Electron main process                      src/main
 ├── window lifecycle, native menus         window.ts, menu.ts
 ├── secure storage (OS keychain)           security/
 ├── connection manager (one per instance)  connection/
-├── Notploy client (built on @notploy/sdk) client/
+├── Aether Meet client (built on @aether-meet/sdk) client/
 ├── OS notifications                       notifications.ts
 └── filesystem, logging, IPC handlers      store/, logging.ts, ipc.ts
 
@@ -41,7 +41,7 @@ Preload                                    src/preload
 
 Renderer                                   src/renderer
 ├── React 19 + Vite + Tailwind 4
-├── Notploy App's design tokens            styles.css
+├── Aether Meet App's design tokens            styles.css
 └── components copied from App             components/ui/
 
 Identity                                   assets/
@@ -55,7 +55,7 @@ channel without a handler is a type error.
 ### Design system
 
 The desktop does not have a palette of its own. `src/renderer/styles.css`
-declares Notploy App's `--background` / `--foreground` / `--card` / `--border` /
+declares Aether Meet App's `--background` / `--foreground` / `--card` / `--border` /
 `--primary` / `--muted` / `--destructive` and `--sidebar-*` variables with App's
 own values, and the primitives in `src/renderer/components/ui/` are App's
 components, copied rather than reimplemented. A panel, a badge or a button
@@ -67,7 +67,7 @@ means the same thing in both: **status**, never decoration.
 | File | What it holds |
 | --- | --- |
 | [`docs/architecture.md`](docs/architecture.md) | The layers, the client-per-instance model, what is shared with App. |
-| [`docs/parity.md`](docs/parity.md) | The feature-by-feature comparison with Notploy App, with the reason every gap exists. |
+| [`docs/parity.md`](docs/parity.md) | The feature-by-feature comparison with Aether Meet App, with the reason every gap exists. |
 | [`docs/navigation.md`](docs/navigation.md) | The route model, deep links, the command palette and the native menus. |
 
 ### Connections
@@ -116,7 +116,7 @@ router and therefore no page.
   per-connection opt-in that routes that connection's requests through its own
   Chromium session.
 - **Everything that crosses the IPC boundary is validated and normalized.** Only
-  `NotployError.toSerialized()` reaches the renderer, and anything resembling a
+  `AetherMeetError.toSerialized()` reaches the renderer, and anything resembling a
   credential is redacted before it is logged or displayed.
 - **Destructive actions ask first**, controlled by
   `confirmDestructiveActions` (on by default).
@@ -150,7 +150,7 @@ icon assets: every dependency is inlined, so a packaged app ships no
 
 ### Identity
 
-`assets/notploy.svg` and `assets/icon.png` (1024×1024) are generated by
+`assets/aether-meet.svg` and `assets/icon.png` (1024×1024) are generated by
 `scripts/generate-icon.mjs` from the same hexagonal crate-and-arrow geometry the
 VS Code extension uses, so the editor, the installers and the app window carry
 one identity. The generator is dependency-free — it rasterises the mark with a
@@ -163,12 +163,12 @@ single PNG. The renderer masks the SVG with `currentColor` for the in-app mark
 for the window and taskbar icon on Linux and Windows.
 
 The unit tests never touch Electron or a real instance: they use an in-process
-stand-in for the Notploy REST API (`tests/helpers/mock-server.ts`) that the real
+stand-in for the Aether Meet REST API (`tests/helpers/mock-server.ts`) that the real
 SDK client talks to, which is what keeps the request and error paths under test.
 
 ## Known limitations
 
-These follow from the Notploy API, not from the client, and the UI states them
+These follow from the Aether Meet API, not from the client, and the UI states them
 rather than hiding them.
 
 - **Kubernetes is not available.** The API has no `kubernetes` router; the
@@ -194,13 +194,13 @@ rather than hiding them.
 
 ## Support
 
-- Documentation: [docs.notploy.com](https://docs.notploy.com)
-- Questions and discussions: [Notploy Discord](https://discord.gg/GUkDugVh34)
-- Bugs and feature requests: [GitHub Issues](https://github.com/skygenesisenterprise/notploy/issues)
+- Documentation: [docs.aethermeet.com](https://docs.aethermeet.com)
+- Questions and discussions: [Aether Meet Discord](https://discord.gg/GUkDugVh34)
+- Bugs and feature requests: [GitHub Issues](https://github.com/skygenesisenterprise/aether-meet/issues)
 
 Do not report security vulnerabilities in public issues; follow the private
-reporting instructions in [SECURITY.md](https://github.com/skygenesisenterprise/notploy/blob/master/SECURITY.md).
+reporting instructions in [SECURITY.md](https://github.com/skygenesisenterprise/aether-meet/blob/master/SECURITY.md).
 
 ## License
 
-[MIT](https://github.com/skygenesisenterprise/notploy/blob/master/LICENSE) © Sky Genesis Enterprise
+[MIT](https://github.com/skygenesisenterprise/aether-meet/blob/master/LICENSE) © Sky Genesis Enterprise

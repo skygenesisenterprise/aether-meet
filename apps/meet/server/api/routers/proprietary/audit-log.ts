@@ -1,4 +1,4 @@
-import { getAuditLogs } from "@notploy/server/services/proprietary/audit-log";
+import { getAuditLogs } from "@aether-meet/server/services/proprietary/audit-log";
 import { z } from "zod";
 import { createTRPCRouter, withPermission } from "../../trpc";
 

@@ -2,7 +2,7 @@ import semver from "semver";
 import { execAsync } from "../utils/process/execAsync";
 
 /**
- * Notploy update detection and availability.
+ * Aether Meet update detection and availability.
  *
  * A GitHub release is *not* automatically an installable update: a release can
  * exist while the artifacts the installer needs are still being published. This
@@ -16,15 +16,15 @@ import { execAsync } from "../utils/process/execAsync";
  * directly, it reads the status computed here.
  */
 
-/** Repository publishing the Notploy releases. */
-export const NOTPLOY_GITHUB_REPOSITORY = "skygenesisenterprise/notploy";
+/** Repository publishing the Aether Meet releases. */
+export const AETHER_MEET_GITHUB_REPOSITORY = "skygenesisenterprise/aether-meet";
 
 /**
  * Self-hosted image published by .github/workflows/docker-publish.yml. Releases
  * are consumed from the GitHub Releases API, images from the GitHub Container
  * Registry, so no Docker Hub credential is involved anymore.
  */
-export const NOTPLOY_IMAGE = `ghcr.io/${NOTPLOY_GITHUB_REPOSITORY}`;
+export const AETHER_MEET_IMAGE = `ghcr.io/${AETHER_MEET_GITHUB_REPOSITORY}`;
 
 /**
  * docker-publish.yml publishes the platform image under a bare `vX.Y.Z` tag;
@@ -44,11 +44,11 @@ const RELEASES_CACHE_TTL_MS = 15 * 60 * 1000;
 // batch as the page data. Keep the best-effort GitHub check short so an
 // unreachable API delays no page by more than a few seconds.
 const RELEASES_REQUEST_TIMEOUT_MS = 3_000;
-const RELEASES_URL = `https://api.github.com/repos/${NOTPLOY_GITHUB_REPOSITORY}/releases?per_page=100`;
+const RELEASES_URL = `https://api.github.com/repos/${AETHER_MEET_GITHUB_REPOSITORY}/releases?per_page=100`;
 
 /**
  * Assets an installation needs to be able to run. `docker-publish.yml` copies
- * `install.sh` to `install-notploy.sh` and publishes both; `install.sh` is the
+ * `install.sh` to `install-aether-meet.sh` and publishes both; `install.sh` is the
  * canonical one the documentation points to, so it is what we require.
  */
 export const REQUIRED_RELEASE_ASSETS = ["install.sh"] as const;
@@ -111,13 +111,13 @@ export interface IUpdateStatusData extends IUpdateData {
 
 /**
  * Returns the tag the running image was deployed with. The Swarm installer sets
- * `RELEASE_TAG`; the Compose stack sets `NOTPLOY_VERSION`. `latest` is the
+ * `RELEASE_TAG`; the Compose stack sets `AETHER_MEET_VERSION`. `latest` is the
  * fallback for local builds.
  */
-export const getNotployImageTag = () => {
+export const getAetherMeetImageTag = () => {
 	return (
 		process.env.RELEASE_TAG?.trim() ||
-		process.env.NOTPLOY_VERSION?.trim() ||
+		process.env.AETHER_MEET_VERSION?.trim() ||
 		"latest"
 	);
 };
@@ -296,7 +296,7 @@ const fetchSelfHostedReleases = async (): Promise<SelfHostedRelease[]> => {
 			headers: {
 				Accept: "application/vnd.github+json",
 				"X-GitHub-Api-Version": "2022-11-28",
-				"User-Agent": "notploy",
+				"User-Agent": "aether-meet",
 				// A token is optional, it only raises the rate limit from 60 to 5000
 				// requests per hour.
 				...(process.env.GITHUB_TOKEN
@@ -368,7 +368,7 @@ export const invalidateUpdateCache = () => {
  */
 export const getUpdateStatus = async (
 	currentVersion: string,
-	channel: string = getNotployImageTag(),
+	channel: string = getAetherMeetImageTag(),
 ): Promise<IUpdateStatusData> => {
 	const checkedAt = new Date().toISOString();
 	const normalizedCurrent = normalizeVersion(currentVersion) ?? currentVersion;
@@ -430,7 +430,7 @@ export const getUpdateStatus = async (
  */
 export const getUpdateData = async (
 	currentVersion: string,
-	channel: string = getNotployImageTag(),
+	channel: string = getAetherMeetImageTag(),
 ): Promise<IUpdateData> => {
 	const status = await getUpdateStatus(currentVersion, channel);
 	return {
@@ -445,22 +445,22 @@ export const isUpdateInstallable = (status: IUpdateStatusData) =>
 
 /**
  * Applies a release to the Swarm services created by install.sh. Both roles must
- * move together: `notploy-api` owns migrations, credentials and workers while
- * `notploy` is the client, so updating only one of them leaves a mixed stack.
+ * move together: `aether-meet-api` owns migrations, credentials and workers while
+ * `aether-meet` is the client, so updating only one of them leaves a mixed stack.
  * The image is pulled first: a registry failure must leave the running version
  * untouched.
  */
-export const updateNotployServices = async (rawTag: string): Promise<void> => {
+export const updateAetherMeetServices = async (rawTag: string): Promise<void> => {
 	const tag = toReleaseTag(rawTag);
 	if (!IMAGE_TAG_REGEX.test(tag)) {
 		throw new Error(`Refusing to update to an invalid image tag: ${tag}`);
 	}
 
-	const image = `${NOTPLOY_IMAGE}:${tag}`;
+	const image = `${AETHER_MEET_IMAGE}:${tag}`;
 	await execAsync(`docker pull ${image}`);
 
 	const services: string[] = [];
-	for (const name of ["notploy-api", "notploy"]) {
+	for (const name of ["aether-meet-api", "aether-meet"]) {
 		try {
 			await execAsync(`docker service inspect ${name}`);
 			services.push(name);
@@ -471,7 +471,7 @@ export const updateNotployServices = async (rawTag: string): Promise<void> => {
 
 	if (services.length === 0) {
 		throw new Error(
-			"No Notploy Swarm services found. Use install.sh update or make update for this installation.",
+			"No Aether Meet Swarm services found. Use install.sh update or make update for this installation.",
 		);
 	}
 

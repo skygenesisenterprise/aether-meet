@@ -1,12 +1,12 @@
-import { redactBackupError } from "@notploy/server/utils/backups/redact";
-import { ExecError } from "@notploy/server/utils/process/ExecError";
+import { redactBackupError } from "@aether-meet/server/utils/backups/redact";
+import { ExecError } from "@aether-meet/server/utils/process/ExecError";
 import {
 	createRedactingLineBuffer,
 	redactObject,
 	redactSecrets,
 	redactSecretValues,
 	safeErrorMessage,
-} from "@notploy/server/utils/security/redact";
+} from "@aether-meet/server/utils/security/redact";
 import { describe, expect, it } from "vitest";
 
 const SENTINELS = {

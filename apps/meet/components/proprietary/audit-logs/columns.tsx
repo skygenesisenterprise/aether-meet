@@ -1,6 +1,6 @@
 "use client";
 
-import type { AuditLog } from "@notploy/server/db/schema";
+import type { AuditLog } from "@aether-meet/server/db/schema";
 import {
 	ArrowCounterClockwise,
 	ArrowsClockwise,

@@ -12,7 +12,7 @@ import {
 	initializeSwarm,
 	initSchedules,
 	initVolumeBackupsCronJobs,
-	sendNotployRestartNotifications,
+	sendAetherMeetRestartNotifications,
 	setupDirectories,
 	setupGatewayErrors,
 	startCommunitySync,
@@ -20,7 +20,7 @@ import {
 	startTrafficCollector,
 	validateInstallation,
 	writeGatewayErrorsConfig,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { config } from "dotenv";
 import next from "next";
 import packageInfo from "../package.json";
@@ -39,7 +39,7 @@ const dev = process.env.NODE_ENV !== "production";
 // Initialize critical directories and Traefik config BEFORE Next.js starts.
 // This prevents race conditions with the install script and, in development,
 // makes sure the Compose-managed Traefik service has a config file to read from
-// the shared config path (NOTPLOY_CONFIG_PATH).
+// the shared config path (AETHER_MEET_CONFIG_PATH).
 if (!IS_CLOUD) {
 	setupDirectories();
 	createDefaultTraefikConfig();
@@ -50,16 +50,16 @@ if (!IS_CLOUD) {
 
 /**
  * Deployments attach their services (and Traefik) to the shared
- * `notploy-network`, so it must exist before the first deploy. Production calls
+ * `aether-meet-network`, so it must exist before the first deploy. Production calls
  * this from the bootstrap block below; development needs it too because the
  * Compose dev stack starts the app without running `pnpm setup`.
  */
-const ensureNotployNetwork = async () => {
+const ensureAetherMeetNetwork = async () => {
 	try {
 		await initializeSwarm();
 		await initializeNetwork();
 	} catch (error) {
-		console.error("Failed to initialize notploy-network", error);
+		console.error("Failed to initialize aether-meet-network", error);
 	}
 };
 
@@ -105,7 +105,7 @@ if (dev && process.env.TURBOPACK !== "1") {
  * so it never needs this.
  */
 const stripClientApiRewrite = () => {
-	if (process.env.NOTPLOY_ROLE !== "api" || dev) return;
+	if (process.env.AETHER_MEET_ROLE !== "api" || dev) return;
 	const manifestPath = `${process.cwd()}/.next/routes-manifest.json`;
 	try {
 		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
@@ -126,13 +126,13 @@ stripClientApiRewrite();
 
 /**
  * The client rewrite is baked at build time with the Compose service name
- * (`http://api:4000`). A Swarm deployment exposes the API as `notploy-api`,
+ * (`http://api:4000`). A Swarm deployment exposes the API as `aether-meet-api`,
  * and publishes it on the host, so the installer passes the reachable host
  * address through API_INTERNAL_URL. Reapply that destination at boot: no
  * image rebuild is needed for a host-specific address.
  */
 const applyClientApiRewriteTarget = () => {
-	if (dev || process.env.NOTPLOY_ROLE === "api") return;
+	if (dev || process.env.AETHER_MEET_ROLE === "api") return;
 	const apiInternalUrl = process.env.API_INTERNAL_URL;
 	if (!apiInternalUrl) return;
 	const manifestPath = `${process.cwd()}/.next/routes-manifest.json`;
@@ -162,7 +162,7 @@ const app = next({ dev, turbopack: process.env.TURBOPACK === "1" });
 const handle = app.getRequestHandler();
 void app.prepare().then(async () => {
 	try {
-		console.log("Running NotployVersion: ", packageInfo.version);
+		console.log("Running AetherMeetVersion: ", packageInfo.version);
 		const server = http.createServer((req, res) => {
 			if (dev && req.url?.includes("_clientMiddlewareManifest.js")) {
 				const originalSetHeader = res.setHeader.bind(res);
@@ -215,8 +215,8 @@ void app.prepare().then(async () => {
 		server.listen(PORT, HOST);
 		console.log(`Server Started on: http://${HOST}:${PORT}`);
 
-		// Serves the Notploy Internal DNS zones to the local network and forwards
-		// everything else upstream. Disabled with NOTPLOY_DNS_SERVER=false.
+		// Serves the Aether Meet Internal DNS zones to the local network and forwards
+		// everything else upstream. Disabled with AETHER_MEET_DNS_SERVER=false.
 		startInternalDnsServer();
 		// Community Console: refresh the cached GitHub activity of the followed
 		// repositories. Registered in every environment so the console is never
@@ -224,7 +224,7 @@ void app.prepare().then(async () => {
 		// source is configured.
 		await startCommunitySync();
 		if (!IS_CLOUD) {
-			await ensureNotployNetwork();
+			await ensureAetherMeetNetwork();
 			await setupGatewayErrors();
 			await writeGatewayErrorsConfig();
 		}
@@ -237,7 +237,7 @@ void app.prepare().then(async () => {
 			// Traffic Manager: incremental Traefik access-log collection plus the
 			// retention job of the traffic aggregates.
 			await startTrafficCollector();
-			await sendNotployRestartNotifications();
+			await sendAetherMeetRestartNotifications();
 		}
 
 		// Same condition as the queue backend: the local worker must run

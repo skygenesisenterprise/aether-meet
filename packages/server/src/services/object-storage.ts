@@ -1,7 +1,7 @@
 import { constants as fsConstants } from "node:fs";
 import { access, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateObjectStorageProvider,
 	destinations,
@@ -10,7 +10,7 @@ import {
 	type ObjectStorageProviderType,
 	objectStorageBucket,
 	objectStorageProvider,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { quote } from "shell-quote";
@@ -203,15 +203,15 @@ export const OBJECT_STORAGE_PROVIDER_META: Record<
 		pathStyle: true,
 		rcloneProvider: "Other",
 	},
-	"notploy-internal": {
-		providerType: "notploy-internal",
+	"aether-meet-internal": {
+		providerType: "aether-meet-internal",
 		category: "internal",
-		label: "Notploy Internal Storage",
+		label: "Aether Meet Internal Storage",
 		endpointTemplate: "",
-		defaultRegion: "notploy",
+		defaultRegion: "aether-meet",
 		pathStyle: false,
 		// The internal provider does not speak S3: it stores buckets as
-		// directories under Notploy's own storage root.
+		// directories under Aether Meet's own storage root.
 		rcloneProvider: "local",
 	},
 };
@@ -328,7 +328,7 @@ export const findInternalObjectStorageProvider = async (
 	db.query.objectStorageProvider.findFirst({
 		where: and(
 			eq(objectStorageProvider.organizationId, organizationId),
-			eq(objectStorageProvider.providerType, "notploy-internal"),
+			eq(objectStorageProvider.providerType, "aether-meet-internal"),
 		),
 	});
 
@@ -590,7 +590,7 @@ const buildRcloneFlags = ({
  */
 /**
  * Root directory backing the first-party internal provider. Providers may
- * override it, otherwise it lives under the Notploy config path so it survives
+ * override it, otherwise it lives under the Aether Meet config path so it survives
  * restarts and can itself be backed up.
  */
 export const internalObjectStorageRoot = (rootPath?: string) =>
@@ -620,9 +620,9 @@ export const testObjectStorageConnection = async ({
 	bucket,
 	serverId,
 }: RcloneConnectionInput) => {
-	// The internal provider is Notploy's own storage root, so a connection test
+	// The internal provider is Aether Meet's own storage root, so a connection test
 	// just proves the directory exists and is writable.
-	if (providerType === "notploy-internal") {
+	if (providerType === "aether-meet-internal") {
 		try {
 			await ensureInternalStorageRoot(config.rootPath);
 			if (bucket) {
@@ -756,7 +756,7 @@ export const resolveObjectStorageConnection = async (
 		organizationId,
 	);
 
-	if (provider.providerType === "notploy-internal") {
+	if (provider.providerType === "aether-meet-internal") {
 		const root = internalObjectStorageRoot(provider.config.rootPath);
 		return {
 			backend: "local" as const,
@@ -764,7 +764,7 @@ export const resolveObjectStorageConnection = async (
 			bucket: bucket.bucket,
 			rootPath: root,
 			path: path.join(root, sanitizeBucketPath(bucket.bucket)),
-			region: bucket.region || provider.config.region || "notploy",
+			region: bucket.region || provider.config.region || "aether-meet",
 			endpoint: "",
 			providerType: provider.providerType,
 			pathStyle: false,

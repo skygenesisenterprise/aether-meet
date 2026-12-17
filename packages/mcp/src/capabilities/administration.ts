@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiError } from "../adapters/notployApi.js";
+import { ApiError } from "../adapters/aetherMeetApi.js";
 import { defineCapability } from "../contracts/capability.js";
 import { toolResultEnvelopeShape } from "../contracts/result.js";
 import { fetchApplication } from "./helpers.js";
@@ -8,7 +8,7 @@ export const deleteApplicationCapability = defineCapability({
   name: "delete_application",
   title: "Delete application",
   description:
-    "Permanently deletes an application and its deployments from Notploy. Destructive and irreversible: it requires service delete permission, explicit confirmation (confirm=true), an operator approval token and NOTPLOY_MCP_ALLOW_DESTRUCTIVE=true. Prefer stopping or restarting an application when the goal is only to interrupt it.",
+    "Permanently deletes an application and its deployments from Aether Meet. Destructive and irreversible: it requires service delete permission, explicit confirmation (confirm=true), an operator approval token and AETHER_MEET_MCP_ALLOW_DESTRUCTIVE=true. Prefer stopping or restarting an application when the goal is only to interrupt it.",
   category: "administration",
   mode: "business",
   source: "business",
@@ -29,7 +29,7 @@ export const deleteApplicationCapability = defineCapability({
       .string()
       .min(1)
       .max(128)
-      .describe("Notploy application identifier (not the application name)"),
+      .describe("Aether Meet application identifier (not the application name)"),
     confirm: z
       .literal(true)
       .describe("Must be true; protects against accidental deletions from an agent"),
@@ -51,7 +51,7 @@ export const deleteApplicationCapability = defineCapability({
     openWorldHint: true,
   },
   preconditions: [
-    "NOTPLOY_MCP_ALLOW_DESTRUCTIVE must be true and an approval token must be configured.",
+    "AETHER_MEET_MCP_ALLOW_DESTRUCTIVE must be true and an approval token must be configured.",
     "The identity needs service delete permission and access to the application.",
   ],
   limitations: ["The deletion cannot be undone from the MCP server."],

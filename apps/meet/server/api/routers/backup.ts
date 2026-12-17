@@ -28,18 +28,18 @@ import {
 	runWebServerBackup,
 	scheduleBackup,
 	updateBackupById,
-} from "@notploy/server";
-import { findDestinationById } from "@notploy/server/services/destination";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
-import { runComposeBackup } from "@notploy/server/utils/backups/compose";
+} from "@aether-meet/server";
+import { findDestinationById } from "@aether-meet/server/services/destination";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
+import { runComposeBackup } from "@aether-meet/server/utils/backups/compose";
 import {
 	getS3Credentials,
 	normalizeS3Path,
-} from "@notploy/server/utils/backups/utils";
+} from "@aether-meet/server/utils/backups/utils";
 import {
 	execAsync,
 	execAsyncRemote,
-} from "@notploy/server/utils/process/execAsync";
+} from "@aether-meet/server/utils/process/execAsync";
 import {
 	restoreComposeBackup,
 	restoreLibsqlBackup,
@@ -48,7 +48,7 @@ import {
 	restoreMySqlBackup,
 	restorePostgresBackup,
 	restoreWebServerBackup,
-} from "@notploy/server/utils/restore";
+} from "@aether-meet/server/utils/restore";
 import { TRPCError } from "@trpc/server";
 import { quote } from "shell-quote";
 import { z } from "zod";

@@ -8,7 +8,7 @@
  * more than their shape: **every one of them carries credential material on the
  * wire**.
  *
- * Stripping that material is the client's job (`NotployClient.tags()` and its
+ * Stripping that material is the client's job (`AetherMeetClient.tags()` and its
  * siblings normalise each record field by field), and this service adds nothing
  * to what the client returns. That is deliberate: there is exactly one place
  * where a private key could leak into the renderer, and it is the normalizer,

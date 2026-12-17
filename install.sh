@@ -1,43 +1,43 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
-# Notploy Linux installer — Dokploy-style guided flow, Notploy topology.
+# Aether Meet Linux installer — Dokploy-style guided flow, Aether Meet topology.
 #
 # The presentation layer (steps, log file, spinners, clean `curl | sh` output)
-# follows the upstream Dokploy installer. The runtime contract stays Notploy's:
-#   notploy-postgres  PostgreSQL 16-alpine, private overlay network
-#   notploy-redis     Redis 7-alpine, private overlay network
-#   notploy-traefik   Edge proxy (80, 443 and the 8080 dashboard)
-#   notploy           client role, host port ${NOTPLOY_PORT:-3000}
-#   notploy-api       api role, host port ${NOTPLOY_API_PORT:-4000} and DNS 53
+# follows the upstream Dokploy installer. The runtime contract stays Aether Meet's:
+#   aether-meet-postgres  PostgreSQL 16-alpine, private overlay network
+#   aether-meet-redis     Redis 7-alpine, private overlay network
+#   aether-meet-traefik   Edge proxy (80, 443 and the 8080 dashboard)
+#   aether-meet           client role, host port ${AETHER_MEET_PORT:-3000}
+#   aether-meet-api       api role, host port ${AETHER_MEET_API_PORT:-4000} and DNS 53
 #
-# Both application roles run the SAME image; NOTPLOY_ROLE selects api/client.
+# Both application roles run the SAME image; AETHER_MEET_ROLE selects api/client.
 # docker-compose.yml is the source of truth this script mirrors, and `update`
 # is the explicit path that preserves data.
 #
 # This file doubles as a library: entrypoint.sh sources it with
-# NOTPLOY_SOURCE_ONLY=1 and calls bootstrap_identity(). Keep the identity
+# AETHER_MEET_SOURCE_ONLY=1 and calls bootstrap_identity(). Keep the identity
 # helpers independent from the installer state below. The body stays POSIX sh
-# so `curl -fsSL https://notploy.com/install.sh | sh` works on Debian/Ubuntu.
+# so `curl -fsSL https://aethermeet.com/install.sh | sh` works on Debian/Ubuntu.
 # ---------------------------------------------------------------------------
 
 # Toolchain versions.
 DOCKER_VERSION="28.5.2"
-TRAEFIK_IMAGE="${NOTPLOY_TRAEFIK_IMAGE:-traefik:v${TRAEFIK_VERSION:-3.6.25}}"
-NOTPLOY_IMAGE="${NOTPLOY_IMAGE:-${NOTPLOY_REGISTRY:-ghcr.io/skygenesisenterprise}/notploy}"
+TRAEFIK_IMAGE="${AETHER_MEET_TRAEFIK_IMAGE:-traefik:v${TRAEFIK_VERSION:-3.6.25}}"
+AETHER_MEET_IMAGE="${AETHER_MEET_IMAGE:-${AETHER_MEET_REGISTRY:-ghcr.io/skygenesisenterprise}/aether-meet}"
 # Support images used by the Swarm services. Declared here so every image can
 # be pulled BEFORE any service or container is created.
-POSTGRES_IMAGE="${NOTPLOY_POSTGRES_IMAGE:-postgres:16-alpine}"
-REDIS_IMAGE="${NOTPLOY_REDIS_IMAGE:-redis:7-alpine}"
+POSTGRES_IMAGE="${AETHER_MEET_POSTGRES_IMAGE:-postgres:16-alpine}"
+REDIS_IMAGE="${AETHER_MEET_REDIS_IMAGE:-redis:7-alpine}"
 
 # Host ports, kept in sync with docker-compose.yml.
-NOTPLOY_APP_PORT="${NOTPLOY_PORT:-3000}"
-NOTPLOY_API_PORT_VALUE="${NOTPLOY_API_PORT:-4000}"
+AETHER_MEET_APP_PORT="${AETHER_MEET_PORT:-3000}"
+AETHER_MEET_API_PORT_VALUE="${AETHER_MEET_API_PORT:-4000}"
 # The API publishes its internal DNS listener on this host port (container
 # port 53). Debian/Ubuntu hosts commonly run systemd-resolved's stub listener
 # on 127.0.0.53:53; resolve_dns_host_port() detects that conflict and switches
-# to NOTPLOY_DNS_FALLBACK_PORT before the preflight check.
-NOTPLOY_DNS_HOST_PORT="${NOTPLOY_DNS_HOST_PORT:-53}"
-NOTPLOY_DNS_FALLBACK_PORT="${NOTPLOY_DNS_FALLBACK_PORT:-5353}"
+# to AETHER_MEET_DNS_FALLBACK_PORT before the preflight check.
+AETHER_MEET_DNS_HOST_PORT="${AETHER_MEET_DNS_HOST_PORT:-53}"
+AETHER_MEET_DNS_FALLBACK_PORT="${AETHER_MEET_DNS_FALLBACK_PORT:-5353}"
 TRAEFIK_HTTP_PORT="${TRAEFIK_HTTP_PORT:-80}"
 TRAEFIK_HTTPS_PORT="${TRAEFIK_HTTPS_PORT:-443}"
 TRAEFIK_DASHBOARD_PORT="${TRAEFIK_DASHBOARD_PORT:-8080}"
@@ -45,21 +45,21 @@ TRAEFIK_DASHBOARD_PORT="${TRAEFIK_DASHBOARD_PORT:-8080}"
 
 # Installation modes. `--self` (default) is free and autonomous: a local trust
 # anchor and instance identity are generated on this host. `--cloud` and
-# `--console` require a Notploy-signed entitlement and fail closed without a
+# `--console` require a Aether Meet-signed entitlement and fail closed without a
 # verifiable one. A local flag is not a security boundary.
-# Resolution: NOTPLOY_PRODUCT > NOTPLOY_FLAVOR > IS_CLOUD > self.
-NOTPLOY_VERSION="${NOTPLOY_VERSION:-}"
-NOTPLOY_PRODUCT="${NOTPLOY_PRODUCT:-}"
-if [ -z "$NOTPLOY_PRODUCT" ]; then
-    case "${NOTPLOY_FLAVOR:-}" in
-        self | selfhosted) NOTPLOY_PRODUCT="self" ;;
-        cloud) NOTPLOY_PRODUCT="cloud" ;;
-        console) NOTPLOY_PRODUCT="console" ;;
+# Resolution: AETHER_MEET_PRODUCT > AETHER_MEET_FLAVOR > IS_CLOUD > self.
+AETHER_MEET_VERSION="${AETHER_MEET_VERSION:-}"
+AETHER_MEET_PRODUCT="${AETHER_MEET_PRODUCT:-}"
+if [ -z "$AETHER_MEET_PRODUCT" ]; then
+    case "${AETHER_MEET_FLAVOR:-}" in
+        self | selfhosted) AETHER_MEET_PRODUCT="self" ;;
+        cloud) AETHER_MEET_PRODUCT="cloud" ;;
+        console) AETHER_MEET_PRODUCT="console" ;;
         *)
             if [ "${IS_CLOUD:-false}" = "true" ]; then
-                NOTPLOY_PRODUCT="cloud"
+                AETHER_MEET_PRODUCT="cloud"
             else
-                NOTPLOY_PRODUCT="self"
+                AETHER_MEET_PRODUCT="self"
             fi
             ;;
     esac
@@ -69,12 +69,12 @@ FORCE_IDENTITY=0
 ACTION="install"
 # Tri-state: "" = migrate automatically when Dokploy is detected,
 # "1" = --migrate, "-1" = --fresh (never touch Dokploy).
-MIGRATION_REQUESTED="${NOTPLOY_MIGRATION:-}"
-DRY_RUN="${NOTPLOY_DRY_RUN:-0}"
-ASSUME_YES="${NOTPLOY_ASSUME_YES:-0}"
-OUTPUT_JSON="${NOTPLOY_OUTPUT_JSON:-0}"
-REINSTALL="${NOTPLOY_REINSTALL:-0}"
-SWARM_OWNED_BY_NOTPLOY=0
+MIGRATION_REQUESTED="${AETHER_MEET_MIGRATION:-}"
+DRY_RUN="${AETHER_MEET_DRY_RUN:-0}"
+ASSUME_YES="${AETHER_MEET_ASSUME_YES:-0}"
+OUTPUT_JSON="${AETHER_MEET_OUTPUT_JSON:-0}"
+REINSTALL="${AETHER_MEET_REINSTALL:-0}"
+SWARM_OWNED_BY_AETHER_MEET=0
 
 case "$REINSTALL" in
     1 | true | yes | reinstall | clean | reset) REINSTALL=1 ;;
@@ -86,14 +86,14 @@ case "$MIGRATION_REQUESTED" in
     *) MIGRATION_REQUESTED="" ;;
 esac
 
-# NOTPLOY_SOURCE_ONLY=1 turns this script into a library: no argument parsing,
+# AETHER_MEET_SOURCE_ONLY=1 turns this script into a library: no argument parsing,
 # no log file, no mutation. The container entrypoint uses that mode.
-if [ "${NOTPLOY_SOURCE_ONLY:-0}" != "1" ]; then
+if [ "${AETHER_MEET_SOURCE_ONLY:-0}" != "1" ]; then
     while [ $# -gt 0 ]; do
         case "$1" in
-            --self) NOTPLOY_PRODUCT="self" ;;
-            --cloud) NOTPLOY_PRODUCT="cloud" ;;
-            --console) NOTPLOY_PRODUCT="console" ;;
+            --self) AETHER_MEET_PRODUCT="self" ;;
+            --cloud) AETHER_MEET_PRODUCT="cloud" ;;
+            --console) AETHER_MEET_PRODUCT="console" ;;
             --force-identity) FORCE_IDENTITY=1 ;;
             --migrate | --migration) MIGRATION_REQUESTED="1" ;;
             --fresh | --no-migration) MIGRATION_REQUESTED="-1" ;;
@@ -104,9 +104,9 @@ if [ "${NOTPLOY_SOURCE_ONLY:-0}" != "1" ]; then
                     echo "Error: --version requires a release tag (e.g. v1.2.2)." >&2
                     exit 1
                 }
-                NOTPLOY_VERSION="$1"
+                AETHER_MEET_VERSION="$1"
                 ;;
-            --version=*) NOTPLOY_VERSION="${1#*=}" ;;
+            --version=*) AETHER_MEET_VERSION="${1#*=}" ;;
             --reinstall | --clean | --reset) REINSTALL=1 ;;
             -y | --yes) ASSUME_YES=1 ;;
             --json) OUTPUT_JSON=1 ;;
@@ -116,27 +116,27 @@ if [ "${NOTPLOY_SOURCE_ONLY:-0}" != "1" ]; then
 Usage: install.sh [--self|--cloud|--console] [--force-identity] [options] [update]
 
 Installation options:
-  --self|--cloud|--console   Select the Notploy product to install.
+  --self|--cloud|--console   Select the Aether Meet product to install.
   --version TAG              Install a specific image tag (default: latest, as in
                              docker-compose.yml).
   --force-identity           Regenerate the local instance identity and PKI.
-  --reinstall                Purge previous Notploy resources and install from
+  --reinstall                Purge previous Aether Meet resources and install from
                              scratch (aliases: --clean, --reset).
 
 Topology (mirrors docker-compose.yml, deployed with Docker Swarm):
-  notploy-postgres           PostgreSQL 16-alpine, private network, named volume.
-  notploy-redis              Redis 7-alpine, private network, named volume.
-  notploy-traefik            Edge proxy, host ports 80/443 and dashboard 8080.
-  notploy                    Client role (PORT=3000), published on 3000.
-  notploy-api                API role (PORT=4000), published on 4000 and DNS 53.
-  Both application roles use the SAME image; NOTPLOY_ROLE selects the role.
+  aether-meet-postgres           PostgreSQL 16-alpine, private network, named volume.
+  aether-meet-redis              Redis 7-alpine, private network, named volume.
+  aether-meet-traefik            Edge proxy, host ports 80/443 and dashboard 8080.
+  aether-meet                    Client role (PORT=3000), published on 3000.
+  aether-meet-api                API role (PORT=4000), published on 4000 and DNS 53.
+  Both application roles use the SAME image; AETHER_MEET_ROLE selects the role.
 
 Platforms:
   This script is the Linux installer (native Linux or WSL).
   Windows Server 2022/2025/2026 uses the standalone install.ps1 instead.
 
 Migration options:
-  --migrate                  Perform the Dokploy -> Notploy migration (the default
+  --migrate                  Perform the Dokploy -> Aether Meet migration (the default
                              whenever Dokploy is detected).
   --fresh                    Force a fresh installation even if Dokploy is present;
                              Dokploy is never modified.
@@ -146,27 +146,27 @@ Migration options:
   --json                     Emit the detection result as JSON and exit.
 
 Environment:
-  NOTPLOY_MIGRATION          Same as --migrate (1) or --fresh (0).
-  NOTPLOY_VERSION            Image tag to install/update (default: latest).
-  NOTPLOY_PORT               Client host port (default 3000).
-  NOTPLOY_API_PORT           API host port (default 4000).
-  NOTPLOY_DNS_HOST_PORT      DNS host port (default 53). When systemd-resolved's
+  AETHER_MEET_MIGRATION          Same as --migrate (1) or --fresh (0).
+  AETHER_MEET_VERSION            Image tag to install/update (default: latest).
+  AETHER_MEET_PORT               Client host port (default 3000).
+  AETHER_MEET_API_PORT           API host port (default 4000).
+  AETHER_MEET_DNS_HOST_PORT      DNS host port (default 53). When systemd-resolved's
                              stub listener holds it, the installer switches to
-                             NOTPLOY_DNS_FALLBACK_PORT automatically.
-  NOTPLOY_DNS_FALLBACK_PORT  Alternative DNS host port (default 5353).
+                             AETHER_MEET_DNS_FALLBACK_PORT automatically.
+  AETHER_MEET_DNS_FALLBACK_PORT  Alternative DNS host port (default 5353).
   TRAEFIK_HTTP_PORT          Traefik HTTP host port (default 80).
   TRAEFIK_HTTPS_PORT         Traefik HTTPS host port (default 443).
   TRAEFIK_DASHBOARD_PORT     Traefik dashboard host port (default 8080).
-  NOTPLOY_API_READY_TIMEOUT  API migration/startup wait (default 300s).
-  NOTPLOY_CONFIG_MODE        Permissions for the config dir (default 700; 750 when
-                             NOTPLOY_CONFIG_GROUP is set).
-  NOTPLOY_CONFIG_GROUP       Group granted access to the config dir (optional).
-  NOTPLOY_DOKPLOY_AUTH_SECRET  Dokploy's BETTER_AUTH_SECRET, to supply it explicitly
+  AETHER_MEET_API_READY_TIMEOUT  API migration/startup wait (default 300s).
+  AETHER_MEET_CONFIG_MODE        Permissions for the config dir (default 700; 750 when
+                             AETHER_MEET_CONFIG_GROUP is set).
+  AETHER_MEET_CONFIG_GROUP       Group granted access to the config dir (optional).
+  AETHER_MEET_DOKPLOY_AUTH_SECRET  Dokploy's BETTER_AUTH_SECRET, to supply it explicitly
                              when it cannot be read from the running container.
 
 Safety:
   An active Docker Swarm that this installer did not create is never left or
-  modified. Resources created by a previous Notploy install are purged
+  modified. Resources created by a previous Aether Meet install are purged
   automatically before a fresh install; use 'update' to preserve data.
 USAGE
                 exit 0
@@ -179,10 +179,10 @@ USAGE
     done
 fi
 
-case "$NOTPLOY_PRODUCT" in
+case "$AETHER_MEET_PRODUCT" in
     self | cloud | console) ;;
     *)
-        echo "Error: unknown product '$NOTPLOY_PRODUCT' (expected self, cloud or console)" >&2
+        echo "Error: unknown product '$AETHER_MEET_PRODUCT' (expected self, cloud or console)" >&2
         exit 1
         ;;
 esac
@@ -190,21 +190,21 @@ esac
 # Cloud and Console share the cloud runtime behaviour, so keep IS_CLOUD in sync
 # with the product. Exported so the value also reaches the app when install.sh is
 # sourced by the container entrypoint.
-if [ "$NOTPLOY_PRODUCT" != "self" ]; then
+if [ "$AETHER_MEET_PRODUCT" != "self" ]; then
     export IS_CLOUD=true
 fi
 
-NOTPLOY_CONFIG_DIR="${NOTPLOY_CONFIG_PATH:-/etc/notploy}"
-INSTANCE_IDENTITY_DIR="$NOTPLOY_CONFIG_DIR/identity"
-INSTANCE_VALIDITY_DAYS="${NOTPLOY_INSTANCE_VALIDITY_DAYS:-825}"
-CA_VALIDITY_DAYS="${NOTPLOY_CA_VALIDITY_DAYS:-3650}"
+AETHER_MEET_CONFIG_DIR="${AETHER_MEET_CONFIG_PATH:-/etc/aether-meet}"
+INSTANCE_IDENTITY_DIR="$AETHER_MEET_CONFIG_DIR/identity"
+INSTANCE_VALIDITY_DAYS="${AETHER_MEET_INSTANCE_VALIDITY_DAYS:-825}"
+CA_VALIDITY_DAYS="${AETHER_MEET_CA_VALIDITY_DAYS:-3650}"
 
 # The config directory holds private keys: 0700 root-owned by default, 0750
-# with NOTPLOY_CONFIG_GROUP, never world-readable.
-NOTPLOY_CONFIG_GROUP="${NOTPLOY_CONFIG_GROUP:-}"
-if [ -n "${NOTPLOY_CONFIG_MODE:-}" ]; then
-    CONFIG_DIR_MODE="$NOTPLOY_CONFIG_MODE"
-elif [ -n "$NOTPLOY_CONFIG_GROUP" ]; then
+# with AETHER_MEET_CONFIG_GROUP, never world-readable.
+AETHER_MEET_CONFIG_GROUP="${AETHER_MEET_CONFIG_GROUP:-}"
+if [ -n "${AETHER_MEET_CONFIG_MODE:-}" ]; then
+    CONFIG_DIR_MODE="$AETHER_MEET_CONFIG_MODE"
+elif [ -n "$AETHER_MEET_CONFIG_GROUP" ]; then
     CONFIG_DIR_MODE="750"
 else
     CONFIG_DIR_MODE="700"
@@ -218,31 +218,31 @@ POSTGRES_PASSWORD=""
 REDIS_PASSWORD=""
 REDIS_URL_VALUE=""
 AUTH_SECRET=""
-NOTPLOY_API_READY_TIMEOUT="${NOTPLOY_API_READY_TIMEOUT:-300}"
-NOTPLOY_INSTALLED=0
+AETHER_MEET_API_READY_TIMEOUT="${AETHER_MEET_API_READY_TIMEOUT:-300}"
+AETHER_MEET_INSTALLED=0
 SWARM_STATE=""
 
 # Edition signals stay aligned with docker-compose.yml. Console keeps cloud
 # runtime behaviour but remains a distinct product value.
-case "$NOTPLOY_PRODUCT" in
+case "$AETHER_MEET_PRODUCT" in
     self)
-        NOTPLOY_FLAVOR="selfhosted"
+        AETHER_MEET_FLAVOR="selfhosted"
         export IS_CLOUD=false
         ;;
     cloud)
-        NOTPLOY_FLAVOR="cloud"
+        AETHER_MEET_FLAVOR="cloud"
         export IS_CLOUD=true
         ;;
     console)
-        NOTPLOY_FLAVOR="console"
+        AETHER_MEET_FLAVOR="console"
         export IS_CLOUD=true
         ;;
 esac
-export NOTPLOY_PRODUCT NOTPLOY_FLAVOR
+export AETHER_MEET_PRODUCT AETHER_MEET_FLAVOR
 
 # Released copies are pinned by .github/workflows/docker-publish.yml. The
 # canonical script defaults to `latest`, exactly like docker-compose.yml.
-# __NOTPLOY_RELEASE_PIN__
+# __AETHER_MEET_RELEASE_PIN__
 
 # ---------------------------------------------------------------------------
 # Guided output (from the upstream Dokploy installer).
@@ -298,9 +298,9 @@ RUN_START=$(date +%s)
 setup_log() {
     [ "$PRETTY" = 1 ] || return 0
     if [ -d /var/log ] && [ -w /var/log ]; then
-        LOG_FILE=/var/log/notploy-install.log
+        LOG_FILE=/var/log/aether-meet-install.log
     else
-        LOG_FILE=$(mktemp /tmp/notploy-install.XXXXXX 2>/dev/null) || LOG_FILE=""
+        LOG_FILE=$(mktemp /tmp/aether-meet-install.XXXXXX 2>/dev/null) || LOG_FILE=""
     fi
     if [ -z "$LOG_FILE" ] || ! touch "$LOG_FILE" 2>/dev/null; then
         LOG_FILE=""
@@ -493,7 +493,7 @@ with_log_stderr() {
 
 print_header() {
     [ "$PRETTY" = 1 ] || return 0
-    printf '\n  %sNotploy%s %s\n' "$BOLD" "$NC" "$1"
+    printf '\n  %sAether Meet%s %s\n' "$BOLD" "$NC" "$1"
     printf '  %sFull output: %s%s\n\n' "$DIM" "$LOG_FILE" "$NC"
 }
 
@@ -515,7 +515,7 @@ docker_version() {
 resolve_version() {
     VERSION_TAG=$(with_log_stderr detect_version)
     DOCKER_IMAGE="$(resolve_docker_image "$VERSION_TAG")"
-    if [ -n "${NOTPLOY_VERSION:-}" ]; then
+    if [ -n "${AETHER_MEET_VERSION:-}" ]; then
         ok "$VERSION_TAG"
     elif [ "$VERSION_TAG" = "latest" ]; then
         warn "latest (docker-compose.yml default)"
@@ -603,15 +603,15 @@ base64url_decode() {
     printf '%s' "$data" | base64 -d
 }
 
-# Verifies the compact token `notploy-entitlement-v1.<payload>.<signature>`
-# against Notploy's public key with openssl. Enables offline verification.
+# Verifies the compact token `aether-meet-entitlement-v1.<payload>.<signature>`
+# against Aether Meet's public key with openssl. Enables offline verification.
 verify_entitlement_token() {
     local token="$1"
-    local public_key="${NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE:-$INSTANCE_IDENTITY_DIR/entitlement-ca.pub}"
+    local public_key="${AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE:-$INSTANCE_IDENTITY_DIR/entitlement-ca.pub}"
 
     if [ ! -f "$public_key" ]; then
-        echo "Error: Notploy entitlement public key not found at $public_key" >&2
-        echo "Set NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE to the Notploy signing public key." >&2
+        echo "Error: Aether Meet entitlement public key not found at $public_key" >&2
+        echo "Set AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE to the Aether Meet signing public key." >&2
         return 1
     fi
 
@@ -620,7 +620,7 @@ verify_entitlement_token() {
     local payload="${rest%%.*}"
     local signature="${rest#*.}"
 
-    if [ "$prefix" != "notploy-entitlement-v1" ]; then
+    if [ "$prefix" != "aether-meet-entitlement-v1" ]; then
         echo "Error: unknown entitlement token version '$prefix'" >&2
         return 1
     fi
@@ -652,7 +652,7 @@ verify_entitlement_token() {
 }
 
 # Bootstraps the local instance identity: key pair, local trust anchor and a
-# signed instance certificate. No network access and no Notploy account needed.
+# signed instance certificate. No network access and no Aether Meet account needed.
 bootstrap_instance_identity() {
     local dir="$INSTANCE_IDENTITY_DIR"
 
@@ -697,7 +697,7 @@ bootstrap_instance_identity() {
         chmod 600 "$dir/ca.key"
 
         openssl req -x509 -new -key "$dir/ca.key" -sha256 -days "$CA_VALIDITY_DAYS" \
-            -subj "/O=Notploy/CN=Notploy Local Instance Root CA" \
+            -subj "/O=Aether Meet/CN=Aether Meet Local Instance Root CA" \
             -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
             -addext "keyUsage=critical,keyCertSign,cRLSign" \
             -out "$dir/ca.crt" >/dev/null 2>&1 || {
@@ -707,7 +707,7 @@ bootstrap_instance_identity() {
         chmod 644 "$dir/ca.crt"
 
         openssl req -new -key "$dir/instance.key" \
-            -subj "/O=Notploy/CN=notploy-instance-$instance_id" \
+            -subj "/O=Aether Meet/CN=aether-meet-instance-$instance_id" \
             -out "$dir/instance.csr" >/dev/null 2>&1
 
         local extfile
@@ -742,24 +742,24 @@ EXT
 {
   "version": 1,
   "instanceId": "$instance_id",
-  "product": "$NOTPLOY_PRODUCT",
-  "capabilities": $(capabilities_for_product "$NOTPLOY_PRODUCT"),
+  "product": "$AETHER_MEET_PRODUCT",
+  "capabilities": $(capabilities_for_product "$AETHER_MEET_PRODUCT"),
   "subjectKeyFingerprint": "$key_fingerprint",
   "createdAt": "$created_at"
 }
 JSON
         chmod 644 "$dir/identity.json"
-        echo "Instance identity created for product '$NOTPLOY_PRODUCT' at $dir"
+        echo "Instance identity created for product '$AETHER_MEET_PRODUCT' at $dir"
     fi
 }
 
 # Development-only escape hatch: lets a protected product (cloud/console) run
-# without a Notploy-signed entitlement on a local dev machine. It is never a
+# without a Aether Meet-signed entitlement on a local dev machine. It is never a
 # production downgrade: the check is ignored whenever NODE_ENV=production, so a
 # leaked environment variable cannot unlock a real host. Opt in explicitly with
-# NOTPLOY_ALLOW_UNLICENSED_DEV=1; the dev Compose service sets it automatically.
+# AETHER_MEET_ALLOW_UNLICENSED_DEV=1; the dev Compose service sets it automatically.
 allow_unlicensed_dev() {
-    case "${NOTPLOY_ALLOW_UNLICENSED_DEV:-}" in
+    case "${AETHER_MEET_ALLOW_UNLICENSED_DEV:-}" in
         1 | true | yes) ;;
         *) return 1 ;;
     esac
@@ -770,19 +770,19 @@ allow_unlicensed_dev() {
 # Persists and verifies the signed entitlement required by protected products.
 bootstrap_entitlement() {
     if allow_unlicensed_dev; then
-        echo "Warning: running product '$NOTPLOY_PRODUCT' without a signed entitlement (development only)." >&2
+        echo "Warning: running product '$AETHER_MEET_PRODUCT' without a signed entitlement (development only)." >&2
         return 0
     fi
 
-    local token="${NOTPLOY_ENTITLEMENT:-}"
+    local token="${AETHER_MEET_ENTITLEMENT:-}"
 
-    if [ -z "$token" ] && [ -n "${NOTPLOY_ENTITLEMENT_FILE:-}" ]; then
-        token="$(cat "$NOTPLOY_ENTITLEMENT_FILE" 2>/dev/null)"
+    if [ -z "$token" ] && [ -n "${AETHER_MEET_ENTITLEMENT_FILE:-}" ]; then
+        token="$(cat "$AETHER_MEET_ENTITLEMENT_FILE" 2>/dev/null)"
     fi
 
     if [ -z "$token" ]; then
-        echo "Error: product '$NOTPLOY_PRODUCT' requires a signed entitlement." >&2
-        echo "Provide NOTPLOY_ENTITLEMENT (token) or NOTPLOY_ENTITLEMENT_FILE." >&2
+        echo "Error: product '$AETHER_MEET_PRODUCT' requires a signed entitlement." >&2
+        echo "Provide AETHER_MEET_ENTITLEMENT (token) or AETHER_MEET_ENTITLEMENT_FILE." >&2
         exit 1
     fi
 
@@ -793,12 +793,12 @@ bootstrap_entitlement() {
 
     printf '%s\n' "$token" > "$INSTANCE_IDENTITY_DIR/entitlement.token"
     chmod 600 "$INSTANCE_IDENTITY_DIR/entitlement.token"
-    echo "Entitlement verified for product '$NOTPLOY_PRODUCT'"
+    echo "Entitlement verified for product '$AETHER_MEET_PRODUCT'"
 }
 
 bootstrap_identity() {
     bootstrap_instance_identity
-    if [ "$NOTPLOY_PRODUCT" != "self" ]; then
+    if [ "$AETHER_MEET_PRODUCT" != "self" ]; then
         bootstrap_entitlement
     fi
 }
@@ -859,18 +859,18 @@ json_escape() {
 }
 
 # `id|name|image|labels` for every Docker container that looks like Dokploy.
-# Notploy's own containers are explicitly excluded to avoid self-detection.
+# Aether Meet's own containers are explicitly excluded to avoid self-detection.
 dokploy_containers() {
     command -v docker >/dev/null 2>&1 || return 0
     $SUDO_CMD docker ps -a --format '{{.ID}}|{{.Names}}|{{.Image}}|{{.Labels}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy'
+        | grep -i 'dokploy' | grep -vi 'aether-meet'
 }
 
 # `name|image` for Dokploy Swarm services, if a Swarm is active.
 dokploy_services() {
     command -v docker >/dev/null 2>&1 || return 0
     $SUDO_CMD docker service ls --format '{{.Name}}|{{.Image}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy'
+        | grep -i 'dokploy' | grep -vi 'aether-meet'
 }
 
 detect_dokploy_version() {
@@ -947,11 +947,11 @@ detect_dokploy() {
     fi
 
     networks="$($SUDO_CMD docker network ls --format '{{.Name}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy' | head -n1)"
+        | grep -i 'dokploy' | grep -vi 'aether-meet' | head -n1)"
     [ -n "$networks" ] && dokploy_evidence_add "Docker network '$networks'"
 
     volumes="$($SUDO_CMD docker volume ls --format '{{.Name}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy' | head -n1)"
+        | grep -i 'dokploy' | grep -vi 'aether-meet' | head -n1)"
     [ -n "$volumes" ] && dokploy_evidence_add "Docker volume '$volumes'"
 
     for path in /etc/dokploy /etc/dokploy/traefik/dynamic \
@@ -974,11 +974,11 @@ detect_dokploy() {
     fi
 }
 
-# Names of Docker networks that can be attributed to Dokploy (never Notploy's).
+# Names of Docker networks that can be attributed to Dokploy (never Aether Meet's).
 dokploy_networks() {
     command -v docker >/dev/null 2>&1 || return 0
     $SUDO_CMD docker network ls --format '{{.Name}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy'
+        | grep -i 'dokploy' | grep -vi 'aether-meet'
 }
 
 # Returns 0 only when a container is *known* to belong to Dokploy. Provenance is
@@ -988,7 +988,7 @@ dokploy_networks() {
 container_is_dokploy_attributed() {
     local networks="$1" labels="$2"
     if printf '%s' "$networks" | tr ',' '\n' \
-        | grep -i 'dokploy' | grep -qvi 'notploy'; then
+        | grep -i 'dokploy' | grep -qvi 'aether-meet'; then
         return 0
     fi
     if printf '%s' "$labels" | tr ',' '\n' | grep -qi 'com\.dokploy'; then
@@ -997,10 +997,10 @@ container_is_dokploy_attributed() {
     return 1
 }
 
-# Whether a container name belongs to Notploy's own infra and must be ignored.
-is_notploy_infra_name() {
+# Whether a container name belongs to Aether Meet's own infra and must be ignored.
+is_aether-meet_infra_name() {
     case "$1" in
-        notploy*|notploy-*) return 0 ;;
+        aether-meet*|aether-meet-*) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -1011,7 +1011,7 @@ dokploy_collect_domains() {
     local name networks labels
     $SUDO_CMD docker ps -a --format '{{.Names}}|{{.Networks}}|{{.Labels}}' 2>/dev/null \
         | while IFS='|' read -r name networks labels; do
-            is_notploy_infra_name "$name" && continue
+            is_aether-meet_infra_name "$name" && continue
             container_is_dokploy_attributed "$networks" "$labels" || continue
             printf '%s' "$labels" | tr ',' '\n'
         done \
@@ -1046,7 +1046,7 @@ dokploy_inventory() {
     # Running containers: classified by provenance.
     while IFS='|' read -r name networks labels image; do
         [ -n "$name" ] || continue
-        is_notploy_infra_name "$name" && continue
+        is_aether-meet_infra_name "$name" && continue
         case "$name" in
             *traefik*) continue ;;
         esac
@@ -1062,7 +1062,7 @@ EOF
     # Stopped attributed containers cannot be reconstructed faithfully.
     while IFS='|' read -r name networks labels image; do
         [ -n "$name" ] || continue
-        is_notploy_infra_name "$name" && continue
+        is_aether-meet_infra_name "$name" && continue
         case "$name" in
             *traefik*) continue ;;
         esac
@@ -1082,10 +1082,10 @@ EOF
     DOKPLOY_DOMAIN_COUNT="$(dokploy_collect_domains | grep -c .)"
     DOKPLOY_REGISTRY_COUNT="$($SUDO_CMD docker ps -a --format '{{.Names}}|{{.Image}}' 2>/dev/null \
         | grep -iE 'registry|harbor|nexus|artifactory' \
-        | grep -vi 'notploy' | grep -c .)"
+        | grep -vi 'aether-meet' | grep -c .)"
     DOKPLOY_GIT_PROVIDER_COUNT=0
     DOKPLOY_VOLUME_COUNT="$($SUDO_CMD docker volume ls --format '{{.Name}}' 2>/dev/null \
-        | grep -i 'dokploy' | grep -vi 'notploy' | grep -c .)"
+        | grep -i 'dokploy' | grep -vi 'aether-meet' | grep -c .)"
     DOKPLOY_NETWORK_COUNT="$(dokploy_networks | grep -c .)"
 }
 
@@ -1095,7 +1095,7 @@ dokploy_attributed_projects() {
     local name networks labels project
     $SUDO_CMD docker ps -a --format '{{.Names}}|{{.Networks}}|{{.Labels}}' 2>/dev/null \
         | while IFS='|' read -r name networks labels; do
-            is_notploy_infra_name "$name" && continue
+            is_aether-meet_infra_name "$name" && continue
             container_is_dokploy_attributed "$networks" "$labels" || continue
             project="$(printf '%s' "$labels" | tr ',' '\n' \
                 | grep -oE 'com\.docker\.compose\.project=[^,]+' \
@@ -1164,9 +1164,9 @@ JSON
     "manual": $((DOKPLOY_GIT_PROVIDER_COUNT + DOKPLOY_REGISTRY_COUNT + DOKPLOY_DOMAIN_COUNT + DOKPLOY_STOPPED_COUNT))
   },
   "engine": {
-    "name": "notploy-migration-engine",
+    "name": "aether-meet-migration-engine",
     "version": "1",
-    "direction": "dokploy-to-notploy"
+    "direction": "dokploy-to-aether-meet"
   },
   "compatibility": {
     "automatic": $DOKPLOY_APPLICATION_COUNT,
@@ -1196,14 +1196,14 @@ show_dokploy_detected() {
     echo "Detection confidence: ${DOKPLOY_CONFIDENCE}"
     [ -n "$DOKPLOY_EVIDENCE" ] && echo "Evidence: $DOKPLOY_EVIDENCE"
     echo ""
-    echo "Notploy uses a common migration engine (same contracts for installer,"
+    echo "Aether Meet uses a common migration engine (same contracts for installer,"
     echo "CLI, API and Web UI): detection → read-only inventory → compatibility"
     echo "report → reviewable plan → explicit plan validation → destination"
     echo "preparation → configuration recreation → separate data transfer →"
     echo "health and routing checks → explicit cutover confirmation → final report."
     echo ""
     echo "No internal Dokploy database is imported directly. Configuration is"
-    echo "recreated via native Notploy concepts; data transfer and traffic"
+    echo "recreated via native Aether Meet concepts; data transfer and traffic"
     echo "cutover are separate steps with their own validations. No zero-downtime"
     echo "is promised; the Dokploy source stays available until you confirm the end."
     echo ""
@@ -1251,7 +1251,7 @@ print_dokploy_report() {
     echo "  - to-verify: $((DOKPLOY_UNATTRIBUTED_COUNT + DOKPLOY_STOPPED_COUNT)) resource(s) with insufficient evidence"
     echo ""
     echo "Plan preview (reviewable before any mutation):"
-    echo "  - configuration: recreate projects/environments/applications/networks/domains via native Notploy APIs"
+    echo "  - configuration: recreate projects/environments/applications/networks/domains via native Aether Meet APIs"
     echo "  - data (separate): database dump + restore with validation; volume copy with checks"
     echo "  - cutover (separate): health + routing checks, then explicit cutover confirmation"
     echo ""
@@ -1274,11 +1274,11 @@ print_dokploy_report() {
     echo "No changes have been made to Dokploy."
 }
 
-# Persists the read-only assessment under the Notploy config directory. This
+# Persists the read-only assessment under the Aether Meet config directory. This
 # never touches the Dokploy installation itself.
 write_migration_report() {
     local dir file
-    dir="$NOTPLOY_CONFIG_DIR/migration"
+    dir="$AETHER_MEET_CONFIG_DIR/migration"
     if mkdir -p "$dir" 2>/dev/null; then
         chmod "$CONFIG_DIR_MODE" "$dir" 2>/dev/null || true
         file="$dir/dokploy-$(date -u +%Y%m%dT%H%M%SZ).json"
@@ -1307,7 +1307,7 @@ check_system_preflight() {
     elif is_windows_host; then
         echo "✗ Native Windows (this is the Linux installer; use install.ps1)"
     else
-        echo "✗ Linux/WSL (Notploy requires Linux or WSL2 on Windows Server)"
+        echo "✗ Linux/WSL (Aether Meet requires Linux or WSL2 on Windows Server)"
     fi
 
     if command -v docker >/dev/null 2>&1; then
@@ -1345,16 +1345,16 @@ run_migration_assessment() {
     fi
     echo ""
     echo "Read-only assessment complete. Nothing has been migrated yet."
-    echo "The Notploy migration engine will use this inventory to build a"
+    echo "The Aether Meet migration engine will use this inventory to build a"
     echo "reviewable plan before any production-impacting operation."
 }
 
-# The Compose file uses `${NOTPLOY_VERSION:-latest}` and publishes a single
+# The Compose file uses `${AETHER_MEET_VERSION:-latest}` and publishes a single
 # platform image, so default to `latest` too. A GitHub release lookup is not a
 # reliable substitute: the tag it reports can differ from the image actually
 # published under `latest`. An explicit tag still pins the deployment.
 detect_version() {
-    local version="${NOTPLOY_VERSION:-latest}"
+    local version="${AETHER_MEET_VERSION:-latest}"
     case "$version" in
         *-app | *-cloud) version="${version%-*}" ;;
     esac
@@ -1363,13 +1363,13 @@ detect_version() {
 
 # Maps a release tag to the single image reference used by docker-compose.yml.
 # Legacy `-app`/`-cloud` suffixes are stripped: both editions and both runtime
-# roles now come from the same bare `notploy` image. POSIX-safe for `curl | sh`.
+# roles now come from the same bare `aether-meet` image. POSIX-safe for `curl | sh`.
 resolve_docker_image() {
     local tag="$1"
     case "$tag" in
         *-app | *-cloud) tag="${tag%-*}" ;;
     esac
-    printf '%s:%s' "$NOTPLOY_IMAGE" "$tag"
+    printf '%s:%s' "$AETHER_MEET_IMAGE" "$tag"
 }
 
 # Function to detect if running in Proxmox LXC container
@@ -1434,13 +1434,13 @@ Error: this is the Linux installer and does not run natively on Windows.
 On Windows Server 2022/2025/2026, use the standalone PowerShell installer
 (install.ps1) in an elevated PowerShell:
 
-  irm https://notploy.com/install.ps1 | iex
+  irm https://aethermeet.com/install.ps1 | iex
 
 or, from a checkout of this repository:
 
   powershell -ExecutionPolicy Bypass -File .\install.ps1
 
-install.ps1 provisions WSL2 with a Linux Docker engine and installs Notploy
+install.ps1 provisions WSL2 with a Linux Docker engine and installs Aether Meet
 there. No change was made to this host.
 EOF
     exit 1
@@ -1448,7 +1448,7 @@ EOF
 
 
 # ---------------------------------------------------------------------------
-# Host state detection: Docker Swarm and existing Notploy.
+# Host state detection: Docker Swarm and existing Aether Meet.
 #
 # These functions are strictly read-only. The installer must know what already
 # exists before it decides whether it is allowed to mutate the host.
@@ -1478,22 +1478,22 @@ detect_swarm_state() {
     esac
 }
 
-# Sets NOTPLOY_INSTALLED=1 when any service or container of the mirrored
+# Sets AETHER_MEET_INSTALLED=1 when any service or container of the mirrored
 # five-service topology is found. The old single-service install is detected
 # too, so it can be purged instead of colliding with the new API/client roles.
-NOTPLOY_INSTALLED=0
-detect_notploy_installation() {
-    NOTPLOY_INSTALLED=0
+AETHER_MEET_INSTALLED=0
+detect_aether-meet_installation() {
+    AETHER_MEET_INSTALLED=0
     command -v docker >/dev/null 2>&1 || return 0
     local names
     names="$($SUDO_CMD docker service ls --format '{{.Name}}' 2>/dev/null)"
-    if printf '%s\n' "$names" | grep -qE '^(notploy|notploy-api|notploy-postgres|notploy-redis)$'; then
-        NOTPLOY_INSTALLED=1
+    if printf '%s\n' "$names" | grep -qE '^(aether-meet|aether-meet-api|aether-meet-postgres|aether-meet-redis)$'; then
+        AETHER_MEET_INSTALLED=1
         return 0
     fi
     names="$($SUDO_CMD docker ps -a --format '{{.Names}}' 2>/dev/null)"
-    if printf '%s\n' "$names" | grep -qE '^notploy([.-]|$)'; then
-        NOTPLOY_INSTALLED=1
+    if printf '%s\n' "$names" | grep -qE '^aether-meet([.-]|$)'; then
+        AETHER_MEET_INSTALLED=1
         return 0
     fi
     return 0
@@ -1502,51 +1502,51 @@ detect_notploy_installation() {
 # Read-only inventory of every resource this installer may have created. A
 # partially failed install can leave only some of them, so detection never
 # relies on a single service name.
-notploy_docker_leftovers() {
+aether-meet_docker_leftovers() {
     local name containers
     command -v docker >/dev/null 2>&1 || return 0
-    for name in notploy notploy-api notploy-postgres notploy-redis; do
+    for name in aether-meet aether-meet-api aether-meet-postgres aether-meet-redis; do
         if $SUDO_CMD docker service inspect "$name" >/dev/null 2>&1; then
             echo "Swarm service '$name'"
         fi
     done
     containers="$($SUDO_CMD docker ps -a --format '{{.Names}}' 2>/dev/null \
-        | grep -E '^notploy([.-]|$)' || true)"
+        | grep -E '^aether-meet([.-]|$)' || true)"
     if [ -n "$containers" ]; then
         printf '%s\n' "$containers" | while IFS= read -r name; do
             echo "Container '$name'"
         done
     fi
-    for name in notploy_postgres_password notploy_redis_password notploy_auth_secret; do
+    for name in aether-meet_postgres_password aether-meet_redis_password aether-meet_auth_secret; do
         if $SUDO_CMD docker secret inspect "$name" >/dev/null 2>&1; then
             echo "Docker secret '$name'"
         fi
     done
-    for name in notploy notploy-postgres notploy-redis; do
+    for name in aether-meet aether-meet-postgres aether-meet-redis; do
         if $SUDO_CMD docker volume inspect "$name" >/dev/null 2>&1; then
             echo "Docker volume '$name'"
         fi
     done
-    if $SUDO_CMD docker network inspect notploy-network >/dev/null 2>&1; then
-        echo "Overlay network 'notploy-network'"
+    if $SUDO_CMD docker network inspect aether-meet-network >/dev/null 2>&1; then
+        echo "Overlay network 'aether-meet-network'"
     fi
     return 0
 }
 
-notploy_leftovers() {
-    notploy_docker_leftovers
-    [ -e "$NOTPLOY_CONFIG_DIR" ] && echo "Config directory '$NOTPLOY_CONFIG_DIR'"
+aether-meet_leftovers() {
+    aether-meet_docker_leftovers
+    [ -e "$AETHER_MEET_CONFIG_DIR" ] && echo "Config directory '$AETHER_MEET_CONFIG_DIR'"
     return 0
 }
 
 # Destructive by design: a fresh install replaces the previous topology rather
-# than trying an unsafe in-place schema migration. Only Notploy-owned resources
+# than trying an unsafe in-place schema migration. Only Aether Meet-owned resources
 # are removed; other Swarm services, containers and the cluster stay untouched.
-purge_notploy() {
+purge_aether-meet() {
     require_elevation
 
     local leftovers name containers waited=0 busy=0 had_stack=0
-    leftovers="$(notploy_leftovers)"
+    leftovers="$(aether-meet_leftovers)"
     if [ -z "$leftovers" ]; then
         return 0
     fi
@@ -1554,30 +1554,30 @@ purge_notploy() {
     # Shared configuration is only discarded when a real Swarm installation is
     # being replaced. A leftover config directory alone (for example an identity
     # created by the container entrypoint) must survive a fresh host install.
-    for name in notploy notploy-api notploy-postgres notploy-redis; do
+    for name in aether-meet aether-meet-api aether-meet-postgres aether-meet-redis; do
         if $SUDO_CMD docker service inspect "$name" >/dev/null 2>&1; then
             had_stack=1
         fi
     done
     containers="$($SUDO_CMD docker ps -a --format '{{.Names}}' 2>/dev/null \
-        | grep -E '^notploy([.-]|$)' || true)"
+        | grep -E '^aether-meet([.-]|$)' || true)"
     [ -n "$containers" ] && had_stack=1
 
-    echo "An existing Notploy installation was detected; purging it before installation:"
+    echo "An existing Aether Meet installation was detected; purging it before installation:"
     printf '%s\n' "$leftovers" | sed 's/^/  - /'
-    echo "This permanently deletes the Notploy database volume, secrets, instance"
+    echo "This permanently deletes the Aether Meet database volume, secrets, instance"
     echo "identity and Traefik config. Use 'update' instead to preserve data."
     echo ""
 
-    echo "Removing Notploy Swarm services..."
-    for name in notploy notploy-api notploy-postgres notploy-redis; do
+    echo "Removing Aether Meet Swarm services..."
+    for name in aether-meet aether-meet-api aether-meet-postgres aether-meet-redis; do
         if $SUDO_CMD docker service inspect "$name" >/dev/null 2>&1; then
             $SUDO_CMD docker service rm "$name" >/dev/null 2>&1 \
                 || echo "Warning: could not remove service '$name'." >&2
         fi
     done
 
-    echo "Removing Notploy containers..."
+    echo "Removing Aether Meet containers..."
     if [ -n "$containers" ]; then
         printf '%s\n' "$containers" | while IFS= read -r name; do
             [ -n "$name" ] || continue
@@ -1587,14 +1587,14 @@ purge_notploy() {
     fi
 
     if [ "$had_stack" = "1" ] || [ "$REINSTALL" = "1" ]; then
-        echo "Removing Notploy secrets and volumes..."
-        for name in notploy_postgres_password notploy_redis_password notploy_auth_secret; do
+        echo "Removing Aether Meet secrets and volumes..."
+        for name in aether-meet_postgres_password aether-meet_redis_password aether-meet_auth_secret; do
             if $SUDO_CMD docker secret inspect "$name" >/dev/null 2>&1; then
                 $SUDO_CMD docker secret rm "$name" >/dev/null 2>&1 \
                     || echo "Warning: could not remove secret '$name'." >&2
             fi
         done
-        for name in notploy notploy-postgres notploy-redis; do
+        for name in aether-meet aether-meet-postgres aether-meet-redis; do
             if $SUDO_CMD docker volume inspect "$name" >/dev/null 2>&1; then
                 $SUDO_CMD docker volume rm "$name" >/dev/null 2>&1 \
                     || echo "Warning: could not remove volume '$name'." >&2
@@ -1603,20 +1603,20 @@ purge_notploy() {
     fi
 
     if [ "$had_stack" = "1" ] || [ "$REINSTALL" = "1" ]; then
-        if $SUDO_CMD docker network inspect notploy-network >/dev/null 2>&1; then
-            if $SUDO_CMD docker network rm notploy-network >/dev/null 2>&1; then
-                echo "Removed network 'notploy-network'."
+        if $SUDO_CMD docker network inspect aether-meet-network >/dev/null 2>&1; then
+            if $SUDO_CMD docker network rm aether-meet-network >/dev/null 2>&1; then
+                echo "Removed network 'aether-meet-network'."
             else
-                echo "Warning: could not remove 'notploy-network' (still in use); reusing it." >&2
+                echo "Warning: could not remove 'aether-meet-network' (still in use); reusing it." >&2
             fi
         fi
 
-        if [ -e "$NOTPLOY_CONFIG_DIR" ]; then
-            $SUDO_CMD rm -rf -- "$NOTPLOY_CONFIG_DIR" || {
-                echo "Error: could not remove $NOTPLOY_CONFIG_DIR." >&2
+        if [ -e "$AETHER_MEET_CONFIG_DIR" ]; then
+            $SUDO_CMD rm -rf -- "$AETHER_MEET_CONFIG_DIR" || {
+                echo "Error: could not remove $AETHER_MEET_CONFIG_DIR." >&2
                 exit 1
             }
-            echo "Removed config directory $NOTPLOY_CONFIG_DIR"
+            echo "Removed config directory $AETHER_MEET_CONFIG_DIR"
         fi
     else
         echo "Reusing the existing config directory and overlay network."
@@ -1627,20 +1627,20 @@ purge_notploy() {
     waited=0
     while [ "$waited" -lt 30 ]; do
         busy=0
-        for name in notploy notploy-api notploy-postgres notploy-redis; do
+        for name in aether-meet aether-meet-api aether-meet-postgres aether-meet-redis; do
             if $SUDO_CMD docker service inspect "$name" >/dev/null 2>&1; then
                 busy=1
             fi
         done
         containers="$($SUDO_CMD docker ps -a --format '{{.Names}}' 2>/dev/null \
-            | grep -E '^notploy([.-]|$)' || true)"
+            | grep -E '^aether-meet([.-]|$)' || true)"
         [ -n "$containers" ] && busy=1
         [ "$busy" = "0" ] && break
         sleep 2
         waited=$((waited + 2))
     done
     if [ "$busy" = "1" ]; then
-        echo "Error: Notploy services/containers are still present after the purge." >&2
+        echo "Error: Aether Meet services/containers are still present after the purge." >&2
         exit 1
     fi
 
@@ -1669,12 +1669,12 @@ port_is_listening() {
     '
 }
 
-# True when an existing Notploy container is publishing `port` on the host.
-port_published_by_notploy() {
+# True when an existing Aether Meet container is publishing `port` on the host.
+port_published_by_aether-meet() {
     local port="$1"
     command -v docker >/dev/null 2>&1 || return 1
     $SUDO_CMD docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
-        | grep -E '^notploy' \
+        | grep -E '^aether-meet' \
         | grep -qE "(:${port}->|:${port}/)"
 }
 
@@ -1689,7 +1689,7 @@ dokploy_container_port_publishers() {
     $SUDO_CMD docker ps --format '{{.Names}}|{{.Image}}|{{.Ports}}' 2>/dev/null \
         | while IFS='|' read -r name image ports; do
             [ -n "$name" ] || continue
-            is_notploy_infra_name "$name" && continue
+            is_aether-meet_infra_name "$name" && continue
             printf '%s' "$ports" | grep -qE "(^|[^0-9])${port}->" || continue
             printf '%s|%s' "$name" "$image" | grep -qi 'dokploy' && printf '%s\n' "$name"
         done
@@ -1703,7 +1703,7 @@ dokploy_service_port_publishers() {
     $SUDO_CMD docker service ls --format '{{.Name}}|{{.Ports}}' 2>/dev/null \
         | while IFS='|' read -r name ports; do
             [ -n "$name" ] || continue
-            is_notploy_infra_name "$name" && continue
+            is_aether-meet_infra_name "$name" && continue
             printf '%s' "$ports" | grep -qE "(^|[^0-9])${port}->" || continue
             printf '%s' "$name" | grep -qi 'dokploy' && printf '%s\n' "$name"
         done
@@ -1716,14 +1716,14 @@ port_published_by_dokploy() {
     return 1
 }
 
-# Reclaims the ports Notploy needs from Dokploy's own management containers and
+# Reclaims the ports Aether Meet needs from Dokploy's own management containers and
 # services. A reverse proxy or panel installed under a non-standard name is
 # still recognised from its name/image and removed. Deployed applications are
 # never targeted: they are neither named nor imaged after Dokploy.
 reclaim_dokploy_ports() {
     command -v docker >/dev/null 2>&1 || return 0
     local port name service
-    for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$NOTPLOY_APP_PORT" "$NOTPLOY_API_PORT_VALUE"; do
+    for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$AETHER_MEET_APP_PORT" "$AETHER_MEET_API_PORT_VALUE"; do
         port_is_listening "$port" || continue
         while IFS= read -r service; do
             [ -n "$service" ] || continue
@@ -1750,8 +1750,8 @@ wait_for_required_ports_free() {
     port_check_available || return 0
     while [ "$waited" -lt "$timeout" ]; do
         busy=0
-        for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$NOTPLOY_APP_PORT" "$NOTPLOY_API_PORT_VALUE" "$NOTPLOY_DNS_HOST_PORT" "$TRAEFIK_DASHBOARD_PORT"; do
-            if port_is_listening "$port" && ! port_published_by_notploy "$port"; then
+        for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$AETHER_MEET_APP_PORT" "$AETHER_MEET_API_PORT_VALUE" "$AETHER_MEET_DNS_HOST_PORT" "$TRAEFIK_DASHBOARD_PORT"; do
+            if port_is_listening "$port" && ! port_published_by_aether-meet "$port"; then
                 busy=1
             fi
         done
@@ -1805,30 +1805,30 @@ systemd_resolved_stub_on_port() {
 # reporting anything useful. Mutates only the shell variable, never the host.
 resolve_dns_host_port() {
     port_check_available || return 0
-    port_is_listening "$NOTPLOY_DNS_HOST_PORT" || return 0
-    systemd_resolved_stub_on_port "$NOTPLOY_DNS_HOST_PORT" || return 0
+    port_is_listening "$AETHER_MEET_DNS_HOST_PORT" || return 0
+    systemd_resolved_stub_on_port "$AETHER_MEET_DNS_HOST_PORT" || return 0
 
     local fallback="" candidate
     # Prefer the configured fallback, then a few known-free alternatives. Check
     # both TCP and UDP so an mDNS resolver on 5353/udp is not selected.
-    for candidate in "$NOTPLOY_DNS_FALLBACK_PORT" 5353 5354 5300 5355; do
+    for candidate in "$AETHER_MEET_DNS_FALLBACK_PORT" 5353 5354 5300 5355; do
         [ -n "$candidate" ] || continue
-        [ "$candidate" = "$NOTPLOY_DNS_HOST_PORT" ] && continue
+        [ "$candidate" = "$AETHER_MEET_DNS_HOST_PORT" ] && continue
         if ! port_is_listening "$candidate" && ! port_is_listening_udp "$candidate"; then
             fallback="$candidate"
             break
         fi
     done
     if [ -z "$fallback" ]; then
-        fail "systemd-resolved occupies DNS port $NOTPLOY_DNS_HOST_PORT and no fallback port is free" \
-            "Set NOTPLOY_DNS_HOST_PORT to a free port and re-run." \
+        fail "systemd-resolved occupies DNS port $AETHER_MEET_DNS_HOST_PORT and no fallback port is free" \
+            "Set AETHER_MEET_DNS_HOST_PORT to a free port and re-run." \
             "The stub listener can also be disabled with 'resolvectl dns-stub disable'."
     fi
 
-    notice "Port $NOTPLOY_DNS_HOST_PORT is held by systemd-resolved's DNS stub." \
-        "Publishing the Notploy DNS listener on host port $fallback instead." \
-        "The container still listens on 53; set NOTPLOY_DNS_HOST_PORT explicitly to override."
-    NOTPLOY_DNS_HOST_PORT="$fallback"
+    notice "Port $AETHER_MEET_DNS_HOST_PORT is held by systemd-resolved's DNS stub." \
+        "Publishing the Aether Meet DNS listener on host port $fallback instead." \
+        "The container still listens on 53; set AETHER_MEET_DNS_HOST_PORT explicitly to override."
+    AETHER_MEET_DNS_HOST_PORT="$fallback"
 }
 
 # Returns the first failing task of a service, or nothing. Used by the
@@ -1848,31 +1848,31 @@ report_service_task_failure() {
     printf '%s\n' "$failure" >&2
     case "$failure" in
         *"address already in use"*)
-            echo "A required host port is occupied; check $NOTPLOY_DNS_HOST_PORT" >&2
+            echo "A required host port is occupied; check $AETHER_MEET_DNS_HOST_PORT" >&2
             echo "(on Debian/Ubuntu, systemd-resolved often holds port 53)." >&2
             ;;
     esac
 }
 
-# Fails closed if a port required by Notploy is taken by a *third party*. A port
-# already served by this host's own Notploy installation is allowed (reinstall /
+# Fails closed if a port required by Aether Meet is taken by a *third party*. A port
+# already served by this host's own Aether Meet installation is allowed (reinstall /
 # update path). During a Dokploy migration (`$1` = 1), a port still held by a
 # Dokploy management container/service is treated as reclaimable instead of
-# fatal, because Notploy is replacing it. Third-party services are never stopped.
+# fatal, because Aether Meet is replacing it. Third-party services are never stopped.
 assert_required_ports() {
     local reclaim_dokploy="${1:-0}"
     if ! port_check_available; then
         echo "Warning: 'ss' is not available; skipping the listening-port check." >&2
-        echo "Ensure ports $TRAEFIK_HTTP_PORT, $TRAEFIK_HTTPS_PORT, $NOTPLOY_APP_PORT," >&2
-        echo "$NOTPLOY_API_PORT_VALUE, $NOTPLOY_DNS_HOST_PORT and $TRAEFIK_DASHBOARD_PORT are free before continuing." >&2
+        echo "Ensure ports $TRAEFIK_HTTP_PORT, $TRAEFIK_HTTPS_PORT, $AETHER_MEET_APP_PORT," >&2
+        echo "$AETHER_MEET_API_PORT_VALUE, $AETHER_MEET_DNS_HOST_PORT and $TRAEFIK_DASHBOARD_PORT are free before continuing." >&2
         return 0
     fi
 
     local port
-    for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$NOTPLOY_APP_PORT" "$NOTPLOY_API_PORT_VALUE" "$NOTPLOY_DNS_HOST_PORT" "$TRAEFIK_DASHBOARD_PORT"; do
+    for port in "$TRAEFIK_HTTP_PORT" "$TRAEFIK_HTTPS_PORT" "$AETHER_MEET_APP_PORT" "$AETHER_MEET_API_PORT_VALUE" "$AETHER_MEET_DNS_HOST_PORT" "$TRAEFIK_DASHBOARD_PORT"; do
         if port_is_listening "$port"; then
-            if port_published_by_notploy "$port"; then
-                echo "Port $port is served by the existing Notploy installation (reusing it)."
+            if port_published_by_aether-meet "$port"; then
+                echo "Port $port is served by the existing Aether Meet installation (reusing it)."
                 continue
             fi
             if [ "$reclaim_dokploy" = "1" ] && port_published_by_dokploy "$port"; then
@@ -1880,11 +1880,11 @@ assert_required_ports() {
                 continue
             fi
             echo "Error: port $port is already in use by another service." >&2
-            echo "Notploy requires ports $TRAEFIK_HTTP_PORT, $TRAEFIK_HTTPS_PORT," >&2
-            echo "$NOTPLOY_APP_PORT, $NOTPLOY_API_PORT_VALUE, $NOTPLOY_DNS_HOST_PORT" >&2
+            echo "Aether Meet requires ports $TRAEFIK_HTTP_PORT, $TRAEFIK_HTTPS_PORT," >&2
+            echo "$AETHER_MEET_APP_PORT, $AETHER_MEET_API_PORT_VALUE, $AETHER_MEET_DNS_HOST_PORT" >&2
             echo "and $TRAEFIK_DASHBOARD_PORT to be available." >&2
-            if [ "$port" = "$NOTPLOY_DNS_HOST_PORT" ]; then
-                echo "If this is systemd-resolved's stub listener, set NOTPLOY_DNS_HOST_PORT" >&2
+            if [ "$port" = "$AETHER_MEET_DNS_HOST_PORT" ]; then
+                echo "If this is systemd-resolved's stub listener, set AETHER_MEET_DNS_HOST_PORT" >&2
                 echo "to a free port (or disable the stub with 'resolvectl dns-stub disable')." >&2
             fi
             echo "Stop the service using port $port and re-run the installer." >&2
@@ -1894,22 +1894,22 @@ assert_required_ports() {
 }
 
 # Refuses to continue when the host runs a Docker Swarm this installer did not
-# create. A Swarm previously used by Notploy is allowed after its resources have
+# create. A Swarm previously used by Aether Meet is allowed after its resources have
 # been purged; the installer never runs `docker swarm leave` automatically.
 assert_swarm_safe_to_install() {
     SWARM_STATE="$(detect_swarm_state)"
     case "$SWARM_STATE" in
         active-manager|active-worker|active-unknown)
-            if [ "$NOTPLOY_INSTALLED" = "1" ] || [ "$SWARM_OWNED_BY_NOTPLOY" = "1" ]; then
+            if [ "$AETHER_MEET_INSTALLED" = "1" ] || [ "$SWARM_OWNED_BY_AETHER_MEET" = "1" ]; then
                 return 0
             fi
             echo "Error: an active Docker Swarm was detected on this host, and it was" >&2
-            echo "not created by Notploy. This installer refuses to leave or modify it." >&2
+            echo "not created by Aether Meet. This installer refuses to leave or modify it." >&2
             echo "" >&2
-            echo "If you really intend to replace it with a fresh Notploy install, run:" >&2
+            echo "If you really intend to replace it with a fresh Aether Meet install, run:" >&2
             echo "  docker swarm leave --force" >&2
             echo "then re-run the installer. Otherwise, keep the cluster and install" >&2
-            echo "Notploy on a separate host." >&2
+            echo "Aether Meet on a separate host." >&2
             exit 1
             ;;
         *)
@@ -1950,36 +1950,36 @@ generate_random_password() {
 # Creates (or reuses) the private config directory with least-privilege modes.
 # Existing unrelated data is never removed; only permissions are tightened.
 ensure_config_dir() {
-    if [ -e "$NOTPLOY_CONFIG_DIR" ] && [ ! -d "$NOTPLOY_CONFIG_DIR" ]; then
-        echo "Error: $NOTPLOY_CONFIG_DIR exists but is not a directory." >&2
+    if [ -e "$AETHER_MEET_CONFIG_DIR" ] && [ ! -d "$AETHER_MEET_CONFIG_DIR" ]; then
+        echo "Error: $AETHER_MEET_CONFIG_DIR exists but is not a directory." >&2
         exit 1
     fi
-    $SUDO_CMD mkdir -p "$NOTPLOY_CONFIG_DIR" 2>/dev/null || {
-        echo "Error: cannot create the config directory $NOTPLOY_CONFIG_DIR." >&2
+    $SUDO_CMD mkdir -p "$AETHER_MEET_CONFIG_DIR" 2>/dev/null || {
+        echo "Error: cannot create the config directory $AETHER_MEET_CONFIG_DIR." >&2
         exit 1
     }
 
     if [ -z "$SUDO_CMD" ]; then
         # Running as root: keep the config root-owned.
-        chown root:root "$NOTPLOY_CONFIG_DIR" 2>/dev/null || true
+        chown root:root "$AETHER_MEET_CONFIG_DIR" 2>/dev/null || true
     else
         # Running as a non-root user with sudo: hand the config directory to the
-        # invoking user so later steps and the Notploy service can manage it.
-        $SUDO_CMD chown -R "$CURRENT_USER" "$NOTPLOY_CONFIG_DIR" 2>/dev/null || true
+        # invoking user so later steps and the Aether Meet service can manage it.
+        $SUDO_CMD chown -R "$CURRENT_USER" "$AETHER_MEET_CONFIG_DIR" 2>/dev/null || true
     fi
-    if [ -n "$NOTPLOY_CONFIG_GROUP" ]; then
-        if $SUDO_CMD chgrp "$NOTPLOY_CONFIG_GROUP" "$NOTPLOY_CONFIG_DIR" 2>/dev/null; then
+    if [ -n "$AETHER_MEET_CONFIG_GROUP" ]; then
+        if $SUDO_CMD chgrp "$AETHER_MEET_CONFIG_GROUP" "$AETHER_MEET_CONFIG_DIR" 2>/dev/null; then
             :
         else
-            echo "Warning: group '$NOTPLOY_CONFIG_GROUP' not found; keeping the default group." >&2
+            echo "Warning: group '$AETHER_MEET_CONFIG_GROUP' not found; keeping the default group." >&2
         fi
     fi
 
-    $SUDO_CMD chmod "$CONFIG_DIR_MODE" "$NOTPLOY_CONFIG_DIR" 2>/dev/null || {
-        echo "Error: cannot set permissions on $NOTPLOY_CONFIG_DIR." >&2
+    $SUDO_CMD chmod "$CONFIG_DIR_MODE" "$AETHER_MEET_CONFIG_DIR" 2>/dev/null || {
+        echo "Error: cannot set permissions on $AETHER_MEET_CONFIG_DIR." >&2
         exit 1
     }
-    echo "Config directory ready: $NOTPLOY_CONFIG_DIR (mode $CONFIG_DIR_MODE)"
+    echo "Config directory ready: $AETHER_MEET_CONFIG_DIR (mode $CONFIG_DIR_MODE)"
 }
 
 # True when the existing instance identity is complete and coherent: the
@@ -2007,22 +2007,22 @@ instance_identity_is_coherent() {
 # Idempotent network creation: reuse a compatible overlay, refuse to delete or
 # replace any other network that happens to share the name.
 ensure_network() {
-    if $SUDO_CMD docker network inspect notploy-network >/dev/null 2>&1; then
+    if $SUDO_CMD docker network inspect aether-meet-network >/dev/null 2>&1; then
         local driver
-        driver="$($SUDO_CMD docker network inspect notploy-network --format '{{.Driver}}' 2>/dev/null)"
+        driver="$($SUDO_CMD docker network inspect aether-meet-network --format '{{.Driver}}' 2>/dev/null)"
         if [ "$driver" = "overlay" ]; then
-            echo "Reusing the existing 'notploy-network' overlay network."
+            echo "Reusing the existing 'aether-meet-network' overlay network."
             return 0
         fi
-        echo "Error: a network named 'notploy-network' already exists with driver '$driver'." >&2
+        echo "Error: a network named 'aether-meet-network' already exists with driver '$driver'." >&2
         echo "Refusing to delete it. Handle that network deliberately, then re-run." >&2
         exit 1
     fi
-    $SUDO_CMD docker network create --driver overlay --attachable notploy-network >/dev/null 2>&1 || {
-        echo "Error: failed to create the 'notploy-network' overlay network." >&2
+    $SUDO_CMD docker network create --driver overlay --attachable aether-meet-network >/dev/null 2>&1 || {
+        echo "Error: failed to create the 'aether-meet-network' overlay network." >&2
         exit 1
     }
-    echo "Created overlay network 'notploy-network'."
+    echo "Created overlay network 'aether-meet-network'."
 }
 
 # Idempotent secret creation. RNG value is generated before the call so a
@@ -2106,18 +2106,18 @@ wait_for_postgres_ready() {
     local timeout="${1:-90}" waited=0 cid running
     while [ "$waited" -lt "$timeout" ]; do
         cid="$($SUDO_CMD docker ps -q \
-            --filter 'label=com.docker.swarm.service.name=notploy-postgres' 2>/dev/null | head -n 1)"
+            --filter 'label=com.docker.swarm.service.name=aether-meet-postgres' 2>/dev/null | head -n 1)"
         if [ -z "$cid" ]; then
             cid="$($SUDO_CMD docker ps --format '{{.ID}}|{{.Names}}' 2>/dev/null \
-                | awk -F'|' '$2 ~ /^notploy-postgres/ {print $1; exit}')"
+                | awk -F'|' '$2 ~ /^aether-meet-postgres/ {print $1; exit}')"
         fi
         if [ -n "$cid" ]; then
-            if $SUDO_CMD docker exec "$cid" pg_isready -U notploy -d notploy >/dev/null 2>&1; then
+            if $SUDO_CMD docker exec "$cid" pg_isready -U aether-meet -d aether-meet >/dev/null 2>&1; then
                 echo "Postgres is ready."
                 return 0
             fi
         elif [ "$waited" -ge 2 ]; then
-            running="$($SUDO_CMD docker service ps notploy-postgres \
+            running="$($SUDO_CMD docker service ps aether-meet-postgres \
                 --filter desired-state=running \
                 --format '{{.CurrentState}}' 2>/dev/null | grep -c '^Running')"
             if [ "${running:-0}" -ge 1 ] 2>/dev/null; then
@@ -2129,7 +2129,7 @@ wait_for_postgres_ready() {
         waited=$((waited + 2))
     done
     echo "Error: Postgres did not accept connections within ${timeout}s." >&2
-    $SUDO_CMD docker service logs notploy-postgres --tail 20 >&2 2>/dev/null || true
+    $SUDO_CMD docker service logs aether-meet-postgres --tail 20 >&2 2>/dev/null || true
     return 1
 }
 
@@ -2137,10 +2137,10 @@ wait_for_redis_ready() {
     local timeout="${1:-60}" waited=0 task running
     while [ "$waited" -lt "$timeout" ]; do
         task="$($SUDO_CMD docker ps -q \
-            --filter 'label=com.docker.swarm.service.name=notploy-redis' 2>/dev/null | head -n 1)"
+            --filter 'label=com.docker.swarm.service.name=aether-meet-redis' 2>/dev/null | head -n 1)"
         if [ -z "$task" ]; then
             task="$($SUDO_CMD docker ps --format '{{.ID}}|{{.Names}}' 2>/dev/null \
-                | awk -F'|' '$2 ~ /^notploy-redis/ {print $1; exit}')"
+                | awk -F'|' '$2 ~ /^aether-meet-redis/ {print $1; exit}')"
         fi
         if [ -n "$task" ]; then
             if $SUDO_CMD docker exec "$task" sh -c \
@@ -2150,7 +2150,7 @@ wait_for_redis_ready() {
                 return 0
             fi
         elif [ "$waited" -ge 2 ]; then
-            running="$($SUDO_CMD docker service ps notploy-redis \
+            running="$($SUDO_CMD docker service ps aether-meet-redis \
                 --filter desired-state=running \
                 --format '{{.CurrentState}}' 2>/dev/null | grep -c '^Running')"
             if [ "${running:-0}" -ge 1 ] 2>/dev/null; then
@@ -2162,28 +2162,28 @@ wait_for_redis_ready() {
         waited=$((waited + 2))
     done
     echo "Error: Redis did not answer PING within ${timeout}s." >&2
-    $SUDO_CMD docker service logs notploy-redis --tail 20 >&2 2>/dev/null || true
+    $SUDO_CMD docker service logs aether-meet-redis --tail 20 >&2 2>/dev/null || true
     return 1
 }
 
 wait_for_api_ready() {
     local timeout="${1:-300}" waited=0 task running ready path logs failure
-    echo "Waiting for 'notploy-api' to finish migrations and start (up to ${timeout}s)..."
+    echo "Waiting for 'aether-meet-api' to finish migrations and start (up to ${timeout}s)..."
     while [ "$waited" -lt "$timeout" ]; do
         task="$($SUDO_CMD docker ps -q \
-            --filter 'label=com.docker.swarm.service.name=notploy-api' 2>/dev/null | head -n 1)"
+            --filter 'label=com.docker.swarm.service.name=aether-meet-api' 2>/dev/null | head -n 1)"
         if [ -z "$task" ]; then
-            task="$($SUDO_CMD docker ps -q --filter name=notploy-api 2>/dev/null | head -n 1)"
+            task="$($SUDO_CMD docker ps -q --filter name=aether-meet-api 2>/dev/null | head -n 1)"
         fi
-        running="$($SUDO_CMD docker service ps notploy-api --filter desired-state=running \
+        running="$($SUDO_CMD docker service ps aether-meet-api --filter desired-state=running \
             --format '{{.CurrentState}}' 2>/dev/null | grep -c '^Running')"
 
         # Fail fast on a task stuck in a restart loop (e.g. a busy host port).
-        # Otherwise this waiter would burn NOTPLOY_API_READY_TIMEOUT (300s by
+        # Otherwise this waiter would burn AETHER_MEET_API_READY_TIMEOUT (300s by
         # default) before reporting the real cause.
-        failure="$(service_task_failure notploy-api)"
+        failure="$(service_task_failure aether-meet-api)"
         if [ -n "$failure" ]; then
-            report_service_task_failure notploy-api "$failure"
+            report_service_task_failure aether-meet-api "$failure"
             return 1
         fi
 
@@ -2200,7 +2200,7 @@ wait_for_api_ready() {
         fi
         if [ "$ready" = "0" ]; then
             for path in /health /api/health; do
-                if curl -fsS --max-time 3 "http://127.0.0.1:${NOTPLOY_API_PORT_VALUE}${path}" >/dev/null 2>&1; then
+                if curl -fsS --max-time 3 "http://127.0.0.1:${AETHER_MEET_API_PORT_VALUE}${path}" >/dev/null 2>&1; then
                     ready=1
                     break
                 fi
@@ -2209,7 +2209,7 @@ wait_for_api_ready() {
         # Authoritative fallback: the API prints this only after migrations and
         # initialization finished. Accept it once a task is actually up.
         if [ "$ready" = "0" ] && [ "${running:-0}" -ge 1 ] 2>/dev/null; then
-            logs="$($SUDO_CMD docker service logs --tail 200 notploy-api 2>&1 || true)"
+            logs="$($SUDO_CMD docker service logs --tail 200 aether-meet-api 2>&1 || true)"
             if printf '%s' "$logs" | grep -qE 'Server Started on:|Server started on:'; then
                 ready=1
             fi
@@ -2246,8 +2246,8 @@ assert_docker_ready() {
 ensure_traefik_container() {
     local image="$TRAEFIK_IMAGE"
 
-    if $SUDO_CMD docker inspect notploy-traefik >/dev/null 2>&1; then
-        echo "Container 'notploy-traefik' already exists; leaving it untouched."
+    if $SUDO_CMD docker inspect aether-meet-traefik >/dev/null 2>&1; then
+        echo "Container 'aether-meet-traefik' already exists; leaving it untouched."
         return 0
     fi
 
@@ -2262,11 +2262,11 @@ ensure_traefik_container() {
     fi
 
     if ! $SUDO_CMD docker run -d \
-        --name notploy-traefik \
+        --name aether-meet-traefik \
         --restart always \
-        --network notploy-network \
-        -v "$NOTPLOY_CONFIG_DIR/traefik/traefik.yml:/etc/traefik/traefik.yml" \
-        -v "$NOTPLOY_CONFIG_DIR/traefik/dynamic:/etc/notploy/traefik/dynamic" \
+        --network aether-meet-network \
+        -v "$AETHER_MEET_CONFIG_DIR/traefik/traefik.yml:/etc/traefik/traefik.yml" \
+        -v "$AETHER_MEET_CONFIG_DIR/traefik/dynamic:/etc/aether-meet/traefik/dynamic" \
         -v /var/run/docker.sock:/var/run/docker.sock:ro \
         -p "$TRAEFIK_HTTP_PORT":80/tcp \
         -p "$TRAEFIK_HTTPS_PORT":443/tcp \
@@ -2274,7 +2274,7 @@ ensure_traefik_container() {
         -p "$TRAEFIK_DASHBOARD_PORT":8080/tcp \
         "$image" >/dev/null 2>&1; then
         echo "Error: failed to start the Traefik container with $image." >&2
-        echo "Inspect with: docker logs notploy-traefik" >&2
+        echo "Inspect with: docker logs aether-meet-traefik" >&2
         exit 1
     fi
     echo "Started Traefik container ($image)."
@@ -2284,164 +2284,164 @@ ensure_traefik_container() {
 # Shared service creation
 # ---------------------------------------------------------------------------
 
-create_notploy_postgres_service() {
+create_aether-meet_postgres_service() {
     local endpoint_mode="$1"
-    if service_exists notploy-postgres; then
-        echo "Service 'notploy-postgres' already exists; leaving it untouched."
+    if service_exists aether-meet-postgres; then
+        echo "Service 'aether-meet-postgres' already exists; leaving it untouched."
         return 0
     fi
     $SUDO_CMD docker service create \
-        --name notploy-postgres \
+        --name aether-meet-postgres \
         --constraint 'node.role==manager' \
-        --network notploy-network \
-        --env POSTGRES_USER=notploy \
-        --env POSTGRES_DB=notploy \
-        --secret source=notploy_postgres_password,target=/run/secrets/postgres_password \
+        --network aether-meet-network \
+        --env POSTGRES_USER=aether-meet \
+        --env POSTGRES_DB=aether-meet \
+        --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
         --env POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-        --mount type=volume,source=notploy-postgres,target=/var/lib/postgresql/data \
+        --mount type=volume,source=aether-meet-postgres,target=/var/lib/postgresql/data \
         $endpoint_mode \
         postgres:16-alpine >/dev/null || {
-        echo "Error: failed to create the 'notploy-postgres' service." >&2
+        echo "Error: failed to create the 'aether-meet-postgres' service." >&2
         exit 1
     }
-    echo "Created service 'notploy-postgres'."
+    echo "Created service 'aether-meet-postgres'."
 }
 
 # Cache/queue service from the canonical Compose topology. Internal only: the
-# API reaches it as `notploy-redis` on notploy-network; no host port is exposed.
-create_notploy_redis_service() {
+# API reaches it as `aether-meet-redis` on aether-meet-network; no host port is exposed.
+create_aether-meet_redis_service() {
     local endpoint_mode="$1"
-    if service_exists notploy-redis; then
-        echo "Service 'notploy-redis' already exists; leaving it untouched."
+    if service_exists aether-meet-redis; then
+        echo "Service 'aether-meet-redis' already exists; leaving it untouched."
         return 0
     fi
     $SUDO_CMD docker service create \
-        --name notploy-redis \
+        --name aether-meet-redis \
         --constraint 'node.role==manager' \
-        --network notploy-network \
-        --secret source=notploy_redis_password,target=/run/secrets/redis_password \
+        --network aether-meet-network \
+        --secret source=aether-meet_redis_password,target=/run/secrets/redis_password \
         --env REDIS_PASSWORD_FILE=/run/secrets/redis_password \
-        --mount type=volume,source=notploy-redis,target=/data \
+        --mount type=volume,source=aether-meet-redis,target=/data \
         $endpoint_mode \
         redis:7-alpine \
         sh -c 'exec redis-server --appendonly yes --appendfsync everysec --requirepass "$(cat /run/secrets/redis_password)"' >/dev/null || {
-        echo "Error: failed to create the 'notploy-redis' service." >&2
+        echo "Error: failed to create the 'aether-meet-redis' service." >&2
         exit 1
     }
-    echo "Created service 'notploy-redis'."
+    echo "Created service 'aether-meet-redis'."
 }
 
-# Both roles run the SAME image: NOTPLOY_ROLE selects api/client at runtime, and
+# Both roles run the SAME image: AETHER_MEET_ROLE selects api/client at runtime, and
 # the edition is passed as environment to both (console keeps cloud behaviour).
-notploy_product_env() {
+aether-meet_product_env() {
     local entitlement_env=""
-    if [ "$NOTPLOY_PRODUCT" != "self" ]; then
-        entitlement_env=" -e NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE=/etc/notploy/identity/entitlement-ca.pub"
+    if [ "$AETHER_MEET_PRODUCT" != "self" ]; then
+        entitlement_env=" -e AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE=/etc/aether-meet/identity/entitlement-ca.pub"
     fi
-    printf -- '-e NOTPLOY_PRODUCT=%s -e NOTPLOY_FLAVOR=%s -e IS_CLOUD=%s%s' \
-        "$NOTPLOY_PRODUCT" "$NOTPLOY_FLAVOR" "$IS_CLOUD" "$entitlement_env"
+    printf -- '-e AETHER_MEET_PRODUCT=%s -e AETHER_MEET_FLAVOR=%s -e IS_CLOUD=%s%s' \
+        "$AETHER_MEET_PRODUCT" "$AETHER_MEET_FLAVOR" "$IS_CLOUD" "$entitlement_env"
 }
 
 # API role: the only service with host integrations, database/Redis credentials,
 # migrations and the internal DNS listener. It mirrors the Compose `api` service.
-create_notploy_api_service() {
+create_aether-meet_api_service() {
     local endpoint_mode="$1" product_env="$2" release_tag_env="$3" image="$4"
-    if service_exists notploy-api; then
-        echo "Service 'notploy-api' already exists; leaving it untouched."
+    if service_exists aether-meet-api; then
+        echo "Service 'aether-meet-api' already exists; leaving it untouched."
         return 0
     fi
-    echo "Creating service 'notploy-api'..."
+    echo "Creating service 'aether-meet-api'..."
     $SUDO_CMD docker service create \
-        --name notploy-api \
+        --name aether-meet-api \
         --replicas 1 \
-        --network notploy-network \
+        --network aether-meet-network \
         --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
-        --mount type=bind,source="$NOTPLOY_CONFIG_DIR",target=/etc/notploy \
-        --mount type=volume,source=notploy,target=/root/.docker \
-        --secret source=notploy_postgres_password,target=/run/secrets/postgres_password \
-        --secret source=notploy_auth_secret,target=/run/secrets/notploy_auth_secret \
-        --secret source=notploy_redis_password,target=/run/secrets/redis_password \
-        --publish "published=$NOTPLOY_API_PORT_VALUE,target=4000,mode=host" \
-        --publish "published=$NOTPLOY_DNS_HOST_PORT,target=53,protocol=udp,mode=host" \
-        --publish "published=$NOTPLOY_DNS_HOST_PORT,target=53,protocol=tcp,mode=host" \
+        --mount type=bind,source="$AETHER_MEET_CONFIG_DIR",target=/etc/aether-meet \
+        --mount type=volume,source=aether-meet,target=/root/.docker \
+        --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
+        --secret source=aether-meet_auth_secret,target=/run/secrets/aether-meet_auth_secret \
+        --secret source=aether-meet_redis_password,target=/run/secrets/redis_password \
+        --publish "published=$AETHER_MEET_API_PORT_VALUE,target=4000,mode=host" \
+        --publish "published=$AETHER_MEET_DNS_HOST_PORT,target=53,protocol=udp,mode=host" \
+        --publish "published=$AETHER_MEET_DNS_HOST_PORT,target=53,protocol=tcp,mode=host" \
         --update-parallelism 1 \
         --update-order stop-first \
         --constraint 'node.role == manager' \
         $endpoint_mode \
         $release_tag_env \
         $product_env \
-        -e NOTPLOY_ROLE=api \
-        -e NOTPLOY_MODE=production \
+        -e AETHER_MEET_ROLE=api \
+        -e AETHER_MEET_MODE=production \
         -e PORT=4000 \
         -e HOST=0.0.0.0 \
-        -e NOTPLOY_RUN_MIGRATIONS=1 \
-        -e NOTPLOY_TEMPLATES_DIR=/app/templates/blueprints \
-        -e "NOTPLOY_PUBLIC_DNS=${NOTPLOY_PUBLIC_DNS:-}" \
-        -e "NOTPLOY_PRIVATE_DNS=${NOTPLOY_PRIVATE_DNS:-}" \
-        -e "NOTPLOY_DNS_UPSTREAM=${NOTPLOY_DNS_UPSTREAM:-1.1.1.1,8.8.8.8}" \
-        -e "NOTPLOY_ACME_STAGING=${NOTPLOY_ACME_STAGING:-}" \
-        -e "NOTPLOY_HTTP01=${NOTPLOY_HTTP01:-}" \
-        -e "NOTPLOY_DNS01_HOSTS=${NOTPLOY_DNS01_HOSTS:-}" \
-        -e "NOTPLOY_INGRESS_ADDRESSES=${NOTPLOY_INGRESS_ADDRESSES:-}" \
-        -e "NOTPLOY_LOCAL_INGRESS_ADDRESSES=${NOTPLOY_LOCAL_INGRESS_ADDRESSES:-}" \
-        -e "NOTPLOY_CUSTOM_CA_PEM=${NOTPLOY_CUSTOM_CA_PEM:-}" \
-        -e "NOTPLOY_TLS_VERIFY_INTERVAL_MS=${NOTPLOY_TLS_VERIFY_INTERVAL_MS:-}" \
-        -e "NOTPLOY_TLS_DEGRADED_RETRY_MS=${NOTPLOY_TLS_DEGRADED_RETRY_MS:-}" \
-        -e "NOTPLOY_TRAEFIK_CONVERGE_MS=${NOTPLOY_TRAEFIK_CONVERGE_MS:-}" \
+        -e AETHER_MEET_RUN_MIGRATIONS=1 \
+        -e AETHER_MEET_TEMPLATES_DIR=/app/templates/blueprints \
+        -e "AETHER_MEET_PUBLIC_DNS=${AETHER_MEET_PUBLIC_DNS:-}" \
+        -e "AETHER_MEET_PRIVATE_DNS=${AETHER_MEET_PRIVATE_DNS:-}" \
+        -e "AETHER_MEET_DNS_UPSTREAM=${AETHER_MEET_DNS_UPSTREAM:-1.1.1.1,8.8.8.8}" \
+        -e "AETHER_MEET_ACME_STAGING=${AETHER_MEET_ACME_STAGING:-}" \
+        -e "AETHER_MEET_HTTP01=${AETHER_MEET_HTTP01:-}" \
+        -e "AETHER_MEET_DNS01_HOSTS=${AETHER_MEET_DNS01_HOSTS:-}" \
+        -e "AETHER_MEET_INGRESS_ADDRESSES=${AETHER_MEET_INGRESS_ADDRESSES:-}" \
+        -e "AETHER_MEET_LOCAL_INGRESS_ADDRESSES=${AETHER_MEET_LOCAL_INGRESS_ADDRESSES:-}" \
+        -e "AETHER_MEET_CUSTOM_CA_PEM=${AETHER_MEET_CUSTOM_CA_PEM:-}" \
+        -e "AETHER_MEET_TLS_VERIFY_INTERVAL_MS=${AETHER_MEET_TLS_VERIFY_INTERVAL_MS:-}" \
+        -e "AETHER_MEET_TLS_DEGRADED_RETRY_MS=${AETHER_MEET_TLS_DEGRADED_RETRY_MS:-}" \
+        -e "AETHER_MEET_TRAEFIK_CONVERGE_MS=${AETHER_MEET_TRAEFIK_CONVERGE_MS:-}" \
         -e POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-        -e BETTER_AUTH_SECRET_FILE=/run/secrets/notploy_auth_secret \
+        -e BETTER_AUTH_SECRET_FILE=/run/secrets/aether-meet_auth_secret \
         -e "REDIS_URL=$REDIS_URL_VALUE" \
         "$image" >/dev/null || {
-        echo "Error: failed to create the 'notploy-api' service." >&2
+        echo "Error: failed to create the 'aether-meet-api' service." >&2
         exit 1
     }
-    echo "Created service 'notploy-api'."
+    echo "Created service 'aether-meet-api'."
 }
 
 # Client role: no Docker socket, no migrations. It proxies /api/* to the API role
 # through the reachable host address and publishes the dashboard port from
 # docker-compose.yml.
-create_notploy_client_service() {
+create_aether-meet_client_service() {
     local endpoint_mode="$1" product_env="$2" release_tag_env="$3" image="$4" api_internal_url="$5"
-    if service_exists notploy; then
-        echo "Service 'notploy' already exists; leaving it untouched."
+    if service_exists aether-meet; then
+        echo "Service 'aether-meet' already exists; leaving it untouched."
         return 0
     fi
-    echo "Creating service 'notploy' (client)..."
+    echo "Creating service 'aether-meet' (client)..."
     $SUDO_CMD docker service create \
-        --name notploy \
+        --name aether-meet \
         --replicas 1 \
-        --network notploy-network \
-        --secret source=notploy_postgres_password,target=/run/secrets/postgres_password \
-        --secret source=notploy_auth_secret,target=/run/secrets/notploy_auth_secret \
-        --secret source=notploy_redis_password,target=/run/secrets/redis_password \
-        --mount type=bind,source="$NOTPLOY_CONFIG_DIR/api-routes-manifest.json",target=/app/.next/routes-manifest.json \
-        --publish "published=$NOTPLOY_APP_PORT,target=3000,mode=host" \
+        --network aether-meet-network \
+        --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
+        --secret source=aether-meet_auth_secret,target=/run/secrets/aether-meet_auth_secret \
+        --secret source=aether-meet_redis_password,target=/run/secrets/redis_password \
+        --mount type=bind,source="$AETHER_MEET_CONFIG_DIR/api-routes-manifest.json",target=/app/.next/routes-manifest.json \
+        --publish "published=$AETHER_MEET_APP_PORT,target=3000,mode=host" \
         --update-parallelism 1 \
         --update-order stop-first \
         --constraint 'node.role == manager' \
         $endpoint_mode \
         $release_tag_env \
         $product_env \
-        -e NOTPLOY_ROLE=client \
-        -e NOTPLOY_MODE=production \
+        -e AETHER_MEET_ROLE=client \
+        -e AETHER_MEET_MODE=production \
         -e PORT=3000 \
         -e HOST=0.0.0.0 \
         -e "API_INTERNAL_URL=$api_internal_url" \
         -e POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-        -e BETTER_AUTH_SECRET_FILE=/run/secrets/notploy_auth_secret \
+        -e BETTER_AUTH_SECRET_FILE=/run/secrets/aether-meet_auth_secret \
         -e "REDIS_URL=$REDIS_URL_VALUE" \
         "$image" >/dev/null || {
-        echo "Error: failed to create the 'notploy' (client) service." >&2
+        echo "Error: failed to create the 'aether-meet' (client) service." >&2
         exit 1
     }
-    echo "Created service 'notploy' (client)."
+    echo "Created service 'aether-meet' (client)."
 }
 
 # Guards the port contract against image defaults and silent env drift.
-verify_notploy_service_ports() {
+verify_aether-meet_service_ports() {
     local endpoint_mode="${1:-}" svc port env_list ports task probe_path waited=0
-    for svc in "notploy:$NOTPLOY_APP_PORT" "notploy-api:4000"; do
+    for svc in "aether-meet:$AETHER_MEET_APP_PORT" "aether-meet-api:4000"; do
         port="${svc##*:}"
         svc="${svc%%:*}"
         env_list="$($SUDO_CMD docker service inspect "$svc" \
@@ -2481,7 +2481,7 @@ verify_notploy_service_ports() {
             task="$($SUDO_CMD docker ps -q --filter "name=$svc" 2>/dev/null | head -n 1)"
         fi
         probe_path="/"
-        [ "$svc" = "notploy-api" ] && probe_path="/api/health"
+        [ "$svc" = "aether-meet-api" ] && probe_path="/api/health"
         if [ -n "$task" ]; then
             waited=0
             while [ "$waited" -lt 60 ]; do
@@ -2497,7 +2497,7 @@ verify_notploy_service_ports() {
             fi
         fi
     done
-    echo "Port contract verified: client=$NOTPLOY_APP_PORT, API=4000."
+    echo "Port contract verified: client=$AETHER_MEET_APP_PORT, API=4000."
     return 0
 }
 
@@ -2533,11 +2533,11 @@ pull_one_image() {
 # The application image is by far the largest (~5GB). Pull it explicitly before
 # any Swarm service exists so the slow download is visible and a registry
 # failure aborts before anything is deployed.
-pull_notploy_image() {
+pull_aether-meet_image() {
     local force="${1:-0}"
 
     if [ -z "$DOCKER_IMAGE" ]; then
-        echo "Error: no Notploy image was resolved." >&2
+        echo "Error: no Aether Meet image was resolved." >&2
         return 1
     fi
     if [ "$force" != "1" ] &&
@@ -2567,8 +2567,8 @@ start_platform_services() {
 
     # Contract: pull everything first, deploy only afterwards. Traefik is
     # included here because it is started right after the Swarm services.
-    step_relabel "Pulling the Notploy image (first run can take several minutes)"
-    if ! pull_notploy_image; then
+    step_relabel "Pulling the Aether Meet image (first run can take several minutes)"
+    if ! pull_aether-meet_image; then
         echo "Error: could not pull $DOCKER_IMAGE from the registry." >&2
         echo "No service was created; check registry connectivity and re-run." >&2
         return 1
@@ -2581,16 +2581,16 @@ start_platform_services() {
     fi
     step_relabel "Starting PostgreSQL, Redis, API and client"
 
-    create_notploy_postgres_service "$endpoint_mode"
-    create_notploy_redis_service "$endpoint_mode"
+    create_aether-meet_postgres_service "$endpoint_mode"
+    create_aether-meet_redis_service "$endpoint_mode"
     wait_for_postgres_ready 90 || return 1
     wait_for_redis_ready 60 || return 1
 
-    create_notploy_api_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE"
-    if ! wait_for_api_ready "$NOTPLOY_API_READY_TIMEOUT"; then
+    create_aether-meet_api_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE"
+    if ! wait_for_api_ready "$AETHER_MEET_API_READY_TIMEOUT"; then
         echo "Error: the API did not become ready after migrations." >&2
-        $SUDO_CMD docker service ps notploy-api --no-trunc >&2 2>/dev/null || true
-        $SUDO_CMD docker service logs notploy-api --tail 100 >&2 2>/dev/null || true
+        $SUDO_CMD docker service ps aether-meet-api --no-trunc >&2 2>/dev/null || true
+        $SUDO_CMD docker service logs aether-meet-api --tail 100 >&2 2>/dev/null || true
         return 1
     fi
     api_internal_url="$(api_internal_url_value)"
@@ -2599,18 +2599,18 @@ start_platform_services() {
         echo "Error: could not prepare the client API rewrite manifest." >&2
         return 1
     fi
-    create_notploy_client_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE" "$api_internal_url"
+    create_aether-meet_client_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE" "$api_internal_url"
 
-    echo "Waiting for the 'notploy-api' and 'notploy' services to converge (up to 180s)..."
-    if ! wait_for_services_convergence 180 "notploy-api notploy"; then
+    echo "Waiting for the 'aether-meet-api' and 'aether-meet' services to converge (up to 180s)..."
+    if ! wait_for_services_convergence 180 "aether-meet-api aether-meet"; then
         echo "Error: the API and/or client service did not converge within 180s." >&2
-        $SUDO_CMD docker service ps notploy-api --no-trunc >&2 2>/dev/null || true
-        $SUDO_CMD docker service ps notploy --no-trunc >&2 2>/dev/null || true
-        echo "Diagnose with: docker service ps notploy-api / docker service ps notploy" >&2
+        $SUDO_CMD docker service ps aether-meet-api --no-trunc >&2 2>/dev/null || true
+        $SUDO_CMD docker service ps aether-meet --no-trunc >&2 2>/dev/null || true
+        echo "Diagnose with: docker service ps aether-meet-api / docker service ps aether-meet" >&2
         return 1
     fi
-    echo "Services 'notploy-api' and 'notploy' converged."
-    verify_notploy_service_ports "$endpoint_mode"
+    echo "Services 'aether-meet-api' and 'aether-meet' converged."
+    verify_aether-meet_service_ports "$endpoint_mode"
 }
 
 # Creates the Compose-mirrored credentials. Swarm secrets replace the .env file:
@@ -2618,11 +2618,11 @@ start_platform_services() {
 prepare_secrets() {
     POSTGRES_PASSWORD="$(generate_random_password)"
     REDIS_PASSWORD="$(generate_random_password)"
-    REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@notploy-redis:6379"
-    ensure_secret notploy_postgres_password "$POSTGRES_PASSWORD"
-    ensure_secret notploy_redis_password "$REDIS_PASSWORD"
+    REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@aether-meet-redis:6379"
+    ensure_secret aether-meet_postgres_password "$POSTGRES_PASSWORD"
+    ensure_secret aether-meet_redis_password "$REDIS_PASSWORD"
     AUTH_SECRET="$(openssl rand -hex 32)"
-    ensure_secret notploy_auth_secret "$AUTH_SECRET"
+    ensure_secret aether-meet_auth_secret "$AUTH_SECRET"
     echo "Secure database credentials, Redis password and auth secret stored as Docker Secrets."
 }
 
@@ -2631,21 +2631,21 @@ prepare_secrets() {
 prepare_secrets_keep_auth() {
     POSTGRES_PASSWORD="$(generate_random_password)"
     REDIS_PASSWORD="$(generate_random_password)"
-    REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@notploy-redis:6379"
-    ensure_secret notploy_postgres_password "$POSTGRES_PASSWORD"
-    ensure_secret notploy_redis_password "$REDIS_PASSWORD"
+    REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@aether-meet-redis:6379"
+    ensure_secret aether-meet_postgres_password "$POSTGRES_PASSWORD"
+    ensure_secret aether-meet_redis_password "$REDIS_PASSWORD"
     if [ -n "${DOKPLOY_AUTH_SECRET:-}" ]; then
         echo "Reusing the Dokploy auth secret so imported encrypted values stay readable."
         AUTH_SECRET="$DOKPLOY_AUTH_SECRET"
     else
         AUTH_SECRET="$(openssl rand -hex 32)"
     fi
-    ensure_secret notploy_auth_secret "$AUTH_SECRET"
+    ensure_secret aether-meet_auth_secret "$AUTH_SECRET"
     echo "Secure database credentials, Redis password and auth secret stored as Docker Secrets."
 }
 
 # ---------------------------------------------------------------------------
-# Dokploy → Notploy migration via the common migration engine contracts.
+# Dokploy → Aether Meet migration via the common migration engine contracts.
 #
 # The installer is a thin client of the engine (same lifecycle as CLI/API/Web):
 # detection → read-only inventory → compatibility report → reviewable plan →
@@ -2654,11 +2654,11 @@ prepare_secrets_keep_auth() {
 #
 # Hard rules (no exceptions):
 #   - inspection is read-only; dry-run never mutates;
-#   - no direct internal database copy (pg_dump restore into Notploy Postgres
+#   - no direct internal database copy (pg_dump restore into Aether Meet Postgres
 #     is forbidden); data moves via dump + validated restore as a separate step;
 #   - no source deletion, volume deletion, DNS change or traffic cutover
 #     without explicit confirmation;
-#   - no silent overwrite of existing Notploy resources;
+#   - no silent overwrite of existing Aether Meet resources;
 #   - secrets never appear in logs, reports, CLI output or errors;
 #   - configuration, data transfer and cutover are validated separately;
 #   - the source stays available until explicit end-of-migration confirmation.
@@ -2672,7 +2672,7 @@ MIGRATION_ENGINE_VERSION="1"
 audit_migration_event() {
     local event="$1"
     local detail="${2:-}"
-    local audit_dir="$NOTPLOY_CONFIG_DIR/migration"
+    local audit_dir="$AETHER_MEET_CONFIG_DIR/migration"
     mkdir -p "$audit_dir" 2>/dev/null || return 0
     printf '%s migration=%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$event" "$detail" >> "$audit_dir/audit.log" 2>/dev/null || true
 }
@@ -2710,13 +2710,13 @@ write_migration_plan() {
     [ -n "$dir" ] || return 0
     cat > "$dir/migration-plan.json" 2>/dev/null <<PLAN
 {
-  "engine": {"name": "notploy-migration-engine", "version": "$MIGRATION_ENGINE_VERSION", "direction": "dokploy-to-notploy"},
+  "engine": {"name": "aether-meet-migration-engine", "version": "$MIGRATION_ENGINE_VERSION", "direction": "dokploy-to-aether-meet"},
   "lifecycle": ["detected", "inventoried", "compatibility-reported", "planned", "plan-validated", "destination-prepared", "imported", "health-validated", "cutover-confirmed", "completed"],
   "configuration": ["create-project", "create-environment", "create-application", "recreate-network", "add-domain"],
   "data": ["restore-database-from-dump (validated, separate)", "copy-volume (validated, separate)"],
   "cutover": ["verify-health-and-routing", "confirm-cutover-explicitly"],
   "confirmationsRequired": ["plan-validated", "destination-prepared", "cutover-confirmed"],
-  "notes": "Recreate via native Notploy concepts. Direct internal DB copy is not supported. Secrets are re-entered. Source preserved until explicit completion."
+  "notes": "Recreate via native Aether Meet concepts. Direct internal DB copy is not supported. Secrets are re-entered. Source preserved until explicit completion."
 }
 PLAN
     chmod "$CONFIG_FILE_MODE" "$dir/migration-plan.json" 2>/dev/null || true
@@ -2767,7 +2767,7 @@ format_ip_for_url() {
 api_internal_url_value() {
     local host="${ADVERTISE_ADDR:-$(get_private_ip)}"
     [ -n "$host" ] || host="$(get_ip)"
-    printf 'http://%s:%s' "$(format_ip_for_url "$host")" "$NOTPLOY_API_PORT_VALUE"
+    printf 'http://%s:%s' "$(format_ip_for_url "$host")" "$AETHER_MEET_API_PORT_VALUE"
 }
 
 # The published image bakes the client `/api/*` rewrite at build time with the
@@ -2777,7 +2777,7 @@ api_internal_url_value() {
 # image applies API_INTERNAL_URL itself, the mounted file stays identical.
 write_api_routes_manifest() {
     local api_url="$1"
-    local dest="$NOTPLOY_CONFIG_DIR/api-routes-manifest.json"
+    local dest="$AETHER_MEET_CONFIG_DIR/api-routes-manifest.json"
     local tmp="${dest}.tmp"
 
     if ! $SUDO_CMD docker run --rm --entrypoint cat "$DOCKER_IMAGE" \
@@ -2785,7 +2785,7 @@ write_api_routes_manifest() {
         echo "Error: could not read the client routes manifest from $DOCKER_IMAGE." >&2
         return 1
     fi
-    sed "s#http://api:4000#${api_url}#g; s#http://notploy-api:4000#${api_url}#g" \
+    sed "s#http://api:4000#${api_url}#g; s#http://aether-meet-api:4000#${api_url}#g" \
         "$dest" > "$tmp" || return 1
     mv "$tmp" "$dest" || return 1
     chmod 0644 "$dest" 2>/dev/null || true
@@ -2793,22 +2793,22 @@ write_api_routes_manifest() {
 }
 
 ensure_api_routes_mount() {
-    local source="$NOTPLOY_CONFIG_DIR/api-routes-manifest.json"
-    if $SUDO_CMD docker service inspect notploy \
+    local source="$AETHER_MEET_CONFIG_DIR/api-routes-manifest.json"
+    if $SUDO_CMD docker service inspect aether-meet \
         --format '{{json .Spec.TaskTemplate.ContainerSpec.Mounts}}' 2>/dev/null \
         | grep -q '/app/.next/routes-manifest.json'; then
         return 0
     fi
-    echo "Mounting the corrected client API target into the 'notploy' service..."
+    echo "Mounting the corrected client API target into the 'aether-meet' service..."
     $SUDO_CMD docker service update \
         --mount-add "type=bind,source=${source},target=/app/.next/routes-manifest.json" \
-        notploy >/dev/null 2>&1 || return 1
+        aether-meet >/dev/null 2>&1 || return 1
     return 0
 }
 
 # Initializes a single-node Docker Swarm on this host. Shared by the fresh
 # install path and the migration path: a host running the Compose-based Dokploy
-# has no Swarm yet, and Notploy cannot schedule its services without one.
+# has no Swarm yet, and Aether Meet cannot schedule its services without one.
 initialize_swarm() {
     local advertise_addr="${ADVERTISE_ADDR:-$(get_private_ip)}"
     if [ -z "$advertise_addr" ]; then
@@ -2906,10 +2906,10 @@ resolve_dokploy_auth_secret() {
     DOKPLOY_AUTH_SECRET_READY=0
     DOKPLOY_AUTH_SECRET=""
 
-    if [ -n "${NOTPLOY_DOKPLOY_AUTH_SECRET:-}" ]; then
-        DOKPLOY_AUTH_SECRET="$NOTPLOY_DOKPLOY_AUTH_SECRET"
+    if [ -n "${AETHER_MEET_DOKPLOY_AUTH_SECRET:-}" ]; then
+        DOKPLOY_AUTH_SECRET="$AETHER_MEET_DOKPLOY_AUTH_SECRET"
         DOKPLOY_AUTH_SECRET_READY=1
-        echo "Using the Dokploy auth secret provided via NOTPLOY_DOKPLOY_AUTH_SECRET."
+        echo "Using the Dokploy auth secret provided via AETHER_MEET_DOKPLOY_AUTH_SECRET."
         return 0
     fi
 
@@ -2933,7 +2933,7 @@ secret would make environment variables, registry and git credentials
 unreadable, and deployments would silently run with an empty environment.
 
 Provide the secret explicitly and re-run the migration:
-  NOTPLOY_DOKPLOY_AUTH_SECRET=<value> sh install.sh --migrate
+  AETHER_MEET_DOKPLOY_AUTH_SECRET=<value> sh install.sh --migrate
 
 The value is Dokploy's BETTER_AUTH_SECRET (or its dokploy_auth_secret).
 No change was made to the Dokploy installation.
@@ -2950,7 +2950,7 @@ EOF
 dokploy_detect_runtime() {
     DOKPLOY_MIGRATABLE=0
     DOKPLOY_MISSING=""
-    DOKPLOY_CONFIG_SOURCE="${NOTPLOY_DOKPLOY_CONFIG_PATH:-/etc/dokploy}"
+    DOKPLOY_CONFIG_SOURCE="${AETHER_MEET_DOKPLOY_CONFIG_PATH:-/etc/dokploy}"
     DOKPLOY_DB_NAME="dokploy"
     DOKPLOY_DB_USER="dokploy"
     DOKPLOY_NETWORK_NAME="$(dokploy_networks | head -n1)"
@@ -2979,7 +2979,7 @@ dokploy_detect_runtime() {
 
 backup_dokploy() {
     BACKUP_TS="$(date -u +%Y%m%dT%H%M%SZ)"
-    BACKUP_DIR="$NOTPLOY_CONFIG_DIR/backups/dokploy-$BACKUP_TS"
+    BACKUP_DIR="$AETHER_MEET_CONFIG_DIR/backups/dokploy-$BACKUP_TS"
     mkdir -p "$BACKUP_DIR" 2>/dev/null || {
         echo "Error: cannot create the backup directory $BACKUP_DIR." >&2
         exit 1
@@ -3017,33 +3017,33 @@ backup_dokploy() {
 }
 
 copy_dokploy_config() {
-    if [ "$NOTPLOY_CONFIG_DIR" = "$DOKPLOY_CONFIG_SOURCE" ]; then
+    if [ "$AETHER_MEET_CONFIG_DIR" = "$DOKPLOY_CONFIG_SOURCE" ]; then
         echo "Using the Dokploy config directory in place."
         return 0
     fi
-    echo "Adopting the Dokploy configuration into $NOTPLOY_CONFIG_DIR..."
-    $SUDO_CMD cp -a "$DOKPLOY_CONFIG_SOURCE/." "$NOTPLOY_CONFIG_DIR/" 2>/dev/null || {
-        echo "Error: could not copy $DOKPLOY_CONFIG_SOURCE into $NOTPLOY_CONFIG_DIR." >&2
+    echo "Adopting the Dokploy configuration into $AETHER_MEET_CONFIG_DIR..."
+    $SUDO_CMD cp -a "$DOKPLOY_CONFIG_SOURCE/." "$AETHER_MEET_CONFIG_DIR/" 2>/dev/null || {
+        echo "Error: could not copy $DOKPLOY_CONFIG_SOURCE into $AETHER_MEET_CONFIG_DIR." >&2
         exit 1
     }
     # `cp -a` under sudo preserves the (root) ownership; hand the adopted files
     # to the invoking user so normalization can rewrite and re-permission them.
-    $SUDO_CMD chown -R "$CURRENT_USER" "$NOTPLOY_CONFIG_DIR" 2>/dev/null || true
+    $SUDO_CMD chown -R "$CURRENT_USER" "$AETHER_MEET_CONFIG_DIR" 2>/dev/null || true
 }
 
-# The Notploy application always reads its data from /etc/notploy inside the
+# The Aether Meet application always reads its data from /etc/aether-meet inside the
 # container (the config directory is bind-mounted there). Dokploy's own Traefik
 # static config references /etc/dokploy, so the adopted copy is rewritten or the
 # imported routes and ACME certificates would point at a path that does not
-# exist in the Notploy container.
+# exist in the Aether Meet container.
 normalize_dokploy_config() {
-    local dir="$NOTPLOY_CONFIG_DIR"
+    local dir="$AETHER_MEET_CONFIG_DIR"
     local file
 
     # Every adopted *text* config file may embed absolute Dokploy paths (the
     # Traefik static config, dynamic provider files, compose definitions, ...).
     # Rewrite them all, not just traefik.yml, so nothing points at /etc/dokploy
-    # which does not exist inside the Notploy container. `grep -I` skips binary
+    # which does not exist inside the Aether Meet container. `grep -I` skips binary
     # files and the backup directory is excluded so the pristine Dokploy state
     # (database.sql, config.tar.gz) can still be restored verbatim.
     if command -v grep >/dev/null 2>&1; then
@@ -3052,9 +3052,9 @@ normalize_dokploy_config() {
             case "$file" in
                 "$dir"/backups/*) continue ;;
             esac
-            if sed "s#/etc/dokploy#/etc/notploy#g" "$file" > "$file.tmp" 2>/dev/null \
+            if sed "s#/etc/dokploy#/etc/aether-meet#g" "$file" > "$file.tmp" 2>/dev/null \
                 && mv "$file.tmp" "$file"; then
-                echo "Pointing the adopted config at /etc/notploy: $file"
+                echo "Pointing the adopted config at /etc/aether-meet: $file"
             else
                 rm -f "$file.tmp"
                 echo "Warning: could not normalize $file." >&2
@@ -3098,25 +3098,25 @@ stop_dokploy_infrastructure() {
 }
 
 # DEPRECATED/FORBIDDEN by the common migration engine: direct internal database
-# copy from Dokploy Postgres into Notploy Postgres is not supported (different
+# copy from Dokploy Postgres into Aether Meet Postgres is not supported (different
 # models, unsafe ownership/ACL rewrite, silent corruption risk). The backup dump
 # in $BACKUP_DIR/database.sql is kept for rollback only. Data moves afterwards
 # via an explicit, validated dump-and-restore as a SEPARATE data-transfer step
-# through native Notploy concepts. These helpers fail closed if called.
+# through native Aether Meet concepts. These helpers fail closed if called.
 prepare_dokploy_dump() {
     echo "Error: direct Dokploy dump preparation is forbidden by the migration engine." >&2
-    echo "Use the reviewable plan ($BACKUP_DIR/migration-plan.json) and recreate via native Notploy concepts." >&2
+    echo "Use the reviewable plan ($BACKUP_DIR/migration-plan.json) and recreate via native Aether Meet concepts." >&2
     return 1
 }
 
 restore_dokploy_database() {
     echo "Error: direct Dokploy database restore is forbidden by the migration engine." >&2
-    echo "Notploy starts on a fresh database; transfer data separately with validation." >&2
+    echo "Aether Meet starts on a fresh database; transfer data separately with validation." >&2
     return 1
 }
 
 restore_dokploy_database_legacy() {
-    echo "Restoring the Dokploy database into Notploy's Postgres..."
+    echo "Restoring the Dokploy database into Aether Meet's Postgres..."
     local import_dump
     import_dump="$(prepare_dokploy_dump)"
     local psql_image="postgres:16"
@@ -3131,37 +3131,37 @@ restore_dokploy_database_legacy() {
     # psql diagnostic can be surfaced.
     # shellcheck disable=SC2086
     local restore_log="$BACKUP_DIR/restore.log"
-    if ! $SUDO_CMD docker run --rm -i --network notploy-network \
+    if ! $SUDO_CMD docker run --rm -i --network aether-meet-network \
         --env "PGPASSWORD=$POSTGRES_PASSWORD" \
         "$psql_image" \
-        psql -v ON_ERROR_STOP=1 -h notploy-postgres -U notploy -d notploy \
+        psql -v ON_ERROR_STOP=1 -h aether-meet-postgres -U aether-meet -d aether-meet \
         < "$import_dump" > "$restore_log" 2>&1; then
         echo "Error: failed to restore the Dokploy database." >&2
         tail -n 20 "$restore_log" >&2 2>/dev/null || true
         echo "The backup is preserved at $BACKUP_DIR/database.sql." >&2
         exit 1
     fi
-    echo "Database imported. Notploy applies the remaining schema migrations on boot."
+    echo "Database imported. Aether Meet applies the remaining schema migrations on boot."
 }
 
 connect_dokploy_network() {
     [ -n "$DOKPLOY_NETWORK_NAME" ] || return 0
     echo "Joining $DOKPLOY_NETWORK_NAME so existing applications keep their routing..."
     local svc
-    for svc in notploy notploy-api notploy-postgres notploy-redis; do
+    for svc in aether-meet aether-meet-api aether-meet-postgres aether-meet-redis; do
         if service_exists "$svc"; then
             $SUDO_CMD docker service update --network-add "$DOKPLOY_NETWORK_NAME" "$svc" >/dev/null 2>&1 \
                 || echo "Warning: could not attach '$svc' to $DOKPLOY_NETWORK_NAME." >&2
         fi
     done
-    if $SUDO_CMD docker inspect notploy-traefik >/dev/null 2>&1; then
-        $SUDO_CMD docker network connect "$DOKPLOY_NETWORK_NAME" notploy-traefik >/dev/null 2>&1 \
-            || echo "Warning: could not attach 'notploy-traefik' to $DOKPLOY_NETWORK_NAME." >&2
+    if $SUDO_CMD docker inspect aether-meet-traefik >/dev/null 2>&1; then
+        $SUDO_CMD docker network connect "$DOKPLOY_NETWORK_NAME" aether-meet-traefik >/dev/null 2>&1 \
+            || echo "Warning: could not attach 'aether-meet-traefik' to $DOKPLOY_NETWORK_NAME." >&2
     fi
 }
 
 # ---------------------------------------------------------------------------
-# Dokploy -> Notploy migration via the common migration engine contracts.
+# Dokploy -> Aether Meet migration via the common migration engine contracts.
 #
 # Same lifecycle as the CLI/API/Web: detection -> read-only inventory ->
 # compatibility report -> reviewable plan -> explicit plan validation ->
@@ -3178,11 +3178,11 @@ migrate_dokploy() {
     require_elevation
     assert_docker_ready
 
-    detect_notploy_installation
-    if [ "$NOTPLOY_INSTALLED" = "1" ]; then
-        fail "an existing Notploy installation was detected on this host" \
+    detect_aether-meet_installation
+    if [ "$AETHER_MEET_INSTALLED" = "1" ]; then
+        fail "an existing Aether Meet installation was detected on this host" \
             "A migration would overwrite its data; update it instead:" \
-            "  curl -fsSL https://notploy.com/install.sh | sh -s -- update"
+            "  curl -fsSL https://aethermeet.com/install.sh | sh -s -- update"
     fi
 
     dokploy_detect_runtime
@@ -3195,7 +3195,7 @@ EOF
         cat >&2 <<'EOF'
 
 No change was made to this host. Re-run with --fresh only if you really intend
-to discard Dokploy and install Notploy from scratch.
+to discard Dokploy and install Aether Meet from scratch.
 EOF
         exit 1
     fi
@@ -3204,11 +3204,11 @@ EOF
         active-manager | active-unknown) : ;;
         active-worker)
             fail "this host is a Docker Swarm worker node" \
-                "Notploy schedules its services on a manager node." \
+                "Aether Meet schedules its services on a manager node." \
                 "Run the migration on the Dokploy manager node, or promote this node first."
             ;;
         *)
-            echo "No active Docker Swarm detected; initializing one for Notploy..."
+            echo "No active Docker Swarm detected; initializing one for Aether Meet..."
             initialize_swarm
             ;;
     esac
@@ -3218,14 +3218,14 @@ EOF
     ok "source: Dokploy ${DOKPLOY_VERSION:-unknown} ($(installation_type_label "$DOKPLOY_INSTALLATION_TYPE"))"
 
     step "Starting the migration engine"
-    echo "Starting the Dokploy -> Notploy migration (engine v$MIGRATION_ENGINE_VERSION)"
+    echo "Starting the Dokploy -> Aether Meet migration (engine v$MIGRATION_ENGINE_VERSION)"
     echo "Source config: ${DOKPLOY_CONFIG_SOURCE}; source database container: ${DOKPLOY_POSTGRES_CONTAINER}"
     echo "Phases: detected -> inventoried -> compatibility-reported -> planned ->"
     echo "  plan-validated -> destination-prepared -> imported -> health-validated ->"
     echo "  cutover-confirmed -> completed."
     echo "Configuration, data transfer and traffic cutover are separate steps."
     echo "No direct internal database copy; no zero-downtime is promised."
-    audit_migration_event "migration-started" "direction=dokploy-to-notploy version=${DOKPLOY_VERSION:-unknown}"
+    audit_migration_event "migration-started" "direction=dokploy-to-aether-meet version=${DOKPLOY_VERSION:-unknown}"
     ok "engine v$MIGRATION_ENGINE_VERSION"
 
     step "Backing up Dokploy"
@@ -3263,24 +3263,24 @@ EOF
         echo "continuing because they belong to the Dokploy installation being replaced." >&2
     fi
     assert_required_ports 1
-    ok "ports $TRAEFIK_HTTP_PORT/$TRAEFIK_HTTPS_PORT/$NOTPLOY_APP_PORT/$NOTPLOY_API_PORT_VALUE ready"
+    ok "ports $TRAEFIK_HTTP_PORT/$TRAEFIK_HTTPS_PORT/$AETHER_MEET_APP_PORT/$AETHER_MEET_API_PORT_VALUE ready"
 
     step "Creating the overlay network"
     ensure_network
-    ok "notploy-network"
+    ok "aether-meet-network"
 
     step "Generating credentials"
     prepare_secrets_keep_auth
-    # Engine rule: no direct internal database copy. Notploy starts fresh; data
+    # Engine rule: no direct internal database copy. Aether Meet starts fresh; data
     # is transferred later via a separate, validated dump-and-restore step.
     audit_migration_event "destination-prepared" "postgres=fresh no-direct-copy"
     ok "stored as Docker secrets"
 
-    step "Starting the Notploy services"
+    step "Starting the Aether Meet services"
     VERSION_TAG="$(detect_version)"
     DOCKER_IMAGE="$(resolve_docker_image "$VERSION_TAG")"
-    echo "Installing Notploy version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
-    product_env="$(notploy_product_env)"
+    echo "Installing Aether Meet version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
+    product_env="$(aether-meet_product_env)"
     release_tag_env="-e RELEASE_TAG=$VERSION_TAG"
     endpoint_mode=""
     if is_proxmox_lxc; then
@@ -3288,7 +3288,7 @@ EOF
             "Adding --endpoint-mode dnsrr to Docker services for LXC compatibility."
         endpoint_mode="--endpoint-mode dnsrr"
     fi
-    echo "Notploy Postgres started fresh (no direct Dokploy database import)."
+    echo "Aether Meet Postgres started fresh (no direct Dokploy database import)."
     echo "Data transfer is a separate, validated step after configuration."
     start_platform_services "$endpoint_mode" "$product_env" "$release_tag_env" || exit 1
     ok "$VERSION_TAG"
@@ -3307,31 +3307,31 @@ EOF
     if [ "$PRETTY" = 1 ]; then
         total=$(fmt_duration $(($(date +%s) - RUN_START)))
         printf '\n'
-        printf '  %s%s Migration complete — Notploy destination ready%s  %stook %s%s\n\n' \
+        printf '  %s%s Migration complete — Aether Meet destination ready%s  %stook %s%s\n\n' \
             "$GREEN$BOLD" "$SYM_OK" "$NC" "$DIM" "$total" "$NC"
-        printf '    Open the dashboard   %s%s%s\n' "$BOLD$BLUE" "http://${formatted_addr:-<your-server-ip>}:${NOTPLOY_APP_PORT}" "$NC"
+        printf '    Open the dashboard   %s%s%s\n' "$BOLD$BLUE" "http://${formatted_addr:-<your-server-ip>}:${AETHER_MEET_APP_PORT}" "$NC"
         if [ -n "$private_ip" ] && [ "$private_ip" != "$public_ip" ]; then
-            printf '    On the same network  %s%s%s\n' "$BLUE" "http://${private_ip}:${NOTPLOY_APP_PORT}" "$NC"
+            printf '    On the same network  %s%s%s\n' "$BLUE" "http://${private_ip}:${AETHER_MEET_APP_PORT}" "$NC"
         fi
         printf '\n'
         printf '    %sFull output: %s%s\n\n' "$DIM" "$LOG_FILE" "$NC"
     else
         echo ""
-        printf "Migration complete! Notploy is installed and the service is running.\n"
-        printf "Please go to http://${formatted_addr}:${NOTPLOY_APP_PORT}\n"
+        printf "Migration complete! Aether Meet is installed and the service is running.\n"
+        printf "Please go to http://${formatted_addr}:${AETHER_MEET_APP_PORT}\n"
         if [ -n "$private_ip" ] && [ "$private_ip" != "$public_ip" ]; then
-            printf "If you are on the same local network, use http://${private_ip}:${NOTPLOY_APP_PORT}\n"
+            printf "If you are on the same local network, use http://${private_ip}:${AETHER_MEET_APP_PORT}\n"
         fi
         printf "\n"
     fi
 
     echo "What was done (configuration only):"
-    echo "  - Fresh Notploy installed; Traefik routing files preserved for reference."
+    echo "  - Fresh Aether Meet installed; Traefik routing files preserved for reference."
     echo "  - Existing applications remain reachable through the '$DOKPLOY_NETWORK_NAME'"
-    echo "    overlay network until you redeploy them onto 'notploy-network'."
+    echo "    overlay network until you redeploy them onto 'aether-meet-network'."
     echo ""
     echo "What remains SEPARATE (do not cut over yet):"
-    echo "  1. Recreate projects/apps/compose/databases via native Notploy concepts."
+    echo "  1. Recreate projects/apps/compose/databases via native Aether Meet concepts."
     echo "  2. Transfer data explicitly (database dump + validated restore; volume copy)."
     echo "  3. Re-enter secrets/registries/git providers; let certificates re-issue."
     echo "  4. Verify health + routing, then confirm cutover explicitly."
@@ -3357,14 +3357,14 @@ install_docker_latest() {
     curl -sSL https://get.docker.com | sh
 }
 
-install_notploy() {
+install_aether-meet() {
     setup_log install
     print_header "installer"
     STEP_TOTAL=10
 
-    step "Resolving Notploy version"
+    step "Resolving Aether Meet version"
     resolve_version
-    [ "$PRETTY" = 1 ] || echo "Installing Notploy version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
+    [ "$PRETTY" = 1 ] || echo "Installing Aether Meet version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
 
     step "Checking system requirements"
     check_system_preflight
@@ -3406,18 +3406,18 @@ install_notploy() {
     ok "docker daemon and openssl available"
 
     step "Preparing an existing installation"
-    detect_notploy_installation
-    docker_leftovers="$(notploy_docker_leftovers)"
-    if [ "$NOTPLOY_INSTALLED" = "1" ] || [ -n "$docker_leftovers" ] || [ "$REINSTALL" = "1" ]; then
+    detect_aether-meet_installation
+    docker_leftovers="$(aether-meet_docker_leftovers)"
+    if [ "$AETHER_MEET_INSTALLED" = "1" ] || [ -n "$docker_leftovers" ] || [ "$REINSTALL" = "1" ]; then
         case "$(detect_swarm_state)" in
             active-manager | active-worker | active-unknown)
-                [ -n "$docker_leftovers" ] && SWARM_OWNED_BY_NOTPLOY=1
+                [ -n "$docker_leftovers" ] && SWARM_OWNED_BY_AETHER_MEET=1
                 ;;
         esac
-        purge_notploy
-        detect_notploy_installation
-        [ "$NOTPLOY_INSTALLED" != "1" ] ||
-            fail "the previous Notploy installation could not be fully removed"
+        purge_aether-meet
+        detect_aether-meet_installation
+        [ "$AETHER_MEET_INSTALLED" != "1" ] ||
+            fail "the previous Aether Meet installation could not be fully removed"
         wait_for_required_ports_free 30 || true
     fi
     assert_swarm_safe_to_install
@@ -3443,7 +3443,7 @@ install_notploy() {
     step "Creating the overlay network and config directory"
     ensure_network
     ensure_config_dir
-    ok "notploy-network + $NOTPLOY_CONFIG_DIR"
+    ok "aether-meet-network + $AETHER_MEET_CONFIG_DIR"
 
     step "Generating credentials and instance identity"
     bootstrap_identity
@@ -3451,14 +3451,14 @@ install_notploy() {
     ok "instance identity and Docker secrets ready"
 
     step "Starting PostgreSQL, Redis, API and client"
-    product_env="$(notploy_product_env)"
+    product_env="$(aether-meet_product_env)"
     release_tag_env="-e RELEASE_TAG=$VERSION_TAG"
     start_platform_services "$endpoint_mode" "$product_env" "$release_tag_env" || exit 1
-    ok "notploy-postgres, notploy-redis, notploy-api, notploy"
+    ok "aether-meet-postgres, aether-meet-redis, aether-meet-api, aether-meet"
 
     step "Starting Traefik"
     ensure_traefik_container
-    ok "notploy-traefik ($TRAEFIK_IMAGE)"
+    ok "aether-meet-traefik ($TRAEFIK_IMAGE)"
 
 
     public_ip="${ADVERTISE_ADDR:-$(get_ip)}"
@@ -3469,17 +3469,17 @@ install_notploy() {
         total=$(fmt_duration $(($(date +%s) - RUN_START)))
         printf '\n'
         if [ "$WARNINGS" -eq 0 ]; then
-            printf '  %s%s Notploy is installed and the service is running%s  %s%s, took %s%s\n' \
+            printf '  %s%s Aether Meet is installed and the service is running%s  %s%s, took %s%s\n' \
                 "$GREEN$BOLD" "$SYM_OK" "$NC" "$DIM" "$VERSION_TAG" "$total" "$NC"
         else
-            printf '  %s%s Notploy is installed, with %d warning(s)%s  %s%s, took %s%s\n' \
+            printf '  %s%s Aether Meet is installed, with %d warning(s)%s  %s%s, took %s%s\n' \
                 "$YELLOW$BOLD" "$SYM_WARN" "$WARNINGS" "$NC" "$DIM" "$VERSION_TAG" "$total" "$NC"
         fi
         printf '\n'
         printf '    Open the dashboard   %s%s%s\n' "$BOLD$BLUE" \
-            "http://${formatted_addr:-<your-server-ip>}:${NOTPLOY_APP_PORT}" "$NC"
+            "http://${formatted_addr:-<your-server-ip>}:${AETHER_MEET_APP_PORT}" "$NC"
         if [ -n "$private_ip" ] && [ "$private_ip" != "$public_ip" ]; then
-            printf '    On the same network  %s%s%s\n' "$BLUE" "http://${private_ip}:${NOTPLOY_APP_PORT}" "$NC"
+            printf '    On the same network  %s%s%s\n' "$BLUE" "http://${private_ip}:${AETHER_MEET_APP_PORT}" "$NC"
         fi
         printf '\n'
         if [ "$WARNINGS" -gt 0 ]; then
@@ -3490,10 +3490,10 @@ install_notploy() {
         printf '\n'
     else
         echo ""
-        printf "Congratulations, Notploy is installed and the service is running!\n"
-        printf "Please go to http://${formatted_addr}:${NOTPLOY_APP_PORT}\n"
+        printf "Congratulations, Aether Meet is installed and the service is running!\n"
+        printf "Please go to http://${formatted_addr}:${AETHER_MEET_APP_PORT}\n"
         if [ -n "$private_ip" ] && [ "$private_ip" != "$public_ip" ]; then
-            printf "If you are on the same local network, use http://${private_ip}:${NOTPLOY_APP_PORT}\n"
+            printf "If you are on the same local network, use http://${private_ip}:${AETHER_MEET_APP_PORT}\n"
         fi
         printf "\n"
     fi
@@ -3502,29 +3502,29 @@ install_notploy() {
 # In-place update of an existing install. No data is deleted: an older
 # single-service topology is upgraded to the Compose-mirrored services and both
 # application roles are refreshed from the same image.
-update_notploy() {
+update_aether-meet() {
     setup_log update
     print_header "updater"
     STEP_TOTAL=5
 
-    step "Resolving Notploy version"
+    step "Resolving Aether Meet version"
     require_elevation
     assert_docker_ready
     ensure_config_dir
-    detect_notploy_installation
-    if [ "$NOTPLOY_INSTALLED" != "1" ] || ! service_exists notploy; then
-        fail "no supported Notploy Swarm installation was found on this host" \
+    detect_aether-meet_installation
+    if [ "$AETHER_MEET_INSTALLED" != "1" ] || ! service_exists aether-meet; then
+        fail "no supported Aether Meet Swarm installation was found on this host" \
             "Run the installer without 'update' to install it first."
     fi
     VERSION_TAG="$(detect_version)"
     DOCKER_IMAGE="$(resolve_docker_image "$VERSION_TAG")"
-    echo "Preparing to update Notploy to version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
+    echo "Preparing to update Aether Meet to version: ${VERSION_TAG} (image: ${DOCKER_IMAGE})"
     echo "Existing service configuration, secrets, volumes and mounts are preserved."
     ok "$VERSION_TAG"
 
     step "Pulling $DOCKER_IMAGE"
     # Force the refresh: `latest` may already exist locally but be outdated.
-    if ! pull_notploy_image 1; then
+    if ! pull_aether-meet_image 1; then
         fail "could not pull ${DOCKER_IMAGE}" \
             "Nothing was changed; the running version is untouched." \
             "Check the version tag and registry connectivity, then retry."
@@ -3539,10 +3539,10 @@ update_notploy() {
     ok "image available locally"
 
     step "Preparing the Compose-mirrored topology"
-    product_env="$(notploy_product_env)"
+    product_env="$(aether-meet_product_env)"
     release_tag_env="-e RELEASE_TAG=$VERSION_TAG"
     endpoint_mode=""
-    if $SUDO_CMD docker service inspect notploy \
+    if $SUDO_CMD docker service inspect aether-meet \
         --format '{{json .Spec.EndpointSpec.Mode}}' 2>/dev/null | grep -q DNSRR; then
         endpoint_mode="--endpoint-mode dnsrr"
     fi
@@ -3555,50 +3555,50 @@ update_notploy() {
     fi
     if ! ensure_api_routes_mount; then
         fail "could not attach the corrected client API manifest" \
-            "Check 'docker service inspect notploy' and retry."
+            "Check 'docker service inspect aether-meet' and retry."
     fi
 
-    if ! $SUDO_CMD docker secret inspect notploy_redis_password >/dev/null 2>&1; then
+    if ! $SUDO_CMD docker secret inspect aether-meet_redis_password >/dev/null 2>&1; then
         REDIS_PASSWORD="$(generate_random_password)"
-        ensure_secret notploy_redis_password "$REDIS_PASSWORD"
-        REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@notploy-redis:6379"
+        ensure_secret aether-meet_redis_password "$REDIS_PASSWORD"
+        REDIS_URL_VALUE="redis://:${REDIS_PASSWORD}@aether-meet-redis:6379"
     else
-        REDIS_URL_VALUE="$($SUDO_CMD docker service inspect notploy \
+        REDIS_URL_VALUE="$($SUDO_CMD docker service inspect aether-meet \
             --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' 2>/dev/null \
             | sed -n 's/^REDIS_URL=//p' | head -n 1)"
     fi
-    if ! service_exists notploy-postgres; then
-        if ! $SUDO_CMD docker secret inspect notploy_postgres_password >/dev/null 2>&1; then
-            ensure_secret notploy_postgres_password "$(generate_random_password)"
+    if ! service_exists aether-meet-postgres; then
+        if ! $SUDO_CMD docker secret inspect aether-meet_postgres_password >/dev/null 2>&1; then
+            ensure_secret aether-meet_postgres_password "$(generate_random_password)"
         fi
-        create_notploy_postgres_service "$endpoint_mode"
+        create_aether-meet_postgres_service "$endpoint_mode"
     fi
-    if ! service_exists notploy-redis; then
-        create_notploy_redis_service "$endpoint_mode"
+    if ! service_exists aether-meet-redis; then
+        create_aether-meet_redis_service "$endpoint_mode"
     fi
     if [ -z "$REDIS_URL_VALUE" ]; then
         # Swarm secrets are write-only through the API: recover the password
         # from a running task so both roles receive the same REDIS_URL.
         redis_task="$($SUDO_CMD docker ps -q \
-            --filter 'label=com.docker.swarm.service.name=notploy-redis' 2>/dev/null | head -n 1)"
+            --filter 'label=com.docker.swarm.service.name=aether-meet-redis' 2>/dev/null | head -n 1)"
         if [ -n "$redis_task" ]; then
             redis_password="$($SUDO_CMD docker exec "$redis_task" cat /run/secrets/redis_password 2>/dev/null \
                 | tr -d '\n\r')"
             [ -n "$redis_password" ] &&
-                REDIS_URL_VALUE="redis://:${redis_password}@notploy-redis:6379"
+                REDIS_URL_VALUE="redis://:${redis_password}@aether-meet-redis:6379"
         fi
     fi
 
-    if ! service_exists notploy-api; then
-        echo "Creating the 'notploy-api' role (same image, NOTPLOY_ROLE=api)..."
+    if ! service_exists aether-meet-api; then
+        echo "Creating the 'aether-meet-api' role (same image, AETHER_MEET_ROLE=api)..."
         if [ -z "$REDIS_URL_VALUE" ]; then
-            REDIS_URL_VALUE="redis://:$(generate_random_password)@notploy-redis:6379"
+            REDIS_URL_VALUE="redis://:$(generate_random_password)@aether-meet-redis:6379"
         fi
-        create_notploy_api_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE"
+        create_aether-meet_api_service "$endpoint_mode" "$product_env" "$release_tag_env" "$DOCKER_IMAGE"
         $SUDO_CMD docker service update \
-            --env-add NOTPLOY_ROLE=client \
+            --env-add AETHER_MEET_ROLE=client \
             --env-add "API_INTERNAL_URL=$api_internal_url" \
-            notploy >/dev/null 2>&1 || true
+            aether-meet >/dev/null 2>&1 || true
     else
         wait_for_postgres_ready 90 || exit 1
         wait_for_redis_ready 60 || exit 1
@@ -3606,30 +3606,30 @@ update_notploy() {
 
     # Reassert role ports: older installs inherited PORT=4000 for both roles.
     $SUDO_CMD docker service update --env-add PORT=4000 --env-add HOST=0.0.0.0 \
-        --env-add NOTPLOY_MODE=production notploy-api >/dev/null 2>&1 || true
+        --env-add AETHER_MEET_MODE=production aether-meet-api >/dev/null 2>&1 || true
     $SUDO_CMD docker service update --env-add PORT=3000 --env-add HOST=0.0.0.0 \
-        --env-add NOTPLOY_MODE=production notploy >/dev/null 2>&1 || true
+        --env-add AETHER_MEET_MODE=production aether-meet >/dev/null 2>&1 || true
     # Reassert the host-reachable API target on existing client services too.
     $SUDO_CMD docker service update \
-        --env-add "API_INTERNAL_URL=$api_internal_url" notploy >/dev/null 2>&1 || true
+        --env-add "API_INTERNAL_URL=$api_internal_url" aether-meet >/dev/null 2>&1 || true
     # Propagate adaptive DNS / ACME settings only when the operator supplied
     # them. Empty values are never reasserted so an admin-tuned service spec
     # survives upgrades.
-    for dns_env_name in NOTPLOY_PUBLIC_DNS NOTPLOY_PRIVATE_DNS NOTPLOY_DNS_UPSTREAM \
-        NOTPLOY_ACME_STAGING NOTPLOY_HTTP01 NOTPLOY_DNS01_HOSTS \
-        NOTPLOY_INGRESS_ADDRESSES NOTPLOY_LOCAL_INGRESS_ADDRESSES NOTPLOY_CUSTOM_CA_PEM \
-        NOTPLOY_TLS_VERIFY_INTERVAL_MS NOTPLOY_TLS_DEGRADED_RETRY_MS NOTPLOY_TRAEFIK_CONVERGE_MS; do
+    for dns_env_name in AETHER_MEET_PUBLIC_DNS AETHER_MEET_PRIVATE_DNS AETHER_MEET_DNS_UPSTREAM \
+        AETHER_MEET_ACME_STAGING AETHER_MEET_HTTP01 AETHER_MEET_DNS01_HOSTS \
+        AETHER_MEET_INGRESS_ADDRESSES AETHER_MEET_LOCAL_INGRESS_ADDRESSES AETHER_MEET_CUSTOM_CA_PEM \
+        AETHER_MEET_TLS_VERIFY_INTERVAL_MS AETHER_MEET_TLS_DEGRADED_RETRY_MS AETHER_MEET_TRAEFIK_CONVERGE_MS; do
         eval "dns_env_value=\${$dns_env_name-}"
         [ -n "$dns_env_value" ] || continue
         $SUDO_CMD docker service update --env-add "$dns_env_name=$dns_env_value" \
-            notploy-api >/dev/null 2>&1 || true
+            aether-meet-api >/dev/null 2>&1 || true
     done
     ok "roles and secrets ready"
 
     step "Updating the services"
     redis_env_arg=""
     [ -n "$REDIS_URL_VALUE" ] && redis_env_arg="--env-add=REDIS_URL=$REDIS_URL_VALUE"
-    for svc in notploy-api notploy; do
+    for svc in aether-meet-api aether-meet; do
         if ! $SUDO_CMD docker service update \
             --image "$DOCKER_IMAGE" \
             --env-add "RELEASE_TAG=$VERSION_TAG" \
@@ -3639,35 +3639,35 @@ update_notploy() {
                 "Recover with: docker service rollback $svc"
         fi
     done
-    ok "notploy-api and notploy updated"
+    ok "aether-meet-api and aether-meet updated"
 
     step "Waiting for convergence"
-    echo "Waiting for the 'notploy-api' and 'notploy' services to converge (up to 180s)..."
-    if ! wait_for_services_convergence 180 "notploy-api notploy"; then
-        $SUDO_CMD docker service ps notploy-api --no-trunc >&2 2>/dev/null || true
-        $SUDO_CMD docker service ps notploy --no-trunc >&2 2>/dev/null || true
+    echo "Waiting for the 'aether-meet-api' and 'aether-meet' services to converge (up to 180s)..."
+    if ! wait_for_services_convergence 180 "aether-meet-api aether-meet"; then
+        $SUDO_CMD docker service ps aether-meet-api --no-trunc >&2 2>/dev/null || true
+        $SUDO_CMD docker service ps aether-meet --no-trunc >&2 2>/dev/null || true
         fail "the update did not converge to a running state within 180s" \
-            "Recovery: docker service rollback notploy-api / docker service rollback notploy" \
+            "Recovery: docker service rollback aether-meet-api / docker service rollback aether-meet" \
             "Note: an image rollback does not undo database schema migrations;" \
             "check the release notes if the new version changed the schema."
     fi
-    wait_for_api_ready "$NOTPLOY_API_READY_TIMEOUT" || exit 1
-    verify_notploy_service_ports "$endpoint_mode" || exit 1
+    wait_for_api_ready "$AETHER_MEET_API_READY_TIMEOUT" || exit 1
+    verify_aether-meet_service_ports "$endpoint_mode" || exit 1
     ok "services converged"
 
     if [ "$PRETTY" = 1 ]; then
         total=$(fmt_duration $(($(date +%s) - RUN_START)))
         printf '\n'
         if [ "$WARNINGS" -eq 0 ]; then
-            printf '  %s%s Notploy has been updated to %s%s  %stook %s%s\n\n' \
+            printf '  %s%s Aether Meet has been updated to %s%s  %stook %s%s\n\n' \
                 "$GREEN$BOLD" "$SYM_OK" "$VERSION_TAG" "$NC" "$DIM" "$total" "$NC"
         else
-            printf '  %s%s Notploy has been updated to %s, with %d warning(s)%s\n\n' \
+            printf '  %s%s Aether Meet has been updated to %s, with %d warning(s)%s\n\n' \
                 "$YELLOW$BOLD" "$SYM_WARN" "$VERSION_TAG" "$WARNINGS" "$NC"
         fi
         printf '    %sFull output: %s%s\n\n' "$DIM" "$LOG_FILE" "$NC"
     else
-        echo "Notploy has been updated to version: ${VERSION_TAG}"
+        echo "Aether Meet has been updated to version: ${VERSION_TAG}"
     fi
 }
 
@@ -3690,7 +3690,7 @@ main() {
     fi
 
     if [ "$ACTION" = "update" ]; then
-        update_notploy
+        update_aether-meet
         exit 0
     fi
 
@@ -3732,10 +3732,10 @@ main() {
         fi
     fi
 
-    install_notploy
+    install_aether-meet
 }
 
-# When sourced (NOTPLOY_SOURCE_ONLY=1) only the definitions above are used.
-if [ "${NOTPLOY_SOURCE_ONLY:-0}" != "1" ]; then
+# When sourced (AETHER_MEET_SOURCE_ONLY=1) only the definitions above are used.
+if [ "${AETHER_MEET_SOURCE_ONLY:-0}" != "1" ]; then
     main
 fi

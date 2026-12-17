@@ -74,7 +74,7 @@ function unwrapResponse(data: unknown): unknown {
 			code,
 			hint:
 				code === ExitCode.Auth
-					? "Check your API key with 'notploy auth status'."
+					? "Check your API key with 'aether-meet auth status'."
 					: undefined,
 		});
 	}

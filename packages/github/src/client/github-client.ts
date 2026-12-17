@@ -1,7 +1,7 @@
 /**
  * Main entry: `createGitHubClient`.
  *
- * The client exposes functional namespaces so Notploy code never touches raw
+ * The client exposes functional namespaces so Aether Meet code never touches raw
  * Octokit routes directly:
  *
  *   github.repositories / branches / commits / pullRequests
@@ -84,7 +84,7 @@ export interface GitHubClient {
 	readonly installations: InstallationsNamespace;
 	/** Snapshot of the primary rate limit for the current credentials. */
 	rateLimit(): Promise<GitHubRateLimitInfo>;
-	/** Underlying Octokit instance (escape hatch; avoid in Notploy core). */
+	/** Underlying Octokit instance (escape hatch; avoid in Aether Meet core). */
 	readonly octokit: Octokit;
 }
 

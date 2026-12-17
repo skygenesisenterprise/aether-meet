@@ -2,7 +2,7 @@ import {
 	assertValidTraefikConfig,
 	parseAndValidateTraefikYaml,
 	validateTraefikConfig,
-} from "@notploy/server/utils/traefik/validation";
+} from "@aether-meet/server/utils/traefik/validation";
 import { describe, expect, it } from "vitest";
 
 describe("Traefik dynamic configuration validation", () => {

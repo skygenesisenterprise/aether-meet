@@ -1,5 +1,5 @@
-import { db } from "@notploy/server/db";
-import { type apiCreateBackup, backups } from "@notploy/server/db/schema";
+import { db } from "@aether-meet/server/db";
+import { type apiCreateBackup, backups } from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import type { z } from "zod";

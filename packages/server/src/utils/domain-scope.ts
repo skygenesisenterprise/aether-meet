@@ -45,7 +45,7 @@ const internalRequirements = (scope: DomainScope): DomainRequirements => ({
 
 /**
  * Number of trailing labels kept as the internal DNS zone, mirroring how
- * registrable domains work: `gitlab.notploy.lan` belongs to `notploy.lan`.
+ * registrable domains work: `gitlab.aether-meet.lan` belongs to `aether-meet.lan`.
  */
 const INTERNAL_ZONE_LABEL_COUNT = 2;
 

@@ -1,11 +1,11 @@
 /**
  * The application window.
  *
- * The window is a **shell around the real Notploy application**: it loads the
+ * The window is a **shell around the real Aether Meet application**: it loads the
  * active instance's dashboard (or the bundled connection gate while none is
  * configured), never a desktop-specific copy of the interface. That is why
  * there is no renderer bundle in this app any more — the pages, components,
- * navigation and business logic all belong to `apps/notploy` and are served
+ * navigation and business logic all belong to `apps/aether-meet` and are served
  * by the instance itself.
  *
  * The `webPreferences` below are the security boundary, and each one is
@@ -55,7 +55,7 @@ export interface CreateWindowOptions {
 
 /**
  * The page background, so the window does not flash a different colour between
- * `show: false` and the first paint. Kept in step with Notploy's light-theme
+ * `show: false` and the first paint. Kept in step with Aether Meet's light-theme
  * `--background`; a dark instance repaints immediately after load.
  */
 const BACKGROUND_COLOR = "#f5efe0";
@@ -70,7 +70,7 @@ export function createMainWindow(options: CreateWindowOptions): BrowserWindow {
 		minHeight: 600,
 		show: false,
 		backgroundColor: BACKGROUND_COLOR,
-		title: "Notploy",
+		title: "Aether Meet",
 		// The same identity as the packaged app: the mark the extension, the
 		// website and the installers all use.
 		icon: process.platform === "darwin" ? undefined : options.iconPath,

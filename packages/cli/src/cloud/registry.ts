@@ -12,7 +12,7 @@ import type { FetchLike } from "./release.js";
  */
 
 /** One platform image for both self-hosted and Cloud editions. */
-export const DEFAULT_CLOUD_IMAGE = "ghcr.io/skygenesisenterprise/notploy";
+export const DEFAULT_CLOUD_IMAGE = "ghcr.io/skygenesisenterprise/aether-meet";
 
 const DEFAULT_REGISTRY_TIMEOUT_MS = 30_000;
 
@@ -177,7 +177,7 @@ async function fetchWithTimeout(
 
 /**
  * Obtains a pull token. GHCR issues anonymous tokens for public packages; a
- * token from GITHUB_TOKEN / NOTPLOY_REGISTRY_TOKEN is used when present so
+ * token from GITHUB_TOKEN / AETHER_MEET_REGISTRY_TOKEN is used when present so
  * private mirrors work too.
  */
 async function getRegistryToken(
@@ -187,7 +187,7 @@ async function getRegistryToken(
 ): Promise<string | null> {
 	const env = options.env ?? process.env;
 	const provided =
-		env.NOTPLOY_REGISTRY_TOKEN?.trim() || env.GITHUB_TOKEN?.trim();
+		env.AETHER_MEET_REGISTRY_TOKEN?.trim() || env.GITHUB_TOKEN?.trim();
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const timeoutMs = options.timeoutMs ?? DEFAULT_REGISTRY_TIMEOUT_MS;
 
@@ -201,7 +201,7 @@ async function getRegistryToken(
 		url.searchParams.set("scope", `repository:${repository}:pull`);
 		const headers: Record<string, string> = { Accept: "application/json" };
 		if (provided) {
-			headers.Authorization = env.NOTPLOY_REGISTRY_TOKEN
+			headers.Authorization = env.AETHER_MEET_REGISTRY_TOKEN
 				? `Bearer ${provided}`
 				: `Basic ${Buffer.from(`x:${provided}`).toString("base64")}`;
 		}
@@ -215,7 +215,7 @@ async function getRegistryToken(
 			throw registryError(
 				`The registry token endpoint answered with HTTP ${response.status}.`,
 				registry === "ghcr.io"
-					? "Set GITHUB_TOKEN (or NOTPLOY_REGISTRY_TOKEN) with package read access."
+					? "Set GITHUB_TOKEN (or AETHER_MEET_REGISTRY_TOKEN) with package read access."
 					: undefined,
 			);
 		}
@@ -256,7 +256,7 @@ async function fetchManifest(
 		throw registryError(
 			(await response.text()).trim() ||
 				`The registry refused access to ${reference.repository} (HTTP ${response.status}).`,
-			"Provide GITHUB_TOKEN or NOTPLOY_REGISTRY_TOKEN with package read access.",
+			"Provide GITHUB_TOKEN or AETHER_MEET_REGISTRY_TOKEN with package read access.",
 		);
 	}
 	if (response.status === 404) {

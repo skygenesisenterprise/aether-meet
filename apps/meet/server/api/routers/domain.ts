@@ -23,10 +23,10 @@ import {
 	buildTlsVerificationContext,
 	diagnoseIngressHealth,
 	normalizeLifecycle,
-} from "@notploy/server";
-import { checkServicePermissionAndAccess } from "@notploy/server/services/permission";
-import { diagnoseDnsResolvers, diagnoseDomainResolution } from "@notploy/server/utils/dns/resolution";
-import { getDomainRequirements } from "@notploy/server/utils/domain-scope";
+} from "@aether-meet/server";
+import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
+import { diagnoseDnsResolvers, diagnoseDomainResolution } from "@aether-meet/server/utils/dns/resolution";
+import { getDomainRequirements } from "@aether-meet/server/utils/domain-scope";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
@@ -44,7 +44,7 @@ import {
 } from "@/server/db/schema";
 
 /**
- * Generated Notploy Cloud hostnames are provisioned by `cloudDomain`, so the
+ * Generated Aether Meet Cloud hostnames are provisioned by `cloudDomain`, so the
  * generic domain mutations must not let a user rename, disable or delete them.
  */
 const assertNotCloudManaged = (domain: { cloudManaged: boolean }) => {
@@ -52,7 +52,7 @@ const assertNotCloudManaged = (domain: { cloudManaged: boolean }) => {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message:
-				"This hostname is managed by Notploy Cloud. Release or retry it from the cloud domain controls.",
+				"This hostname is managed by Aether Meet Cloud. Release or retry it from the cloud domain controls.",
 		});
 	}
 };
@@ -86,7 +86,7 @@ const resolveDomainServerId = async (domain: {
 
 export const domainRouter = createTRPCRouter({
 	/**
-	 * Whether the organization has a Notploy Internal DNS provider, so the domain
+	 * Whether the organization has a Aether Meet Internal DNS provider, so the domain
 	 * dialog can tell the user their LAN host will resolve automatically (or
 	 * point them at the DNS settings page when it will not).
 	 */
@@ -427,7 +427,7 @@ export const domainRouter = createTRPCRouter({
 			}
 			for (const issue of tlsProbe?.issues ?? []) issues.push(`TLS runtime: ${issue}`);
 			for (const code of ingressHealth?.codes ?? []) issues.push(`Ingress health: ${code}.`);
-			if (!domain.enabled) issues.push("Domain is disabled in Notploy.");
+			if (!domain.enabled) issues.push("Domain is disabled in Aether Meet.");
 			if (domain.domainType === "compose") issues.push("Compose domain routes are applied on deployment; redeploy after changes.");
 			if (domain.tlsPlan?.redeployRequired) issues.push("Compose domain TLS labels changed; redeploy the stack to apply them.");
 			if (dns && "isValid" in dns && !dns.isValid) issues.push((dns as any).error || "DNS does not point to the expected server IP.");
@@ -440,7 +440,7 @@ export const domainRouter = createTRPCRouter({
 				if (!acmeCert && !domain.tlsPlan?.strategy?.startsWith("native") && !domain.tlsPlan?.strategy?.startsWith("existing")) issues.push("No ACME certificate was found for this hostname. Check ACME challenge reachability and Traefik logs.");
 				if (acmeCert && (acmeCert.status === "expired" || acmeCert.status === "expiring")) issues.push(`Certificate for this host is ${acmeCert.status}.`);
 			}
-			if (domain.https && !runtimeRouter?.tls && !wildcard) issues.push("HTTPS is enabled in Notploy but Traefik router TLS is not active.");
+			if (domain.https && !runtimeRouter?.tls && !wildcard) issues.push("HTTPS is enabled in Aether Meet but Traefik router TLS is not active.");
 			const strategy = domain.tlsPlan?.strategy ?? (domain.https ? domain.certificateType : "none");
 			return {
 				domain,

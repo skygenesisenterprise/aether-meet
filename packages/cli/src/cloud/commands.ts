@@ -151,7 +151,7 @@ function printOperationSummary(record: OperationRecord): void {
 }
 
 function printPlan(plan: UpdatePlan): void {
-	printLine(`Notploy Cloud update plan (${plan.mode})`);
+	printLine(`Aether Meet Cloud update plan (${plan.mode})`);
 	printLine(`CLI: ${plan.cliVersion}`);
 	printLine(
 		`Installation: ${plan.installation.product}/${plan.installation.deployment} at ${plan.installation.configDir}`,
@@ -350,7 +350,7 @@ function registerStatus(cloud: Command): void {
 				if (json) {
 					printResult(report);
 				} else {
-					printLine(`Notploy Cloud status (CLI ${report.cliVersion})`);
+					printLine(`Aether Meet Cloud status (CLI ${report.cliVersion})`);
 					printLine(
 						`Installation: ${report.product}/${report.deployment}${
 							report.detected ? "" : " (not detected)"
@@ -429,7 +429,7 @@ function registerVersion(cloud: Command): void {
 			try {
 				if (!installation.detected) {
 					throw usageError(
-						"No Notploy installation was detected on this host.",
+						"No Aether Meet installation was detected on this host.",
 						installation.issues[0],
 					);
 				}
@@ -467,7 +467,7 @@ function registerVersion(cloud: Command): void {
 						);
 						printLine(
 							payload.updateAvailable
-								? "Update available. Run 'notploy cloud update --dry-run'."
+								? "Update available. Run 'aether-meet cloud update --dry-run'."
 								: "Already up to date.",
 						);
 					} else if (payload.checkError) {
@@ -503,7 +503,7 @@ function registerDoctor(cloud: Command): void {
 				if (json) {
 					printResult(report);
 				} else {
-					printLine(`Notploy Cloud doctor (CLI ${report.cliVersion})`);
+					printLine(`Aether Meet Cloud doctor (CLI ${report.cliVersion})`);
 					for (const check of report.checks) {
 						printLine(`${label(check.status)} ${check.id}: ${check.message}`);
 						if (check.hint) printLine(`      ${check.hint}`);
@@ -602,7 +602,7 @@ function registerUpdate(cloud: Command): void {
 				await confirmDestructive({
 					yes: merged.yes === true,
 					expected: plan.targetVersion,
-					question: `Update Notploy Cloud from ${plan.currentVersion ?? "unknown"} to ${plan.targetVersion}?`,
+					question: `Update Aether Meet Cloud from ${plan.currentVersion ?? "unknown"} to ${plan.targetVersion}?`,
 					hint: "This takes a database backup, downloads and verifies the image, then rolls the service.",
 				});
 
@@ -652,7 +652,7 @@ function registerLogs(cloud: Command): void {
 					if (!record) {
 						throw usageError(
 							`Operation ${merged.operation} was not found in ${stateDir}.`,
-							"Run 'notploy cloud logs' to list recorded operations.",
+							"Run 'aether-meet cloud logs' to list recorded operations.",
 						);
 					}
 				} else {
@@ -706,9 +706,9 @@ function registerRecover(cloud: Command): void {
 					lastOperation: last,
 					rollback,
 					manualSteps: [
-						`Inspect the journal: notploy cloud logs${last ? ` --operation ${last.id}` : ""}`,
-						"Inspect Swarm tasks: docker service ps notploy --no-trunc",
-						"Inspect application logs: docker service logs --tail 200 notploy",
+						`Inspect the journal: aether-meet cloud logs${last ? ` --operation ${last.id}` : ""}`,
+						"Inspect Swarm tasks: docker service ps aether-meet --no-trunc",
+						"Inspect application logs: docker service logs --tail 200 aether-meet",
 						"A database restore is destructive and is never performed by a diagnostic command.",
 					],
 				};
@@ -716,7 +716,7 @@ function registerRecover(cloud: Command): void {
 					printResult(payload);
 					return;
 				}
-				printLine("Notploy Cloud recovery assessment (read-only)");
+				printLine("Aether Meet Cloud recovery assessment (read-only)");
 				printLine(
 					`Installed: ${installation.installedVersion ?? "unknown"} (${installation.product}/${installation.deployment})`,
 				);
@@ -779,7 +779,7 @@ function registerRollback(cloud: Command): void {
 						printResult(plan);
 						return;
 					}
-					printLine("Notploy Cloud rollback plan (read-only)");
+					printLine("Aether Meet Cloud rollback plan (read-only)");
 					printLine(
 						`Current: ${plan.currentVersion ?? "unknown"}; last known-good: ${plan.previousVersion ?? "unknown"}`,
 					);
@@ -807,13 +807,13 @@ function registerRollback(cloud: Command): void {
 					throw usageError(
 						"An image rollback is not possible for this installation.",
 						plan.reason ??
-							"Run 'notploy cloud rollback --plan' to see why. A database restore is a separate manual procedure.",
+							"Run 'aether-meet cloud rollback --plan' to see why. A database restore is a separate manual procedure.",
 					);
 				}
 				await confirmDestructive({
 					yes: merged.yes === true,
 					expected: plan.previousVersion,
-					question: `Roll Notploy Cloud back to ${plan.previousVersion}?`,
+					question: `Roll Aether Meet Cloud back to ${plan.previousVersion}?`,
 					hint:
 						plan.reason ??
 						"This changes the running image; data written by the newer version is not reverted.",
@@ -849,7 +849,7 @@ function registerRollback(cloud: Command): void {
 }
 
 /**
- * Registers `notploy cloud`. Application/project/deployment commands are left
+ * Registers `aether-meet cloud`. Application/project/deployment commands are left
  * untouched: they are generated API operations and never manage the platform.
  */
 export function registerCloudCommands(program: Command): void {
@@ -857,7 +857,7 @@ export function registerCloudCommands(program: Command): void {
 	const cloud = program
 		.command("cloud")
 		.description(
-			"Administer the Notploy Cloud installation that hosts this platform",
+			"Administer the Aether Meet Cloud installation that hosts this platform",
 		)
 		.action(() => {
 			cloud.help();

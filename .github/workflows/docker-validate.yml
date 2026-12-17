@@ -14,7 +14,7 @@ on:
       - package.json
       - pnpm-workspace.yaml
       - pnpm-lock.yaml
-      - "apps/notploy/**"
+      - "apps/aether-meet/**"
       - "packages/**"
       - "templates/**"
   push:

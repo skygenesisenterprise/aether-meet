@@ -1,4 +1,4 @@
-import type { NetworkProviderConfig } from "@notploy/server/db/schema";
+import type { NetworkProviderConfig } from "@aether-meet/server/db/schema";
 import {
 	type NetworkCapabilityMatrix,
 	networkProviderCategory,

@@ -57,14 +57,14 @@ import { TrayService, trayIconFor } from "./tray";
 import { appIconFor, createMainWindow, rendererEntryFor } from "./window";
 
 /** Set by `scripts/dev.mjs`; absent in a packaged app. */
-const devServerUrl = process.env.NOTPLOY_DEV_SERVER_URL;
+const devServerUrl = process.env.AETHER_MEET_DEV_SERVER_URL;
 const isDev = Boolean(devServerUrl);
 
 // The user-data directory is named after the app, and it holds the connection
 // list and the encrypted credentials. `productName` in package.json is what
 // Electron reads, but setting it explicitly here keeps a dev run and a packaged
-// run pointing at `~/.config/Notploy` rather than at `~/.config/@notploy/desktop`.
-app.setName("Notploy");
+// run pointing at `~/.config/Aether Meet` rather than at `~/.config/@aether-meet/desktop`.
+app.setName("Aether Meet");
 
 /**
  * Deep links that arrived before the router was built.
@@ -134,7 +134,7 @@ async function bootstrap(): Promise<void> {
 	const notifications = new NotificationService(logger);
 
 	const appInfo = (): AppInfo => ({
-		name: "Notploy",
+		name: "Aether Meet",
 		version: app.getVersion(),
 		electron: process.versions.electron ?? "unknown",
 		chrome: process.versions.chrome ?? "unknown",
@@ -145,7 +145,7 @@ async function bootstrap(): Promise<void> {
 	});
 
 	logger.info(
-		`Notploy desktop ${app.getVersion()} starting on ${process.platform}/${process.arch} with ${secureStorageSummary(secureStorage.info)}`,
+		`Aether Meet desktop ${app.getVersion()} starting on ${process.platform}/${process.arch} with ${secureStorageSummary(secureStorage.info)}`,
 	);
 
 	let window: BrowserWindow | null = null;
@@ -358,7 +358,7 @@ async function bootstrap(): Promise<void> {
 
 // A second launch focuses the running window instead of starting a second
 // process, which would fight over the same secrets file. On Windows and Linux a
-// `notploy://` link arrives as an argument of that second process.
+// `aether-meet://` link arrives as an argument of that second process.
 if (!app.requestSingleInstanceLock()) {
 	app.quit();
 } else {
@@ -378,7 +378,7 @@ if (!app.requestSingleInstanceLock()) {
 
 	// Windows groups notifications and taskbar entries by app user model id.
 	if (process.platform === "win32") {
-		app.setAppUserModelId("com.notploy.desktop");
+		app.setAppUserModelId("com.aether-meet.desktop");
 	}
 
 	app
@@ -391,9 +391,9 @@ if (!app.requestSingleInstanceLock()) {
 		.catch((error) => {
 			// Nothing else can be reported reliably at this point: the window may
 			// not exist and the log directory may be the thing that failed.
-			console.error("Notploy failed to start", error);
+			console.error("Aether Meet failed to start", error);
 			dialog.showErrorBox(
-				"Notploy could not start",
+				"Aether Meet could not start",
 				error instanceof Error ? error.message : String(error),
 			);
 			app.quit();
@@ -403,7 +403,7 @@ if (!app.requestSingleInstanceLock()) {
 // The renderer can never trigger this, but a failure in the main process should
 // not vanish silently.
 process.on("uncaughtException", (error) => {
-	dialog.showErrorBox("Notploy encountered an error", error.message);
+	dialog.showErrorBox("Aether Meet encountered an error", error.message);
 	app.quit();
 });
 

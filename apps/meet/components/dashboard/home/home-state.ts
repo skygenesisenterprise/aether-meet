@@ -94,7 +94,7 @@ export const HOME_TONES: Record<
 	},
 };
 
-/** Tone of a service status as recorded by Notploy. */
+/** Tone of a service status as recorded by Aether Meet. */
 export const serviceStatusTone = (status: string | null): HomeTone => {
 	if (status === "done") return "healthy";
 	if (status === "running") return "warning";
@@ -102,7 +102,7 @@ export const serviceStatusTone = (status: string | null): HomeTone => {
 	return "neutral";
 };
 
-/** Label of a service status as recorded by Notploy. */
+/** Label of a service status as recorded by Aether Meet. */
 export const serviceStatusLabel = (status: string | null): string => {
 	if (status === "done") return "Healthy";
 	if (status === "running") return "Deploying";

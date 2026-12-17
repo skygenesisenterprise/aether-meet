@@ -4,13 +4,13 @@ import {
 	getCapabilityWarnings,
 	getModelCapabilities,
 	resolveAiProviderId,
-} from "@notploy/server/utils/ai/contracts";
-import { toAiSettingView } from "@notploy/server/services/ai";
+} from "@aether-meet/server/utils/ai/contracts";
+import { toAiSettingView } from "@aether-meet/server/services/ai";
 import {
 	AiRuntimeError,
 	normalizeAiError,
 	validateAiEndpointUrl,
-} from "@notploy/server/utils/ai/runtime";
+} from "@aether-meet/server/utils/ai/runtime";
 
 describe("resolveAiProviderId", () => {
 	it("resolves known provider hostnames", () => {

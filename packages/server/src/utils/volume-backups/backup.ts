@@ -1,8 +1,8 @@
 import path from "node:path";
-import { paths } from "@notploy/server/constants";
-import { findComposeById } from "@notploy/server/services/compose";
-import { findDestinationById } from "@notploy/server/services/destination";
-import type { findVolumeBackupById } from "@notploy/server/services/volume-backups";
+import { paths } from "@aether-meet/server/constants";
+import { findComposeById } from "@aether-meet/server/services/compose";
+import { findDestinationById } from "@aether-meet/server/services/destination";
+import type { findVolumeBackupById } from "@aether-meet/server/services/volume-backups";
 import {
 	getBackupTimestamp,
 	getS3Credentials,
@@ -27,21 +27,21 @@ export const createRestartSafeBackupCommand = ({
 	(
 		${backupCommand}
 	)
-	NOTPLOY_VOLUME_BACKUP_STATUS=$?
+	AETHER_MEET_VOLUME_BACKUP_STATUS=$?
 	(
 		set -e
 		${startCommand}
 	)
-	NOTPLOY_VOLUME_RESTART_STATUS=$?
+	AETHER_MEET_VOLUME_RESTART_STATUS=$?
 	set -e
-	if [ "$NOTPLOY_VOLUME_BACKUP_STATUS" -ne 0 ]; then
-		if [ "$NOTPLOY_VOLUME_RESTART_STATUS" -ne 0 ]; then
-			echo "Service restart also failed with exit code $NOTPLOY_VOLUME_RESTART_STATUS"
+	if [ "$AETHER_MEET_VOLUME_BACKUP_STATUS" -ne 0 ]; then
+		if [ "$AETHER_MEET_VOLUME_RESTART_STATUS" -ne 0 ]; then
+			echo "Service restart also failed with exit code $AETHER_MEET_VOLUME_RESTART_STATUS"
 		fi
-		exit "$NOTPLOY_VOLUME_BACKUP_STATUS"
+		exit "$AETHER_MEET_VOLUME_BACKUP_STATUS"
 	fi
-	if [ "$NOTPLOY_VOLUME_RESTART_STATUS" -ne 0 ]; then
-		exit "$NOTPLOY_VOLUME_RESTART_STATUS"
+	if [ "$AETHER_MEET_VOLUME_RESTART_STATUS" -ne 0 ]; then
+		exit "$AETHER_MEET_VOLUME_RESTART_STATUS"
 	fi
 	${uploadCommand}
 `;

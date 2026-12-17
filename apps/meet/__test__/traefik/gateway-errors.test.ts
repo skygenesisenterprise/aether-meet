@@ -5,7 +5,7 @@ import {
 	createRouterConfig,
 	type ApplicationNested,
 	type Domain,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { describe, expect, test } from "vitest";
 
 const app = {
@@ -46,28 +46,28 @@ describe("buildGatewayErrorsConfig", () => {
 		expect(http?.middlewares?.[GATEWAY_ERRORS_MIDDLEWARE_NAME]).toEqual({
 			errors: {
 				status: ["500-599"],
-				service: "notploy-gateway-errors",
-				query: "/__notploy_error?status={status}",
+				service: "aether-meet-gateway-errors",
+				query: "/__aether-meet_error?status={status}",
 			},
 		});
-		expect(http?.services?.["notploy-gateway-errors"]).toEqual({
+		expect(http?.services?.["aether-meet-gateway-errors"]).toEqual({
 			loadBalancer: {
-				servers: [{ url: "http://notploy-gateway-errors:8080" }],
+				servers: [{ url: "http://aether-meet-gateway-errors:8080" }],
 				passHostHeader: true,
 			},
 		});
-		expect(http?.routers?.["notploy-gateway-errors-web"]).toMatchObject({
+		expect(http?.routers?.["aether-meet-gateway-errors-web"]).toMatchObject({
 			rule: "PathPrefix(`/`)",
 			priority: 1,
-			service: "notploy-gateway-errors",
+			service: "aether-meet-gateway-errors",
 			entryPoints: ["web"],
 		});
 		expect(
-			http?.routers?.["notploy-gateway-errors-websecure"],
+			http?.routers?.["aether-meet-gateway-errors-websecure"],
 		).toMatchObject({
 			rule: "PathPrefix(`/`)",
 			priority: 1,
-			service: "notploy-gateway-errors",
+			service: "aether-meet-gateway-errors",
 			entryPoints: ["websecure"],
 		});
 	});

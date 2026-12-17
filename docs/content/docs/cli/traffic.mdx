@@ -1,27 +1,27 @@
 ---
 title: "Traffic analytics"
-description: "Traffic sources and properties, HTTP reports and the audience overview built from access logs. Generated from the `notploy` command surface."
+description: "Traffic sources and properties, HTTP reports and the audience overview built from access logs. Generated from the `aether-meet` command surface."
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Traffic sources and properties, HTTP reports and the audience overview built from access logs.
 
-`notploy traffic` exposes **11 commands**. They map one-to-one onto the `traffic.*` API operations, so anything reachable from the dashboard is reachable from here.
+`aether-meet traffic` exposes **11 commands**. They map one-to-one onto the `traffic.*` API operations, so anything reachable from the dashboard is reachable from here.
 
 <Callout>
-	Run `notploy traffic --help` to list these commands in your terminal, or
-	`notploy traffic <command> --help` for a single command.
+	Run `aether-meet traffic --help` to list these commands in your terminal, or
+	`aether-meet traffic <command> --help` for a single command.
 </Callout>
 
 ## Commands
 
-### `notploy traffic audience`
+### `aether-meet traffic audience`
 
 Calls `GET /api/trpc/traffic.audience`.
 
 ```bash
-notploy traffic audience [options]
+aether-meet traffic audience [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -34,24 +34,24 @@ notploy traffic audience [options]
 | `--limit <value>` | number | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic collect-now`
+### `aether-meet traffic collect-now`
 
 Calls `POST /api/trpc/traffic.collectNow`.
 
 ```bash
-notploy traffic collect-now [options]
+aether-meet traffic collect-now [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic create-property`
+### `aether-meet traffic create-property`
 
 Calls `POST /api/trpc/traffic.createProperty`.
 
 ```bash
-notploy traffic create-property --platform <value> --domain <value> [options]
+aether-meet traffic create-property --platform <value> --domain <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -66,24 +66,24 @@ notploy traffic create-property --platform <value> --domain <value> [options]
 | `--allowedOrigins <json>` | array | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic declare-recommended`
+### `aether-meet traffic declare-recommended`
 
 Calls `POST /api/trpc/traffic.declareRecommended`.
 
 ```bash
-notploy traffic declare-recommended [options]
+aether-meet traffic declare-recommended [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic delete-property`
+### `aether-meet traffic delete-property`
 
 Calls `POST /api/trpc/traffic.deleteProperty`.
 
 ```bash
-notploy traffic delete-property --propertyId <value> [options]
+aether-meet traffic delete-property --propertyId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -91,12 +91,12 @@ notploy traffic delete-property --propertyId <value> [options]
 | `--propertyId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic http`
+### `aether-meet traffic http`
 
 Calls `GET /api/trpc/traffic.http`.
 
 ```bash
-notploy traffic http [options]
+aether-meet traffic http [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -109,12 +109,12 @@ notploy traffic http [options]
 | `--limit <value>` | number | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic overview`
+### `aether-meet traffic overview`
 
 Calls `GET /api/trpc/traffic.overview`.
 
 ```bash
-notploy traffic overview [options]
+aether-meet traffic overview [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -128,24 +128,24 @@ notploy traffic overview [options]
 | `--no-compare` | boolean | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic properties`
+### `aether-meet traffic properties`
 
 Calls `GET /api/trpc/traffic.properties`.
 
 ```bash
-notploy traffic properties [options]
+aether-meet traffic properties [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic timeseries`
+### `aether-meet traffic timeseries`
 
 Calls `GET /api/trpc/traffic.timeseries`.
 
 ```bash
-notploy traffic timeseries [options]
+aether-meet traffic timeseries [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -161,12 +161,12 @@ notploy traffic timeseries [options]
 | `--no-includeAudience` | boolean | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic update-property`
+### `aether-meet traffic update-property`
 
 Calls `POST /api/trpc/traffic.updateProperty`.
 
 ```bash
-notploy traffic update-property --propertyId <value> [options]
+aether-meet traffic update-property --propertyId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -180,12 +180,12 @@ notploy traffic update-property --propertyId <value> [options]
 | `--no-enabled` | boolean | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy traffic upsert-source`
+### `aether-meet traffic upsert-source`
 
 Calls `POST /api/trpc/traffic.upsertSource`.
 
 ```bash
-notploy traffic upsert-source --propertyId <value> --type <value> [options]
+aether-meet traffic upsert-source --propertyId <value> --type <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |

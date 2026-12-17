@@ -1,11 +1,11 @@
 /**
- * The `fetch` every Notploy request goes through.
+ * The `fetch` every Aether Meet request goes through.
  *
  * Three guarantees the SDK does not provide on its own:
  *
  * - **A deadline.** A request that never answers must not hang the app, so the
  *   call is raced against a timer that rejects with a `TimeoutError` — the shape
- *   {@link toNotployError} already maps to a `timeout` code. Racing as well as
+ *   {@link toAetherMeetError} already maps to a `timeout` code. Racing as well as
  *   aborting means a transport that ignores `AbortSignal` still cannot stall.
  * - **Immediate cancellation.** When the caller aborts, the call settles with the
  *   caller's own reason, without waiting for the transport to notice. Only

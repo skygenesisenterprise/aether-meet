@@ -3,28 +3,28 @@ import {
 	isExternalJobsEnabled,
 	removeScheduleJob,
 	scheduleJob,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { deployments } from "@notploy/server/db/schema/deployment";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { deployments } from "@aether-meet/server/db/schema/deployment";
 import {
 	createScheduleSchema,
 	schedules,
 	updateScheduleSchema,
-} from "@notploy/server/db/schema/schedule";
-import { runCommand } from "@notploy/server/index";
+} from "@aether-meet/server/db/schema/schedule";
+import { runCommand } from "@aether-meet/server/index";
 import {
 	checkPermission,
 	checkServicePermissionAndAccess,
 	findMemberByUserId,
-} from "@notploy/server/services/permission";
+} from "@aether-meet/server/services/permission";
 import {
 	assertHostScheduleAccess,
 	createSchedule,
 	deleteSchedule,
 	findScheduleById,
 	updateSchedule,
-} from "@notploy/server/services/schedule";
-import { findServerById } from "@notploy/server/services/server";
+} from "@aether-meet/server/services/schedule";
+import { findServerById } from "@aether-meet/server/services/server";
 import { TRPCError } from "@trpc/server";
 import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -64,7 +64,7 @@ export const scheduleRouter = createTRPCRouter({
 			}
 			const newSchedule = await createSchedule({
 				...input,
-				...(input.scheduleType === "notploy-server" && {
+				...(input.scheduleType === "aether-meet-server" && {
 					organizationId: ctx.session.activeOrganizationId,
 				}),
 			});
@@ -213,7 +213,7 @@ export const scheduleRouter = createTRPCRouter({
 					"application",
 					"compose",
 					"server",
-					"notploy-server",
+					"aether-meet-server",
 				]),
 			}),
 		)
@@ -240,7 +240,7 @@ export const scheduleRouter = createTRPCRouter({
 					}
 				}
 
-				if (input.scheduleType === "notploy-server") {
+				if (input.scheduleType === "aether-meet-server") {
 					const member = await findMemberByUserId(
 						ctx.user.id,
 						ctx.session.activeOrganizationId,
@@ -257,7 +257,7 @@ export const scheduleRouter = createTRPCRouter({
 				application: eq(schedules.applicationId, input.id),
 				compose: eq(schedules.composeId, input.id),
 				server: eq(schedules.serverId, input.id),
-				"notploy-server": eq(
+				"aether-meet-server": eq(
 					schedules.organizationId,
 					ctx.session.activeOrganizationId,
 				),

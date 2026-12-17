@@ -12,7 +12,7 @@
  *
  * - `file://` — the bundled connection gate, the app's own code: the full
  *   {@link GateBridge} (connections, preferences) plus the native surface.
- * - anything else — the loaded Notploy instance or dev server: only
+ * - anything else — the loaded Aether Meet instance or dev server: only
  *   {@link NativeBridge} (info, openExternal, copyText). An instance page must
  *   not be able to list, switch or mutate the user's other connections.
  *
@@ -48,7 +48,7 @@ export class BridgeError extends Error {
 
 	constructor(error: SerializedError) {
 		super(error.message);
-		this.name = "NotployError";
+		this.name = "AetherMeetError";
 		this.code = error.code;
 		this.detail = error.detail;
 		this.status = error.status;
@@ -124,6 +124,6 @@ const gate: GateBridge = {
 };
 
 contextBridge.exposeInMainWorld(
-	"notploy",
+	"aether-meet",
 	isLocalGate() ? gate : (native satisfies NativeBridge),
 );

@@ -6,11 +6,11 @@ vi.mock("node:fs", () => ({
 }));
 
 const observe = vi.hoisted(() => vi.fn());
-vi.mock("@notploy/server/services/traefik-runtime", () => ({
+vi.mock("@aether-meet/server/services/traefik-runtime", () => ({
 	getTraefikRuntimeOverview: observe,
 }));
 
-import type { FileConfig } from "@notploy/server";
+import type { FileConfig } from "@aether-meet/server";
 import {
 	createDefaultServerTraefikConfig,
 	createDefaultMiddlewares,
@@ -19,8 +19,8 @@ import {
 	dashboardConfig,
 	loadOrCreateConfig,
 	updateServerTraefik,
-} from "@notploy/server";
-import type { webServerSettings } from "@notploy/server/db/schema";
+} from "@aether-meet/server";
+import type { webServerSettings } from "@aether-meet/server/db/schema";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 type WebServerSettings = typeof webServerSettings.$inferSelect;
@@ -47,7 +47,7 @@ const baseSettings: WebServerSettings = {
 			},
 		},
 		server: {
-			type: "Notploy",
+			type: "Aether Meet",
 			cronJob: "",
 			port: 4500,
 			refreshRate: 20,
@@ -84,12 +84,12 @@ const baseSettings: WebServerSettings = {
 };
 
 const observed = () => {
-	const { http } = loadOrCreateConfig("notploy");
+	const { http } = loadOrCreateConfig("aether-meet");
 	return {
 		status: "running",
 		runtimeAvailable: true,
 		routers: Object.entries(http?.routers ?? {}).map(([name, router]) => ({ name: `${name}@file`, ...router })),
-		services: [{ name: "notploy-service-app@file" }],
+		services: [{ name: "aether-meet-service-app@file" }],
 		entryPoints: [{ name: "web" }, { name: "websecure" }],
 		middlewares: [{ name: "redirect-to-https@file", status: "enabled" }],
 	};
@@ -117,16 +117,16 @@ test("waits for the secure router, redirect middleware and its attachment indepe
 		.mockImplementationOnce(async () => ({
 			...observed(), routers: observed().routers.map(router => ({ ...router, middlewares: [] })),
 		}));
-	await updateServerTraefik({ ...baseSettings, https: true }, "console.notploy.lan");
+	await updateServerTraefik({ ...baseSettings, https: true }, "console.aether-meet.lan");
 	expect(observe).toHaveBeenCalledTimes(4);
-	expect(loadOrCreateConfig("notploy").http?.routers?.["notploy-router-app-secure"]).toMatchObject({
-		rule: "Host(`console.notploy.lan`)", service: "notploy-service-app", entryPoints: ["websecure"], tls: {},
+	expect(loadOrCreateConfig("aether-meet").http?.routers?.["aether-meet-router-app-secure"]).toMatchObject({
+		rule: "Host(`console.aether-meet.lan`)", service: "aether-meet-service-app", entryPoints: ["websecure"], tls: {},
 	});
 });
 
 test.each(["rejected", "unavailable", "middleware", "entrypoint"])("rolls back when %s", async (failure) => {
-	vi.stubEnv("NOTPLOY_TRAEFIK_CONVERGE_MS", "0");
-	const before = loadOrCreateConfig("notploy");
+	vi.stubEnv("AETHER_MEET_TRAEFIK_CONVERGE_MS", "0");
+	const before = loadOrCreateConfig("aether-meet");
 	observe.mockImplementation(async () => ({
 		...observed(),
 		runtimeAvailable: failure !== "unavailable",
@@ -139,7 +139,7 @@ test.each(["rejected", "unavailable", "middleware", "entrypoint"])("rolls back w
 	const errors = { rejected: "ROUTER_DISABLED", unavailable: "RUNTIME_VERIFICATION_UNAVAILABLE", middleware: "MIDDLEWARE_NOT_LOADED", entrypoint: "ENTRYPOINT_NOT_ACTIVE" };
 	await expect(updateServerTraefik({ ...baseSettings, https: true }, "example.com"))
 		.rejects.toThrow(errors[failure as keyof typeof errors]);
-	expect(loadOrCreateConfig("notploy")).toEqual(before);
+	expect(loadOrCreateConfig("aether-meet")).toEqual(before);
 });
 
 test("preserves administrator middleware, service and existing certificate ownership", async () => {
@@ -147,20 +147,20 @@ test("preserves administrator middleware, service and existing certificate owner
 		tlsPlan: { hostname: "example.com", organizationId: "owner", serverId: null,
 			strategy: "existing-certificate", certificateId: "manual", renewalOwner: "manual" } };
 	const config = dashboardConfig(settings, "example.com");
-	config.http!.routers!["notploy-router-app"]!.middlewares = ["auth@docker", "redirect-to-https@file"];
-	config.http!.services!["notploy-service-app"] = { loadBalancer: { servers: [{ url: "http://custom:3000" }] } };
-	const { applyTraefikConfig } = await import("@notploy/server/utils/traefik/application");
-	await applyTraefikConfig(config, "notploy", { verify: async () => ({ runtimeVerified: true }) });
+	config.http!.routers!["aether-meet-router-app"]!.middlewares = ["auth@docker", "redirect-to-https@file"];
+	config.http!.services!["aether-meet-service-app"] = { loadBalancer: { servers: [{ url: "http://custom:3000" }] } };
+	const { applyTraefikConfig } = await import("@aether-meet/server/utils/traefik/application");
+	await applyTraefikConfig(config, "aether-meet", { verify: async () => ({ runtimeVerified: true }) });
 	const next = dashboardConfig(settings, "example.com");
-	expect(next.http?.routers?.["notploy-router-app"]?.middlewares).toEqual(["auth@docker", "redirect-to-https@file"]);
-	expect(next.http?.routers?.["notploy-router-app-secure"]?.tls).toEqual({});
+	expect(next.http?.routers?.["aether-meet-router-app"]?.middlewares).toEqual(["auth@docker", "redirect-to-https@file"]);
+	expect(next.http?.routers?.["aether-meet-router-app-secure"]?.tls).toEqual({});
 	expect(next.http?.services).toEqual(config.http?.services);
 });
 
 test("Should read the configuration file", () => {
-	const config: FileConfig = loadOrCreateConfig("notploy");
-	expect(config.http?.routers?.["notploy-router-app"]?.service).toBe(
-		"notploy-service-app",
+	const config: FileConfig = loadOrCreateConfig("aether-meet");
+	expect(config.http?.routers?.["aether-meet-router-app"]?.service).toBe(
+		"aether-meet-service-app",
 	);
 });
 
@@ -176,13 +176,13 @@ test("Should apply redirect-to-https", async () => {
 		"example.com",
 	);
 
-	const config: FileConfig = loadOrCreateConfig("notploy");
+	const config: FileConfig = loadOrCreateConfig("aether-meet");
 
-	expect(config.http?.routers?.["notploy-router-app-secure"]?.tls).toEqual({ certResolver: "letsencrypt" });
-	expect(config.http?.services?.["notploy-service-app"]).toMatchObject({
-		loadBalancer: { servers: [{ url: "http://notploy:3000" }] },
+	expect(config.http?.routers?.["aether-meet-router-app-secure"]?.tls).toEqual({ certResolver: "letsencrypt" });
+	expect(config.http?.services?.["aether-meet-service-app"]).toMatchObject({
+		loadBalancer: { servers: [{ url: "http://aether-meet:3000" }] },
 	});
-	expect(config.http?.routers?.["notploy-router-app"]?.middlewares).toContain(
+	expect(config.http?.routers?.["aether-meet-router-app"]?.middlewares).toContain(
 		"redirect-to-https",
 	);
 });
@@ -190,17 +190,17 @@ test("Should apply redirect-to-https", async () => {
 test("Should change only host when no certificate", async () => {
 	await updateServerTraefik(baseSettings, "example.com");
 
-	const config: FileConfig = loadOrCreateConfig("notploy");
+	const config: FileConfig = loadOrCreateConfig("aether-meet");
 
-	expect(config.http?.routers?.["notploy-router-app-secure"]).toBeUndefined();
+	expect(config.http?.routers?.["aether-meet-router-app-secure"]).toBeUndefined();
 });
 
 test("Should not touch config without host", async () => {
-	const originalConfig: FileConfig = loadOrCreateConfig("notploy");
+	const originalConfig: FileConfig = loadOrCreateConfig("aether-meet");
 
 	await updateServerTraefik(baseSettings, null);
 
-	const config: FileConfig = loadOrCreateConfig("notploy");
+	const config: FileConfig = loadOrCreateConfig("aether-meet");
 
 	expect(originalConfig).toEqual(config);
 });
@@ -216,10 +216,10 @@ test("Should remove websecure if https rollback to http", async () => {
 		"example.com",
 	);
 
-	const config: FileConfig = loadOrCreateConfig("notploy");
+	const config: FileConfig = loadOrCreateConfig("aether-meet");
 
-	expect(config.http?.routers?.["notploy-router-app-secure"]).toBeUndefined();
+	expect(config.http?.routers?.["aether-meet-router-app-secure"]).toBeUndefined();
 	expect(
-		config.http?.routers?.["notploy-router-app"]?.middlewares,
+		config.http?.routers?.["aether-meet-router-app"]?.middlewares,
 	).not.toContain("redirect-to-https");
 });

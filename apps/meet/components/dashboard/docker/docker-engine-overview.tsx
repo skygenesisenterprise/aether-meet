@@ -217,7 +217,7 @@ function DockerEngineDetails({
 				<ConsoleLoading label={`Checking Docker Engine on ${serverName}`} />
 			) : isError || !data ? (
 				<ConsoleError
-					message={`Notploy cannot communicate with the Docker Engine: ${
+					message={`Aether Meet cannot communicate with the Docker Engine: ${
 						errorMessage ?? "unknown error"
 					}`}
 					onRetry={onRetry}

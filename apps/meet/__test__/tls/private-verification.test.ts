@@ -1,6 +1,6 @@
 import tls from "node:tls";
 import forge from "node-forge";
-import { probeTlsEndpoint, type TlsVerificationContext } from "@notploy/server/utils/tls/runtime-probe";
+import { probeTlsEndpoint, type TlsVerificationContext } from "@aether-meet/server/utils/tls/runtime-probe";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const createCa = () => {
@@ -10,7 +10,7 @@ const createCa = () => {
 	cert.serialNumber = "02";
 	cert.validity.notBefore = new Date(Date.now() - 60_000);
 	cert.validity.notAfter = new Date(Date.now() + 86_400_000);
-	const attrs = [{ name: "commonName", value: "Notploy Test Private CA" }];
+	const attrs = [{ name: "commonName", value: "Aether Meet Test Private CA" }];
 	cert.setSubject(attrs);
 	cert.setIssuer(attrs);
 	cert.setExtensions([
@@ -34,7 +34,7 @@ const createLeaf = (
 	const subject = [{ name: "commonName", value: hostname }];
 	const issuerAttrs = [{ name: "commonName", value: hostname }];
 	cert.setSubject(subject);
-	cert.setIssuer(issuer ? [{ name: "commonName", value: "Notploy Test Private CA" }] : issuerAttrs);
+	cert.setIssuer(issuer ? [{ name: "commonName", value: "Aether Meet Test Private CA" }] : issuerAttrs);
 	cert.setExtensions([
 		{ name: "subjectAltName", altNames: [{ type: 2, value: hostname }] },
 	]);

@@ -1,5 +1,5 @@
 /**
- * Structured errors for the Notploy GitHub integration layer.
+ * Structured errors for the Aether Meet GitHub integration layer.
  *
  * Errors never embed credentials (tokens, private keys). They carry only
  * request-scoped metadata useful for debugging: HTTP status, GitHub error

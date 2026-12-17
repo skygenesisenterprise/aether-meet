@@ -23,13 +23,13 @@ import {
 	updateGameServerPort,
 	validateDeploymentTarget,
 	writeGameServerEnvFile,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import {
 	addNewService,
 	checkServiceAccess,
 	checkServicePermissionAndAccess,
-} from "@notploy/server/services/permission";
-import { assertServiceMoveAllowed } from "@notploy/server/services/service-move";
+} from "@aether-meet/server/services/permission";
+import { assertServiceMoveAllowed } from "@aether-meet/server/services/service-move";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -49,7 +49,7 @@ import {
 	apiUpdateGameServerPort,
 	gameServers as gameServersTable,
 } from "@/server/db/schema";
-import { getContainerLogs } from "@notploy/server/services/docker";
+import { getContainerLogs } from "@aether-meet/server/services/docker";
 
 /**
  * Asserts that the caller can read this game server and that the service

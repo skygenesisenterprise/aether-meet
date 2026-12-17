@@ -102,7 +102,7 @@ export interface PostgresContainer {
 
 /**
  * Finds the running PostgreSQL task. Swarm task names are suffixed, so the
- * match is anchored to the `notploy-postgres` prefix instead of an exact name.
+ * match is anchored to the `aether-meet-postgres` prefix instead of an exact name.
  */
 export async function findPostgresContainer(
 	docker: Docker,
@@ -111,7 +111,7 @@ export async function findPostgresContainer(
 		[
 			"ps",
 			"--filter",
-			"name=notploy-postgres",
+			"name=aether-meet-postgres",
 			"--format",
 			"{{.ID}}|{{.Names}}|{{.State}}|{{.Image}}",
 		],
@@ -121,7 +121,7 @@ export async function findPostgresContainer(
 	for (const line of result.stdout.split("\n")) {
 		const [id, name, state, image] = line.trim().split("|");
 		if (!id || !name) continue;
-		if (!/notploy-postgres/.test(name)) continue;
+		if (!/aether-meet-postgres/.test(name)) continue;
 		return { id, name, state: state ?? "unknown", image: image ?? null };
 	}
 	return null;
@@ -152,7 +152,7 @@ export async function createDatabaseBackup(options: {
 	const stamp = now()
 		.toISOString()
 		.replace(/[-:.TZ]/g, "");
-	const target = path.join(dir, `notploy-${stamp}.dump`);
+	const target = path.join(dir, `aether-meet-${stamp}.dump`);
 
 	await options.docker.runToFile(
 		[
@@ -163,9 +163,9 @@ export async function createDatabaseBackup(options: {
 			"--no-owner",
 			"--no-acl",
 			"-U",
-			"notploy",
+			"aether-meet",
 			"-d",
-			"notploy",
+			"aether-meet",
 		],
 		target,
 		{ timeoutMs: options.timeoutMs ?? DEFAULT_BACKUP_TIMEOUT_MS },
@@ -349,9 +349,9 @@ export async function detectMigrations(options: {
 					options.postgres.id,
 					"psql",
 					"-U",
-					"notploy",
+					"aether-meet",
 					"-d",
-					"notploy",
+					"aether-meet",
 					"-tAc",
 					"select count(*) from drizzle.__drizzle_migrations",
 				],
@@ -529,7 +529,7 @@ export async function probeHealth(options: {
 		try {
 			const response = await fetchImpl(url, {
 				method: "GET",
-				headers: { "User-Agent": "notploy-cli" },
+				headers: { "User-Agent": "aether-meet-cli" },
 				signal: AbortSignal.timeout(timeoutMs),
 			});
 			lastStatus = response.status;
@@ -616,7 +616,7 @@ export function requireBackupCapability(
 	if (!postgres) {
 		throw usageError(
 			"The PostgreSQL container for this installation was not found, so a pre-update backup cannot be taken.",
-			"Verify 'docker ps --filter name=notploy-postgres' on the Swarm manager. The update is aborted: it never runs without a verified backup.",
+			"Verify 'docker ps --filter name=aether-meet-postgres' on the Swarm manager. The update is aborted: it never runs without a verified backup.",
 		);
 	}
 	return postgres;

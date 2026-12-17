@@ -1,5 +1,5 @@
 /**
- * The `notploy://` deep-link convention, in one place.
+ * The `aether-meet://` deep-link convention, in one place.
  *
  * The main process receives these URLs from the operating system and the
  * renderer produces them for "copy a link to this view" and for restoring the
@@ -9,22 +9,22 @@
  * Shape:
  *
  * ```text
- * notploy://<section>[/<resource-path>]?instance=<name-or-id>
+ * aether-meet://<section>[/<resource-path>]?instance=<name-or-id>
  * ```
  *
  * The resource path is read **relative to the section**, so it never repeats the
  * section name. Examples:
  *
  * ```text
- * notploy://overview?instance=production
- * notploy://projects/6541?instance=production
- * notploy://projects/6541/environments/9987?instance=production
- * notploy://applications/4231?instance=production
- * notploy://deployments/88213?instance=production
- * notploy://databases/postgres/5512?instance=production
- * notploy://infrastructure/servers/77?instance=production
- * notploy://ssh-keys?instance=production
- * notploy://connections
+ * aether-meet://overview?instance=production
+ * aether-meet://projects/6541?instance=production
+ * aether-meet://projects/6541/environments/9987?instance=production
+ * aether-meet://applications/4231?instance=production
+ * aether-meet://deployments/88213?instance=production
+ * aether-meet://databases/postgres/5512?instance=production
+ * aether-meet://infrastructure/servers/77?instance=production
+ * aether-meet://ssh-keys?instance=production
+ * aether-meet://connections
  * ```
  *
  * The instance is a **query parameter**, not the first path segment. Making it
@@ -81,7 +81,7 @@ export type DeepLinkResource =
  * The section each resource belongs to.
  *
  * A link's section is therefore *derived* from its resource rather than supplied
- * alongside it, which is what stops `notploy://monitoring/applications/1` from
+ * alongside it, which is what stops `aether-meet://monitoring/applications/1` from
  * existing as a link that parses but contradicts itself.
  */
 const RESOURCE_SECTIONS: Record<DeepLinkResource["kind"], DeepLinkSection> = {
@@ -108,8 +108,8 @@ export interface DeepLinkTarget {
 	instance?: string;
 }
 
-/** The scheme. `notploy:` and `notploy://` are both accepted on input. */
-export const DEEP_LINK_SCHEME = "notploy";
+/** The scheme. `aether-meet:` and `aether-meet://` are both accepted on input. */
+export const DEEP_LINK_SCHEME = "aether-meet";
 
 function isDatabaseEngine(value: string): value is DatabaseEngine {
 	return (DATABASE_ENGINES as readonly string[]).includes(value);
@@ -128,7 +128,7 @@ function encode(segment: string): string {
 }
 
 /**
- * Parses a `notploy://` URL.
+ * Parses a `aether-meet://` URL.
  *
  * Returns `undefined` for anything malformed instead of throwing: a deep link
  * arrives from outside the app, and an unparseable one must be ignored, not
@@ -140,9 +140,9 @@ export function parseDeepLink(input: string): DeepLinkTarget | undefined {
 
 	let url: URL;
 	try {
-		// `notploy:projects/42` is a valid single-slash form the OS can deliver;
+		// `aether-meet:projects/42` is a valid single-slash form the OS can deliver;
 		// normalising it here keeps the parser to one code path.
-		url = new URL(trimmed.replace(/^notploy:(?!\/\/)/i, "notploy://"));
+		url = new URL(trimmed.replace(/^aether-meet:(?!\/\/)/i, "aether-meet://"));
 	} catch {
 		return undefined;
 	}
@@ -213,7 +213,7 @@ function parseResource(
 }
 
 /**
- * Formats a target as a `notploy://` URL.
+ * Formats a target as a `aether-meet://` URL.
  *
  * When a resource is present, the section comes from the resource itself, so a
  * link can never name a section that does not show what it points at.
@@ -257,7 +257,7 @@ export function formatDeepLink(target: DeepLinkTarget): string {
 	return `${DEEP_LINK_SCHEME}://${segments.join("/")}${query}`;
 }
 
-/** True when a string is a `notploy://` URL, cheaply, without parsing it. */
+/** True when a string is a `aether-meet://` URL, cheaply, without parsing it. */
 export function isDeepLink(value: string): boolean {
-	return /^notploy:/i.test(value.trim());
+	return /^aether-meet:/i.test(value.trim());
 }

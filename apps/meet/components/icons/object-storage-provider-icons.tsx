@@ -162,12 +162,12 @@ export const S3CompatibleIcon = ({ className }: Props) => (
 );
 
 /**
- * First-party Notploy Internal Storage. Uses the Notploy brand mark published
- * in `public/notploy.png`.
+ * First-party Aether Meet Internal Storage. Uses the Aether Meet brand mark published
+ * in `public/aether-meet.png`.
  */
-export const NotployInternalIcon = ({ className }: Props) => (
+export const AetherMeetInternalIcon = ({ className }: Props) => (
 	<Image
-		src="/notploy.png"
+		src="/aether-meet.png"
 		alt=""
 		aria-hidden="true"
 		width={1254}
@@ -193,7 +193,7 @@ export const objectStorageProviderIcons = {
 	seaweedfs: SeaweedfsIcon,
 	garage: GarageIcon,
 	"s3-compatible": S3CompatibleIcon,
-	"notploy-internal": NotployInternalIcon,
+	"aether-meet-internal": AetherMeetInternalIcon,
 } as const;
 
 export type ObjectStorageProviderIconKey =

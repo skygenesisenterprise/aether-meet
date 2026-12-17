@@ -7,13 +7,13 @@ import { printInfo } from "./output.js";
 
 /**
  * Interactive input is opt-in: never prompt when stdin/stdout is not a TTY or
- * when CI/NOTPLOY_NO_INPUT is set.
+ * when CI/AETHER_MEET_NO_INPUT is set.
  */
 export function isInteractive(env: NodeJS.ProcessEnv = process.env): boolean {
 	return (
 		Boolean(stdin.isTTY && stdout.isTTY) &&
 		env.CI !== "true" &&
-		env.NOTPLOY_NO_INPUT !== "1"
+		env.AETHER_MEET_NO_INPUT !== "1"
 	);
 }
 
@@ -104,26 +104,26 @@ export async function collectLoginInput(
 ): Promise<{ url: string; token: string }> {
 	const env = options.env ?? process.env;
 	loadEnvFile(process.cwd(), env);
-	let url = options.url?.trim() || env.NOTPLOY_URL?.trim();
+	let url = options.url?.trim() || env.AETHER_MEET_URL?.trim();
 	let token =
 		options.token?.trim() ||
-		env.NOTPLOY_API_KEY?.trim() ||
-		env.NOTPLOY_AUTH_TOKEN?.trim();
+		env.AETHER_MEET_API_KEY?.trim() ||
+		env.AETHER_MEET_AUTH_TOKEN?.trim();
 
 	if (!url) {
 		if (!options.allowInput) {
 			throw usageError(
 				"Missing server URL.",
-				"Pass --url, set NOTPLOY_URL, or run interactively.",
+				"Pass --url, set AETHER_MEET_URL, or run interactively.",
 			);
 		}
-		url = await promptText("Notploy server URL: ");
+		url = await promptText("Aether Meet server URL: ");
 	}
 	if (!token) {
 		if (!options.allowInput) {
 			throw usageError(
 				"Missing API key.",
-				"Pass --token, set NOTPLOY_API_KEY, or run interactively.",
+				"Pass --token, set AETHER_MEET_API_KEY, or run interactively.",
 			);
 		}
 		token = await promptSecret("API key: ");

@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { VALID_BRANCH_REGEX } from "@notploy/server/utils/git-branch-validation";
+import { VALID_BRANCH_REGEX } from "@aether-meet/server/utils/git-branch-validation";
 import { CaretUpDown, Check, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect } from "react";

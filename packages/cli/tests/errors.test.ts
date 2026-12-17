@@ -24,7 +24,7 @@ function fakeAxiosError(options: {
 	error.code = options.code;
 	error.config = {
 		timeout: options.timeout ?? 30_000,
-		baseURL: options.baseURL ?? "https://panel.notploy.com/api",
+		baseURL: options.baseURL ?? "https://panel.aethermeet.com/api",
 	};
 	if (options.status) {
 		error.response = {
@@ -116,7 +116,7 @@ describe("redactSecrets", () => {
 		const input = [
 			"x-api-key: abc123def456",
 			"Authorization: Bearer eyJhbGciOi.payload.signature",
-			"NOTPLOY_API_KEY=super-secret-value",
+			"AETHER_MEET_API_KEY=super-secret-value",
 			"password: hunter2",
 		].join("\n");
 		const output = redactSecrets(input);

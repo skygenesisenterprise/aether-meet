@@ -172,7 +172,7 @@ export const ShowGameServerGeneral = ({ gameServerId }: Props) => {
 						<div className="space-y-1">
 							<p className="text-xs text-muted-foreground">Execution server</p>
 							<p className="text-sm font-medium">
-								{data.server?.name || "Notploy server"}
+								{data.server?.name || "Aether Meet server"}
 							</p>
 						</div>
 						<div className="space-y-1">
@@ -214,7 +214,7 @@ export const ShowGameServerGeneral = ({ gameServerId }: Props) => {
 						)}
 						<p className="text-xs text-muted-foreground">
 							Players connect with this address. It requires the port to be
-							reachable from the player network; Notploy does not configure your
+							reachable from the player network; Aether Meet does not configure your
 							router or firewall.
 						</p>
 					</div>

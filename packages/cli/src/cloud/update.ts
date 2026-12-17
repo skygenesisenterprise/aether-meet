@@ -45,7 +45,7 @@ import {
  * Cloud update orchestration.
  *
  * The installation is a Docker Swarm service. The CLI reuses the mechanisms
- * already shipped by the repository: the single `notploy` image published by
+ * already shipped by the repository: the single `aether-meet` image published by
  * docker-publish.yml for both editions, its cosign signature, Swarm rolling
  * updates, and the container entrypoint's Drizzle migrations. The runtime
  * edition (self or cloud) is left untouched by the update. It does not
@@ -74,7 +74,7 @@ export const ROLLBACK_STEPS = [
 ] as const;
 
 export const COSIGN_IDENTITY_REGEXP =
-	"^https://github\\.com/skygenesisenterprise/notploy/\\.github/workflows/docker-publish\\.yml@refs/tags/v.*$";
+	"^https://github\\.com/skygenesisenterprise/aether-meet/\\.github/workflows/docker-publish\\.yml@refs/tags/v.*$";
 export const COSIGN_OIDC_ISSUER = "https://token.actions.githubusercontent.com";
 
 export interface PlanCheck {
@@ -142,27 +142,27 @@ export interface PlanOptions {
 
 /**
  * The installer creates two roles from the same image. Older installations may
- * only have `notploy`; always include the client role so the update has a
+ * only have `aether-meet`; always include the client role so the update has a
  * target even on a partially migrated stack.
  */
 async function platformServices(docker: Docker): Promise<string[]> {
 	const services: string[] = [];
-	for (const name of ["notploy-api", "notploy"]) {
+	for (const name of ["aether-meet-api", "aether-meet"]) {
 		const result = await docker.run(["service", "inspect", name], {
 			allowFailure: true,
 			timeoutMs: 20_000,
 		});
 		if (result.code === 0) services.push(name);
 	}
-	return services.length > 0 ? services : ["notploy"];
+	return services.length > 0 ? services : ["aether-meet"];
 }
 
 function assertUsableInstallation(installation: Installation): void {
 	if (!installation.detected) {
 		throw usageError(
-			"No Notploy installation was found on this host.",
+			"No Aether Meet installation was found on this host.",
 			installation.issues[0] ??
-				"Run 'notploy cloud doctor' on the Cloud host, or verify Docker access.",
+				"Run 'aether-meet cloud doctor' on the Cloud host, or verify Docker access.",
 		);
 	}
 	if (installation.deployment !== "swarm") {
@@ -173,8 +173,8 @@ function assertUsableInstallation(installation: Installation): void {
 	}
 	if (installation.product !== "cloud") {
 		throw usageError(
-			`This command only manages Notploy Cloud installations (detected: ${installation.product}).`,
-			"Notploy Self and Console are intentionally excluded from the automated Cloud update path.",
+			`This command only manages Aether Meet Cloud installations (detected: ${installation.product}).`,
+			"Aether Meet Self and Console are intentionally excluded from the automated Cloud update path.",
 		);
 	}
 	if (!installation.capabilities.update) {
@@ -188,7 +188,7 @@ function assertUsableInstallation(installation: Installation): void {
 function previousServiceStatus(
 	services: ServiceStatus[],
 ): ServiceStatus | undefined {
-	return services.find((service) => service.name === "notploy");
+	return services.find((service) => service.name === "aether-meet");
 }
 
 export async function buildUpdatePlan(
@@ -326,19 +326,19 @@ export async function buildUpdatePlan(
 
 	// Service readiness is a precondition: updating a broken installation can
 	// hide the original failure behind the new one.
-	const notployService = previousServiceStatus(installation.services);
-	if (!notployService) {
-		blockers.push("The 'notploy' Swarm service was not found.");
-	} else if (!notployService.healthy) {
+	const aether-meetService = previousServiceStatus(installation.services);
+	if (!aether-meetService) {
+		blockers.push("The 'aether-meet' Swarm service was not found.");
+	} else if (!aether-meetService.healthy) {
 		risks.push(
-			`The current 'notploy' service is not healthy (${notployService.runningReplicas ?? "?"}/${notployService.desiredReplicas ?? "?"} running). Consider running 'notploy cloud doctor' before updating.`,
+			`The current 'aether-meet' service is not healthy (${aether-meetService.runningReplicas ?? "?"}/${aether-meetService.desiredReplicas ?? "?"} running). Consider running 'aether-meet cloud doctor' before updating.`,
 		);
 	}
 
 	const unfinished = findUnfinishedOperation(stateDir);
 	if (unfinished) {
 		risks.push(
-			`A previous ${unfinished.kind} operation ${unfinished.id} is ${unfinished.status}. Inspect it with 'notploy cloud logs --operation ${unfinished.id}' before updating.`,
+			`A previous ${unfinished.kind} operation ${unfinished.id} is ${unfinished.status}. Inspect it with 'aether-meet cloud logs --operation ${unfinished.id}' before updating.`,
 		);
 	}
 
@@ -355,7 +355,7 @@ export async function buildUpdatePlan(
 				? `Apply ${migrations.pendingMigrations ?? "unknown"} pending migration(s) through the existing container entrypoint.`
 				: "Apply pending migrations through the container entrypoint (count could not be pre-verified)."
 			: "Apply pending migrations through the container entrypoint (not inspected in --check mode).",
-		`Update the 'notploy' service to ${target.tag} with RELEASE_TAG set, leaving PostgreSQL and Traefik untouched.`,
+		`Update the 'aether-meet' service to ${target.tag} with RELEASE_TAG set, leaving PostgreSQL and Traefik untouched.`,
 		"Wait for Swarm convergence and probe /api/trpc/settings.health.",
 		"Verify the running image digest and recorded release tag.",
 	];
@@ -469,7 +469,7 @@ async function verifyCosignSignature(options: {
 			return {
 				ok: true,
 				detail:
-					"cosign verified the image signature against the Notploy release workflow identity.",
+					"cosign verified the image signature against the Aether Meet release workflow identity.",
 				unavailable: false,
 			};
 		}
@@ -532,13 +532,13 @@ export async function executeCloudUpdate(
 	if (!plan.canProceed) {
 		throw usageError(
 			"The update cannot proceed because blocking preconditions were reported.",
-			`${plan.blockers.join(" ")} Resolve them and re-run 'notploy cloud update --dry-run'.`,
+			`${plan.blockers.join(" ")} Resolve them and re-run 'aether-meet cloud update --dry-run'.`,
 		);
 	}
 	if (!plan.reference || !plan.digest) {
 		throw usageError(
 			"The update plan has no verified artifact reference.",
-			"Re-run 'notploy cloud update --check' to resolve the target release.",
+			"Re-run 'aether-meet cloud update --check' to resolve the target release.",
 		);
 	}
 
@@ -792,7 +792,7 @@ export async function executeCloudUpdate(
 				health.message ?? "The post-update health check failed.",
 				{
 					code: ExitCode.General,
-					hint: `The new container is running but /api/trpc/settings.health did not answer successfully. Inspect 'docker service logs notploy'. The database backup is at ${journal.record.backupPath ?? "unknown"}.`,
+					hint: `The new container is running but /api/trpc/settings.health did not answer successfully. Inspect 'docker service logs aether-meet'. The database backup is at ${journal.record.backupPath ?? "unknown"}.`,
 				},
 			);
 		}
@@ -807,7 +807,7 @@ export async function executeCloudUpdate(
 			[
 				"service",
 				"inspect",
-				"notploy",
+				"aether-meet",
 				"--format",
 				"{{json .Spec.TaskTemplate.ContainerSpec.Image}}|{{json .Spec.TaskTemplate.ContainerSpec.Env}}",
 			],
@@ -824,7 +824,7 @@ export async function executeCloudUpdate(
 				"The service still references a different image than the verified digest.",
 				{
 					code: ExitCode.General,
-					hint: `Expected ${plan.digest}. Inspect 'docker service inspect notploy'.`,
+					hint: `Expected ${plan.digest}. Inspect 'docker service inspect aether-meet'.`,
 				},
 			);
 		}
@@ -900,16 +900,16 @@ export function buildRecoveryGuidance(options: {
 }): string {
 	return [
 		`Operation ${options.record.id} failed. The CLI did not report success and did not roll back automatically.`,
-		`1. Inspect the journal: notploy cloud logs --operation ${options.record.id}`,
-		"2. Inspect Swarm tasks: docker service ps notploy --no-trunc",
-		"3. Inspect application logs: docker service logs --tail 200 notploy",
+		`1. Inspect the journal: aether-meet cloud logs --operation ${options.record.id}`,
+		"2. Inspect Swarm tasks: docker service ps aether-meet --no-trunc",
+		"3. Inspect application logs: docker service logs --tail 200 aether-meet",
 		options.record.previousImage
 			? `4. Previous image recorded in the journal: ${options.record.previousImage}`
 			: "4. No previous image was recorded.",
 		options.record.backupPath
-			? `5. Pre-update backup: ${options.record.backupPath} (a restore is destructive; see 'notploy cloud rollback --plan')`
+			? `5. Pre-update backup: ${options.record.backupPath} (a restore is destructive; see 'aether-meet cloud rollback --plan')`
 			: "5. No backup was recorded for this operation.",
-		"6. Automatic rollback is refused when database migrations may have been applied. Assess it with 'notploy cloud rollback --plan'.",
+		"6. Automatic rollback is refused when database migrations may have been applied. Assess it with 'aether-meet cloud rollback --plan'.",
 	].join("\n");
 }
 
@@ -973,9 +973,9 @@ export function planCloudRollback(options: {
 	const manualRestore = [
 		"The CLI does not automate database restores: they are destructive and must be confirmed by an operator.",
 		latest.backupPath
-			? `Restore the pre-update dump only after the application is stopped:\n  docker exec -i <notploy-postgres-container> pg_restore -U notploy -d notploy --clean --if-exists --no-owner < ${latest.backupPath}\n  Then start the previous image and verify the health endpoint.`
+			? `Restore the pre-update dump only after the application is stopped:\n  docker exec -i <aether-meet-postgres-container> pg_restore -U aether-meet -d aether-meet --clean --if-exists --no-owner < ${latest.backupPath}\n  Then start the previous image and verify the health endpoint.`
 			: "No pre-update backup is recorded for that operation.",
-		"Re-run 'notploy cloud doctor' and 'notploy cloud rollback --plan' after any manual restore.",
+		"Re-run 'aether-meet cloud doctor' and 'aether-meet cloud rollback --plan' after any manual restore.",
 	];
 
 	const runningVersion = normalizeCloudVersion(
@@ -1047,7 +1047,7 @@ export function planCloudRollback(options: {
 		journalId: latest.id,
 		operations: [
 			`Verify ${latest.previousImage} and its signature.`,
-			"Update every Notploy role (notploy-api and notploy) back to the previous image and RELEASE_TAG.",
+			"Update every Aether Meet role (aether-meet-api and aether-meet) back to the previous image and RELEASE_TAG.",
 			"Wait for convergence and probe the health endpoint.",
 		],
 		warnings: [
@@ -1083,7 +1083,7 @@ export async function executeCloudRollback(
 		throw usageError(
 			"An image rollback is not possible for this installation.",
 			plan.reason ??
-				"Run 'notploy cloud rollback --plan' to see why. A database restore is a separate manual procedure.",
+				"Run 'aether-meet cloud rollback --plan' to see why. A database restore is a separate manual procedure.",
 		);
 	}
 	if (options.confirmVersion !== plan.previousVersion) {

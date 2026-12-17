@@ -1,4 +1,4 @@
-import { db } from "@notploy/server/db";
+import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateNetworkProvider,
 	type NetworkPeerInput,
@@ -6,12 +6,12 @@ import {
 	networkPeer,
 	networkProvider,
 	networkProviderTypes,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import {
 	getNetworkCapabilities,
 	getNetworkProviderCategory,
-} from "@notploy/server/utils/network";
-import { isValidCidr } from "@notploy/server/utils/network/cidr";
+} from "@aether-meet/server/utils/network";
+import { isValidCidr } from "@aether-meet/server/utils/network/cidr";
 import { TRPCError } from "@trpc/server";
 import { asc, eq } from "drizzle-orm";
 import type { z } from "zod";

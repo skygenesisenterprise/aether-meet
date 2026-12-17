@@ -1,10 +1,10 @@
 ---
-"@notploy/cli": patch
-"@notploy/mcp": patch
-"@notploy/sdk": patch
-"@notploy/server": patch
-"@notploy/trpc-openapi": patch
+"@aether-meet/cli": patch
+"@aether-meet/mcp": patch
+"@aether-meet/sdk": patch
+"@aether-meet/server": patch
+"@aether-meet/trpc-openapi": patch
 ---
 
-Point published package metadata to the Notploy monorepo so npm trusted
+Point published package metadata to the Aether Meet monorepo so npm trusted
 publishing can verify the GitHub repository.

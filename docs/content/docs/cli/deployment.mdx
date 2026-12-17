@@ -1,27 +1,27 @@
 ---
 title: "Deployments"
-description: "Inspect deployment history and queues, read deployment logs and kill a running build. Generated from the `notploy` command surface."
+description: "Inspect deployment history and queues, read deployment logs and kill a running build. Generated from the `aether-meet` command surface."
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Inspect deployment history and queues, read deployment logs and kill a running build.
 
-`notploy deployment` exposes **11 commands**. They map one-to-one onto the `deployment.*` API operations, so anything reachable from the dashboard is reachable from here.
+`aether-meet deployment` exposes **11 commands**. They map one-to-one onto the `deployment.*` API operations, so anything reachable from the dashboard is reachable from here.
 
 <Callout>
-	Run `notploy deployment --help` to list these commands in your terminal, or
-	`notploy deployment <command> --help` for a single command.
+	Run `aether-meet deployment --help` to list these commands in your terminal, or
+	`aether-meet deployment <command> --help` for a single command.
 </Callout>
 
 ## Commands
 
-### `notploy deployment all`
+### `aether-meet deployment all`
 
 Calls `GET /api/trpc/deployment.all`.
 
 ```bash
-notploy deployment all --applicationId <value> [options]
+aether-meet deployment all --applicationId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -29,12 +29,12 @@ notploy deployment all --applicationId <value> [options]
 | `--applicationId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment all-by-compose`
+### `aether-meet deployment all-by-compose`
 
 Calls `GET /api/trpc/deployment.allByCompose`.
 
 ```bash
-notploy deployment all-by-compose --composeId <value> [options]
+aether-meet deployment all-by-compose --composeId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -42,12 +42,12 @@ notploy deployment all-by-compose --composeId <value> [options]
 | `--composeId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment all-by-server`
+### `aether-meet deployment all-by-server`
 
 Calls `GET /api/trpc/deployment.allByServer`.
 
 ```bash
-notploy deployment all-by-server --serverId <value> [options]
+aether-meet deployment all-by-server --serverId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -55,12 +55,12 @@ notploy deployment all-by-server --serverId <value> [options]
 | `--serverId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment all-by-type`
+### `aether-meet deployment all-by-type`
 
 Calls `GET /api/trpc/deployment.allByType`.
 
 ```bash
-notploy deployment all-by-type --id <value> --type <value> [options]
+aether-meet deployment all-by-type --id <value> --type <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -69,24 +69,24 @@ notploy deployment all-by-type --id <value> --type <value> [options]
 | `--type <value>` | string | Yes | `application`, `compose`, `server`, `schedule`, `previewDeployment`, `backup`, `volumeBackup` |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment all-centralized`
+### `aether-meet deployment all-centralized`
 
 Calls `GET /api/trpc/deployment.allCentralized`.
 
 ```bash
-notploy deployment all-centralized [options]
+aether-meet deployment all-centralized [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment centralized-page`
+### `aether-meet deployment centralized-page`
 
 Calls `GET /api/trpc/deployment.centralizedPage`.
 
 ```bash
-notploy deployment centralized-page [options]
+aether-meet deployment centralized-page [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -99,24 +99,24 @@ notploy deployment centralized-page [options]
 | `--sortOrder <value>` | string | No | `newest`, `oldest` |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment home-activity`
+### `aether-meet deployment home-activity`
 
 Calls `GET /api/trpc/deployment.homeActivity`.
 
 ```bash
-notploy deployment home-activity [options]
+aether-meet deployment home-activity [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment kill-process`
+### `aether-meet deployment kill-process`
 
 Calls `POST /api/trpc/deployment.killProcess`.
 
 ```bash
-notploy deployment kill-process --deploymentId <value> [options]
+aether-meet deployment kill-process --deploymentId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -124,24 +124,24 @@ notploy deployment kill-process --deploymentId <value> [options]
 | `--deploymentId <value>` | string | Yes | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment queue-list`
+### `aether-meet deployment queue-list`
 
 Calls `GET /api/trpc/deployment.queueList`.
 
 ```bash
-notploy deployment queue-list [options]
+aether-meet deployment queue-list [options]
 ```
 
 | Option | Type | Required | Allowed values |
 | --- | --- | --- | --- |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment read-logs`
+### `aether-meet deployment read-logs`
 
 Calls `GET /api/trpc/deployment.readLogs`.
 
 ```bash
-notploy deployment read-logs --deploymentId <value> [options]
+aether-meet deployment read-logs --deploymentId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |
@@ -150,12 +150,12 @@ notploy deployment read-logs --deploymentId <value> [options]
 | `--tail <value>` | number | No | — |
 | `--profile <name>` | string | No | — |
 
-### `notploy deployment remove-deployment`
+### `aether-meet deployment remove-deployment`
 
 Calls `POST /api/trpc/deployment.removeDeployment`.
 
 ```bash
-notploy deployment remove-deployment --deploymentId <value> [options]
+aether-meet deployment remove-deployment --deploymentId <value> [options]
 ```
 
 | Option | Type | Required | Allowed values |

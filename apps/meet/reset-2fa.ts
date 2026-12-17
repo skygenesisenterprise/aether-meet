@@ -1,12 +1,12 @@
-import { findOwner } from "@notploy/server";
-import { db } from "@notploy/server/db";
+import { findOwner } from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
 import {
 	securityKey,
 	securityKeyBackupCode,
 	securityKeyLoginRequest,
 	twoFactor,
 	user,
-} from "@notploy/server/db/schema";
+} from "@aether-meet/server/db/schema";
 import { eq } from "drizzle-orm";
 
 /**

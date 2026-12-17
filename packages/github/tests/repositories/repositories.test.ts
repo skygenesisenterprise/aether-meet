@@ -28,18 +28,18 @@ const buildFakeOctokit = (overrides: {
 };
 
 describe("repositories namespace", () => {
-	it("maps a GitHub repository response to the Notploy model", async () => {
+	it("maps a GitHub repository response to the Aether Meet model", async () => {
 		const octokit = buildFakeOctokit({
 			reposGet: async () => ({
 				data: {
 					id: 503873119,
-					name: "notploy",
-					full_name: "skygenesisenterprise/notploy",
+					name: "aether-meet",
+					full_name: "skygenesisenterprise/aether-meet",
 					private: false,
 					visibility: "public",
 					description: "Deploy anything",
-					html_url: "https://github.com/skygenesisenterprise/notploy",
-					clone_url: "https://github.com/skygenesisenterprise/notploy.git",
+					html_url: "https://github.com/skygenesisenterprise/aether-meet",
+					clone_url: "https://github.com/skygenesisenterprise/aether-meet.git",
 					default_branch: "master",
 					language: "TypeScript",
 					archived: false,
@@ -53,13 +53,13 @@ describe("repositories namespace", () => {
 		const repositories = new RepositoriesNamespace(octokit);
 		const repository = await repositories.get({
 			owner: "skygenesisenterprise",
-			repository: "notploy",
+			repository: "aether-meet",
 		});
 
 		expect(repository).toMatchObject({
 			id: 503873119,
-			name: "notploy",
-			fullName: "skygenesisenterprise/notploy",
+			name: "aether-meet",
+			fullName: "skygenesisenterprise/aether-meet",
 			owner: "skygenesisenterprise",
 			private: false,
 			visibility: "public",

@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { Compose } from "@notploy/server/services/compose";
+import { paths } from "@aether-meet/server/constants";
+import type { Compose } from "@aether-meet/server/services/compose";
 import { encodeBase64 } from "../docker/utils";
 
 export const getCreateComposeFileCommand = (compose: Compose) => {

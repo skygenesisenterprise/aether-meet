@@ -1,5 +1,5 @@
-import { dbUrl } from "@notploy/server/db/constants";
-import * as schema from "@notploy/server/db/schema";
+import { dbUrl } from "@aether-meet/server/db/constants";
+import * as schema from "@aether-meet/server/db/schema";
 import { and, eq } from "drizzle-orm";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";

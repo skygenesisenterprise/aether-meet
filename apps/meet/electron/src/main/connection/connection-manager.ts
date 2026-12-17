@@ -1,5 +1,5 @@
 /**
- * Owns one {@link NotployClient} per configured connection and the connection
+ * Owns one {@link AetherMeetClient} per configured connection and the connection
  * state the UI renders.
  *
  * Two things this class is careful about:
@@ -25,8 +25,8 @@ import type {
 	InstanceCapabilities,
 } from "@/shared/domain";
 import { detectCapabilities } from "../client/capabilities";
-import { NotployError, notConfigured, toNotployError } from "../client/errors";
-import { NotployClient } from "../client/notploy-client";
+import { AetherMeetError, notConfigured, toAetherMeetError } from "../client/errors";
+import { AetherMeetClient } from "../client/aether-meet-client";
 import type { Logger } from "../logging";
 import type { ConnectionStore } from "./connection-store";
 
@@ -55,7 +55,7 @@ export interface ConnectionCheckResult {
 }
 
 export class ConnectionManager {
-	private readonly clients = new Map<string, NotployClient>();
+	private readonly clients = new Map<string, AetherMeetClient>();
 	/** url + credential + timeout + TLS flags. Never logged, only compared. */
 	private readonly clientKeys = new Map<string, string>();
 	private readonly states = new Map<string, ConnectionState>();
@@ -159,7 +159,7 @@ export class ConnectionManager {
 	// ---------------------------------------------------------------------
 
 	/** Builds, or returns a cached, client for a connection. */
-	async clientFor(connectionId?: string): Promise<NotployClient> {
+	async clientFor(connectionId?: string): Promise<AetherMeetClient> {
 		const connection = connectionId
 			? this.options.store.get(connectionId)
 			: this.options.store.active();
@@ -179,7 +179,7 @@ export class ConnectionManager {
 			return cached;
 		}
 
-		const client = new NotployClient({
+		const client = new AetherMeetClient({
 			origin: connection.url,
 			token,
 			timeout,
@@ -196,17 +196,17 @@ export class ConnectionManager {
 	}
 
 	/** Client for the active connection. */
-	async activeClient(): Promise<NotployClient> {
+	async activeClient(): Promise<AetherMeetClient> {
 		return await this.clientFor(this.options.store.active()?.id);
 	}
 
 	/** Client for the active connection, requiring a stored credential. */
-	async authenticatedClient(): Promise<NotployClient> {
+	async authenticatedClient(): Promise<AetherMeetClient> {
 		const connection = this.options.store.active();
 		if (!connection) throw notConfigured();
 		const client = await this.clientFor(connection.id);
 		if (!client.authenticated) {
-			throw new NotployError({
+			throw new AetherMeetError({
 				code: "unauthorized",
 				userMessage: `No API key is stored for "${connection.name}". Add one to sign in.`,
 				detail: `missing credential for ${connection.id}`,
@@ -275,14 +275,14 @@ export class ConnectionManager {
 		if (!connection) throw notConfigured();
 		const candidate = apiKey.trim();
 		if (!candidate) {
-			throw new NotployError({
+			throw new AetherMeetError({
 				code: "bad-request",
 				userMessage: "The API key is empty.",
 				detail: "empty api key",
 			});
 		}
 
-		const probe = new NotployClient({
+		const probe = new AetherMeetClient({
 			origin: connection.url,
 			token: candidate,
 			timeout: connection.timeout || this.options.defaultTimeout(),
@@ -296,7 +296,7 @@ export class ConnectionManager {
 
 		const session = await probe.session();
 		if (!session) {
-			throw new NotployError({
+			throw new AetherMeetError({
 				code: "unauthorized",
 				userMessage: `"${connection.name}" did not accept that API key.`,
 				detail: `session rejected for ${connection.id}`,
@@ -344,7 +344,7 @@ export class ConnectionManager {
 		const client = await this.clientFor(connection.id);
 		let status: ConnectionStatus = "unavailable";
 		let report: CapabilityReport | undefined;
-		let error: NotployError | undefined;
+		let error: AetherMeetError | undefined;
 
 		try {
 			await client.health();
@@ -352,7 +352,7 @@ export class ConnectionManager {
 				const session = await client.session();
 				if (!session) {
 					status = "disconnected";
-					error = new NotployError({
+					error = new AetherMeetError({
 						code: "unauthorized",
 						userMessage: `"${connection.name}" did not accept the stored API key. Add a new one.`,
 						detail: `session rejected for ${connection.id}`,
@@ -370,15 +370,15 @@ export class ConnectionManager {
 			}
 		} catch (caught) {
 			error =
-				caught instanceof NotployError
+				caught instanceof AetherMeetError
 					? caught
-					: toNotployError(caught, {
+					: toAetherMeetError(caught, {
 							operation: "check connection",
 							connectionName: connection.name,
 							baseUrl: connection.url,
 						});
 
-			// The Notploy REST API gates every procedure behind authentication, so
+			// The Aether Meet REST API gates every procedure behind authentication, so
 			// a credential error still proves the server answered. Only a
 			// transport failure means the instance is genuinely unreachable.
 			status =

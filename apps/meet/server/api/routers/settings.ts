@@ -16,7 +16,7 @@ import {
 	getConfiguredProduct,
 	getDockerDiskUsage,
 	getLogCleanupStatus,
-	getNotployImageTag,
+	getAetherMeetImageTag,
 	getRemoteDocker,
 	getTraefikRuntimeOverview,
 	assignDashboardDomain,
@@ -47,21 +47,21 @@ import {
 	startLogCleanup,
 	stopLogCleanup,
 	syncDomainToInternalDns,
-	updateNotployServices,
+	updateAetherMeetServices,
 	updateServerById,
 	updateWebServerSettings,
 	writeConfig,
 	writeMainConfig,
 	writeTraefikConfigInPath,
 	writeTraefikSetup,
-} from "@notploy/server";
-import { db } from "@notploy/server/db";
-import { checkPermission } from "@notploy/server/services/permission";
+} from "@aether-meet/server";
+import { db } from "@aether-meet/server/db";
+import { checkPermission } from "@aether-meet/server/services/permission";
 import {
 	isValidIpAddress,
 	sortIpCandidates,
-} from "@notploy/server/utils/ip-address";
-import { generateOpenApiDocument } from "@notploy/trpc-openapi";
+} from "@aether-meet/server/utils/ip-address";
+import { generateOpenApiDocument } from "@aether-meet/trpc-openapi";
 import { TRPCError } from "@trpc/server";
 import { eq, sql } from "drizzle-orm";
 import { scheduledJobs, scheduleJob } from "node-schedule";
@@ -188,11 +188,11 @@ export const settingsRouter = createTRPCRouter({
 		if (IS_CLOUD) {
 			return true;
 		}
-		await reloadDockerResource("notploy", undefined, packageInfo.version);
+		await reloadDockerResource("aether-meet", undefined, packageInfo.version);
 		await audit(ctx, {
 			action: "reload",
 			resourceType: "settings",
-			resourceName: "notploy",
+			resourceName: "aether-meet",
 		});
 		return true;
 	}),
@@ -212,7 +212,7 @@ export const settingsRouter = createTRPCRouter({
 		.input(apiServerSchema)
 		.mutation(async ({ input, ctx }) => {
 			// Run in background so the request returns immediately; avoids proxy timeouts.
-			void reloadDockerResource("notploy-traefik", input?.serverId).catch(
+			void reloadDockerResource("aether-meet-traefik", input?.serverId).catch(
 				(err) => {
 					console.error("reloadTraefik background:", err);
 				},
@@ -220,16 +220,16 @@ export const settingsRouter = createTRPCRouter({
 			await audit(ctx, {
 				action: "reload",
 				resourceType: "settings",
-				resourceName: "notploy-traefik",
+				resourceName: "aether-meet-traefik",
 			});
 			return true;
 		}),
 	toggleDashboard: adminProcedure
 		.input(apiEnableDashboard)
 		.mutation(async ({ input, ctx }) => {
-			const ports = await readPorts("notploy-traefik", input.serverId);
+			const ports = await readPorts("aether-meet-traefik", input.serverId);
 			const env = await readEnvironmentVariables(
-				"notploy-traefik",
+				"aether-meet-traefik",
 				input.serverId,
 			);
 			const preparedEnv = prepareEnvironmentVariables(env);
@@ -383,8 +383,8 @@ export const settingsRouter = createTRPCRouter({
 			const settings = await assignDashboardDomain(input, ctx.session.activeOrganizationId)
 				.catch((error) => { throw dashboardError(error); });
 
-			// Register the control-plane hostname in the organization's Notploy
-			// Internal DNS so names like `console.notploy.lan` resolve inside the
+			// Register the control-plane hostname in the organization's Aether Meet
+			// Internal DNS so names like `console.aether-meet.lan` resolve inside the
 			// LAN, the same way application domains do.
 			const organizationId = ctx.session?.activeOrganizationId;
 			const internalDns =
@@ -601,7 +601,7 @@ export const settingsRouter = createTRPCRouter({
 		if (IS_CLOUD) {
 			return true;
 		}
-		const traefikConfig = readConfig("notploy");
+		const traefikConfig = readConfig("aether-meet");
 		return traefikConfig;
 	}),
 	updateWebServerTraefikConfig: adminProcedure
@@ -610,7 +610,7 @@ export const settingsRouter = createTRPCRouter({
 			if (IS_CLOUD) {
 				return true;
 			}
-			await writeConfig("notploy", input.traefikConfig);
+			await writeConfig("aether-meet", input.traefikConfig);
 			await audit(ctx, {
 				action: "update",
 				resourceType: "settings",
@@ -669,7 +669,7 @@ export const settingsRouter = createTRPCRouter({
 		}
 
 		try {
-			await updateNotployServices(data.latestVersion);
+			await updateAetherMeetServices(data.latestVersion);
 		} catch (error) {
 			const detail = error instanceof Error ? error.message : String(error);
 			throw new TRPCError({
@@ -681,18 +681,18 @@ export const settingsRouter = createTRPCRouter({
 		await audit(ctx, {
 			action: "update",
 			resourceType: "settings",
-			resourceName: "notploy-version",
+			resourceName: "aether-meet-version",
 		});
 
 		return true;
 	}),
 
-	getNotployVersion: protectedProcedure.query(() => {
+	getAetherMeetVersion: protectedProcedure.query(() => {
 		// The UI shows a clean version (`1.0.1`), not the raw package/tag value.
 		return normalizeVersion(packageInfo.version) ?? packageInfo.version;
 	}),
 	getReleaseTag: protectedProcedure.query(() => {
-		return getNotployImageTag();
+		return getAetherMeetImageTag();
 	}),
 	readDirectories: protectedProcedure
 		.input(apiServerSchema)
@@ -868,8 +868,8 @@ export const settingsRouter = createTRPCRouter({
 			});
 
 			openApiDocument.info = {
-				title: "Notploy API",
-				description: "Endpoints for notploy",
+				title: "Aether Meet API",
+				description: "Endpoints for aether-meet",
 				version: packageInfo.version,
 			};
 
@@ -899,7 +899,7 @@ export const settingsRouter = createTRPCRouter({
 		.input(apiServerSchema)
 		.query(async ({ input }) => {
 			const envVars = await readEnvironmentVariables(
-				"notploy-traefik",
+				"aether-meet-traefik",
 				input?.serverId,
 			);
 			return envVars;
@@ -909,7 +909,7 @@ export const settingsRouter = createTRPCRouter({
 		.input(z.object({ env: z.string(), serverId: z.string().optional() }))
 		.mutation(async ({ input, ctx }) => {
 			const envs = prepareEnvironmentVariables(input.env);
-			const ports = await readPorts("notploy-traefik", input?.serverId);
+			const ports = await readPorts("aether-meet-traefik", input?.serverId);
 
 			// Run in background so the request returns immediately; client polls /api/health.
 			void writeTraefikSetup({
@@ -929,7 +929,7 @@ export const settingsRouter = createTRPCRouter({
 	haveTraefikDashboardPortEnabled: adminProcedure
 		.input(apiServerSchema)
 		.query(async ({ input }) => {
-			const ports = await readPorts("notploy-traefik", input?.serverId);
+			const ports = await readPorts("aether-meet-traefik", input?.serverId);
 			return ports.some((port) => port.targetPort === 8080);
 		}),
 
@@ -1033,7 +1033,7 @@ export const settingsRouter = createTRPCRouter({
 			if (input.enable) {
 				const config = {
 					accessLog: {
-						filePath: "/etc/notploy/traefik/dynamic/access.log",
+						filePath: "/etc/aether-meet/traefik/dynamic/access.log",
 						format: "json",
 						bufferingSize: 100,
 					},
@@ -1178,7 +1178,7 @@ export const settingsRouter = createTRPCRouter({
 					});
 				}
 				const env = await readEnvironmentVariables(
-					"notploy-traefik",
+					"aether-meet-traefik",
 					input?.serverId,
 				);
 
@@ -1227,7 +1227,7 @@ export const settingsRouter = createTRPCRouter({
 	getTraefikPorts: adminProcedure
 		.input(apiServerSchema)
 		.query(async ({ input }) => {
-			const ports = await readPorts("notploy-traefik", input?.serverId);
+			const ports = await readPorts("aether-meet-traefik", input?.serverId);
 			return ports;
 		}),
 	updateLogCleanup: protectedProcedure
@@ -1258,11 +1258,11 @@ export const settingsRouter = createTRPCRouter({
 		return getLogCleanupStatus();
 	}),
 
-	getNotployCloudIps: adminProcedure.query(async () => {
+	getAetherMeetCloudIps: adminProcedure.query(async () => {
 		if (!IS_CLOUD) {
 			return [];
 		}
-		const ips = process.env.NOTPLOY_CLOUD_IPS?.split(",");
+		const ips = process.env.AETHER_MEET_CLOUD_IPS?.split(",");
 		return ips;
 	}),
 });

@@ -13,7 +13,7 @@ import {
 	parseGithubDeviceTokenResponse,
 	parseGithubInstallations,
 	resolveGithubAppMode,
-} from "@notploy/server/utils/providers/github-official";
+} from "@aether-meet/server/utils/providers/github-official";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
  */
 describe("official GitHub App identifiers", () => {
 	it("exposes the registered public identifiers", () => {
-		expect(OFFICIAL_GITHUB_APP.slug).toBe("notploy");
+		expect(OFFICIAL_GITHUB_APP.slug).toBe("aether-meet");
 		expect(OFFICIAL_GITHUB_APP.appId).toBe(6197887);
 		expect(OFFICIAL_GITHUB_APP.clientId).toBe("Iv23liJtpQnzN0XXm3uy");
 		expect(OFFICIAL_GITHUB_APP.owner).toBe("skygenesisenterprise");
@@ -31,35 +31,35 @@ describe("official GitHub App identifiers", () => {
 
 	it("does not read a broker token or URL", () => {
 		const env = {};
-		expect(getOfficialGithubAppSlug(env)).toBe("notploy");
+		expect(getOfficialGithubAppSlug(env)).toBe("aether-meet");
 	});
 
 	it("overrides the slug through the environment only", () => {
-		expect(getOfficialGithubAppSlug({ NOTPLOY_GITHUB_APP_SLUG: "acme" })).toBe(
+		expect(getOfficialGithubAppSlug({ AETHER_MEET_GITHUB_APP_SLUG: "acme" })).toBe(
 			"acme",
 		);
 		expect(() =>
-			getOfficialGithubAppSlug({ NOTPLOY_GITHUB_APP_SLUG: "../evil" }),
+			getOfficialGithubAppSlug({ AETHER_MEET_GITHUB_APP_SLUG: "../evil" }),
 		).toThrow();
 	});
 
 	it("builds the installation URL without a callback or state secret", () => {
 		expect(getOfficialGithubInstallUrl()).toBe(
-			"https://github.com/apps/notploy/installations/new",
+			"https://github.com/apps/aether-meet/installations/new",
 		);
 	});
 
 	it("preselects the account when its numeric id is known", () => {
-		// The organization typed in Notploy is opened directly on GitHub, so the
+		// The organization typed in Aether Meet is opened directly on GitHub, so the
 		// install page does not ask the user to choose it again.
 		expect(getOfficialGithubInstallUrl({ accountId: 4242 })).toBe(
-			"https://github.com/apps/notploy/installations/new/permissions?suggested_target_id=4242",
+			"https://github.com/apps/aether-meet/installations/new/permissions?suggested_target_id=4242",
 		);
 	});
 
 	it("keeps the plain install page when the account is unknown", () => {
 		expect(getOfficialGithubInstallUrl({ accountId: null })).toBe(
-			"https://github.com/apps/notploy/installations/new",
+			"https://github.com/apps/aether-meet/installations/new",
 		);
 	});
 

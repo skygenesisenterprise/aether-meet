@@ -1,4 +1,4 @@
-import type { digitaloceanDnsConfigSchema } from "@notploy/server/db/schema";
+import type { digitaloceanDnsConfigSchema } from "@aether-meet/server/db/schema";
 import type { z } from "zod";
 import {
 	createDnsHttp,

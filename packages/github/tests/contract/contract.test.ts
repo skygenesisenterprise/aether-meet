@@ -6,7 +6,7 @@ import {
 	repositoryFullName,
 } from "../../src/contract/index.js";
 
-const repository = { owner: "SkyGenesisEnterprise", name: "Notploy" };
+const repository = { owner: "SkyGenesisEnterprise", name: "Aether Meet" };
 
 describe("parseGitRef", () => {
 	it("classifies branches and strips the prefix", () => {
@@ -47,7 +47,7 @@ describe("parseGitRef", () => {
 
 describe("repositoryFullName", () => {
 	it("joins owner and name", () => {
-		expect(repositoryFullName(repository)).toBe("SkyGenesisEnterprise/Notploy");
+		expect(repositoryFullName(repository)).toBe("SkyGenesisEnterprise/Aether Meet");
 	});
 });
 
@@ -73,7 +73,7 @@ describe("buildDeploymentIdempotencyKey", () => {
 		});
 		const second = buildDeploymentIdempotencyKey({
 			origin: "github_app",
-			repository: { owner: "skygenesisenterprise", name: "notploy" },
+			repository: { owner: "skygenesisenterprise", name: "aether-meet" },
 			commitSha: commitSha.toLowerCase(),
 			environment: "production",
 			deliveryId: "delivery-1",

@@ -3,8 +3,8 @@
 
 # BUILDER=$(docker buildx create --use)
 
-# docker buildx build --platform linux/amd64,linux/arm64 --pull --rm -t "skygenesisenterprise/notploy:feature" -f 'Dockerfile' --push .
+# docker buildx build --platform linux/amd64,linux/arm64 --pull --rm -t "skygenesisenterprise/aether-meet:feature" -f 'Dockerfile' --push .
 
-docker build --platform linux/amd64 --pull --rm -t "skygenesisenterprise/notploy:feature" -f 'Dockerfile' .
+docker build --platform linux/amd64 --pull --rm -t "skygenesisenterprise/aether-meet:feature" -f 'Dockerfile' .
 
-# docker  build --platform linux/amd64 --pull --rm -t "skygenesisenterprise/notploy:feature" -f 'Dockerfile' .
+# docker  build --platform linux/amd64 --pull --rm -t "skygenesisenterprise/aether-meet:feature" -f 'Dockerfile' .

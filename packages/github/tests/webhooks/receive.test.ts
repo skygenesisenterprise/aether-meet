@@ -16,8 +16,8 @@ const rawPayload = `{
   "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "repository": {
     "id": 503873119,
-    "name": "notploy",
-    "full_name": "skygenesisenterprise/notploy",
+    "name": "aether-meet",
+    "full_name": "skygenesisenterprise/aether-meet",
     "default_branch": "main",
     "owner": { "login": "skygenesisenterprise" }
   },

@@ -57,7 +57,7 @@ export const server = pgTable("server", {
 	metricsConfig: jsonb("metricsConfig")
 		.$type<{
 			server: {
-				type: "Notploy" | "Remote";
+				type: "Aether Meet" | "Remote";
 				refreshRate: number;
 				port: number;
 				token: string;

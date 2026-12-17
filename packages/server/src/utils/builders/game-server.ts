@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { paths } from "@notploy/server/constants";
-import type { GameServer } from "@notploy/server/db/schema";
-import type { GameTemplate } from "@notploy/server/game-templates";
+import { paths } from "@aether-meet/server/constants";
+import type { GameServer } from "@aether-meet/server/db/schema";
+import type { GameTemplate } from "@aether-meet/server/game-templates";
 import { quote } from "shell-quote";
 
 export interface GameServerPortMapping {
@@ -74,7 +74,7 @@ export const getGameServerDeployCommand = ({
 		"--restart",
 		"unless-stopped",
 		"--label",
-		`notploy.game-server=${gameServer.gameServerId}`,
+		`aether-meet.game-server=${gameServer.gameServerId}`,
 		"--env-file",
 		envPath,
 		"--volume",

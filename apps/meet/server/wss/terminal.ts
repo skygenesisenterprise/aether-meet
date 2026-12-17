@@ -4,7 +4,7 @@ import {
 	findServerById,
 	isManagedCloud,
 	validateRequest,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { publicIpv4, publicIpv6 } from "public-ip";
 import { Client, type ConnectConfig } from "ssh2";
 import { WebSocketServer } from "ws";
@@ -23,13 +23,13 @@ mkdir -p $HOME/.ssh && \\
 chmod 700 $HOME/.ssh && \\
 touch $HOME/.ssh/authorized_keys && \\
 chmod 600 $HOME/.ssh/authorized_keys && \\
-cat /etc/notploy/ssh/auto_generated-notploy-local.pub >> $HOME/.ssh/authorized_keys && \\
-echo "✓ Notploy SSH key added successfully. Reopen the terminal in Notploy to reconnect."
+cat /etc/aether-meet/ssh/auto_generated-aether-meet-local.pub >> $HOME/.ssh/authorized_keys && \\
+echo "✓ Aether Meet SSH key added successfully. Reopen the terminal in Aether Meet to reconnect."
 # ----------------------------------------`;
 
 const COMMAND_TO_GRANT_PERMISSION_ACCESS = `
 # ----------------------------------------
-sudo chown -R $USER:$USER /etc/notploy/ssh
+sudo chown -R $USER:$USER /etc/aether-meet/ssh
 # ----------------------------------------
 `;
 

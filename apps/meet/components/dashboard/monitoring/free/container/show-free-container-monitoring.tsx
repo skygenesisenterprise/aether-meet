@@ -1,5 +1,5 @@
-import { createMetricUsage } from "@notploy/server/monitoring/status";
-import { formatMb } from "@notploy/server/monitoring/units";
+import { createMetricUsage } from "@aether-meet/server/monitoring/status";
+import { formatMb } from "@aether-meet/server/monitoring/units";
 import { Cpu, HardDrive, Memory as MemoryStick } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -307,7 +307,7 @@ export const ContainerFreeMonitoring = ({
 						</MetricUsage>
 					</CardContent>
 				</Card>
-				{appName === "notploy" && (
+				{appName === "aether-meet" && (
 					<Card className="bg-background">
 						<CardContent className="pt-6">
 							<MetricUsage
@@ -327,7 +327,7 @@ export const ContainerFreeMonitoring = ({
 						</CardContent>
 					</Card>
 				)}
-				{appName === "notploy" && (
+				{appName === "aether-meet" && (
 					<Card className="bg-background">
 						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 							<CardTitle className="text-sm font-medium">

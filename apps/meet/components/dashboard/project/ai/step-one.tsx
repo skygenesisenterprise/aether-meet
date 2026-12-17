@@ -57,11 +57,11 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 							<Select
 								value={
 									templateInfo.server?.serverId ||
-									(showLocalOption ? "notploy" : undefined)
+									(showLocalOption ? "aether-meet" : undefined)
 								}
 								onValueChange={async (value) => {
 									try {
-										await validate(value === "notploy" ? undefined : value);
+										await validate(value === "aether-meet" ? undefined : value);
 									} catch (error) {
 										toast.error(
 											error instanceof Error
@@ -70,7 +70,7 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 										);
 										return;
 									}
-									if (value === "notploy") {
+									if (value === "aether-meet") {
 										setTemplateInfo({
 											...templateInfo,
 											server: undefined,
@@ -89,16 +89,16 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 								<SelectTrigger className="w-full">
 									<SelectValue
 										placeholder={
-											showLocalOption ? "Notploy" : "Select a Server"
+											showLocalOption ? "Aether Meet" : "Select a Server"
 										}
 									/>
 								</SelectTrigger>
 								<SelectContent>
 									<SelectGroup>
 										{showLocalOption && (
-											<SelectItem value="notploy">
+											<SelectItem value="aether-meet">
 												<span className="flex items-center gap-2 justify-between w-full">
-													<span>Notploy</span>
+													<span>Aether Meet</span>
 													<span className="text-muted-foreground text-xs self-center">
 														Default
 													</span>

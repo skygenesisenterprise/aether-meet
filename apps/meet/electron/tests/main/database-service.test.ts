@@ -22,7 +22,7 @@ import {
 import {
 	type MockServer,
 	openApiDocument,
-	startNotployMockServer,
+	startAetherMeetMockServer,
 } from "../helpers/mock-server";
 
 const TOKEN = "npk_test_key_value";
@@ -60,7 +60,7 @@ function instanceData() {
 	return {
 		"GET settings.health": { status: "ok" },
 		"GET user.session": { user: { id: "u1" } },
-		"GET settings.getNotployVersion": "0.30.6",
+		"GET settings.getAetherMeetVersion": "0.30.6",
 		"GET settings.isCloud": false,
 		"GET settings.getOpenApiDocument": openApiDocument([
 			"project",
@@ -116,7 +116,7 @@ async function serviceFor(): Promise<{
 	service: DatabaseService;
 	manager: ConnectionManager;
 }> {
-	server = await startNotployMockServer({
+	server = await startAetherMeetMockServer({
 		token: TOKEN,
 		data: instanceData(),
 	});

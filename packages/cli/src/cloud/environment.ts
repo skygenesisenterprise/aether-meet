@@ -5,11 +5,11 @@ import { Docker, detectDockerAccess } from "./docker.js";
 import { normalizeCloudVersion } from "./release.js";
 
 /**
- * Read-only discovery of a Notploy installation.
+ * Read-only discovery of a Aether Meet installation.
  *
  * The official Linux installer (`install.sh`) creates Docker Swarm services:
- * `notploy`, `notploy-postgres` and the `notploy-traefik` container, with the
- * state volume mounted at `/etc/notploy`. That layout is what the CLI manages.
+ * `aether-meet`, `aether-meet-postgres` and the `aether-meet-traefik` container, with the
+ * state volume mounted at `/etc/aether-meet`. That layout is what the CLI manages.
  * A Compose stack is detected and reported, but mutations are refused because
  * its lifecycle is owned by Compose, not by this CLI.
  */
@@ -74,7 +74,7 @@ export interface DetectInstallationOptions {
 	now?: () => Date;
 }
 
-const DEFAULT_CONFIG_DIR = "/etc/notploy";
+const DEFAULT_CONFIG_DIR = "/etc/aether-meet";
 const DEFAULT_PORT = 3000;
 
 interface ContainerSpec {
@@ -126,9 +126,9 @@ function splitImage(image: string): {
 
 function productFromRepository(repository: string | null): CloudProduct {
 	if (!repository) return "unknown";
-	if (/(^|\/)notploy-cloud$/.test(repository)) return "cloud";
-	if (/(^|\/)notploy-console$/.test(repository)) return "console";
-	if (/(^|\/)notploy$/.test(repository)) return "self";
+	if (/(^|\/)aether-meet-cloud$/.test(repository)) return "cloud";
+	if (/(^|\/)aether-meet-console$/.test(repository)) return "console";
+	if (/(^|\/)aether-meet$/.test(repository)) return "self";
 	return "unknown";
 }
 
@@ -151,11 +151,11 @@ function resolveProduct(
 }
 
 function productFromEnv(env: Map<string, string>): CloudProduct {
-	const explicit = env.get("NOTPLOY_PRODUCT")?.trim().toLowerCase();
+	const explicit = env.get("AETHER_MEET_PRODUCT")?.trim().toLowerCase();
 	if (explicit === "cloud") return "cloud";
 	if (explicit === "console") return "console";
 	if (explicit === "self" || explicit === "selfhosted") return "self";
-	const flavor = env.get("NOTPLOY_FLAVOR")?.trim().toLowerCase();
+	const flavor = env.get("AETHER_MEET_FLAVOR")?.trim().toLowerCase();
 	if (flavor === "cloud") return "cloud";
 	if (flavor === "console") return "console";
 	if (flavor === "self" || flavor === "selfhosted") return "self";
@@ -284,7 +284,7 @@ async function inspectContainer(
 async function findPostgresService(
 	docker: Docker,
 ): Promise<ServiceStatus | null> {
-	return inspectService(docker, "notploy-postgres");
+	return inspectService(docker, "aether-meet-postgres");
 }
 
 interface ComposeContainer {
@@ -303,7 +303,7 @@ async function detectCompose(
 			"ps",
 			"-a",
 			"--filter",
-			"label=com.docker.compose.service=notploy",
+			"label=com.docker.compose.service=aether-meet",
 			"--format",
 			"{{json .}}",
 		],
@@ -350,14 +350,14 @@ function capabilitiesFor(
 ): CapabilitySet {
 	const reasons: Record<string, string> = {};
 	if (!serviceReady) {
-		reasons.update = "The 'notploy' Swarm service was not found.";
+		reasons.update = "The 'aether-meet' Swarm service was not found.";
 	}
 	if (deployment === "compose") {
 		reasons.update =
 			"Compose stacks are updated with 'docker compose', not by this CLI.";
 	}
 	if (deployment === "none") {
-		reasons.update = "No supported Notploy installation was detected.";
+		reasons.update = "No supported Aether Meet installation was detected.";
 	}
 	if (product !== "cloud") {
 		reasons.update = `The detected product is '${product}', not Cloud.`;
@@ -385,7 +385,7 @@ export async function detectInstallation(
 	const docker = options.docker ?? new Docker(options.runner, dockerAccess);
 
 	const envConfigDir =
-		env.NOTPLOY_CONFIG_PATH?.trim() || env.NOTPLOY_CONFIG_DIR?.trim() || null;
+		env.AETHER_MEET_CONFIG_PATH?.trim() || env.AETHER_MEET_CONFIG_DIR?.trim() || null;
 
 	const base: Installation = {
 		detected: false,
@@ -430,10 +430,10 @@ export async function detectInstallation(
 	const [nodeState, controlAvailable] = swarm.stdout.trim().split("|");
 
 	if (nodeState === "active") {
-		const service = await inspectService(docker, "notploy");
+		const service = await inspectService(docker, "aether-meet");
 		if (service) {
 			const inspect = await docker.json<ServiceInspect>(
-				["service", "inspect", "notploy", "--format", "{{json .}}"],
+				["service", "inspect", "aether-meet", "--format", "{{json .}}"],
 				{ timeoutMs: 20_000 },
 			);
 			const containerSpec = inspect.Spec?.TaskTemplate?.ContainerSpec;
@@ -444,7 +444,7 @@ export async function detectInstallation(
 				: { repository: null, tag: null, digest: null };
 
 			const mount = containerSpec?.Mounts?.find(
-				(mount) => mount.Target === "/etc/notploy",
+				(mount) => mount.Target === "/etc/aether-meet",
 			);
 			const configDir = mount?.Source?.trim() ? mount.Source : base.configDir;
 			const configDirSource = mount?.Source
@@ -459,7 +459,7 @@ export async function detectInstallation(
 			);
 
 			const postgres = await findPostgresService(docker);
-			const traefik = await inspectContainer(docker, "notploy-traefik");
+			const traefik = await inspectContainer(docker, "aether-meet-traefik");
 			const services = [
 				service,
 				...(postgres ? [postgres] : []),
@@ -481,15 +481,15 @@ export async function detectInstallation(
 					"This host is not a Docker Swarm manager; mutating operations are refused.",
 				);
 			}
-			// Both editions run the same `notploy` image; the edition comes from
+			// Both editions run the same `aether-meet` image; the edition comes from
 			// the instance identity and runtime env, never from the repository.
 			if (
 				product === "cloud" &&
 				split.repository &&
-				!/notploy$/.test(split.repository)
+				!/aether-meet$/.test(split.repository)
 			) {
 				issues.push(
-					`The 'notploy' service runs ${split.repository}, which is not the Notploy platform image. Verify the installation before updating it.`,
+					`The 'aether-meet' service runs ${split.repository}, which is not the Aether Meet platform image. Verify the installation before updating it.`,
 				);
 			}
 			if (identity.issue) issues.push(identity.issue);
@@ -561,7 +561,7 @@ export async function detectInstallation(
 			releaseTag,
 			services: [
 				{
-					name: "notploy",
+					name: "aether-meet",
 					kind: "container",
 					desiredReplicas: 1,
 					runningReplicas: null,
@@ -582,7 +582,7 @@ export async function detectInstallation(
 	return {
 		...base,
 		issues: [
-			"No Notploy Swarm service or Compose stack was found on this host.",
+			"No Aether Meet Swarm service or Compose stack was found on this host.",
 		],
 	};
 }

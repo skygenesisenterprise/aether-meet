@@ -1,11 +1,11 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2026-07-17/server.schema.json",
-  "name": "io.github.skygenesisenterprise/notploy-mcp",
-  "description": "Notploy MCP Server — agent-first operational interface for Notploy instances (discovery, diagnostics, controlled deployments). Business catalog by default; generated OpenAPI operations behind explicit opt-in advanced mode.",
-  "title": "Notploy MCP Server",
+  "name": "io.github.skygenesisenterprise/aether-meet-mcp",
+  "description": "Aether Meet MCP Server — agent-first operational interface for Aether Meet instances (discovery, diagnostics, controlled deployments). Business catalog by default; generated OpenAPI operations behind explicit opt-in advanced mode.",
+  "title": "Aether Meet MCP Server",
   "version": "1.0.0",
   "package": {
-    "name": "@notploy/mcp",
+    "name": "@aether-meet/mcp",
     "version": "1.0.0",
     "registry": "npm"
   },
@@ -13,7 +13,7 @@
     {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@notploy/mcp"]
+      "args": ["-y", "@aether-meet/mcp"]
     },
     {
       "type": "streamable-http",
@@ -29,9 +29,9 @@
     "advancedProfiles": ["read-only", "deploy", "full"]
   },
   "repository": {
-    "url": "https://github.com/skygenesisenterprise/notploy",
+    "url": "https://github.com/skygenesisenterprise/aether-meet",
     "subdirectory": "packages/mcp"
   },
-  "homepage": "https://github.com/skygenesisenterprise/notploy/tree/master/packages/mcp#readme",
+  "homepage": "https://github.com/skygenesisenterprise/aether-meet/tree/master/packages/mcp#readme",
   "license": "MIT"
 }

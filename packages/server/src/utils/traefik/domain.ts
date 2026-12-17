@@ -1,5 +1,5 @@
 import { hostRule,routerTls } from "../tls/strategy";
-import type { Domain } from "@notploy/server/services/domain";
+import type { Domain } from "@aether-meet/server/services/domain";
 import type { ApplicationNested } from "../builders";
 import {
 	createServiceConfig,

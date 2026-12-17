@@ -28,7 +28,7 @@ function readBody(request: http.IncomingMessage): Promise<string> {
 }
 
 /**
- * Starts an in-process Notploy API stub. Only `valid-key` authenticates.
+ * Starts an in-process Aether Meet API stub. Only `valid-key` authenticates.
  */
 export async function startMockServer(
 	options: { delayMs?: number } = {},

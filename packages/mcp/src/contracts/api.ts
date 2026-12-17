@@ -1,5 +1,5 @@
 /**
- * Minimal port implemented by the Notploy API adapter.
+ * Minimal port implemented by the Aether Meet API adapter.
  *
  * Capabilities depend on this interface rather than on Axios so that they can
  * be tested without a network and so that every call goes through one place
@@ -8,7 +8,7 @@
 
 export interface ApiRequest {
   method: "GET" | "POST";
-  /** API path relative to the Notploy `/api` prefix, e.g. `/project.all`. */
+  /** API path relative to the Aether Meet `/api` prefix, e.g. `/project.all`. */
   path: string;
   params?: Record<string, unknown>;
   body?: unknown;

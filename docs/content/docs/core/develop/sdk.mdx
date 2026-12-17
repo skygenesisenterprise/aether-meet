@@ -1,16 +1,16 @@
 ---
 title: SDK
-description: "Use the TypeScript SDK to drive Notploy programmatically."
+description: "Use the TypeScript SDK to drive Aether Meet programmatically."
 ---
 
-**Purpose** — The Notploy SDK is a TypeScript client that wraps the [API](/docs/api) with typed methods, so scripts and services can manage Notploy without hand-writing HTTP calls.
+**Purpose** — The Aether Meet SDK is a TypeScript client that wraps the [API](/docs/api) with typed methods, so scripts and services can manage Aether Meet without hand-writing HTTP calls.
 
 ## Package
 
 ```bash
-npm install @notploy/sdk
+npm install @aether-meet/sdk
 # or
-pnpm add @notploy/sdk
+pnpm add @aether-meet/sdk
 ```
 
 The SDK mirrors the API: it is generated from the same contract, so an endpoint you can call over HTTP has a corresponding method.
@@ -20,11 +20,11 @@ The SDK mirrors the API: it is generated from the same contract, so an endpoint 
 The SDK authenticates with an **API key**. Generate one in the dashboard and pass it when creating the client.
 
 ```ts
-import { createClient } from '@notploy/sdk';
+import { createClient } from '@aether-meet/sdk';
 
 const client = createClient({
   baseUrl: 'https://your-panel.example.com/api',
-  apiKey: process.env.NOTPLOY_API_KEY, // never hard-code keys
+  apiKey: process.env.AETHER_MEET_API_KEY, // never hard-code keys
 });
 ```
 
@@ -57,7 +57,7 @@ Method names follow the API's resource grouping (`project`, `application`, `comp
 
 ## Status
 
-The SDK tracks the API and is published as `@notploy/sdk`. Because it is generated, its surface follows the API's version. Check the [Changelog](/docs/core/reference/changelog) when upgrading.
+The SDK tracks the API and is published as `@aether-meet/sdk`. Because it is generated, its surface follows the API's version. Check the [Changelog](/docs/core/reference/changelog) when upgrading.
 
 ## Related
 

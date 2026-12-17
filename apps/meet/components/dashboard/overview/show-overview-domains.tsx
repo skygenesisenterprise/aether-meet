@@ -1,5 +1,5 @@
-import type { OverviewDomainSortBy } from "@notploy/server/services/overview-shared";
-import { sortOverviewDomains } from "@notploy/server/services/overview-shared";
+import type { OverviewDomainSortBy } from "@aether-meet/server/services/overview-shared";
+import { sortOverviewDomains } from "@aether-meet/server/services/overview-shared";
 import { ArrowSquareOut, CircleNotch } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";

@@ -1,15 +1,15 @@
-import { IS_CLOUD } from "@notploy/server/constants";
+import { IS_CLOUD } from "@aether-meet/server/constants";
 import {
 	apiCreateAi,
 	apiSaveAiCustomProviders,
 	apiUpdateAi,
 	deploySuggestionSchema,
-} from "@notploy/server/db/schema/ai";
+} from "@aether-meet/server/db/schema/ai";
 import {
 	createDomain,
 	createMount,
 	findEnvironmentById,
-} from "@notploy/server/index";
+} from "@aether-meet/server/index";
 import {
 	deleteAiSettings,
 	findAiSettingById,
@@ -21,23 +21,23 @@ import {
 	suggestVariants,
 	testAiConnectionForSetting,
 	toAiSettingView,
-} from "@notploy/server/services/ai";
-import { createComposeByTemplate } from "@notploy/server/services/compose";
-import { validateDeploymentTarget } from "@notploy/server/services/deployment-target";
+} from "@aether-meet/server/services/ai";
+import { createComposeByTemplate } from "@aether-meet/server/services/compose";
+import { validateDeploymentTarget } from "@aether-meet/server/services/deployment-target";
 import {
 	addNewService,
 	checkServiceAccess,
-} from "@notploy/server/services/permission";
-import { findProjectById } from "@notploy/server/services/project";
+} from "@aether-meet/server/services/permission";
+import { findProjectById } from "@aether-meet/server/services/project";
 import {
 	getAiProviderLabel,
 	getModelCapabilities,
 	resolveAiProviderId,
-} from "@notploy/server/utils/ai/contracts";
+} from "@aether-meet/server/utils/ai/contracts";
 import {
 	generateAiText,
 	normalizeAiError,
-} from "@notploy/server/utils/ai/runtime";
+} from "@aether-meet/server/utils/ai/runtime";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { slugify } from "@/lib/slug";

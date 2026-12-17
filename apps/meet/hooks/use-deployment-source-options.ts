@@ -113,7 +113,7 @@ export const useDeploymentSourceOptions = <
 					{
 						value: "raw",
 						label: "Compose file",
-						description: "Write the compose file directly in Notploy.",
+						description: "Write the compose file directly in Aether Meet.",
 						icon: Code,
 					},
 					{

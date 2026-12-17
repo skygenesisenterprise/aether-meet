@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 
 const STORAGE_KEY = "enableAutoCheckUpdates";
-const CHANGE_EVENT = "notploy:auto-check-updates";
+const CHANGE_EVENT = "aether-meet:auto-check-updates";
 
 /** Default is on: a fresh browser checks for updates. */
 const readPreference = () => {

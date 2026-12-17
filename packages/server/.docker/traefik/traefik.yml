@@ -4,7 +4,7 @@ providers:
   docker:
     defaultRule: Host(`{{ trimPrefix `/` .Name }}.docker.localhost`)
   file:
-    directory: /etc/notploy/traefik/dynamic
+    directory: /etc/aether-meet/traefik/dynamic
     watch: true
 entryPoints:
   web:

@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import type { ServiceType } from "@notploy/server/db/schema";
+import type { ServiceType } from "@aether-meet/server/db/schema";
 import { ArrowsLeftRight } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -36,7 +36,7 @@ import {
 import { api } from "@/utils/api";
 import { type LogLine, parseLogs } from "../docker/logs/utils";
 
-const LOCAL_SERVER = "notploy";
+const LOCAL_SERVER = "aether-meet";
 
 const transferSchema = z.object({
 	targetServerId: z.string().min(1, { message: "Select a target server" }),
@@ -68,7 +68,7 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 	// transfer. Build-only or disconnected servers would fail halfway through.
 	const targets = [
 		...(!isCloud && serverId
-			? [{ serverId: LOCAL_SERVER, name: "Notploy Server" }]
+			? [{ serverId: LOCAL_SERVER, name: "Aether Meet Server" }]
 			: []),
 		...(servers ?? []).filter(
 			(server) =>
@@ -127,7 +127,7 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 				}
 				if (!validation.isMainDirectoryInstalled) {
 					throw new Error(
-						"The Notploy directory is missing on this server. Run 'Setup Server' first.",
+						"The Aether Meet directory is missing on this server. Run 'Setup Server' first.",
 					);
 				}
 			}

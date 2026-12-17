@@ -2,21 +2,21 @@ import {
 	getIdentityProviderHealth,
 	listIdentityProviderDescriptors,
 	normalizeTrustedOrigin,
-} from "@notploy/server";
-import { IS_CLOUD } from "@notploy/server/constants";
-import { db } from "@notploy/server/db";
-import { ssoProvider, user } from "@notploy/server/db/schema";
-import { ssoProviderBodySchema } from "@notploy/server/db/schema/sso";
+} from "@aether-meet/server";
+import { IS_CLOUD } from "@aether-meet/server/constants";
+import { db } from "@aether-meet/server/db";
+import { ssoProvider, user } from "@aether-meet/server/db/schema";
+import { ssoProviderBodySchema } from "@aether-meet/server/db/schema/sso";
 import {
 	getOrganizationOwnerId,
 	requestToHeaders,
-} from "@notploy/server/index";
-import { auth } from "@notploy/server/lib/auth";
-import { invalidateTrustedOriginsCache } from "@notploy/server/services/admin";
+} from "@aether-meet/server/index";
+import { auth } from "@aether-meet/server/lib/auth";
+import { invalidateTrustedOriginsCache } from "@aether-meet/server/services/admin";
 import {
 	getWebServerSettings,
 	updateWebServerSettings,
-} from "@notploy/server/services/web-server-settings";
+} from "@aether-meet/server/services/web-server-settings";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -114,7 +114,7 @@ function preserveStoredSsoConfig<T>(stored: string | null, updated: T): T {
 export const ssoRouter = createTRPCRouter({
 	/**
 	 * Whether the instance offers SSO sign-in. SSO is available on both
-	 * Notploy Cloud and self-hosted Notploy, so this is always true. Kept as an
+	 * Aether Meet Cloud and self-hosted Aether Meet, so this is always true. Kept as an
 	 * endpoint because the public API/SDK/CLI/MCP surface references it.
 	 */
 	showSignInWithSSO: publicProcedure.query(() => true),

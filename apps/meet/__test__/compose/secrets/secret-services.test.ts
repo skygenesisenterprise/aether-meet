@@ -1,8 +1,8 @@
-import type { ComposeSpecification } from "@notploy/server";
+import type { ComposeSpecification } from "@aether-meet/server";
 import {
 	addSuffixToSecretsInServices,
 	generateRandomHash,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 

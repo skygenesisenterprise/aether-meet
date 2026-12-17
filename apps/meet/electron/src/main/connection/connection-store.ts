@@ -1,5 +1,5 @@
 /**
- * Persistence for Notploy connections.
+ * Persistence for Aether Meet connections.
  *
  * Split in two, on purpose:
  *
@@ -112,7 +112,7 @@ export class ConnectionStore {
 		const now = new Date().toISOString();
 		const connection: Connection = {
 			id: newId(),
-			name: input.name.trim() || "Notploy",
+			name: input.name.trim() || "Aether Meet",
 			url: normalizeInstanceUrl(input.url),
 			kind: input.kind ?? "self-hosted",
 			allowInsecureTls: input.allowInsecureTls ?? false,

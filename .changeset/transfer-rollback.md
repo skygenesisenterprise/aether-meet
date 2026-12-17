@@ -1,5 +1,5 @@
 ---
-"@notploy/server": patch
+"@aether-meet/server": patch
 ---
 
 Defer source cleanup during server-to-server transfers until the target

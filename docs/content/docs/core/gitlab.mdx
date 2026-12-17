@@ -6,41 +6,41 @@ description: 'Configure Gitlab repositories for deployments. This includes setti
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Notploy offer a way to connect your Gitlab Repository to your Notploy panel, you can use Groups Names or personal accounts.
+Aether Meet offer a way to connect your Gitlab Repository to your Aether Meet panel, you can use Groups Names or personal accounts.
 
 
 Go to `Git` and select `Gitlab` as the source, then you can use the following options:
 
-- **Application ID**: Select the application ID that you want to connect to Notploy.
-- **Personal Secret**: Select the secret that you want to connect to Notploy.
-- **Group Name(Optional)**: Select the group name that you want to connect to Notploy(Ideal for Gitlab Groups).
+- **Application ID**: Select the application ID that you want to connect to Aether Meet.
+- **Personal Secret**: Select the secret that you want to connect to Aether Meet.
+- **Group Name(Optional)**: Select the group name that you want to connect to Aether Meet(Ideal for Gitlab Groups).
 
-Follow the steps to connect your Gitlab account to Notploy.
+Follow the steps to connect your Gitlab account to Aether Meet.
 
 1. Go to `https://gitlab.com/-/profile/applications` and click on ` Add New Application`.
-2. Set Application Name: eg. `Notploy-Gitlab-App`. choose any name that you want.
-3. Redirect URI: Copy the `Redirect URI` from Notploy. eg. `https://notploy.com/api/providers/gitlab/callback`.
+2. Set Application Name: eg. `Aether Meet-Gitlab-App`. choose any name that you want.
+3. Redirect URI: Copy the `Redirect URI` from Aether Meet. eg. `https://aethermeet.com/api/providers/gitlab/callback`.
 4. Select Permissions: `api`, `read_user`, `read_repository`.
 5. Click on `Save Application`.
-6. Copy the `Application ID` and `Secret` from Gitlab and paste it in Notploy `Gitlab` Modal section.
+6. Copy the `Application ID` and `Secret` from Gitlab and paste it in Aether Meet `Gitlab` Modal section.
 7. (Optional) If you want to use Groups, go to `https://gitlab.com/dashboard/groups` enter the group name you 
 want to connect, and look at the URL in the address bar, it will be something like this 
-`https://gitlab.com/notploy-panel/frontend` you can use Nested Groups and SubGroups and copy the `notploy-panel/frontend` from Gitlab and paste 
-it in Notploy `Gitlab` Modal section.
+`https://gitlab.com/aether-meet-panel/frontend` you can use Nested Groups and SubGroups and copy the `aether-meet-panel/frontend` from Gitlab and paste 
+it in Aether Meet `Gitlab` Modal section.
 8. Click on `Continue`.
-9. Go Back to Notploy and click on `Install` button.
+9. Go Back to Aether Meet and click on `Install` button.
 10. Click on `Authorize`.
-11. You will be redirected to the `Git` section of Notploy.
+11. You will be redirected to the `Git` section of Aether Meet.
 12. Now you can use the repositories from your Gitlab Account in `Applications` or `Docker Compose` services.
 
 <Callout type='warn'>
-Notploy doesn't support Gitlab Automatic deployments on each push you make to your repository.
+Aether Meet doesn't support Gitlab Automatic deployments on each push you make to your repository.
 </Callout>
 
 
 ## Setup Automatic Deployments
 
-You can configure automatic deployments in Notploy for the Following Services:
+You can configure automatic deployments in Aether Meet for the Following Services:
 
 1. **Applications**
 2. **Docker Compose**
@@ -61,18 +61,18 @@ The steps are the same for both services.
 
 ## Clarification on Automatic Deployments
 
-By default, Notploy will automatically deploy your application on the Branch you have selected.
+By default, Aether Meet will automatically deploy your application on the Branch you have selected.
 
 eg. Let's suppose you have a `application` in this way:
 
 Repository: `my-app`
 Branch: `feature`
 
-If you try to make a push on another branch eg. `main`, Notploy will not automatically deploy your application, because 
+If you try to make a push on another branch eg. `main`, Aether Meet will not automatically deploy your application, because 
 your application have selected `feature` as the Branch.
 
 <Callout>
-In the case you want to have multiple applications in the same repository, eg. (development, staging, production), you can create 3 `Applications` in Notploy
+In the case you want to have multiple applications in the same repository, eg. (development, staging, production), you can create 3 `Applications` in Aether Meet
 and select the branch in each of them.
 
 This is very usefull if you want to have multiple environments for the same application.

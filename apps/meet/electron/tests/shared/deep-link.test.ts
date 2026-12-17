@@ -5,7 +5,7 @@ import { formatDeepLink, isDeepLink, parseDeepLink } from "@/shared/deep-link";
 
 describe("parseDeepLink", () => {
 	it("reads a bare section", () => {
-		expect(parseDeepLink("notploy://overview")).toEqual({
+		expect(parseDeepLink("aether-meet://overview")).toEqual({
 			section: "overview",
 			instance: undefined,
 		});
@@ -14,7 +14,7 @@ describe("parseDeepLink", () => {
 	it("reads the instance from the query, not the host", () => {
 		// A connection may legitimately be named "projects"; keeping the instance
 		// out of the path is what makes that unambiguous.
-		expect(parseDeepLink("notploy://projects/42?instance=projects")).toEqual({
+		expect(parseDeepLink("aether-meet://projects/42?instance=projects")).toEqual({
 			section: "projects",
 			resource: { kind: "project", id: "42" },
 			instance: "projects",
@@ -22,7 +22,7 @@ describe("parseDeepLink", () => {
 	});
 
 	it("reads a project", () => {
-		expect(parseDeepLink("notploy://projects/6541")).toEqual({
+		expect(parseDeepLink("aether-meet://projects/6541")).toEqual({
 			section: "projects",
 			resource: { kind: "project", id: "6541" },
 			instance: undefined,
@@ -30,7 +30,7 @@ describe("parseDeepLink", () => {
 	});
 
 	it("reads an environment nested under its project", () => {
-		expect(parseDeepLink("notploy://projects/1/environments/2")).toEqual({
+		expect(parseDeepLink("aether-meet://projects/1/environments/2")).toEqual({
 			section: "projects",
 			resource: { kind: "environment", projectId: "1", id: "2" },
 			instance: undefined,
@@ -38,7 +38,7 @@ describe("parseDeepLink", () => {
 	});
 
 	it("reads a database with its engine", () => {
-		expect(parseDeepLink("notploy://databases/postgres/5512")).toEqual({
+		expect(parseDeepLink("aether-meet://databases/postgres/5512")).toEqual({
 			section: "databases",
 			resource: { kind: "database", engine: "postgres", id: "5512" },
 			instance: undefined,
@@ -47,14 +47,14 @@ describe("parseDeepLink", () => {
 
 	it("rejects a database whose engine is not one the API has", () => {
 		// Falls back to the section rather than inventing an engine.
-		expect(parseDeepLink("notploy://databases/cassandra/1")).toEqual({
+		expect(parseDeepLink("aether-meet://databases/cassandra/1")).toEqual({
 			section: "databases",
 			instance: undefined,
 		});
 	});
 
 	it("accepts the single-slash form the OS can deliver", () => {
-		expect(parseDeepLink("notploy:deployments/88")).toEqual({
+		expect(parseDeepLink("aether-meet:deployments/88")).toEqual({
 			section: "deployments",
 			resource: { kind: "deployment", id: "88" },
 			instance: undefined,
@@ -62,7 +62,7 @@ describe("parseDeepLink", () => {
 	});
 
 	it("decodes percent-encoded identifiers", () => {
-		expect(parseDeepLink("notploy://applications/a%2Fb")).toEqual({
+		expect(parseDeepLink("aether-meet://applications/a%2Fb")).toEqual({
 			section: "applications",
 			resource: { kind: "application", id: "a/b" },
 			instance: undefined,
@@ -73,9 +73,9 @@ describe("parseDeepLink", () => {
 		for (const input of [
 			"",
 			"   ",
-			"https://notploy.com",
-			"notploy://",
-			"notploy://not-a-section",
+			"https://aethermeet.com",
+			"aether-meet://",
+			"aether-meet://not-a-section",
 			"not a url at all",
 		]) {
 			expect(parseDeepLink(input), input).toBeUndefined();
@@ -85,7 +85,7 @@ describe("parseDeepLink", () => {
 	it("degrades a resource it cannot represent to its section", () => {
 		// The section is still a useful destination; refusing outright would drop
 		// the user somewhere unrelated.
-		expect(parseDeepLink("notploy://overview/something/else")).toEqual({
+		expect(parseDeepLink("aether-meet://overview/something/else")).toEqual({
 			section: "overview",
 			instance: undefined,
 		});
@@ -148,13 +148,13 @@ describe("formatDeepLink", () => {
 
 		for (const section of sections) {
 			const url = formatDeepLink({ section });
-			expect(url, section).toBe(`notploy://${section}`);
+			expect(url, section).toBe(`aether-meet://${section}`);
 			expect(parseDeepLink(url), url).toEqual({ section, instance: undefined });
 		}
 	});
 
 	it("keeps the instance on a configuration link", () => {
-		expect(parseDeepLink("notploy://ssh-keys?instance=staging")).toEqual({
+		expect(parseDeepLink("aether-meet://ssh-keys?instance=staging")).toEqual({
 			section: "ssh-keys",
 			instance: "staging",
 		});
@@ -163,19 +163,19 @@ describe("formatDeepLink", () => {
 	it("encodes an instance name that needs escaping", () => {
 		const url = formatDeepLink({
 			section: "overview",
-			instance: "Notploy Production (EU)",
+			instance: "Aether Meet Production (EU)",
 		});
-		expect(parseDeepLink(url)?.instance).toBe("Notploy Production (EU)");
+		expect(parseDeepLink(url)?.instance).toBe("Aether Meet Production (EU)");
 	});
 });
 
 describe("isDeepLink", () => {
 	it("recognises the scheme and only the scheme", () => {
-		expect(isDeepLink("notploy://overview")).toBe(true);
-		expect(isDeepLink("  NOTPLOY://overview")).toBe(true);
-		expect(isDeepLink("notploy:overview")).toBe(true);
-		expect(isDeepLink("https://notploy.com")).toBe(false);
-		expect(isDeepLink("notploy")).toBe(false);
+		expect(isDeepLink("aether-meet://overview")).toBe(true);
+		expect(isDeepLink("  AETHER_MEET://overview")).toBe(true);
+		expect(isDeepLink("aether-meet:overview")).toBe(true);
+		expect(isDeepLink("https://aethermeet.com")).toBe(false);
+		expect(isDeepLink("aether-meet")).toBe(false);
 	});
 });
 
@@ -183,26 +183,26 @@ describe("deepLinkFromArgv", () => {
 	it("finds the link in a second-instance command line", () => {
 		expect(
 			deepLinkFromArgv([
-				"/usr/bin/notploy",
+				"/usr/bin/aether-meet",
 				"--flag",
-				"notploy://databases/mysql/3?instance=staging",
+				"aether-meet://databases/mysql/3?instance=staging",
 			]),
-		).toBe("notploy://databases/mysql/3?instance=staging");
+		).toBe("aether-meet://databases/mysql/3?instance=staging");
 	});
 
 	it("returns undefined when the command line carries no link", () => {
-		expect(deepLinkFromArgv(["/usr/bin/notploy"])).toBeUndefined();
+		expect(deepLinkFromArgv(["/usr/bin/aether-meet"])).toBeUndefined();
 	});
 });
 
 describe("resolveDeepLink", () => {
 	it("drops an unparseable link instead of throwing", () => {
-		expect(resolveDeepLink("notploy://nope", noopLogger)).toBeUndefined();
+		expect(resolveDeepLink("aether-meet://nope", noopLogger)).toBeUndefined();
 		expect(resolveDeepLink(undefined, noopLogger)).toBeUndefined();
 	});
 
 	it("resolves a valid one", () => {
-		expect(resolveDeepLink("notploy://monitoring", noopLogger)).toEqual({
+		expect(resolveDeepLink("aether-meet://monitoring", noopLogger)).toEqual({
 			section: "monitoring",
 			instance: undefined,
 		});

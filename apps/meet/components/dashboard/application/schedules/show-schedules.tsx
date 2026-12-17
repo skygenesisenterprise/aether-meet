@@ -30,7 +30,7 @@ import { HandleSchedules } from "./handle-schedules";
 
 interface Props {
 	id: string;
-	scheduleType?: "application" | "compose" | "server" | "notploy-server";
+	scheduleType?: "application" | "compose" | "server" | "aether-meet-server";
 }
 
 export const ShowSchedules = ({ id, scheduleType = "application" }: Props) => {
@@ -142,7 +142,7 @@ export const ShowSchedules = ({ id, scheduleType = "application" }: Props) => {
 													Cron: {schedule.cronExpression}
 												</Badge>
 												{schedule.scheduleType !== "server" &&
-													schedule.scheduleType !== "notploy-server" && (
+													schedule.scheduleType !== "aether-meet-server" && (
 														<>
 															<span className="text-xs text-muted-foreground/50">
 																•

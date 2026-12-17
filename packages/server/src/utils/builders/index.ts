@@ -1,6 +1,6 @@
-import { resolveServiceNetworks } from "@notploy/server/services/network";
-import { findRegistryByIdWithCredentials } from "@notploy/server/services/registry";
-import type { InferResultType } from "@notploy/server/types/with";
+import { resolveServiceNetworks } from "@aether-meet/server/services/network";
+import { findRegistryByIdWithCredentials } from "@aether-meet/server/services/registry";
+import type { InferResultType } from "@aether-meet/server/types/with";
 import type { CreateServiceOptions } from "dockerode";
 import { getRegistryTag, uploadImageRemoteCommand } from "../cluster/upload";
 import {

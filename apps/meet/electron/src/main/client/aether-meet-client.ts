@@ -1,17 +1,17 @@
 /**
- * One client per Notploy connection.
+ * One client per Aether Meet connection.
  *
  * The SDK ships a process-wide `client` singleton; the desktop app never uses
  * it, because a single window is routinely connected to several instances at
  * once (Cloud, staging, a home lab). Every call goes through
- * {@link NotployClient.request}, which:
+ * {@link AetherMeetClient.request}, which:
  *
  * - passes the connection-scoped SDK client explicitly,
  * - enforces a per-request timeout,
- * - converts every failure into a {@link NotployError},
+ * - converts every failure into a {@link AetherMeetError},
  * - never lets a token reach a log line.
  *
- * This is the desktop's own client layer, built directly on `@notploy/sdk` (per
+ * This is the desktop's own client layer, built directly on `@aether-meet/sdk` (per
  * the agreed architecture: no shared client package). It is the only module
  * allowed to import generated SDK operations; everything above it deals in
  * `@/shared/domain` types.
@@ -116,7 +116,7 @@ import {
 	registryAll,
 	serverAll,
 	settingsGetDockerDiskUsage,
-	settingsGetNotployVersion,
+	settingsGetAetherMeetVersion,
 	settingsGetOpenApiDocument,
 	settingsHealth,
 	settingsIsCloud,
@@ -124,7 +124,7 @@ import {
 	swarmGetNodes,
 	tagAll,
 	userSession,
-} from "@notploy/sdk";
+} from "@aether-meet/sdk";
 import {
 	type ApplicationSummary,
 	type Certificate,
@@ -141,7 +141,7 @@ import {
 	type DockerNetwork,
 	type DockerVolume,
 	type EnvironmentSummary,
-	type NotployServer,
+	type AetherMeetServer,
 	normalizeCatalog,
 	type OverviewService,
 	type ProjectSummary,
@@ -157,13 +157,13 @@ import {
 	toSshKey,
 	toTag,
 } from "@/shared/domain";
-import type { NotployNotification } from "@/shared/ipc";
+import type { AetherMeetNotification } from "@/shared/ipc";
 import type { Logger } from "../logging";
-import { NotployError, toNotployError } from "./errors";
+import { AetherMeetError, toAetherMeetError } from "./errors";
 import { createTimeoutFetch } from "./fetch";
 
-export interface NotployClientOptions {
-	/** Instance origin, e.g. `https://notploy.example.com`. No trailing slash. */
+export interface AetherMeetClientOptions {
+	/** Instance origin, e.g. `https://aether-meet.example.com`. No trailing slash. */
 	origin: string;
 	/** API key. May be absent while the connection is not authenticated yet. */
 	token?: string;
@@ -306,7 +306,7 @@ const DATABASE_OPERATIONS: Record<DatabaseEngine, DatabaseEngineOperations> = {
 	},
 };
 
-export class NotployClient {
+export class AetherMeetClient {
 	readonly origin: string;
 	readonly apiBaseUrl: string;
 	readonly connectionName?: string;
@@ -316,7 +316,7 @@ export class NotployClient {
 	private readonly timeout: number;
 	private readonly token?: string;
 
-	constructor(options: NotployClientOptions) {
+	constructor(options: AetherMeetClientOptions) {
 		this.origin = options.origin.replace(/\/+$/, "");
 		this.apiBaseUrl = `${this.origin}/api`;
 		this.connectionName = options.connectionName;
@@ -346,8 +346,8 @@ export class NotployClient {
 			Accept: "application/json",
 		};
 		if (token) {
-			// The Notploy REST API authenticates with an API key header. See
-			// `validateRequest` in @notploy/server.
+			// The Aether Meet REST API authenticates with an API key header. See
+			// `validateRequest` in @aether-meet/server.
 			headers["x-api-key"] = token;
 		}
 		return headers;
@@ -365,7 +365,7 @@ export class NotployClient {
 			return result.data as T;
 		} catch (error) {
 			this.logger.error(`${operation} failed after ${Date.now() - started}ms`);
-			throw toNotployError(error, {
+			throw toAetherMeetError(error, {
 				operation,
 				connectionName: this.connectionName,
 				baseUrl: this.origin,
@@ -387,13 +387,13 @@ export class NotployClient {
 
 	async version(): Promise<string | undefined> {
 		const value = await this.request<unknown>(
-			"settings.getNotployVersion",
-			settingsGetNotployVersion({ client: this.client, throwOnError: true }),
+			"settings.getAetherMeetVersion",
+			settingsGetAetherMeetVersion({ client: this.client, throwOnError: true }),
 		);
 		return typeof value === "string" ? value : undefined;
 	}
 
-	/** Public endpoint; true for managed Notploy Cloud instances. */
+	/** Public endpoint; true for managed Aether Meet Cloud instances. */
 	async isCloud(): Promise<boolean> {
 		const value = await this.request<unknown>(
 			"settings.isCloud",
@@ -581,7 +581,7 @@ export class NotployClient {
 		);
 		const normalized = toDatabaseSummary(engine, value);
 		if (!normalized) {
-			throw new NotployError({
+			throw new AetherMeetError({
 				code: "not-found",
 				userMessage: `The instance returned no ${engine} service for that identifier.`,
 				detail: `${engine}.one returned an unrecognised payload`,
@@ -606,7 +606,7 @@ export class NotployClient {
 			const resolved =
 				appName ?? (await this.database(engine, databaseId)).appName;
 			if (!resolved) {
-				throw new NotployError({
+				throw new AetherMeetError({
 					code: "bad-request",
 					userMessage:
 						"The instance did not report the generated name required to reload this service.",
@@ -664,7 +664,7 @@ export class NotployClient {
 	): Promise<void> {
 		const operation = DATABASE_OPERATIONS[engine].changePassword;
 		if (!operation) {
-			throw new NotployError({
+			throw new AetherMeetError({
 				code: "unsupported",
 				userMessage: `The instance's ${engine} router has no password procedure.`,
 				detail: `${engine}.changePassword is not part of the API`,
@@ -859,8 +859,8 @@ export class NotployClient {
 	// Infrastructure
 	// ---------------------------------------------------------------------
 
-	async servers(): Promise<NotployServer[]> {
-		const value = await this.request<NotployServer[] | null>(
+	async servers(): Promise<AetherMeetServer[]> {
+		const value = await this.request<AetherMeetServer[] | null>(
 			"server.all",
 			serverAll({ client: this.client, throwOnError: true }),
 		);
@@ -1080,8 +1080,8 @@ export class NotployClient {
 		return value && typeof value === "object" ? value : {};
 	}
 
-	async notifications(): Promise<NotployNotification[]> {
-		const value = await this.request<NotployNotification[] | null>(
+	async notifications(): Promise<AetherMeetNotification[]> {
+		const value = await this.request<AetherMeetNotification[] | null>(
 			"notification.all",
 			notificationAll({ client: this.client, throwOnError: true }),
 		);

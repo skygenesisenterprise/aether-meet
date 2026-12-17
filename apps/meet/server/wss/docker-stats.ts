@@ -7,7 +7,7 @@ import {
 	isManagedCloud,
 	recordAdvancedStats,
 	validateRequest,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import { quote } from "shell-quote";
 import { WebSocketServer } from "ws";
 import { canAccessDockerOverWss } from "./authorize";
@@ -154,8 +154,8 @@ export const setupDockerStatsMonitoringSocketServer = (
 			}
 			inFlight = true;
 			try {
-				// Special case: when monitoring "notploy", get host system stats instead of container stats
-				if (appName === "notploy") {
+				// Special case: when monitoring "aether-meet", get host system stats instead of container stats
+				if (appName === "aether-meet") {
 					const stat = await getHostSystemStats();
 					if (closed) {
 						return;

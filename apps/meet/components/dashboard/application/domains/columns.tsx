@@ -1,4 +1,4 @@
-import { getDomainRequirements } from "@notploy/server/utils/domain-scope";
+import { getDomainRequirements } from "@aether-meet/server/utils/domain-scope";
 import {
 	ArrowSquareOut,
 	ArrowsClockwise,

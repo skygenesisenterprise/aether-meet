@@ -1,15 +1,15 @@
 /**
  * A single, human-readable error taxonomy for everything that can go wrong
- * while talking to a Notploy instance.
+ * while talking to a Aether Meet instance.
  *
  * The renderer must never receive a raw stack trace or an SDK error body, so
- * every failure is funnelled through {@link toNotployError} and only
- * {@link NotployError.userMessage} is allowed to cross the IPC boundary.
+ * every failure is funnelled through {@link toAetherMeetError} and only
+ * {@link AetherMeetError.userMessage} is allowed to cross the IPC boundary.
  */
 
 import type { SerializedError } from "@/shared/ipc";
 
-export type NotployErrorCode =
+export type AetherMeetErrorCode =
 	| "not-configured"
 	| "connection"
 	| "timeout"
@@ -23,8 +23,8 @@ export type NotployErrorCode =
 	| "storage"
 	| "unknown";
 
-export interface NotployErrorOptions {
-	readonly code: NotployErrorCode;
+export interface AetherMeetErrorOptions {
+	readonly code: AetherMeetErrorCode;
 	/** Message shown to the user. Must never contain a secret. */
 	readonly userMessage: string;
 	readonly cause?: unknown;
@@ -32,15 +32,15 @@ export interface NotployErrorOptions {
 	readonly status?: number;
 }
 
-export class NotployError extends Error {
-	readonly code: NotployErrorCode;
+export class AetherMeetError extends Error {
+	readonly code: AetherMeetErrorCode;
 	readonly userMessage: string;
 	readonly detail?: string;
 	readonly status?: number;
 
-	constructor(options: NotployErrorOptions) {
+	constructor(options: AetherMeetErrorOptions) {
 		super(options.userMessage, { cause: options.cause });
-		this.name = "NotployError";
+		this.name = "AetherMeetError";
 		this.code = options.code;
 		this.userMessage = options.userMessage;
 		this.detail = options.detail;
@@ -76,7 +76,7 @@ export interface ErrorContext {
 
 const TOKEN_PATTERN =
 	/(x-api-key|api[_-]?key|authorization|bearer|token|secret|password)\s*[:=]\s*\S+/gi;
-/** Well-known credential prefixes (provider, Notploy and generic API keys). */
+/** Well-known credential prefixes (provider, Aether Meet and generic API keys). */
 const PREFIXED_KEY_PATTERN =
 	/\b(?:sk|pk|rk|npk|ghp|gho|glpat|xox[baprs])_[A-Za-z0-9_-]{6,}/gi;
 const LONG_SECRET_PATTERN = /\b[A-Za-z0-9_-]{24,}\b/g;
@@ -132,7 +132,7 @@ function readErrorLike(error: unknown): ErrorLike {
 	return error as ErrorLike;
 }
 
-function statusToCode(status: number): NotployErrorCode {
+function statusToCode(status: number): AetherMeetErrorCode {
 	if (status === 400 || status === 422) return "bad-request";
 	if (status === 401) return "unauthorized";
 	if (status === 403) return "forbidden";
@@ -142,7 +142,7 @@ function statusToCode(status: number): NotployErrorCode {
 	return "unknown";
 }
 
-function tRpcCodeToCode(code: string): NotployErrorCode | undefined {
+function tRpcCodeToCode(code: string): AetherMeetErrorCode | undefined {
 	switch (code) {
 		case "UNAUTHORIZED":
 			return "unauthorized";
@@ -166,10 +166,10 @@ function tRpcCodeToCode(code: string): NotployErrorCode | undefined {
 	}
 }
 
-function userMessageFor(code: NotployErrorCode, context: ErrorContext): string {
+function userMessageFor(code: AetherMeetErrorCode, context: ErrorContext): string {
 	const target = context.connectionName
 		? `"${context.connectionName}"`
-		: "Notploy";
+		: "Aether Meet";
 	switch (code) {
 		case "connection":
 			return `Unable to reach ${target}. The server may be unavailable, the URL may be incorrect, or the network may be blocking the connection.`;
@@ -188,7 +188,7 @@ function userMessageFor(code: NotployErrorCode, context: ErrorContext): string {
 		case "cancelled":
 			return "The operation was cancelled.";
 		case "not-configured":
-			return "No Notploy connection is selected. Add or select one to get started.";
+			return "No Aether Meet connection is selected. Add or select one to get started.";
 		case "storage":
 			return "The operating system keychain is unavailable, so credentials cannot be stored on this machine.";
 		case "unsupported":
@@ -234,21 +234,21 @@ function isNetworkError(error: unknown): boolean {
 }
 
 /**
- * Converts anything thrown by the Notploy SDK (or by our own guards) into a
- * {@link NotployError} carrying a message safe to show in the UI.
+ * Converts anything thrown by the Aether Meet SDK (or by our own guards) into a
+ * {@link AetherMeetError} carrying a message safe to show in the UI.
  */
-export function toNotployError(
+export function toAetherMeetError(
 	error: unknown,
 	context: ErrorContext,
-): NotployError {
-	if (error instanceof NotployError) return error;
+): AetherMeetError {
+	if (error instanceof AetherMeetError) return error;
 
 	const detail = `${describeDetail(context)} :: ${stringifyUnknown(error) ?? "unknown"}`;
 
 	if (isAbortError(error)) {
 		const timedOut = readErrorLike(error).name === "TimeoutError";
-		const code: NotployErrorCode = timedOut ? "timeout" : "cancelled";
-		return new NotployError({
+		const code: AetherMeetErrorCode = timedOut ? "timeout" : "cancelled";
+		return new AetherMeetError({
 			code,
 			userMessage: userMessageFor(code, context),
 			detail,
@@ -261,7 +261,7 @@ export function toNotployError(
 	const status = like.status ?? like.statusCode;
 	if (typeof status === "number") {
 		const code = statusToCode(status);
-		return new NotployError({
+		return new AetherMeetError({
 			code,
 			userMessage: messageWithApiDetail(code, context, like.message),
 			detail,
@@ -273,7 +273,7 @@ export function toNotployError(
 	if (typeof like.code === "string") {
 		const mapped = tRpcCodeToCode(like.code);
 		if (mapped) {
-			return new NotployError({
+			return new AetherMeetError({
 				code: mapped,
 				userMessage: messageWithApiDetail(mapped, context, like.message),
 				detail,
@@ -283,7 +283,7 @@ export function toNotployError(
 	}
 
 	if (isNetworkError(error)) {
-		return new NotployError({
+		return new AetherMeetError({
 			code: "connection",
 			userMessage: userMessageFor("connection", context),
 			detail,
@@ -291,7 +291,7 @@ export function toNotployError(
 		});
 	}
 
-	return new NotployError({
+	return new AetherMeetError({
 		code: "unknown",
 		userMessage: userMessageFor("unknown", context),
 		detail,
@@ -304,7 +304,7 @@ export function toNotployError(
  * back to our generic copy otherwise.
  */
 function messageWithApiDetail(
-	code: NotployErrorCode,
+	code: AetherMeetErrorCode,
 	context: ErrorContext,
 	apiMessage: string | undefined,
 ): string {
@@ -327,23 +327,23 @@ function looksSensitive(text: string): boolean {
 	return redact(text) !== text;
 }
 
-export function isNotployError(error: unknown): error is NotployError {
-	return error instanceof NotployError;
+export function isAetherMeetError(error: unknown): error is AetherMeetError {
+	return error instanceof AetherMeetError;
 }
 
 /** Throws a `not-configured` error; used where a connection is required. */
-export function notConfigured(): NotployError {
-	return new NotployError({
+export function notConfigured(): AetherMeetError {
+	return new AetherMeetError({
 		code: "not-configured",
 		userMessage: userMessageFor("not-configured", { operation: "resolve" }),
 	});
 }
 
 /** Signals a capability the instance does not expose. */
-export function unsupported(capability: string): NotployError {
-	return new NotployError({
+export function unsupported(capability: string): AetherMeetError {
+	return new AetherMeetError({
 		code: "unsupported",
-		userMessage: `This Notploy instance does not expose "${capability}". The API has no endpoint for it.`,
+		userMessage: `This Aether Meet instance does not expose "${capability}". The API has no endpoint for it.`,
 		detail: `unsupported capability: ${capability}`,
 	});
 }

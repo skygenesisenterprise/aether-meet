@@ -864,7 +864,7 @@ export default function Page({ children, pageTitle }: Props) {
 	const { data: auth, isLoading: authLoading } = api.user.get.useQuery();
 	const { data: permissions, isLoading: permissionsLoading } =
 		api.user.getPermissions.useQuery();
-	const { data: notployVersion } = api.settings.getNotployVersion.useQuery();
+	const { data: aether-meetVersion } = api.settings.getAetherMeetVersion.useQuery();
 	const { data: whitelabeling } = api.whitelabeling.get.useQuery(undefined, {
 		staleTime: 5 * 60 * 1000,
 		refetchOnWindowFocus: false,
@@ -918,9 +918,9 @@ export default function Page({ children, pageTitle }: Props) {
 
 	// Pages without a navigation entry still deserve a location in the header.
 	// `DashboardLayout` falls back to the generic app name for unknown routes,
-	// which we ignore so we never show a meaningless "Notploy" crumb.
+	// which we ignore so we never show a meaningless "Aether Meet" crumb.
 	const standaloneTitle =
-		!activeNavigation && pageTitle && pageTitle !== "Notploy"
+		!activeNavigation && pageTitle && pageTitle !== "Aether Meet"
 			? pageTitle
 			: undefined;
 
@@ -1011,9 +1011,9 @@ export default function Page({ children, pageTitle }: Props) {
 						{/* Cloud surfaces its own product version elsewhere. Self-hosted and
 						    the operator console both show the build version under the account
 						    block. */}
-						{environment !== "cloud" && notployVersion && (
+						{environment !== "cloud" && aether-meetVersion && (
 							<div className="px-3 text-xs text-muted-foreground text-center group-data-[collapsible=icon]:hidden">
-								Version {notployVersion}
+								Version {aether-meetVersion}
 							</div>
 						)}
 					</SidebarMenu>
@@ -1074,10 +1074,10 @@ export default function Page({ children, pageTitle }: Props) {
 								<NotificationsButton />
 								<Button variant="ghost" size="icon" asChild>
 									<Link
-										href="https://github.com/skygenesisenterprise/notploy"
+										href="https://github.com/skygenesisenterprise/aether-meet"
 										target="_blank"
 										rel="noopener noreferrer"
-										aria-label="Notploy on GitHub"
+										aria-label="Aether Meet on GitHub"
 									>
 										<GithubIcon className="size-4" />
 									</Link>

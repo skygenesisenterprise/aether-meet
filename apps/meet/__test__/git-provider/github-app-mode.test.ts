@@ -1,9 +1,9 @@
-import { resolveGithubAppMode as resolveServerGithubAppMode } from "@notploy/server/utils/providers/github-official";
+import { resolveGithubAppMode as resolveServerGithubAppMode } from "@aether-meet/server/utils/providers/github-official";
 import { describe, expect, it } from "vitest";
 import { resolveGithubAppAction, resolveGithubAppMode } from "@/utils/github-utils";
 
 /**
- * The Add GitHub Provider dialog cannot import @notploy/server (node-only
+ * The Add GitHub Provider dialog cannot import @aether-meet/server (node-only
  * modules), so it mirrors `resolveGithubAppMode`. The mode decides whether the
  * official App or a custom manifest is used, and a drift between the two
  * implementations would create a stray private App on github.com.
@@ -59,7 +59,7 @@ describe("GitHub App creation action", () => {
 
 	it("shows only a loading state while the metadata loads", () => {
 		// The custom creation action must not appear: on github.com it would
-		// create a private App instead of installing the Notploy one.
+		// create a private App instead of installing the Aether Meet one.
 		expect(
 			resolveGithubAppAction({
 				endpoint: "https://github.com",

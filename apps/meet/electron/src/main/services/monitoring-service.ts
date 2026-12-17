@@ -8,8 +8,8 @@
  */
 
 import type { ContainerHealth } from "@/shared/domain";
-import type { DiskUsageResult, NotployNotification } from "@/shared/ipc";
-import { isNotployError } from "../client/errors";
+import type { DiskUsageResult, AetherMeetNotification } from "@/shared/ipc";
+import { isAetherMeetError } from "../client/errors";
 import type { ConnectionManager } from "../connection/connection-manager";
 
 export type { DiskUsageResult };
@@ -31,17 +31,17 @@ export class MonitoringService {
 				serviceUnavailable: false,
 			};
 		} catch (error) {
-			if (isNotployError(error) && error.code === "forbidden") {
+			if (isAetherMeetError(error) && error.code === "forbidden") {
 				return { usage: {}, restricted: true, serviceUnavailable: false };
 			}
-			if (isNotployError(error) && error.code === "not-found") {
+			if (isAetherMeetError(error) && error.code === "not-found") {
 				return { usage: {}, restricted: false, serviceUnavailable: true };
 			}
 			throw error;
 		}
 	}
 
-	async notifications(): Promise<NotployNotification[]> {
+	async notifications(): Promise<AetherMeetNotification[]> {
 		const client = await this.manager.authenticatedClient();
 		return await client.notifications();
 	}

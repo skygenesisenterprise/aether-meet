@@ -1,4 +1,4 @@
-import type { findEnvironmentsByProjectId } from "@notploy/server";
+import type { findEnvironmentsByProjectId } from "@aether-meet/server";
 import { CaretDown, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { useRouter } from "next/router";
 import { useState } from "react";

@@ -94,7 +94,7 @@ dist
 *.vsix
 
 # Browser extension packages
-notploy-browser-*.zip
+aether-meet-browser-*.zip
 
 # Gatsby files
 .cache/

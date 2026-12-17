@@ -41,9 +41,9 @@ function writeHumanLine(label: string, value: string): void {
 export function registerAuthCommand(program: Command): void {
 	const auth = program
 		.command("auth")
-		.description("Authenticate with a Notploy instance")
-		.option("-u, --url <url>", "Server URL (e.g. https://panel.notploy.com)")
-		.option("-t, --token <token>", "API key from the Notploy dashboard")
+		.description("Authenticate with a Aether Meet instance")
+		.option("-u, --url <url>", "Server URL (e.g. https://panel.aethermeet.com)")
+		.option("-t, --token <token>", "API key from the Aether Meet dashboard")
 		.option(
 			"-p, --profile <name>",
 			"Profile to create or update (defaults to the current profile)",
@@ -69,7 +69,7 @@ export function registerAuthCommand(program: Command): void {
 			const allowInput = merged.input !== false && isInteractive();
 			const input = await collectLoginInput({
 				url: optionString(merged.url),
-				token: optionString(merged.token) ?? optionString(merged.notployToken),
+				token: optionString(merged.token) ?? optionString(merged.aether-meetToken),
 				allowInput,
 			});
 			const timeout = resolveTimeout(timeoutValue(merged.timeout));
@@ -114,8 +114,8 @@ export function registerAuthCommand(program: Command): void {
 		try {
 			const authInfo = resolveAuth({
 				profile: optionString(merged.profile),
-				url: optionString(merged.notployUrl),
-				token: optionString(merged.notployToken),
+				url: optionString(merged.aether-meetUrl),
+				token: optionString(merged.aether-meetToken),
 			});
 			const loaded = readConfigFile();
 			const report: Record<string, unknown> = {
@@ -186,7 +186,7 @@ export function registerAuthCommand(program: Command): void {
 			if (!result.removed) {
 				throw usageError(
 					`Profile "${profileName}" does not exist.`,
-					"Run 'notploy profile list' to see available profiles.",
+					"Run 'aether-meet profile list' to see available profiles.",
 				);
 			}
 
@@ -201,7 +201,7 @@ export function registerAuthCommand(program: Command): void {
 				if (result.currentProfile) {
 					printLine(`Current profile is now "${result.currentProfile}".`);
 				} else {
-					printLine("No profiles remain. Run 'notploy auth' to add one.");
+					printLine("No profiles remain. Run 'aether-meet auth' to add one.");
 				}
 			}
 		} catch (error) {

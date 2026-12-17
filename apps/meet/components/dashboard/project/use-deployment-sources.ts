@@ -3,7 +3,7 @@ import { api } from "@/utils/api";
 /**
  * Sources available when creating a service from the environment page.
  *
- * A source is either the local Notploy instance or a validated VPS
+ * A source is either the local Aether Meet instance or a validated VPS
  * (`serverType: "deploy"`, active, SSH-connected and provisioned). The source
  * is chosen inside each "Create Service" dialog, never on the environment
  * page itself.
@@ -25,7 +25,7 @@ export const useDeploymentSources = () => {
 	const showLocalOption = !isCloud && !webServerSettings?.remoteServersOnly;
 
 	const validate = async (serverId?: string | null) => {
-		if (!serverId || serverId === "notploy") return;
+		if (!serverId || serverId === "aether-meet") return;
 
 		const validation = await utils.server.validate.fetch({ serverId });
 		if (!validation.docker?.enabled) {
@@ -35,7 +35,7 @@ export const useDeploymentSources = () => {
 		}
 		if (!validation.isMainDirectoryInstalled) {
 			throw new Error(
-				"The Notploy directory is missing on this server. Run 'Setup Server' first.",
+				"The Aether Meet directory is missing on this server. Run 'Setup Server' first.",
 			);
 		}
 	};

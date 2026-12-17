@@ -18,13 +18,13 @@ import {
 	stopServiceRemote,
 	updateLibsqlById,
 	validateDeploymentTarget,
-} from "@notploy/server";
+} from "@aether-meet/server";
 import {
 	addNewService,
 	checkServiceAccess,
 	checkServicePermissionAndAccess,
-} from "@notploy/server/services/permission";
-import { assertServiceMoveAllowed } from "@notploy/server/services/service-move";
+} from "@aether-meet/server/services/permission";
+import { assertServiceMoveAllowed } from "@aether-meet/server/services/service-move";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

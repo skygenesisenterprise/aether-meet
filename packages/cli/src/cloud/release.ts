@@ -5,14 +5,14 @@ import { CliError, ExitCode, usageError } from "../errors.js";
  *
  * Cloud and self-hosted installations share the single platform image and the
  * same release line: `.github/workflows/docker-publish.yml` publishes
- * `ghcr.io/skygenesisenterprise/notploy:vX.Y.Z`. The edition is a runtime
+ * `ghcr.io/skygenesisenterprise/aether-meet:vX.Y.Z`. The edition is a runtime
  * decision (identity + entitlement), not a separate image or tag, so the CLI
  * resolves its targets from those exact release tags. Legacy `-cloud` and
  * `-app` tags are still accepted as version spellings but normalize to the
  * bare tag.
  */
 
-export const NOTPLOY_GITHUB_REPOSITORY = "skygenesisenterprise/notploy";
+export const AETHER_MEET_GITHUB_REPOSITORY = "skygenesisenterprise/aether-meet";
 export const CLOUD_RELEASE_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)$/;
 /** Kept for callers that format tags; the platform release has no suffix. */
 export const CLOUD_TAG_SUFFIX = "";
@@ -138,7 +138,7 @@ export interface FetchReleasesOptions {
 	timeoutMs?: number;
 }
 
-const RELEASES_URL = `https://api.github.com/repos/${NOTPLOY_GITHUB_REPOSITORY}/releases?per_page=100`;
+const RELEASES_URL = `https://api.github.com/repos/${AETHER_MEET_GITHUB_REPOSITORY}/releases?per_page=100`;
 const DEFAULT_RELEASES_TIMEOUT_MS = 15_000;
 
 /**
@@ -159,7 +159,7 @@ export async function fetchCloudReleases(
 			headers: {
 				Accept: "application/vnd.github+json",
 				"X-GitHub-Api-Version": "2022-11-28",
-				"User-Agent": "notploy-cli",
+				"User-Agent": "aether-meet-cli",
 				...(env.GITHUB_TOKEN
 					? { Authorization: `Bearer ${env.GITHUB_TOKEN}` }
 					: {}),
@@ -168,12 +168,12 @@ export async function fetchCloudReleases(
 		});
 	} catch (error) {
 		throw new CliError(
-			`Cannot reach the Notploy release index: ${
+			`Cannot reach the Aether Meet release index: ${
 				error instanceof Error ? error.message : String(error)
 			}`,
 			{
 				code: ExitCode.Api,
-				hint: "Check outbound HTTPS access to api.github.com. --check/--dry-run require it; an offline diagnosis is still available with 'notploy cloud doctor --offline'.",
+				hint: "Check outbound HTTPS access to api.github.com. --check/--dry-run require it; an offline diagnosis is still available with 'aether-meet cloud doctor --offline'.",
 			},
 		);
 	}
@@ -184,7 +184,7 @@ export async function fetchCloudReleases(
 				? "The GitHub API rate limit was reached. Set GITHUB_TOKEN to raise it, or retry later."
 				: "Check network access and GitHub availability, then retry.";
 		throw new CliError(
-			`The Notploy release index answered with HTTP ${response.status}.`,
+			`The Aether Meet release index answered with HTTP ${response.status}.`,
 			{ code: ExitCode.Api, hint },
 		);
 	}
@@ -193,13 +193,13 @@ export async function fetchCloudReleases(
 	try {
 		payload = await response.json();
 	} catch {
-		throw new CliError("The Notploy release index returned invalid JSON.", {
+		throw new CliError("The Aether Meet release index returned invalid JSON.", {
 			code: ExitCode.Api,
 		});
 	}
 	if (!Array.isArray(payload)) {
 		throw new CliError(
-			"The Notploy release index returned an unexpected payload.",
+			"The Aether Meet release index returned an unexpected payload.",
 			{
 				code: ExitCode.Api,
 			},
@@ -225,7 +225,7 @@ export async function fetchCloudReleases(
 
 	if (releases.length === 0) {
 		throw new CliError(
-			"No published Notploy release was found in the release index.",
+			"No published Aether Meet release was found in the release index.",
 			{
 				code: ExitCode.Api,
 				hint: "Cloud and self-hosted share the platform release tag vX.Y.Z. Verify the release workflow completed, or pass an explicit --to <version> whose image you published.",
@@ -264,8 +264,8 @@ export function resolveCloudTarget(options: ResolveTargetOptions): {
 		);
 		if (!release) {
 			throw usageError(
-				`Notploy Cloud ${wanted} is not a published release.`,
-				"Run 'notploy cloud update --check' to list the latest published version, or publish the release before targeting it.",
+				`Aether Meet Cloud ${wanted} is not a published release.`,
+				"Run 'aether-meet cloud update --check' to list the latest published version, or publish the release before targeting it.",
 			);
 		}
 		return { release, reason: "explicit target" };
@@ -325,7 +325,7 @@ export function checkCloudCompatibility(
 	const minimum = parseVersionParts(MIN_SUPPORTED_CLOUD_VERSION);
 	if (minimum && compareVersions(target, minimum) < 0) {
 		blockers.push(
-			`Notploy Cloud ${options.targetVersion} is older than the minimum version this CLI supports (${MIN_SUPPORTED_CLOUD_VERSION}).`,
+			`Aether Meet Cloud ${options.targetVersion} is older than the minimum version this CLI supports (${MIN_SUPPORTED_CLOUD_VERSION}).`,
 		);
 	}
 
@@ -339,10 +339,10 @@ export function checkCloudCompatibility(
 		if (currentParts) {
 			const direction = compareVersions(target, currentParts);
 			if (direction === 0) {
-				blockers.push(`Notploy Cloud ${current} is already installed.`);
+				blockers.push(`Aether Meet Cloud ${current} is already installed.`);
 			} else if (direction < 0) {
 				blockers.push(
-					`Target ${options.targetVersion} is older than the installed version ${current}. Downgrades are not offered as updates; use 'notploy cloud rollback --plan' instead.`,
+					`Target ${options.targetVersion} is older than the installed version ${current}. Downgrades are not offered as updates; use 'aether-meet cloud rollback --plan' instead.`,
 				);
 			}
 			if (currentParts.major !== target.major) {

@@ -1,5 +1,5 @@
-import type { OverviewBackup } from "@notploy/server/services/overview-shared";
-import { getBackupOverviewIcon } from "@notploy/server/services/overview-shared";
+import type { OverviewBackup } from "@aether-meet/server/services/overview-shared";
+import { getBackupOverviewIcon } from "@aether-meet/server/services/overview-shared";
 import {
 	ArrowsClockwise,
 	ArrowsDownUp,

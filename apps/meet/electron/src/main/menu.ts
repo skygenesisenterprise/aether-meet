@@ -39,10 +39,10 @@ export interface BuildMenuOptions {
 }
 
 const LINKS = {
-	docs: "https://docs.notploy.com",
-	website: "https://notploy.com",
-	repository: "https://github.com/skygenesisenterprise/notploy",
-	issues: "https://github.com/skygenesisenterprise/notploy/issues",
+	docs: "https://docs.aethermeet.com",
+	website: "https://aethermeet.com",
+	repository: "https://github.com/skygenesisenterprise/aether-meet",
+	issues: "https://github.com/skygenesisenterprise/aether-meet/issues",
 } as const;
 
 /**
@@ -227,7 +227,7 @@ export function buildApplicationMenu(options: BuildMenuOptions): Menu {
 				{ label: "Website", click: () => options.openExternal(LINKS.website) },
 				{ type: "separator" },
 				{
-					label: "Notploy on GitHub",
+					label: "Aether Meet on GitHub",
 					click: () => options.openExternal(LINKS.repository),
 				},
 				{

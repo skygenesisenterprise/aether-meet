@@ -19,7 +19,7 @@ const configured = new Set<string>();
 function partitionFor(connectionId: string): string {
 	// `persist:` is deliberately not used: the trust decision is re-evaluated on
 	// every launch and lives only as long as the process.
-	return `notploy-insecure-${connectionId}`;
+	return `aether-meet-insecure-${connectionId}`;
 }
 
 export function createInsecureFetch(

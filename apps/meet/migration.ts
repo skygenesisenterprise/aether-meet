@@ -1,4 +1,4 @@
-import { dbUrl } from "@notploy/server/db";
+import { dbUrl } from "@aether-meet/server/db";
 import { encryptValue } from "../../packages/server/src/lib/encryption";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";

@@ -152,21 +152,21 @@ export async function runDoctor(
 				});
 			}
 		} else if (
-			env.NOTPLOY_URL &&
-			(env.NOTPLOY_API_KEY || env.NOTPLOY_AUTH_TOKEN)
+			env.AETHER_MEET_URL &&
+			(env.AETHER_MEET_API_KEY || env.AETHER_MEET_AUTH_TOKEN)
 		) {
 			checks.push({
 				id: "config",
 				status: "warn",
-				message: "No config file; using NOTPLOY_URL and NOTPLOY_API_KEY.",
-				hint: "Run 'notploy auth' if you want credentials stored for future sessions.",
+				message: "No config file; using AETHER_MEET_URL and AETHER_MEET_API_KEY.",
+				hint: "Run 'aether-meet auth' if you want credentials stored for future sessions.",
 			});
 		} else {
 			checks.push({
 				id: "config",
 				status: "fail",
 				message: `No configuration file at ${loaded.path}.`,
-				hint: "Run 'notploy auth' or set NOTPLOY_URL and NOTPLOY_API_KEY.",
+				hint: "Run 'aether-meet auth' or set AETHER_MEET_URL and AETHER_MEET_API_KEY.",
 			});
 			recordFailure(ExitCode.Usage);
 		}
@@ -175,7 +175,7 @@ export async function runDoctor(
 				id: "config-legacy",
 				status: "warn",
 				message: `Legacy config found at ${loaded.legacyPath}.`,
-				hint: "Run 'notploy auth' to write credentials to the user config directory.",
+				hint: "Run 'aether-meet auth' to write credentials to the user config directory.",
 			});
 		}
 	}
@@ -231,7 +231,7 @@ export async function runDoctor(
 			checks.push({
 				id: "project",
 				status: "ok",
-				message: "No notploy.yaml (optional).",
+				message: "No aether-meet.yaml (optional).",
 			});
 		} else {
 			const selected = project.config.environment
@@ -323,12 +323,12 @@ export function registerDoctorCommand(program: Command): void {
 					profile:
 						typeof merged.profile === "string" ? merged.profile : undefined,
 					url:
-						typeof merged.notployUrl === "string"
-							? merged.notployUrl
+						typeof merged.aether-meetUrl === "string"
+							? merged.aether-meetUrl
 							: undefined,
 					token:
-						typeof merged.notployToken === "string"
-							? merged.notployToken
+						typeof merged.aether-meetToken === "string"
+							? merged.aether-meetToken
 							: undefined,
 					timeout: timeoutValue(merged.timeout),
 				});
@@ -336,7 +336,7 @@ export function registerDoctorCommand(program: Command): void {
 				if (json) {
 					printResult(report);
 				} else {
-					printLine(`Notploy CLI ${report.version} doctor`);
+					printLine(`Aether Meet CLI ${report.version} doctor`);
 					printLine(
 						`API spec ${report.apiSpecVersion} (${report.commandCount} generated commands)`,
 					);

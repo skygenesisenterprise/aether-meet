@@ -78,7 +78,7 @@ export interface TraefikLockHandle {
 }
 
 const redisKey = (options: TraefikLockOptions) =>
-	`notploy:traefik:${options.serverId ?? "local"}:${options.resource}`;
+	`aether-meet:traefik:${options.serverId ?? "local"}:${options.resource}`;
 
 const acquireRedis = async (
 	key: string,

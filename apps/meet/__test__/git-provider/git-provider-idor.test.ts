@@ -13,9 +13,9 @@ const mockDb = vi.hoisted(() => ({
 		},
 	},
 }));
-vi.mock("@notploy/server/db", () => ({ db: mockDb }));
+vi.mock("@aether-meet/server/db", () => ({ db: mockDb }));
 
-import { assertGitProviderAccess } from "@notploy/server/services/git-provider";
+import { assertGitProviderAccess } from "@aether-meet/server/services/git-provider";
 
 const ORG = "org-1";
 const USER = "user-member";

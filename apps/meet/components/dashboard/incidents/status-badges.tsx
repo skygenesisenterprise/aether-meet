@@ -1,6 +1,6 @@
 /**
  * Badges shared by the incident and maintenance views. They map the status
- * platform vocabulary (`@notploy/status`) onto the console badge variants so
+ * platform vocabulary (`@aether-meet/status`) onto the console badge variants so
  * a severity, a lifecycle state or a publication status reads the same
  * everywhere on the dashboard.
  */

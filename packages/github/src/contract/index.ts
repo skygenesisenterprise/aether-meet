@@ -2,7 +2,7 @@
  * Shared GitHub integration contract.
  *
  * This module defines the vocabulary the GitHub App and the CI/CD
- * (`notploy-actions`) path both use to describe a deployment request. It is
+ * (`aether-meet-actions`) path both use to describe a deployment request. It is
  * deliberately free of I/O, database, queue and deployment-policy code: it only
  * names things, so neither integration can drift into its own dialect.
  *
@@ -13,9 +13,9 @@
 /**
  * Where a deployment request came from.
  *
- * `github_app` — Notploy reacted to a GitHub App webhook delivery.
+ * `github_app` — Aether Meet reacted to a GitHub App webhook delivery.
  * `github_actions` — a workflow explicitly requested the deployment.
- * `manual` / `api` / `schedule` — Notploy-initiated paths.
+ * `manual` / `api` / `schedule` — Aether Meet-initiated paths.
  */
 export const deploymentOrigins = [
 	"github_app",
@@ -41,7 +41,7 @@ export interface GitHubRepositoryIdentity {
 	name: string;
 }
 
-/** The installation that granted Notploy access to a set of repositories. */
+/** The installation that granted Aether Meet access to a set of repositories. */
 export interface GitHubInstallationIdentity {
 	installationId: number;
 	/** Login of the account the App is installed on, when known. */
@@ -68,7 +68,7 @@ const SHA_REGEX = /^[0-9a-fA-F]{7,64}$/;
 /**
  * Classifies a Git ref without guessing.
  *
- * Pull-request refs (`refs/pull/42/merge`) and anything else Notploy cannot
+ * Pull-request refs (`refs/pull/42/merge`) and anything else Aether Meet cannot
  * deploy are reported as `null` rather than as a branch named `refs/pull/...`.
  */
 export const parseGitRef = (
@@ -97,7 +97,7 @@ export const parseGitRef = (
 };
 
 /**
- * Everything Notploy needs to trace a deployment back to GitHub.
+ * Everything Aether Meet needs to trace a deployment back to GitHub.
  *
  * This is correlation metadata only: it carries no deployment policy, no
  * credentials and no installation token.
@@ -119,7 +119,7 @@ export interface GitHubDeploymentTrigger {
 	workflowRunId?: string;
 	/** Deep link to the workflow run, when available. */
 	workflowRunUrl?: string;
-	/** Notploy environment name the deployment targets. */
+	/** Aether Meet environment name the deployment targets. */
 	environment?: string;
 }
 

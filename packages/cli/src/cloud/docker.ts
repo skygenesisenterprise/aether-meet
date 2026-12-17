@@ -62,7 +62,7 @@ function spawnFailed(error: NodeJS.ErrnoException, command: string): CliError {
 			code: ExitCode.Usage,
 			hint:
 				command === "docker"
-					? "Install Docker Engine and ensure the CLI runs on the host that hosts Notploy Cloud."
+					? "Install Docker Engine and ensure the CLI runs on the host that hosts Aether Meet Cloud."
 					: `Install '${command}' and retry.`,
 		});
 	}
@@ -406,7 +406,7 @@ export function dockerFailure(action: string, error: unknown): CliError {
 export function assertCloudProduct(product: string, action: string): void {
 	if (product === "cloud") return;
 	throw usageError(
-		`${action} only manages Notploy Cloud installations (detected product: ${product}).`,
-		"This command never modifies Notploy Self or Console. Use the existing CLI commands for application management.",
+		`${action} only manages Aether Meet Cloud installations (detected product: ${product}).`,
+		"This command never modifies Aether Meet Self or Console. Use the existing CLI commands for application management.",
 	);
 }

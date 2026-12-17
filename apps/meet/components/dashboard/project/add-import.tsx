@@ -127,7 +127,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 
 	const handleLoad = async (data: AddImport) => {
 		try {
-			const serverId = data.serverId === "notploy" ? undefined : data.serverId;
+			const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
 			await validate(serverId);
 			const result = await previewTemplate({
 				appName: data.appName,
@@ -146,7 +146,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 	const handleImport = async () => {
 		const data = form.getValues();
 		try {
-			const serverId = data.serverId === "notploy" ? undefined : data.serverId;
+			const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
 			await validate(serverId);
 			const compose = await createCompose({
 				name: data.name,
@@ -258,22 +258,22 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 												onValueChange={field.onChange}
 												defaultValue={
 													field.value ||
-													(showLocalOption ? "notploy" : undefined)
+													(showLocalOption ? "aether-meet" : undefined)
 												}
 											>
 												<SelectTrigger>
 													<SelectValue
 														placeholder={
-															showLocalOption ? "Notploy" : "Select a Server"
+															showLocalOption ? "Aether Meet" : "Select a Server"
 														}
 													/>
 												</SelectTrigger>
 												<SelectContent>
 													<SelectGroup>
 														{showLocalOption && (
-															<SelectItem value="notploy">
+															<SelectItem value="aether-meet">
 																<span className="flex items-center gap-2 justify-between w-full">
-																	<span>Notploy</span>
+																	<span>Aether Meet</span>
 																	<span className="text-muted-foreground text-xs self-center">
 																		Default
 																	</span>

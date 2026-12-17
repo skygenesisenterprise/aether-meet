@@ -1,13 +1,13 @@
 /**
  * Renderer hardening.
  *
- * The window loads the **real Notploy application** — a self-hosted instance,
- * Notploy Cloud, or the local dev server — so the policy is no longer "cancel
+ * The window loads the **real Aether Meet application** — a self-hosted instance,
+ * Aether Meet Cloud, or the local dev server — so the policy is no longer "cancel
  * everything that is not our bundle": it is "cancel everything that is not one
  * of *our* documents". Concretely the renderer session may load:
  *
  * - the bundled connection gate (`file://`), which is the app's own code;
- * - the dev server, when developing (`NOTPLOY_DEV_SERVER_URL`);
+ * - the dev server, when developing (`AETHER_MEET_DEV_SERVER_URL`);
  * - every configured instance origin — the dashboards the user actually asked
  *   the window to show. The list is read through a getter on every request,
  *   because connections are added and removed while the app runs.
