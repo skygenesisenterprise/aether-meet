@@ -1,0 +1,269 @@
+name: Docker Publish
+
+run-name: Docker • ${{ inputs.operation || 'push' }} • ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag Git : vX.Y.Z (Self + Cloud), vX.Y.Z-mcp (MCP seul), vX.Y.Z-github ou vX.Y.Z-templates"
+        required: true
+        type: string
+      operation:
+        description: "preview = simuler, create = créer et publier, rebuild = republier le tag existant"
+        type: choice
+        default: rebuild
+        options: [preview, create, rebuild]
+      commit:
+        description: "SHA complet pour un nouveau tag (facultatif, dernier commit de la branche par défaut sinon)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ inputs.operation == 'preview' && 'preview' || 'publish' }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_PREFIX: ${{ vars.IMAGE_PREFIX || format('ghcr.io/{0}', github.repository_owner) }}
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  OPERATION: ${{ inputs.operation || 'push' }}
+
+jobs:
+  select:
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      any: ${{ steps.plan.outputs.any }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      product: ${{ steps.plan.outputs.product }}
+      version: ${{ steps.plan.outputs.version }}
+      tags: ${{ steps.plan.outputs.tags }}
+      title: ${{ steps.plan.outputs.title }}
+      revision: ${{ steps.source.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Resolve release source
+        id: source
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REQUESTED_COMMIT: ${{ inputs.commit }}
+        run: bash .github/scripts/docker-source.sh
+      - id: plan
+        env:
+          REVISION: ${{ steps.source.outputs.revision }}
+        run: node .github/scripts/docker-catalog.mjs publish
+
+  build:
+    name: Build ${{ matrix.image }} (${{ matrix.platform }})
+    needs: select
+    if: needs.select.outputs.any == 'true' && inputs.operation != 'preview'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.select.outputs.revision }}
+          path: source
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - name: Check native builder
+        id: native
+        run: |
+          docker buildx inspect --bootstrap
+          df -h /
+          test "linux/$(dpkg --print-architecture)" = "${{ matrix.platform }}"
+          echo "created=$(git -C source show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push only the platform manifest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ./source
+          file: ./source/${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE_PREFIX }}/${{ matrix.image }},push-by-digest=true,name-canonical=true,oci-mediatypes=true,push=true
+          build-args: NOTPLOY_VERSION=${{ needs.select.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.image }}
+            org.opencontainers.image.description=${{ fromJSON(needs.select.outputs.product).description }}
+            org.opencontainers.image.vendor=skygenesisenterprise
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.url=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.select.outputs.revision }}
+            org.opencontainers.image.version=${{ env.RELEASE_TAG }}
+            org.opencontainers.image.created=${{ steps.native.outputs.created }}
+            org.opencontainers.image.licenses=Apache-2.0
+          cache-from: type=gha,scope=${{ matrix.scope }},timeout=3m
+          cache-to: type=gha,scope=${{ matrix.scope }},mode=min,timeout=5m,ignore-error=true
+          provenance: false
+          sbom: false
+      - name: Smoke test by digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          PRODUCT: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          ref="$IMAGE_PREFIX/$PRODUCT@$DIGEST"
+          docker pull "$ref"
+          bash .github/scripts/docker-smoke.sh "$PRODUCT" "$ref" "${{ matrix.platform }}"
+          echo "$DIGEST" > "${{ matrix.scope }}.txt"
+          echo "Verified \`$ref\` on $RUNNER_ARCH" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.scope }}
+          path: ${{ matrix.scope }}.txt
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - if: failure()
+        run: |
+          df -h /
+          docker system df
+
+  assemble:
+    needs: [select, build]
+    if: needs.select.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
+    env:
+      PRODUCT: ${{ fromJSON(needs.select.outputs.product).image }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: digest-*
+          path: digests
+      - name: Assemble and validate candidate
+        id: index
+        env:
+          MATRIX: ${{ needs.select.outputs.matrix }}
+          REVISION: ${{ needs.select.outputs.revision }}
+        run: bash .github/scripts/docker-index.sh
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign and verify the exact index
+        env:
+          DIGEST: ${{ steps.index.outputs.digest }}
+        run: |
+          set -euo pipefail
+          ref="$IMAGE_PREFIX/$PRODUCT@$DIGEST"
+          cosign sign --yes "$ref"
+          cosign verify --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$ref" > verification.json
+          echo "Signed and verified \`$ref\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-metadata-${{ env.PRODUCT }}
+          path: |
+            candidate.json
+            verification.json
+          overwrite: true
+          retention-days: 30
+
+  # Serialize alias updates and release creation for each product, even on retries.
+  release:
+    name: Promote and release ${{ needs.select.outputs.title }}
+    needs: [select, assemble]
+    if: needs.select.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: docker-release-${{ fromJSON(needs.select.outputs.product).image }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: write
+    env:
+      PRODUCT: ${{ fromJSON(needs.select.outputs.product).image }}
+      DIGEST: ${{ needs.assemble.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Restore original installers
+        if: fromJSON(needs.select.outputs.product).release_assets
+        env:
+          REVISION: ${{ needs.select.outputs.revision }}
+        run: git restore --source="$REVISION" -- install.sh install.ps1
+      - name: Pin platform installers before promotion
+        if: fromJSON(needs.select.outputs.product).release_assets
+        run: bash .github/scripts/docker-installers.sh
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create or confirm the Git tag after signature verification
+        env:
+          REVISION: ${{ needs.select.outputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref="refs/tags/$RELEASE_TAG"
+          # A retry may find the tag created by its previous attempt.
+          if [[ "$OPERATION" == create ]] && ! git show-ref --verify --quiet "$ref"; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="$ref" -f sha="$REVISION" --silent
+          fi
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ref" --jq .sha)
+          test "$actual" = "$REVISION" || { echo "::error::Tag $RELEASE_TAG changed"; exit 1; }
+          echo "Git: $RELEASE_TAG → $REVISION" >> "$GITHUB_STEP_SUMMARY"
+      - name: Promote and verify public tags
+        id: promote
+        env:
+          TAGS: ${{ needs.select.outputs.tags }}
+          VERSION: ${{ needs.select.outputs.version }}
+        run: bash .github/scripts/docker-promote.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ needs.select.outputs.title }}
+          generate_release_notes: true
+          make_latest: ${{ steps.promote.outputs.latest }}
+          fail_on_unmatched_files: ${{ fromJSON(needs.select.outputs.product).release_assets }}
+          files: |
+            ${{ fromJSON(needs.select.outputs.product).release_assets && 'install.sh' || '' }}
+            ${{ fromJSON(needs.select.outputs.product).release_assets && 'install-notploy.sh' || '' }}
+            ${{ fromJSON(needs.select.outputs.product).release_assets && 'install.ps1' || '' }}
