@@ -93,7 +93,7 @@ describe("normalizeRoute", () => {
 
 describe("host and referrer normalisation", () => {
 	it("lowercases hosts and drops the port", () => {
-		expect(normalizeHost("NotPloy.COM:8443")).toBe("aethermeet.com");
+		expect(normalizeHost("AetherMeet.COM:8443")).toBe("aethermeet.com");
 		expect(normalizeHost("aethermeet.com.")).toBe("aethermeet.com");
 		expect(normalizeHost("[::1]:3000")).toBe("::1");
 		expect(normalizeHost(null)).toBe("");
