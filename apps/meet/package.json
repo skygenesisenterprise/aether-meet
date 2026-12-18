@@ -166,7 +166,7 @@
 		"stripe": "23.1.0",
 		"superjson": "^2.2.6",
 		"swagger-ui-react": "^5.32.6",
-		"tailwind-merge": "^2.6.1",
+		"tailwind-merge": "^3.7.3",
 		"tailwindcss-animate": "^1.0.7",
 		"tldts": "^7.6.8",
 		"toml": "3.0.0",
