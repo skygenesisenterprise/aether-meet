@@ -68,7 +68,7 @@
     "boxen": "^7.1.1",
     "date-fns": "3.6.0",
     "dns-packet": "^5.6.1",
-    "dockerode": "4.0.2",
+    "dockerode": "5.0.1",
     "dotenv": "16.4.5",
     "drizzle-dbml-generator": "0.10.0",
     "drizzle-orm": "0.45.2",
