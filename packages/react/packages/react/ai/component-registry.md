@@ -4,6 +4,281 @@
 
 ---
 
+### AetherMeetLogo
+
+AetherMeet logo component.
+
+**Type:** component
+
+**Import:** `import { AetherMeetLogo } from "@aether-meet/kumo";`
+
+**Category:** Other
+
+**Props:**
+
+- `children`: ReactNode
+- `className`: string
+- `height`: number | string
+- `id`: string
+- `lang`: string
+- `media`: string
+- `method`: string
+- `name`: string
+- `target`: string
+- `type`: string
+- `width`: number | string
+- `accentHeight`: number | string
+- `accumulate`: enum
+- `additive`: enum
+- `alignmentBaseline`: enum
+- `allowReorder`: enum
+- `alphabetic`: number | string
+- `amplitude`: number | string
+- `arabicForm`: enum
+- `ascent`: number | string
+- `attributeName`: string
+- `attributeType`: string
+- `autoReverse`: Booleanish
+- `azimuth`: number | string
+- `baseFrequency`: number | string
+- `baselineShift`: number | string
+- `baseProfile`: number | string
+- `bbox`: number | string
+- `begin`: number | string
+- `bias`: number | string
+- `by`: number | string
+- `calcMode`: number | string
+- `capHeight`: number | string
+- `clip`: number | string
+- `clipPath`: string
+- `clipPathUnits`: number | string
+- `clipRule`: number | string
+- `colorInterpolation`: number | string
+- `colorInterpolationFilters`: enum
+- `colorProfile`: number | string
+- `colorRendering`: number | string
+- `contentScriptType`: number | string
+- `contentStyleType`: number | string
+- `cursor`: number | string
+- `cx`: number | string
+- `cy`: number | string
+- `d`: string
+- `decelerate`: number | string
+- `descent`: number | string
+- `diffuseConstant`: number | string
+- `direction`: number | string
+- `display`: number | string
+- `divisor`: number | string
+- `dominantBaseline`: number | string
+- `dur`: number | string
+- `dx`: number | string
+- `dy`: number | string
+- `edgeMode`: number | string
+- `elevation`: number | string
+- `enableBackground`: number | string
+- `end`: number | string
+- `exponent`: number | string
+- `externalResourcesRequired`: Booleanish
+- `fill`: string
+- `fillOpacity`: number | string
+- `fillRule`: enum
+- `filter`: string
+- `filterRes`: number | string
+- `filterUnits`: number | string
+- `floodColor`: number | string
+- `floodOpacity`: number | string
+- `focusable`: Booleanish | string
+- `fontFamily`: string
+- `fontSize`: number | string
+- `fontSizeAdjust`: number | string
+- `fontStretch`: number | string
+- `fontStyle`: number | string
+- `fontVariant`: number | string
+- `fontWeight`: number | string
+- `format`: number | string
+- `fr`: number | string
+- `from`: number | string
+- `fx`: number | string
+- `fy`: number | string
+- `g1`: number | string
+- `g2`: number | string
+- `glyphName`: number | string
+- `glyphOrientationHorizontal`: number | string
+- `glyphOrientationVertical`: number | string
+- `glyphRef`: number | string
+- `gradientTransform`: string
+- `gradientUnits`: string
+- `hanging`: number | string
+- `horizAdvX`: number | string
+- `horizOriginX`: number | string
+- `href`: string
+- `ideographic`: number | string
+- `imageRendering`: number | string
+- `in2`: number | string
+- `in`: string
+- `intercept`: number | string
+- `k1`: number | string
+- `k2`: number | string
+- `k3`: number | string
+- `k4`: number | string
+- `k`: number | string
+- `kernelMatrix`: number | string
+- `kernelUnitLength`: number | string
+- `kerning`: number | string
+- `keyPoints`: number | string
+- `keySplines`: number | string
+- `keyTimes`: number | string
+- `lengthAdjust`: number | string
+- `letterSpacing`: number | string
+- `lightingColor`: number | string
+- `limitingConeAngle`: number | string
+- `local`: number | string
+- `markerEnd`: string
+- `markerHeight`: number | string
+- `markerMid`: string
+- `markerStart`: string
+- `markerUnits`: number | string
+- `markerWidth`: number | string
+- `mask`: string
+- `maskContentUnits`: number | string
+- `maskUnits`: number | string
+- `mathematical`: number | string
+- `mode`: number | string
+- `numOctaves`: number | string
+- `offset`: number | string
+- `opacity`: number | string
+- `operator`: number | string
+- `order`: number | string
+- `orient`: number | string
+- `orientation`: number | string
+- `origin`: number | string
+- `overflow`: number | string
+- `overlinePosition`: number | string
+- `overlineThickness`: number | string
+- `paintOrder`: number | string
+- `panose1`: number | string
+- `path`: string
+- `pathLength`: number | string
+- `patternContentUnits`: string
+- `patternTransform`: number | string
+- `patternUnits`: string
+- `pointerEvents`: number | string
+- `points`: string
+- `pointsAtX`: number | string
+- `pointsAtY`: number | string
+- `pointsAtZ`: number | string
+- `preserveAlpha`: Booleanish
+- `preserveAspectRatio`: string
+- `primitiveUnits`: number | string
+- `r`: number | string
+- `radius`: number | string
+- `refX`: number | string
+- `refY`: number | string
+- `renderingIntent`: number | string
+- `repeatCount`: number | string
+- `repeatDur`: number | string
+- `requiredExtensions`: number | string
+- `requiredFeatures`: number | string
+- `restart`: number | string
+- `result`: string
+- `rotate`: number | string
+- `rx`: number | string
+- `ry`: number | string
+- `scale`: number | string
+- `seed`: number | string
+- `shapeRendering`: number | string
+- `slope`: number | string
+- `spacing`: number | string
+- `specularConstant`: number | string
+- `specularExponent`: number | string
+- `speed`: number | string
+- `spreadMethod`: string
+- `startOffset`: number | string
+- `stdDeviation`: number | string
+- `stemh`: number | string
+- `stemv`: number | string
+- `stitchTiles`: number | string
+- `stopColor`: string
+- `stopOpacity`: number | string
+- `strikethroughPosition`: number | string
+- `strikethroughThickness`: number | string
+- `string`: number | string
+- `stroke`: string
+- `strokeDasharray`: string | number
+- `strokeDashoffset`: string | number
+- `strokeLinecap`: enum
+- `strokeLinejoin`: enum
+- `strokeMiterlimit`: number | string
+- `strokeOpacity`: number | string
+- `strokeWidth`: number | string
+- `surfaceScale`: number | string
+- `systemLanguage`: number | string
+- `tableValues`: number | string
+- `targetX`: number | string
+- `targetY`: number | string
+- `textAnchor`: string
+- `textDecoration`: number | string
+- `textLength`: number | string
+- `textRendering`: number | string
+- `to`: number | string
+- `transform`: string
+- `u1`: number | string
+- `u2`: number | string
+- `underlinePosition`: number | string
+- `underlineThickness`: number | string
+- `unicode`: number | string
+- `unicodeBidi`: number | string
+- `unicodeRange`: number | string
+- `unitsPerEm`: number | string
+- `vAlphabetic`: number | string
+- `values`: string
+- `vectorEffect`: number | string
+- `version`: string
+- `vertAdvY`: number | string
+- `vertOriginX`: number | string
+- `vertOriginY`: number | string
+- `vHanging`: number | string
+- `vIdeographic`: number | string
+- `viewBox`: string
+- `viewTarget`: number | string
+- `visibility`: number | string
+- `vMathematical`: number | string
+- `widths`: number | string
+- `wordSpacing`: number | string
+- `writingMode`: number | string
+- `x1`: number | string
+- `x2`: number | string
+- `x`: number | string
+- `xChannelSelector`: string
+- `xHeight`: number | string
+- `xlinkActuate`: string
+- `xlinkArcrole`: string
+- `xlinkHref`: string
+- `xlinkRole`: string
+- `xlinkShow`: string
+- `xlinkTitle`: string
+- `xlinkType`: string
+- `xmlBase`: string
+- `xmlLang`: string
+- `xmlns`: string
+- `xmlnsXlink`: string
+- `xmlSpace`: string
+- `y1`: number | string
+- `y2`: number | string
+- `y`: number | string
+- `yChannelSelector`: string
+- `z`: number | string
+- `zoomAndPan`: string
+- `variant`: enum [default: full]
+  - `"glyph"`: Cloud glyph only (logomark)
+  - `"full"`: Full logo with cloud glyph and wordmark stacked
+
+**Colors (kumo tokens used):**
+
+`bg-aether-base`, `ring-aether-hairline`, `text-aether-default`
+
+---
+
 ### Autocomplete
 
 Autocomplete — free-form text input with an optional filtered suggestion list.
@@ -224,9 +499,17 @@ This is a compound component. Use these sub-components:
 
 Link sub-component
 
+Props:
+- `href`: string (required)
+- `icon`: React.ReactNode
+
 #### Breadcrumbs.Current
 
 Current sub-component
+
+Props:
+- `loading`: boolean
+- `icon`: React.ReactNode
 
 #### Breadcrumbs.Separator
 
@@ -254,10 +537,54 @@ BubbleMap component
 
 **Props:**
 
+- `echarts`: typeof echarts (required)
+  The ECharts core instance imported by the consumer (passed in for tree-shaking). Requires `MapChart`, `ScatterChart`, `TooltipComponent`, and a renderer registered via `echarts.use([...])`.
+- `geoJson`: MapGeoJson (required)
+  GeoJSON `FeatureCollection` for the land base.
+- `mapName`: string
+  Optional stable ECharts map registry name. Set this when the same GeoJSON is parsed into new object instances across mounts and should reuse one global ECharts registration.
+- `data`: T[] (required)
+  Raw data rows. Coordinates/value/name are read via the accessors below.
+- `lng`: MapAccessor<T, number> (required)
+  Longitude accessor (key of `T` or `(row) => number`).
+- `lat`: MapAccessor<T, number> (required)
+  Latitude accessor (key of `T` or `(row) => number`).
+- `value`: MapAccessor<T, number> (required)
+  Value accessor — drives bubble size.
+- `name`: MapAccessor<T, string>
+  Optional name accessor — used by the default tooltip.
+- `minRadius`: number
+  Smallest bubble radius in px. Default: `6`.
+- `maxRadius`: number
+  Largest bubble radius in px. Default: `26`.
+- `bubbleSize`: (value: number) => number
+  Explicit bubble radius `(value) => px`. Overrides the default `minRadius`/`maxRadius` scaling.
+- `bubbleColor`: MapStyle<T, string>
+  Bubble fill colour — constant or `(row) => color`. Defaults to the chart blue.
+- `bubbleBorderColor`: MapStyle<T, string>
+  Bubble border colour — constant or `(row) => color`. Default: `transparent`.
+- `bubbleBorderWidth`: MapStyle<T, number>
+  Bubble border width — constant or `(row) => px`. Default: `0`.
+- `center`: [number, number]
+  Map center as `[longitude, latitude]`. Defaults to auto-fit.
+- `zoom`: number
+  Zoom level — multiplies the auto-fit scale. Default: `1.25`.
+- `roam`: boolean
+  Enable drag-to-pan and scroll-to-zoom. Default: `false`.
+- `projection`: MapProjection | null
+  Geographic projection. Defaults to a latitude-clamped Mercator (flat 2D web-map look). Pass another d3-geo projection to override, or `null` for ECharts' raw equirectangular plotting. Use a stable reference (module-level or memoised): a new object each render rebuilds the view and resets a roamed/zoomed map.
+- `showTooltip`: boolean
+  Show the tooltip. Default: `true`.
+- `valueFormat`: (value: number) => string
+  Format the value for the default tooltip. Default: `toLocaleString()`.
+- `tooltipFormatter`: (row: T) => string
+  Override the tooltip content for a row. Returns an HTML string rendered by ECharts' own tooltip. USE WITH CAUTION: the return value is injected as HTML. Escape any user-provided strings to avoid XSS.
+- `aspectRatio`: number | string
+  Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). The height derives from the rendered width so the map fills the frame with no letterboxing. Defaults to the projected aspect of the displayed window, so the land fits edge-to-edge. Pass `height` to fix a pixel height instead.
+- `height`: number
+  Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset to size by aspect ratio (the default) so the map fills the container.
 - `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `isDarkMode`: boolean
 
 ---
 
@@ -443,9 +770,26 @@ Item sub-component
 
 Group sub-component
 
+Props:
+- `legend`: string - Legend text for the group. For more control over legend styling, omit this prop and use `<Checkbox.Legend>` as a child instead.
+- `children`: ReactNode (required) - Child Checkbox.Item components (and optionally a Checkbox.Legend)
+- `error`: string - Error message for the group (only appears in groups, not single checkboxes)
+- `description`: ReactNode - Helper text for the group
+- `value`: string[] - Values of checkboxes that should be checked (controlled)
+- `allValues`: string[] - All possible checkbox values (required for parent checkbox pattern)
+- `disabled`: boolean - Whether all checkboxes in the group are disabled
+- `orientation`: "vertical" | "horizontal" - Layout direction of the checkbox items
+- `appearance`: KumoCheckboxAppearance - Visual appearance applied to all Checkbox.Item children. - `"default"` — Standard inline checkbox items - `"card"` — Choice card with border, padding, and highlighted selection state Individual items can override this with their own `appearance` prop.
+- `controlFirst`: boolean - When true, checkbox appears before label. When false, label appears before checkbox. Defaults to true for default appearance and false for card appearance.
+- `className`: string - Additional CSS classes
+
 #### Checkbox.Legend
 
 Legend sub-component
+
+Props:
+- `children`: ReactNode (required) - Legend content
+- `className`: string - Additional CSS classes (e.g. "sr-only" to visually hide the legend)
 
 
 ---
@@ -462,10 +806,46 @@ ChoroplethMap component
 
 **Props:**
 
+- `echarts`: typeof echarts (required)
+  The ECharts core instance imported by the consumer (passed in for tree-shaking). Requires `MapChart`, `VisualMapComponent`, `TooltipComponent`, and a renderer registered via `echarts.use([...])`.
+- `geoJson`: MapGeoJson (required)
+  GeoJSON `FeatureCollection` whose regions are shaded by value.
+- `mapName`: string
+  Optional stable ECharts map registry name. Set this when the same GeoJSON is parsed into new object instances across mounts and should reuse one global ECharts registration.
+- `data`: T[] (required)
+  Raw data rows. The region key and value are read via the accessors below.
+- `name`: MapAccessor<T, string> (required)
+  Region-key accessor (key of `T` or `(row) => string`). Each row is joined to a GeoJSON feature whose `nameProperty` equals this value.
+- `value`: MapAccessor<T, number> (required)
+  Value accessor — drives the region's fill colour.
+- `nameProperty`: string
+  GeoJSON feature property to join on. Default: `"name"`. Real-world data is often more reliably matched on an ISO-code property (e.g. `"iso_a2"`).
+- `colorRange`: string[]
+  Sequential colour ramp (low → high). Defaults to the Kumo choropleth blues, tuned to stay distinct from the no-data fill. Distributed across the continuous gradient.
+- `noDataColor`: string
+  Fill for regions with no matching data row. Defaults to the neutral land grey.
+- `showLegend`: boolean
+  Show the visualMap colour legend. Default: `false`.
+- `showTooltip`: boolean
+  Show the tooltip. Default: `true`.
+- `valueFormat`: (value: number) => string
+  Format the value for the default tooltip. Default: `toLocaleString()`.
+- `tooltipFormatter`: (row: T) => string
+  Override the tooltip content for a row. Returns an HTML string rendered by ECharts' own tooltip. USE WITH CAUTION: the return value is injected as HTML. Escape any user-provided strings to avoid XSS.
+- `center`: [number, number]
+  Map center as `[longitude, latitude]`. Defaults to auto-fit.
+- `zoom`: number
+  Zoom level — multiplies the auto-fit scale. Default: `1.25`.
+- `roam`: boolean
+  Enable drag-to-pan and scroll-to-zoom. Default: `false`.
+- `projection`: MapProjection | null
+  Geographic projection. Defaults to a latitude-clamped Mercator (flat 2D web-map look). Pass another d3-geo projection to override, or `null` for ECharts' raw equirectangular plotting. Use a stable reference (module-level or memoised): a new object each render rebuilds the view and resets a roamed/zoomed map.
+- `aspectRatio`: number | string
+  Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). The height derives from the rendered width so the map fills the frame with no letterboxing. Defaults to the projected aspect of the displayed window, so the regions fit edge-to-edge. Pass `height` to fix a pixel height instead.
+- `height`: number
+  Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset to size by aspect ratio (the default) so the map fills the container.
 - `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `isDarkMode`: boolean
 
 ---
 
@@ -592,6 +972,10 @@ This is a compound component. Use these sub-components:
 
 Block sub-component
 
+Props:
+- `code`: string (required) - The code string to display.
+- `lang`: CodeLang - Language hint for the code content.
+
 
 ---
 
@@ -624,21 +1008,38 @@ This is a compound component. Use these sub-components:
 
 Root sub-component
 
+Props:
+- `className`: string - Additional CSS classes
+
 #### Collapsible.Trigger
 
 Trigger sub-component
+
+Props:
+- `className`: string - Additional CSS classes
 
 #### Collapsible.Panel
 
 Panel sub-component
 
+Props:
+- `className`: string - Additional CSS classes
+
 #### Collapsible.DefaultTrigger
 
 DefaultTrigger sub-component
 
+Props:
+- `children`: ReactNode (required) - Label text displayed in the trigger
+- `className`: string - Additional CSS classes
+
 #### Collapsible.DefaultPanel
 
 DefaultPanel sub-component
+
+Props:
+- `children`: ReactNode (required) - Panel content
+- `className`: string - Additional CSS classes
 
 
 ---
@@ -1565,17 +1966,33 @@ Trigger sub-component
 
 Content sub-component
 
+Props:
+- `children`: ReactNode (required)
+- `container`: PortalContainer - Container element for the portal. Overrides `KumoPortalProvider` context.
+- `size`: KumoLayerDialogSize - Desktop-only width. Mobile dialogs always remain full-width.
+- `verticalAlign`: KumoLayerDialogVerticalAlign - Desktop-only positioning. Mobile dialogs always remain bottom sheets.
+- `closeLabel`: string - Accessible name of the automatic X button. Overrides the `close` translation from KumoLocaleProvider.
+
 #### LayerDialog.Title
 
 Title sub-component
+
+Props:
+- `children`: ReactNode (required)
 
 #### LayerDialog.Description
 
 Description sub-component
 
+Props:
+- `children`: ReactNode (required)
+
 #### LayerDialog.Body
 
 Body sub-component
+
+Props:
+- `children`: ReactNode (required)
 
 #### LayerDialog.Separator
 
@@ -1588,6 +2005,10 @@ Action sub-component
 #### LayerDialog.Actions
 
 Actions sub-component
+
+Props:
+- `children`: ReactNode (required) - Exactly one action. Pass `menu` to LayerDialog.Action for related actions such as "Save as draft".
+- `dismissLabel`: string - Text of the automatic dismiss button. Say "Cancel" only when the workflow has a real cancel outcome. Translate it for non-English products.
 
 
 ---
@@ -1780,17 +2201,39 @@ This is a compound component. Use these sub-components:
 
 Info sub-component
 
+Props:
+- `children`: (props: {
+    page: number;
+    perPage?: number;
+    totalCount?: number;
+    pageShowingRange: string;
+  }) => ReactNode - Custom render function for the info text
+- `className`: string - Additional CSS classes
+
 #### Pagination.PageSize
 
 PageSize sub-component
+
+Props:
+- `value`: number (required) - Current page size value
+- `options`: number[] - Available page size options
+- `label`: ReactNode - Label text shown before the selector.
+- `className`: string - Additional CSS classes
 
 #### Pagination.Controls
 
 Controls sub-component
 
+Props:
+- `pageSelector`: "input" | "dropdown" - How the page number selector is rendered in "full" controls mode. - `"input"` (default): A text input where users type a page number. - `"dropdown"`: A dropdown select with all page numbers as options. **Note:** `"dropdown"` renders an option for every page, so it is best suited for small page counts. For large datasets (hundreds of pages or more) prefer `"input"` to avoid rendering performance overhead.
+- `className`: string - Additional CSS classes
+
 #### Pagination.Separator
 
 Separator sub-component
+
+Props:
+- `className`: string - Additional CSS classes
 
 
 ---
@@ -1887,22 +2330,28 @@ Radio — radio button group for single-select choices.
 - `variant`: enum [default: default]
   - `"default"`: Default radio appearance
   - `"error"`: Error state for validation failures
-- `appearance`: enum [default: default]
-  - `"default"`: Standard inline radio item
-  - `"card"`: Choice card appearance with border, padding, and highlighted selection state
-  - `"segmented"`: Compact grouped-button appearance for short, mutually exclusive options
-
-  **State Classes:**
-  - `"card"`:
-    - `hover`: `hover:not-has-data-checked:bg-aether-elevated`
-  - `"segmented"`:
-    - `hover`: `hover:not-has-data-disabled:not-has-data-checked:before:bg-aether-contrast/7`
-- `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `appearance`: KumoRadioAppearance
+  Visual appearance applied to all Radio.Item children. - `"default"` — Standard inline radio items - `"card"` — Choice card with border, padding, and highlighted selection state - `"segmented"` — Compact single-line group for short options Individual items can override default and card appearances. Segmented is group-only and cannot be overridden by individual items.
+- `legend`: string
+  Legend text for the group (required for accessibility). For more control over legend styling, omit this prop and use `<Radio.Legend>` as a child instead.
+- `children`: ReactNode (required)
+  Child Radio.Item components (and optionally a Radio.Legend)
+- `orientation`: "vertical" | "horizontal"
+  Layout direction of the radio items
+- `error`: string
+  Error message for the group
+- `description`: ReactNode
+  Helper text for the group
 - `value`: T
   The controlled value of the selected radio item.
+- `disabled`: boolean
+  Whether all radios in the group are disabled
+- `controlPosition`: RadioControlPosition
+  Position of radio control relative to label: "start" puts radio before label, "end" puts label before radio. Defaults to "start" for default appearance and "end" for card appearance.
+- `name`: string
+  Form submission name for the radio group
+- `className`: string
+  Additional CSS classes
 - `defaultValue`: T
   The uncontrolled initial value of the selected radio item.
 - `onValueChange`: (value: T, eventDetails: RadioGroupChangeEventDetails) => void
@@ -1925,13 +2374,27 @@ Item sub-component
 Group sub-component
 
 Props:
+- `legend`: string - Legend text for the group (required for accessibility). For more control over legend styling, omit this prop and use `<Radio.Legend>` as a child instead.
+- `children`: ReactNode (required) - Child Radio.Item components (and optionally a Radio.Legend)
+- `orientation`: "vertical" | "horizontal" - Layout direction of the radio items
+- `appearance`: KumoRadioAppearance - Visual appearance applied to all Radio.Item children. - `"default"` — Standard inline radio items - `"card"` — Choice card with border, padding, and highlighted selection state - `"segmented"` — Compact single-line group for short options Individual items can override default and card appearances. Segmented is group-only and cannot be overridden by individual items.
+- `error`: string - Error message for the group
+- `description`: ReactNode - Helper text for the group
 - `value`: T - The controlled value of the selected radio item.
+- `disabled`: boolean - Whether all radios in the group are disabled
+- `controlPosition`: RadioControlPosition - Position of radio control relative to label: "start" puts radio before label, "end" puts label before radio. Defaults to "start" for default appearance and "end" for card appearance.
+- `name`: string - Form submission name for the radio group
+- `className`: string - Additional CSS classes
 - `defaultValue`: T - The uncontrolled initial value of the selected radio item.
 - `onValueChange`: (value: T, eventDetails: RadioGroupChangeEventDetails) => void - Callback fired when the selected value changes. The second argument carries native event details about the interaction.
 
 #### Radio.Legend
 
 Legend sub-component
+
+Props:
+- `children`: ReactNode (required) - Legend content
+- `className`: string - Additional CSS classes (e.g. "sr-only" to visually hide the legend)
 
 
 ---
@@ -1970,7 +2433,7 @@ Select component
 - `align`: enum
   How to align the popup relative to the specified side.
 - `alignItemWithTrigger`: boolean
-  Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space.
+  Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space. Ignored in a filterable select.
 - `alignOffset`: number | OffsetFunction
   Additional offset along the alignment axis in pixels. Also accepts a function that returns the offset to read the dimensions of the anchor and positioner elements, along with its side and alignment.
 
@@ -2210,77 +2673,174 @@ This is a compound component. Use these sub-components:
 
 Provider sub-component
 
+Props:
+- `defaultOpen`: boolean - Initial open state when uncontrolled.
+- `open`: boolean - Controlled open state.
+- `variant`: SidebarVariant - Sidebar layout variant.
+- `side`: SidebarSide - Which side the sidebar is on.
+- `collapsible`: "icon" | "offcanvas" | "none"
+- `resizable`: boolean - Enable drag-to-resize on the sidebar edge.
+- `defaultWidth`: number - Initial width in pixels when resizable.
+- `minWidth`: number - Minimum width in pixels when resizing.
+- `maxWidth`: number - Maximum width in pixels when resizing.
+- `contained`: boolean - When true, the collapsed sidebar uses absolute positioning instead of fixed, keeping it scoped inside a bounded parent. Useful for demos and embedded sidebars.
+- `peekable`: boolean - When true, hovering or focusing the collapsed sidebar temporarily expands it. The `state` will be `"peeking"` during the peek. Moving away collapses it back.
+- `animationDuration`: number - Duration of sidebar expand/collapse animation in milliseconds.
+- `mobileBreakpoint`: number - Viewport width (in px) below which the sidebar renders as a mobile dialog sheet instead of the desktop aside rail.
+- `children`: ReactNode (required) - Content — typically `<Sidebar>` + main content.
+- `className`: string - Additional CSS classes for the wrapper div.
+
 #### Sidebar.Header
 
 Header sub-component
+
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
 
 #### Sidebar.Content
 
 Content sub-component
 
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
+
 #### Sidebar.Footer
 
 Footer sub-component
+
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
 
 #### Sidebar.Loading
 
 Loading sub-component
 
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
+
 #### Sidebar.Group
 
 Group sub-component
+
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
 
 #### Sidebar.GroupLabel
 
 GroupLabel sub-component
 
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
+
 #### Sidebar.Menu
 
 Menu sub-component
+
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
 
 #### Sidebar.MenuItem
 
 MenuItem sub-component
 
+Props:
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
+
 #### Sidebar.MenuButton
 
 MenuButton sub-component
+
+Props:
+- `icon`: React.ComponentType<{ className?: string }> | React.ReactNode
+- `active`: boolean
+- `size`: SidebarMenuButtonSize - Button size. - `"base"` — Standard nav item - `"sm"` — Compact nav item
+- `href`: string
+- `target`: React.HTMLAttributeAnchorTarget - Link target — only meaningful when `href` is provided.
+- `tooltip`: string
+- `itemId`: string - Anchor id for `useSidebar().scrollToItem(id)`.
+- `className`: string
+- `children`: ReactNode
 
 #### Sidebar.MenuBadge
 
 MenuBadge sub-component
 
+Props:
+- `active`: boolean - Marks this sub-item as currently active/selected.
+- `href`: string - Navigation URL. When set, renders as a link via LinkProvider.
+- `target`: React.HTMLAttributeAnchorTarget - Link target — only meaningful when `href` is provided.
+
 #### Sidebar.MenuSub
 
 MenuSub sub-component
+
+Props:
+- `active`: boolean - Marks this sub-item as currently active/selected.
+- `href`: string - Navigation URL. When set, renders as a link via LinkProvider.
+- `target`: React.HTMLAttributeAnchorTarget - Link target — only meaningful when `href` is provided.
 
 #### Sidebar.MenuSubItem
 
 MenuSubItem sub-component
 
+Props:
+- `active`: boolean - Marks this sub-item as currently active/selected.
+- `href`: string - Navigation URL. When set, renders as a link via LinkProvider.
+- `target`: React.HTMLAttributeAnchorTarget - Link target — only meaningful when `href` is provided.
+
 #### Sidebar.MenuSubButton
 
 MenuSubButton sub-component
+
+Props:
+- `active`: boolean - Marks this sub-item as currently active/selected.
+- `href`: string - Navigation URL. When set, renders as a link via LinkProvider.
+- `target`: React.HTMLAttributeAnchorTarget - Link target — only meaningful when `href` is provided.
 
 #### Sidebar.Separator
 
 Separator sub-component
 
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
+
 #### Sidebar.Trigger
 
 Trigger sub-component
+
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
 
 #### Sidebar.Close
 
 Close sub-component
 
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
+
 #### Sidebar.Rail
 
 Rail sub-component
 
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
+
 #### Sidebar.ResizeHandle
 
 ResizeHandle sub-component
+
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
 
 #### Sidebar.MenuChevron
 
@@ -2293,21 +2853,40 @@ Props:
 
 Collapsible sub-component
 
+Props:
+- `defaultOpen`: boolean - Initial open state (uncontrolled).
+- `open`: boolean - Controlled open state.
+- `autoScrollOnOpen`: boolean - Scroll the expanded content into view after opening.
+
 #### Sidebar.CollapsibleTrigger
 
 CollapsibleTrigger sub-component
+
+Props:
+- `render`: React.ReactElement (required) - Element to render as the trigger. Gets aria-expanded, aria-controls, and onClick merged.
 
 #### Sidebar.CollapsibleContent
 
 CollapsibleContent sub-component
 
+Props:
+- `activeKey`: string (required) - Key of the currently active view. Must match a child `SlidingView` value.
+- `direction`: "left" | "right" - Slide direction for the transition. - `"left"`: new view slides in from the right - `"right"`: new view slides in from the left
+
 #### Sidebar.SlidingViews
 
 SlidingViews sub-component
 
+Props:
+- `activeKey`: string (required) - Key of the currently active view. Must match a child `SlidingView` value.
+- `direction`: "left" | "right" - Slide direction for the transition. - `"left"`: new view slides in from the right - `"right"`: new view slides in from the left
+
 #### Sidebar.SlidingView
 
 SlidingView sub-component
+
+Props:
+- `value`: string (required) - Unique key matching this view. Must correspond to `activeKey` on `SlidingViews`.
 
 
 ---
@@ -2327,10 +2906,10 @@ Slider component
 - `size`: enum [default: base]
   - `"sm"`: Compact slider for dense layouts
   - `"base"`: Default slider size
-- `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `label`: ReactNode
+  Label displayed above the slider track.
+- `getAriaLabel`: (index: number) => string
+  Accessible name for each thumb. Use it when there is no visible `label`, or to tell the thumbs of a range slider apart.
 - `value`: number | readonly number[]
   Controlled value. Pass an array to render one thumb per value (a range).
 - `defaultValue`: number | readonly number[]
@@ -2435,9 +3014,22 @@ Item sub-component
 
 Group sub-component
 
+Props:
+- `legend`: string - Legend text for the group. For more control over legend styling, omit this prop and use `<Switch.Legend>` as a child instead.
+- `children`: ReactNode (required) - Child Switch.Item components (and optionally a Switch.Legend)
+- `error`: string - Error message for the group (only appears in groups, not single switches)
+- `description`: ReactNode - Helper text for the group
+- `disabled`: boolean - Whether all switches in the group are disabled
+- `controlFirst`: boolean - When true (default), switch appears before label. When false, label appears before switch.
+- `className`: string - Additional CSS classes
+
 #### Switch.Legend
 
 Legend sub-component
+
+Props:
+- `children`: ReactNode (required) - Legend content
+- `className`: string - Additional CSS classes (e.g. "sr-only" to visually hide the legend)
 
 
 ---
@@ -2553,9 +3145,18 @@ List sub-component
 
 Item sub-component
 
+Props:
+- `active`: boolean - Whether this item represents the currently active section.
+- `render`: React.ReactElement - Custom element to render as the link. Use this to integrate with framework routers (e.g., Next.js `<Link>`, React Router `<NavLink>`). The element receives all anchor props including `href`, `className`, and `children`.
+
 #### TableOfContents.Group
 
 Group sub-component
+
+Props:
+- `label`: string (required) - Label displayed above the group's items.
+- `href`: string - URL the group label links to. When provided, the label renders as a clickable link with item styling.
+- `active`: boolean - Whether this group's label represents the currently active section. Only applies when `href` is provided.
 
 
 ---
@@ -2724,10 +3325,63 @@ TimeseriesChart — a time-series line or bar chart.
 
 **Props:**
 
-- `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `echarts`: typeof echarts (required)
+  The ECharts core instance imported by the consumer. Passed in rather than imported directly so the consumer controls which ECharts modules are bundled (tree-shaking).
+- `type`: "line" | "bar"
+  Visual style of each series. Defaults to `"line"`.
+- `data`: TimeseriesData[] (required)
+  Array of time series data to display on the chart
+- `markers`: TimeseriesMarker[]
+  Vertical reference markers rendered on the time axis.
+- `thresholds`: TimeseriesThreshold[]
+  Horizontal threshold lines rendered on the value axis.
+- `xAxisName`: string
+  Label for the x-axis (time axis)
+- `xAxisTickCount`: number
+  Number of ticks to display on the x-axis
+- `xAxisHideLabelOverlap`: boolean
+  Whether overlapping x-axis labels are automatically hidden. Defaults to `true`.
+- `xAxisTickFormat`: (value: number) => string
+  Custom formatter for x-axis tick labels. Receives the raw timestamp in milliseconds and returns a display string, overriding ECharts' built-in time formatting.
+- `yAxisTickFormat`: (value: number) => string
+  Custom formatter for y-axis tick labels. Receives the raw value and returns a display string. When omitted, ECharts' built-in formatter is used.
+- `yAxisTickLabelFormat`: (value: number) => string
+- `yAxisName`: string
+  Label for the y-axis (value axis)
+- `yAxisTickCount`: number
+  Number of ticks to display on the y-axis
+- `yAxisMinInterval`: number
+  Minimum interval between y-axis ticks. Set to `1` for discrete count data so ECharts does not render fractional tick marks.
+- `tooltipValueFormat`: (value: number) => string
+  Custom formatter for tooltip values. Receives the raw y-value and returns a display string. When omitted, the raw value is shown. Takes precedence over the deprecated `yAxisTickLabelFormat` prop.
+- `tooltipTimestampFormat`: (timestamp: number) => string
+  Custom formatter for tooltip timestamps. Receives the raw timestamp in milliseconds and returns a display string. Applies to standard series and marker tooltips. When omitted, timestamps are formatted using the browser's locale and time zone.
+- `tooltipFooter`: string
+  Footer text rendered below the series rows in the tooltip. Intended for brief context such as data freshness or aggregation details. Available for every `TimeseriesChart` configuration.
+- `tooltipMode`: "all" | "single"
+  Controls which series are shown in the tooltip. - `"all"` — show all series at the hovered timestamp (default) - `"single"` — show only the series whose value is closest to the cursor
+- `tooltipMaxItems`: number
+  Maximum number of series rows shown in the tooltip when `tooltipMode` is `"all"`. Additional series are hidden with a `+N more` footer. Defaults to `10`.
+- `tooltipBoundary`: "clipping-ancestors" | Element | Element[]
+  Constrains the tooltip to stay within a specific element or region. By default the tooltip avoids overflowing any clipping ancestor (scroll containers, viewports, etc.). Pass an `Element` or array of elements to restrict the tooltip to a specific container.
+- `tooltipFollowCursor`: "both" | "x"
+  Which axis the tooltip follows the cursor on. - `"both"` — tooltip tracks the cursor on both axes, staying near the pointer at all times. This is the default and matches the behaviour of ECharts' built-in tooltip. - `"x"` — tooltip follows the cursor horizontally but is locked to a fixed vertical position relative to the chart. This keeps the tooltip out of the way of the data and avoids vertical jitter as series values change — the same approach used by Recharts and many dashboard UIs. Only these two modes are offered because the x-axis is always time in a `TimeseriesChart`: y-only tracking and fully-fixed positioning don't produce useful tooltip behaviour for time-series data. Powered by Base UI Tooltip's `trackCursorAxis` under the hood.
+- `incomplete`: { before?: number; after?: number }
+  Indicates incomplete data periods with optional before/after timestamps in ms
+- `enableLegendSelection`: boolean
+  When `true`, adds a hidden ECharts legend so consumers can drive series visibility imperatively via the `legendSelect` / `legendUnSelect` / `legendToggleSelect` actions (e.g. to build a custom interactive legend). Toggled-off series are also excluded from the tooltip. Requires the consumer to register ECharts' `LegendComponent` (`echarts.use([LegendComponent])`); otherwise the legend actions no-op and, in development, ECharts logs a "component legend is used but not imported" warning.
+- `height`: number
+  Height of the chart in pixels. Defaults to `350`.
+- `isDarkMode`: boolean
+  When `true`, switches the chart to ECharts' built-in dark theme
+- `gradient`: boolean
+  When `true`, renders a vertical gradient fill beneath each line series. The gradient fades from the series' color at the top to transparent at the bottom. Has no effect when `type` is `"bar"`.
+- `loading`: boolean
+  When `true`, hides the chart and displays a skeleton matching the chart type with a subtle shimmer.
+- `ariaDescription`: string
+  Accessible description for screen readers. When provided, it is passed to ECharts' `aria.label.description` and announced when the chart receives focus. Consumers are responsible for writing a meaningful description — see the W3C guidance on complex images for recommendations.
+- `optionUpdateBehavior`: SetOptionOpts
+  Additional options passed as the second argument to `chart.setOption()`. Defaults to `{ notMerge: false, lazyUpdate: true }`.
 
 **Colors (kumo tokens used):**
 
@@ -2753,10 +3407,12 @@ Toasty — toast notification provider and viewport.
   - `"error"`: Error toast for critical issues
   - `"warning"`: Warning toast for cautionary messages
   - `"info"`: Info toast for neutral informational messages
-- `className`: string
-  Additional CSS classes
-- `children`: ReactNode
-  Child elements
+- `children`: React.ReactNode (required)
+  Application content. Toasts render via a portal above this.
+- `container`: PortalContainer
+  Container element for the portal. Use this to render toasts inside a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
+- `toastManager`: ReturnType<typeof createKumoToastManager>
+  Optional toast manager created by `createKumoToastManager()`. When provided, allows code outside the React tree (timers, module-load callbacks, query-cache listeners) to dispatch toasts via the same dedupe-aware manager that `useKumoToastManager()` returns inside the tree. Forwarded to the underlying `@base-ui/react/toast` `Toast.Provider` `toastManager` prop — see https://base-ui.com/react/components/toast for the upstream primitive.
 
 **Colors (kumo tokens used):**
 
@@ -2879,281 +3535,6 @@ Usage:
 
 ---
 
-### AetherMeetLogo
-
-AetherMeet logo component.
-
-**Type:** component
-
-**Import:** `import { AetherMeetLogo } from "@aether-meet/kumo";`
-
-**Category:** Other
-
-**Props:**
-
-- `children`: ReactNode
-- `className`: string
-- `height`: number | string
-- `id`: string
-- `lang`: string
-- `media`: string
-- `method`: string
-- `name`: string
-- `target`: string
-- `type`: string
-- `width`: number | string
-- `accentHeight`: number | string
-- `accumulate`: enum
-- `additive`: enum
-- `alignmentBaseline`: enum
-- `allowReorder`: enum
-- `alphabetic`: number | string
-- `amplitude`: number | string
-- `arabicForm`: enum
-- `ascent`: number | string
-- `attributeName`: string
-- `attributeType`: string
-- `autoReverse`: Booleanish
-- `azimuth`: number | string
-- `baseFrequency`: number | string
-- `baselineShift`: number | string
-- `baseProfile`: number | string
-- `bbox`: number | string
-- `begin`: number | string
-- `bias`: number | string
-- `by`: number | string
-- `calcMode`: number | string
-- `capHeight`: number | string
-- `clip`: number | string
-- `clipPath`: string
-- `clipPathUnits`: number | string
-- `clipRule`: number | string
-- `colorInterpolation`: number | string
-- `colorInterpolationFilters`: enum
-- `colorProfile`: number | string
-- `colorRendering`: number | string
-- `contentScriptType`: number | string
-- `contentStyleType`: number | string
-- `cursor`: number | string
-- `cx`: number | string
-- `cy`: number | string
-- `d`: string
-- `decelerate`: number | string
-- `descent`: number | string
-- `diffuseConstant`: number | string
-- `direction`: number | string
-- `display`: number | string
-- `divisor`: number | string
-- `dominantBaseline`: number | string
-- `dur`: number | string
-- `dx`: number | string
-- `dy`: number | string
-- `edgeMode`: number | string
-- `elevation`: number | string
-- `enableBackground`: number | string
-- `end`: number | string
-- `exponent`: number | string
-- `externalResourcesRequired`: Booleanish
-- `fill`: string
-- `fillOpacity`: number | string
-- `fillRule`: enum
-- `filter`: string
-- `filterRes`: number | string
-- `filterUnits`: number | string
-- `floodColor`: number | string
-- `floodOpacity`: number | string
-- `focusable`: Booleanish | string
-- `fontFamily`: string
-- `fontSize`: number | string
-- `fontSizeAdjust`: number | string
-- `fontStretch`: number | string
-- `fontStyle`: number | string
-- `fontVariant`: number | string
-- `fontWeight`: number | string
-- `format`: number | string
-- `fr`: number | string
-- `from`: number | string
-- `fx`: number | string
-- `fy`: number | string
-- `g1`: number | string
-- `g2`: number | string
-- `glyphName`: number | string
-- `glyphOrientationHorizontal`: number | string
-- `glyphOrientationVertical`: number | string
-- `glyphRef`: number | string
-- `gradientTransform`: string
-- `gradientUnits`: string
-- `hanging`: number | string
-- `horizAdvX`: number | string
-- `horizOriginX`: number | string
-- `href`: string
-- `ideographic`: number | string
-- `imageRendering`: number | string
-- `in2`: number | string
-- `in`: string
-- `intercept`: number | string
-- `k1`: number | string
-- `k2`: number | string
-- `k3`: number | string
-- `k4`: number | string
-- `k`: number | string
-- `kernelMatrix`: number | string
-- `kernelUnitLength`: number | string
-- `kerning`: number | string
-- `keyPoints`: number | string
-- `keySplines`: number | string
-- `keyTimes`: number | string
-- `lengthAdjust`: number | string
-- `letterSpacing`: number | string
-- `lightingColor`: number | string
-- `limitingConeAngle`: number | string
-- `local`: number | string
-- `markerEnd`: string
-- `markerHeight`: number | string
-- `markerMid`: string
-- `markerStart`: string
-- `markerUnits`: number | string
-- `markerWidth`: number | string
-- `mask`: string
-- `maskContentUnits`: number | string
-- `maskUnits`: number | string
-- `mathematical`: number | string
-- `mode`: number | string
-- `numOctaves`: number | string
-- `offset`: number | string
-- `opacity`: number | string
-- `operator`: number | string
-- `order`: number | string
-- `orient`: number | string
-- `orientation`: number | string
-- `origin`: number | string
-- `overflow`: number | string
-- `overlinePosition`: number | string
-- `overlineThickness`: number | string
-- `paintOrder`: number | string
-- `panose1`: number | string
-- `path`: string
-- `pathLength`: number | string
-- `patternContentUnits`: string
-- `patternTransform`: number | string
-- `patternUnits`: string
-- `pointerEvents`: number | string
-- `points`: string
-- `pointsAtX`: number | string
-- `pointsAtY`: number | string
-- `pointsAtZ`: number | string
-- `preserveAlpha`: Booleanish
-- `preserveAspectRatio`: string
-- `primitiveUnits`: number | string
-- `r`: number | string
-- `radius`: number | string
-- `refX`: number | string
-- `refY`: number | string
-- `renderingIntent`: number | string
-- `repeatCount`: number | string
-- `repeatDur`: number | string
-- `requiredExtensions`: number | string
-- `requiredFeatures`: number | string
-- `restart`: number | string
-- `result`: string
-- `rotate`: number | string
-- `rx`: number | string
-- `ry`: number | string
-- `scale`: number | string
-- `seed`: number | string
-- `shapeRendering`: number | string
-- `slope`: number | string
-- `spacing`: number | string
-- `specularConstant`: number | string
-- `specularExponent`: number | string
-- `speed`: number | string
-- `spreadMethod`: string
-- `startOffset`: number | string
-- `stdDeviation`: number | string
-- `stemh`: number | string
-- `stemv`: number | string
-- `stitchTiles`: number | string
-- `stopColor`: string
-- `stopOpacity`: number | string
-- `strikethroughPosition`: number | string
-- `strikethroughThickness`: number | string
-- `string`: number | string
-- `stroke`: string
-- `strokeDasharray`: string | number
-- `strokeDashoffset`: string | number
-- `strokeLinecap`: enum
-- `strokeLinejoin`: enum
-- `strokeMiterlimit`: number | string
-- `strokeOpacity`: number | string
-- `strokeWidth`: number | string
-- `surfaceScale`: number | string
-- `systemLanguage`: number | string
-- `tableValues`: number | string
-- `targetX`: number | string
-- `targetY`: number | string
-- `textAnchor`: string
-- `textDecoration`: number | string
-- `textLength`: number | string
-- `textRendering`: number | string
-- `to`: number | string
-- `transform`: string
-- `u1`: number | string
-- `u2`: number | string
-- `underlinePosition`: number | string
-- `underlineThickness`: number | string
-- `unicode`: number | string
-- `unicodeBidi`: number | string
-- `unicodeRange`: number | string
-- `unitsPerEm`: number | string
-- `vAlphabetic`: number | string
-- `values`: string
-- `vectorEffect`: number | string
-- `version`: string
-- `vertAdvY`: number | string
-- `vertOriginX`: number | string
-- `vertOriginY`: number | string
-- `vHanging`: number | string
-- `vIdeographic`: number | string
-- `viewBox`: string
-- `viewTarget`: number | string
-- `visibility`: number | string
-- `vMathematical`: number | string
-- `widths`: number | string
-- `wordSpacing`: number | string
-- `writingMode`: number | string
-- `x1`: number | string
-- `x2`: number | string
-- `x`: number | string
-- `xChannelSelector`: string
-- `xHeight`: number | string
-- `xlinkActuate`: string
-- `xlinkArcrole`: string
-- `xlinkHref`: string
-- `xlinkRole`: string
-- `xlinkShow`: string
-- `xlinkTitle`: string
-- `xlinkType`: string
-- `xmlBase`: string
-- `xmlLang`: string
-- `xmlns`: string
-- `xmlnsXlink`: string
-- `xmlSpace`: string
-- `y1`: number | string
-- `y2`: number | string
-- `y`: number | string
-- `yChannelSelector`: string
-- `z`: number | string
-- `zoomAndPan`: string
-- `variant`: enum [default: full]
-  - `"glyph"`: Cloud glyph only (logomark)
-  - `"full"`: Full logo with cloud glyph and wordmark stacked
-
-**Colors (kumo tokens used):**
-
-`bg-aether-base`, `ring-aether-hairline`, `text-aether-default`
-
----
-
 ### InputArea
 
 Multi-line textarea input with Input variants and InputArea-specific dimensions
@@ -3201,7 +3582,7 @@ Multi-line textarea input with Input variants and InputArea-specific dimensions
 ## Quick Reference
 
 **Components by Category:**
-- **Other:** Autocomplete, DatePicker, Label, Link, SensitiveInput, Sidebar, Table, TableOfContents, TagInput, Toolbar, AetherMeetLogo, DeleteResource
+- **Other:** AetherMeetLogo, Autocomplete, DatePicker, Label, Link, SensitiveInput, Sidebar, Table, TableOfContents, TagInput, Toolbar, DeleteResource
 - **Display:** Badge, Breadcrumbs, Code, Collapsible, Empty, LayerCard, Meter, Text
 - **Feedback:** Banner, Loader, Toasty
 - **Data Visualization:** BubbleMap, Chart, ChoroplethMap, GlobeMap, SankeyChart, TimeseriesChart

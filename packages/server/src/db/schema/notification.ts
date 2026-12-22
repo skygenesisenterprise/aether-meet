@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
 	boolean,
+	index,
 	integer,
 	jsonb,
 	pgEnum,
@@ -27,58 +28,65 @@ export const notificationType = pgEnum("notificationType", [
 	"teams",
 ]);
 
-export const notifications = pgTable("notification", {
-	notificationId: text("notificationId")
-		.notNull()
-		.primaryKey()
-		.$defaultFn(() => nanoid()),
-	name: text("name").notNull(),
-	enabled: boolean("enabled").notNull().default(true),
-	events: jsonb("events").$type<string[]>().notNull().default([]),
-	notificationType: notificationType("notificationType").notNull(),
-	createdAt: text("createdAt")
-		.notNull()
-		.$defaultFn(() => new Date().toISOString()),
-	slackId: text("slackId").references(() => slack.slackId, {
-		onDelete: "cascade",
-	}),
-	telegramId: text("telegramId").references(() => telegram.telegramId, {
-		onDelete: "cascade",
-	}),
-	discordId: text("discordId").references(() => discord.discordId, {
-		onDelete: "cascade",
-	}),
-	emailId: text("emailId").references(() => email.emailId, {
-		onDelete: "cascade",
-	}),
-	resendId: text("resendId").references(() => resend.resendId, {
-		onDelete: "cascade",
-	}),
-	gotifyId: text("gotifyId").references(() => gotify.gotifyId, {
-		onDelete: "cascade",
-	}),
-	ntfyId: text("ntfyId").references(() => ntfy.ntfyId, {
-		onDelete: "cascade",
-	}),
-	mattermostId: text("mattermostId").references(() => mattermost.mattermostId, {
-		onDelete: "cascade",
-	}),
-	customId: text("customId").references(() => custom.customId, {
-		onDelete: "cascade",
-	}),
-	larkId: text("larkId").references(() => lark.larkId, {
-		onDelete: "cascade",
-	}),
-	pushoverId: text("pushoverId").references(() => pushover.pushoverId, {
-		onDelete: "cascade",
-	}),
-	teamsId: text("teamsId").references(() => teams.teamsId, {
-		onDelete: "cascade",
-	}),
-	organizationId: text("organizationId")
-		.notNull()
-		.references(() => organization.id, { onDelete: "cascade" }),
-});
+export const notifications = pgTable(
+	"notification",
+	{
+		notificationId: text("notificationId")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => nanoid()),
+		name: text("name").notNull(),
+		enabled: boolean("enabled").notNull().default(true),
+		events: jsonb("events").$type<string[]>().notNull().default([]),
+		notificationType: notificationType("notificationType").notNull(),
+		createdAt: text("createdAt")
+			.notNull()
+			.$defaultFn(() => new Date().toISOString()),
+		slackId: text("slackId").references(() => slack.slackId, {
+			onDelete: "cascade",
+		}),
+		telegramId: text("telegramId").references(() => telegram.telegramId, {
+			onDelete: "cascade",
+		}),
+		discordId: text("discordId").references(() => discord.discordId, {
+			onDelete: "cascade",
+		}),
+		emailId: text("emailId").references(() => email.emailId, {
+			onDelete: "cascade",
+		}),
+		resendId: text("resendId").references(() => resend.resendId, {
+			onDelete: "cascade",
+		}),
+		gotifyId: text("gotifyId").references(() => gotify.gotifyId, {
+			onDelete: "cascade",
+		}),
+		ntfyId: text("ntfyId").references(() => ntfy.ntfyId, {
+			onDelete: "cascade",
+		}),
+		mattermostId: text("mattermostId").references(
+			() => mattermost.mattermostId,
+			{
+				onDelete: "cascade",
+			},
+		),
+		customId: text("customId").references(() => custom.customId, {
+			onDelete: "cascade",
+		}),
+		larkId: text("larkId").references(() => lark.larkId, {
+			onDelete: "cascade",
+		}),
+		pushoverId: text("pushoverId").references(() => pushover.pushoverId, {
+			onDelete: "cascade",
+		}),
+		teamsId: text("teamsId").references(() => teams.teamsId, {
+			onDelete: "cascade",
+		}),
+		organizationId: text("organizationId")
+			.notNull()
+			.references(() => organization.id, { onDelete: "cascade" }),
+	},
+	(table) => [index("idx_notification_organization").on(table.organizationId)],
+);
 
 export const slack = pgTable("slack", {
 	slackId: text("slackId")

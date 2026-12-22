@@ -1,53 +1,79 @@
 #!/usr/bin/env bash
 #
-# Aether Meet container entrypoint.
+# Aether Meet container entrypoint — the single place that decides how a
+# container starts. Every target of the root Dockerfile calls this script, and the
+# role is selected by AETHER_MEET_ROLE (or by the first argument, which is how
+# the one-shot `migrate` job asks for the migrations):
 #
-# Roles (AETHER_MEET_ROLE or first argument):
-#   api          wait for PostgreSQL, optionally migrate, start dist/server.mjs (port 4000)
-#   client       start the Next.js frontend (port 3000), which proxies /api/* to the API
-#   migrate      one-shot migration job, then exit
-#   healthcheck  probe the container role (used by Docker HEALTHCHECK)
+#   api       backend: wait for PostgreSQL, optionally migrate, exec dist/server.mjs
+#   migrate   one-shot job: wait for PostgreSQL, apply the migrations, exit
+#   client    frontend: exec `next start` (or `next dev` in development)
+#   status    standalone status page (apps/status), independent from the stack
+#   healthcheck  probe the container role and exit (used by Docker HEALTHCHECK)
+#
+# Flow of the backend roles:
+#   1. resolve mode (development | production)
+#   2. locate the app directory (production runs in /app, dev runs in the
+#      monorepo workspace)
+#   3. wait for PostgreSQL to accept connections
+#   4. apply database migrations (always for `migrate`, opt-in for `api`)
+#   5. exec the server
 #
 # Escape hatches:
-#   AETHER_MEET_MODE=development         run the Next.js / API development servers
-#   AETHER_MEET_SKIP_DB_WAIT=1           skip wait-for-postgres
-#   AETHER_MEET_RUN_MIGRATIONS=1         apply migrations before starting the API
-#   AETHER_MEET_SKIP_MIGRATIONS=1        skip migrations even if requested
-#   AETHER_MEET_COMMAND="<cmd>"          run an arbitrary command
-#   <entrypoint> shell                   open a shell
+#   AETHER_MEET_ROLE=api|client|migrate|status  select the role explicitly
+#   AETHER_MEET_ROLE=healthcheck                the Docker health probe
+#   AETHER_MEET_MODE=development                force dev mode
+#   AETHER_MEET_SKIP_DB_WAIT=1                  skip the wait-for-postgres step
+#   AETHER_MEET_SKIP_MIGRATIONS=1               skip migrations
+#   AETHER_MEET_RUN_MIGRATIONS=1                migrate before starting the API
+#   AETHER_MEET_COMMAND="<cmd>"                 run an arbitrary command instead
+#   <entrypoint> shell                                drop into a bash shell
 set -euo pipefail
 
 ROLE="${1:-${AETHER_MEET_ROLE:-api}}"
 case "$ROLE" in
-api | client | migrate | healthcheck | shell) ;;
-*) ROLE="api" ;;
+api | client | migrate | status | healthcheck) ;;
+*)
+	ROLE="api"
+	;;
 esac
 
 MODE="${AETHER_MEET_MODE:-${NODE_ENV:-production}}"
 case "$MODE" in
 dev | development) MODE="development" ;;
 prod | production) MODE="production" ;;
-*) MODE="production" ;;
+*)
+	MODE="production"
+	;;
 esac
 
 log() { printf '[aether-meet] %s\n' "$*"; }
 
 # --- Healthcheck ------------------------------------------------------------
+# One image serves every role, so the Docker HEALTHCHECK cannot hard-code a
+# single path: it asks the entrypoint, which probes the *container* role
+# (AETHER_MEET_ROLE) on its own port. Exits 0 when the app answers.
 if [ "$ROLE" = "healthcheck" ]; then
 	probe_role="${AETHER_MEET_ROLE:-api}"
 	case "$probe_role" in
 	client)
+		# Plain TCP probe: no HTTP GET at all. Fetching `/login` produced an
+		# automatic GET on every healthcheck interval, and any 307 to `/register`
+		# on a fresh install made the probe follow it and log both routes.
 		exec node -e "const net=require('node:net');const s=net.connect(Number(process.argv[1]),'127.0.0.1');s.on('connect',()=>{s.destroy();process.exit(0)});s.on('error',()=>process.exit(1))" "${PORT:-3000}"
+		;;
+	status)
+		probe="http://127.0.0.1:${PORT:-4200}/api/v1/pages"
 		;;
 	*)
 		probe="http://127.0.0.1:${PORT:-4000}/api/health"
-		exec node -e "fetch(process.argv[1]).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" "$probe"
 		;;
 	esac
+	exec node -e "fetch(process.argv[1]).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" "$probe"
 fi
 
 # --- Escape hatches --------------------------------------------------------
-if [ "$ROLE" = "shell" ] || [ "${1:-}" = "shell" ]; then
+if [ "${2:-}" = "shell" ] || [ "${1:-}" = "shell" ]; then
 	exec bash
 fi
 if [ -n "${AETHER_MEET_COMMAND:-}" ]; then
@@ -55,51 +81,103 @@ if [ -n "${AETHER_MEET_COMMAND:-}" ]; then
 	exec bash -lc "${AETHER_MEET_COMMAND}"
 fi
 
-# --- Development image -----------------------------------------------------
-if [ "$MODE" = "development" ]; then
-	[ -f "./apps/meet/package.json" ] && cd apps/meet
-	if [ "$ROLE" = "client" ]; then
-		exec pnpm exec next dev -p "${PORT:-3000}" -H "${HOST:-0.0.0.0}"
+# --- Status page application -----------------------------------------------
+# `AETHER_MEET_ROLE=status` runs the standalone status page (apps/status)
+# instead of the platform: no PostgreSQL, no Redis, no migrations. The engine keeps
+# its state in a SQLite file under STATUS_DATA_DIR.
+if [ "$ROLE" = "status" ]; then
+	STATUS_CONTAINER_PORT="${PORT:-4200}"
+	if [ "$MODE" = "development" ]; then
+		log "role: status (development, port ${STATUS_CONTAINER_PORT})"
+		[ -d ./apps/status ] && cd apps/status
+		exec pnpm exec next dev -p "${STATUS_CONTAINER_PORT}"
 	fi
-	if [ "${AETHER_MEET_SKIP_DB_WAIT:-0}" != "1" ]; then
-		pnpm exec tsx -r dotenv/config wait-for-postgres.ts
-	fi
-	if [ "$ROLE" = "migrate" ]; then
-		exec pnpm exec tsx -r dotenv/config migration.ts
-	fi
-	if [ "${AETHER_MEET_RUN_MIGRATIONS:-0}" = "1" ] && [ "${AETHER_MEET_SKIP_MIGRATIONS:-0}" != "1" ]; then
-		pnpm exec tsx -r dotenv/config migration.ts
-	fi
-	exec pnpm run dev:api
+	log "role: status (production, port ${STATUS_CONTAINER_PORT}, dir: $(pwd))"
+	exec ./node_modules/.bin/next start -p "${STATUS_CONTAINER_PORT}" -H "${HOSTNAME:-0.0.0.0}"
 fi
 
-# --- Client role -----------------------------------------------------------
+# --- Frontend ---------------------------------------------------------------
+# The client serves the Next.js UI and proxies `/api/*` to the API through its
+# rewrites (API_INTERNAL_URL). It never waits for PostgreSQL, never migrates and
+# never starts a worker: it holds no database or Redis credentials at all.
 if [ "$ROLE" = "client" ]; then
-	log "role: client (port ${PORT:-3000})"
-	exec ./node_modules/.bin/next start -p "${PORT:-3000}" -H "${HOST:-0.0.0.0}"
+	CLIENT_CONTAINER_PORT="${PORT:-3000}"
+	CLIENT_BIND_HOST="${HOST:-${HOSTNAME:-0.0.0.0}}"
+	if [ "$MODE" = "development" ]; then
+		log "role: client (development, port ${CLIENT_CONTAINER_PORT})"
+		[ -d ./apps/meet ] && cd apps/meet
+		# Turbopack is the dev bundler (Next 16 default): a route compiles in about a
+		# second instead of the ~7s webpack needs for the same page. The webpack
+		# configuration is only exported for `next build --webpack`.
+		exec pnpm exec next dev -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
+	fi
+	log "role: client (production, port ${CLIENT_CONTAINER_PORT}, dir: $(pwd))"
+	exec ./node_modules/.bin/next start -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
 fi
 
-# --- API / migrate roles ---------------------------------------------------
+# --- Locate the backend application ----------------------------------------
+if [ -n "${AETHER_MEET_APP_DIR:-}" ]; then
+	cd "${AETHER_MEET_APP_DIR}"
+elif [ ! -f "./dist/server.mjs" ] && [ -f "./apps/meet/package.json" ]; then
+	# Dev image: we are at the monorepo root, the app lives in apps/meet.
+	cd apps/meet
+fi
+
+if [ "$MODE" = "development" ]; then
+	log "role: ${ROLE} (development, app dir: $(pwd))"
+	RUNNER=(pnpm exec tsx -r dotenv/config)
+	SCRIPT_DIR="."
+	SCRIPT_EXT="ts"
+	# `pnpm dev` is the Next.js frontend (`next dev --port 3000`): running it here
+	# made the API container serve the dashboard on 3000 instead of the backend on
+	# 4000. `pnpm dev:api` starts `tsx watch server/server.ts`, which honours PORT.
+	# Compose still uses `sync+restart` for apps/meet and packages because inotify
+	# events are unreliable through bind mounts: a saved source file is copied in
+	# and the container is restarted in place.
+	SERVER_CMD=(pnpm dev:api)
+else
+	log "role: ${ROLE} (production, app dir: $(pwd))"
+	RUNNER=(node -r dotenv/config)
+	SCRIPT_DIR="dist"
+	SCRIPT_EXT="mjs"
+	SERVER_CMD=(node -r dotenv/config dist/server.mjs)
+fi
+
+# --- Wait for PostgreSQL ---------------------------------------------------
+if [ "${AETHER_MEET_SKIP_DB_WAIT:-0}" != "1" ]; then
+	if [ -f "${SCRIPT_DIR}/wait-for-postgres.${SCRIPT_EXT}" ]; then
+		log "waiting for the database to accept connections..."
+		"${RUNNER[@]}" "${SCRIPT_DIR}/wait-for-postgres.${SCRIPT_EXT}"
+	else
+		log "wait-for-postgres script not found, skipping"
+	fi
+else
+	log "database wait disabled (AETHER_MEET_SKIP_DB_WAIT=1)"
+fi
+
+# --- Migrations ------------------------------------------------------------
+# Only the `migrate` job and an explicitly opted-in API run them: two API
+# replicas must never race on the same schema.
+RUN_MIGRATIONS="0"
 if [ "$ROLE" = "migrate" ] || [ "${AETHER_MEET_RUN_MIGRATIONS:-0}" = "1" ]; then
 	RUN_MIGRATIONS="1"
-else
-	RUN_MIGRATIONS="0"
-fi
-
-if [ "${AETHER_MEET_SKIP_DB_WAIT:-0}" != "1" ]; then
-	log "waiting for the database to accept connections..."
-	node -r dotenv/config dist/wait-for-postgres.mjs
 fi
 
 if [ "$RUN_MIGRATIONS" = "1" ] && [ "${AETHER_MEET_SKIP_MIGRATIONS:-0}" != "1" ]; then
-	log "applying database migrations..."
-	node -r dotenv/config dist/migration.mjs
+	if [ -f "${SCRIPT_DIR}/migration.${SCRIPT_EXT}" ]; then
+		log "applying database migrations..."
+		"${RUNNER[@]}" "${SCRIPT_DIR}/migration.${SCRIPT_EXT}"
+	else
+		log "migration script not found, skipping"
+	fi
 fi
 
+# The one-shot job is done: a zero exit is what lets the API start.
 if [ "$ROLE" = "migrate" ]; then
 	log "migrations applied, exiting"
 	exit 0
 fi
 
-log "role: api (port ${PORT:-4000})"
-exec node -r dotenv/config dist/server.mjs
+# --- Start -----------------------------------------------------------------
+log "starting Aether Meet (${ROLE})..."
+exec "${SERVER_CMD[@]}"

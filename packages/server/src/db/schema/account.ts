@@ -118,23 +118,33 @@ export const organizationRelations = relations(
  * organization-scoped custom roles in `organizationRole`); hosting resource
  * boolean/array columns have been removed.
  */
-export const member = pgTable("member", {
-	id: text("id")
-		.primaryKey()
-		.$defaultFn(() => nanoid()),
-	organizationId: text("organization_id")
-		.notNull()
-		.references(() => organization.id, { onDelete: "cascade" }),
-	userId: text("user_id")
-		.notNull()
-		.references(() => user.id, { onDelete: "cascade" }),
-	role: text("role")
-		.notNull()
-		.$type<"owner" | "member" | "admin" | (string & {})>(),
-	createdAt: timestamp("created_at").notNull(),
-	teamId: text("team_id"),
-	isDefault: boolean("is_default").notNull().default(false),
-});
+export const member = pgTable(
+	"member",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => nanoid()),
+		organizationId: text("organization_id")
+			.notNull()
+			.references(() => organization.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		role: text("role")
+			.notNull()
+			.$type<"owner" | "member" | "admin" | (string & {})>(),
+		createdAt: timestamp("created_at").notNull(),
+		teamId: text("team_id"),
+		isDefault: boolean("is_default").notNull().default(false),
+	},
+	(table) => [
+		uniqueIndex("member_organizationId_userId_unique").on(
+			table.organizationId,
+			table.userId,
+		),
+		index("member_userId_idx").on(table.userId),
+	],
+);
 
 export const memberRelations = relations(member, ({ one }) => ({
 	organization: one(organization, {

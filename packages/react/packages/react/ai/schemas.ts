@@ -112,6 +112,263 @@ export type Action = z.infer<typeof ActionSchema>;
 // Component Props Schemas
 // =============================================================================
 
+export const AetherMeetLogoPropsSchema = z.object({
+  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(),
+  className: z.string().optional(),
+  height: z.unknown().optional(),
+  id: z.string().optional(),
+  lang: z.string().optional(),
+  media: z.string().optional(),
+  method: z.string().optional(),
+  name: z.string().optional(),
+  target: z.string().optional(),
+  type: z.string().optional(),
+  width: z.unknown().optional(),
+  accentHeight: z.unknown().optional(),
+  accumulate: z.enum(["none", "sum"]).optional(),
+  additive: z.enum(["replace", "sum"]).optional(),
+  alignmentBaseline: z.enum(["auto", "baseline", "before-edge", "text-before-edge", "middle", "central", "after-edge", "text-after-edge", "ideographic", "alphabetic", "hanging", "mathematical", "inherit"]).optional(),
+  allowReorder: z.enum(["no", "yes"]).optional(),
+  alphabetic: z.unknown().optional(),
+  amplitude: z.unknown().optional(),
+  arabicForm: z.enum(["initial", "medial", "terminal", "isolated"]).optional(),
+  ascent: z.unknown().optional(),
+  attributeName: z.string().optional(),
+  attributeType: z.string().optional(),
+  autoReverse: z.unknown().optional(),
+  azimuth: z.unknown().optional(),
+  baseFrequency: z.unknown().optional(),
+  baselineShift: z.unknown().optional(),
+  baseProfile: z.unknown().optional(),
+  bbox: z.unknown().optional(),
+  begin: z.unknown().optional(),
+  bias: z.unknown().optional(),
+  by: z.unknown().optional(),
+  calcMode: z.unknown().optional(),
+  capHeight: z.unknown().optional(),
+  clip: z.unknown().optional(),
+  clipPath: z.string().optional(),
+  clipPathUnits: z.unknown().optional(),
+  clipRule: z.unknown().optional(),
+  colorInterpolation: z.unknown().optional(),
+  colorInterpolationFilters: z.enum(["auto", "sRGB", "linearRGB", "inherit"]).optional(),
+  colorProfile: z.unknown().optional(),
+  colorRendering: z.unknown().optional(),
+  contentScriptType: z.unknown().optional(),
+  contentStyleType: z.unknown().optional(),
+  cursor: z.unknown().optional(),
+  cx: z.unknown().optional(),
+  cy: z.unknown().optional(),
+  d: z.string().optional(),
+  decelerate: z.unknown().optional(),
+  descent: z.unknown().optional(),
+  diffuseConstant: z.unknown().optional(),
+  direction: z.unknown().optional(),
+  display: z.unknown().optional(),
+  divisor: z.unknown().optional(),
+  dominantBaseline: z.unknown().optional(),
+  dur: z.unknown().optional(),
+  dx: z.unknown().optional(),
+  dy: z.unknown().optional(),
+  edgeMode: z.unknown().optional(),
+  elevation: z.unknown().optional(),
+  enableBackground: z.unknown().optional(),
+  end: z.unknown().optional(),
+  exponent: z.unknown().optional(),
+  externalResourcesRequired: z.unknown().optional(),
+  fill: z.string().optional(),
+  fillOpacity: z.unknown().optional(),
+  fillRule: z.enum(["nonzero", "evenodd", "inherit"]).optional(),
+  filter: z.string().optional(),
+  filterRes: z.unknown().optional(),
+  filterUnits: z.unknown().optional(),
+  floodColor: z.unknown().optional(),
+  floodOpacity: z.unknown().optional(),
+  focusable: z.unknown().optional(),
+  fontFamily: z.string().optional(),
+  fontSize: z.unknown().optional(),
+  fontSizeAdjust: z.unknown().optional(),
+  fontStretch: z.unknown().optional(),
+  fontStyle: z.unknown().optional(),
+  fontVariant: z.unknown().optional(),
+  fontWeight: z.unknown().optional(),
+  format: z.unknown().optional(),
+  fr: z.unknown().optional(),
+  from: z.unknown().optional(),
+  fx: z.unknown().optional(),
+  fy: z.unknown().optional(),
+  g1: z.unknown().optional(),
+  g2: z.unknown().optional(),
+  glyphName: z.unknown().optional(),
+  glyphOrientationHorizontal: z.unknown().optional(),
+  glyphOrientationVertical: z.unknown().optional(),
+  glyphRef: z.unknown().optional(),
+  gradientTransform: z.string().optional(),
+  gradientUnits: z.string().optional(),
+  hanging: z.unknown().optional(),
+  horizAdvX: z.unknown().optional(),
+  horizOriginX: z.unknown().optional(),
+  href: z.string().optional(),
+  ideographic: z.unknown().optional(),
+  imageRendering: z.unknown().optional(),
+  in2: z.unknown().optional(),
+  in: z.string().optional(),
+  intercept: z.unknown().optional(),
+  k1: z.unknown().optional(),
+  k2: z.unknown().optional(),
+  k3: z.unknown().optional(),
+  k4: z.unknown().optional(),
+  k: z.unknown().optional(),
+  kernelMatrix: z.unknown().optional(),
+  kernelUnitLength: z.unknown().optional(),
+  kerning: z.unknown().optional(),
+  keyPoints: z.unknown().optional(),
+  keySplines: z.unknown().optional(),
+  keyTimes: z.unknown().optional(),
+  lengthAdjust: z.unknown().optional(),
+  letterSpacing: z.unknown().optional(),
+  lightingColor: z.unknown().optional(),
+  limitingConeAngle: z.unknown().optional(),
+  local: z.unknown().optional(),
+  markerEnd: z.string().optional(),
+  markerHeight: z.unknown().optional(),
+  markerMid: z.string().optional(),
+  markerStart: z.string().optional(),
+  markerUnits: z.unknown().optional(),
+  markerWidth: z.unknown().optional(),
+  mask: z.string().optional(),
+  maskContentUnits: z.unknown().optional(),
+  maskUnits: z.unknown().optional(),
+  mathematical: z.unknown().optional(),
+  mode: z.unknown().optional(),
+  numOctaves: z.unknown().optional(),
+  offset: z.unknown().optional(),
+  opacity: z.unknown().optional(),
+  operator: z.unknown().optional(),
+  order: z.unknown().optional(),
+  orient: z.unknown().optional(),
+  orientation: z.unknown().optional(),
+  origin: z.unknown().optional(),
+  overflow: z.unknown().optional(),
+  overlinePosition: z.unknown().optional(),
+  overlineThickness: z.unknown().optional(),
+  paintOrder: z.unknown().optional(),
+  panose1: z.unknown().optional(),
+  path: z.string().optional(),
+  pathLength: z.unknown().optional(),
+  patternContentUnits: z.string().optional(),
+  patternTransform: z.unknown().optional(),
+  patternUnits: z.string().optional(),
+  pointerEvents: z.unknown().optional(),
+  points: z.string().optional(),
+  pointsAtX: z.unknown().optional(),
+  pointsAtY: z.unknown().optional(),
+  pointsAtZ: z.unknown().optional(),
+  preserveAlpha: z.unknown().optional(),
+  preserveAspectRatio: z.string().optional(),
+  primitiveUnits: z.unknown().optional(),
+  r: z.unknown().optional(),
+  radius: z.unknown().optional(),
+  refX: z.unknown().optional(),
+  refY: z.unknown().optional(),
+  renderingIntent: z.unknown().optional(),
+  repeatCount: z.unknown().optional(),
+  repeatDur: z.unknown().optional(),
+  requiredExtensions: z.unknown().optional(),
+  requiredFeatures: z.unknown().optional(),
+  restart: z.unknown().optional(),
+  result: z.string().optional(),
+  rotate: z.unknown().optional(),
+  rx: z.unknown().optional(),
+  ry: z.unknown().optional(),
+  scale: z.unknown().optional(),
+  seed: z.unknown().optional(),
+  shapeRendering: z.unknown().optional(),
+  slope: z.unknown().optional(),
+  spacing: z.unknown().optional(),
+  specularConstant: z.unknown().optional(),
+  specularExponent: z.unknown().optional(),
+  speed: z.unknown().optional(),
+  spreadMethod: z.string().optional(),
+  startOffset: z.unknown().optional(),
+  stdDeviation: z.unknown().optional(),
+  stemh: z.unknown().optional(),
+  stemv: z.unknown().optional(),
+  stitchTiles: z.unknown().optional(),
+  stopColor: z.string().optional(),
+  stopOpacity: z.unknown().optional(),
+  strikethroughPosition: z.unknown().optional(),
+  strikethroughThickness: z.unknown().optional(),
+  string: z.unknown().optional(),
+  stroke: z.string().optional(),
+  strokeDasharray: z.unknown().optional(),
+  strokeDashoffset: z.unknown().optional(),
+  strokeLinecap: z.enum(["butt", "round", "square", "inherit"]).optional(),
+  strokeLinejoin: z.enum(["miter", "round", "bevel", "inherit"]).optional(),
+  strokeMiterlimit: z.unknown().optional(),
+  strokeOpacity: z.unknown().optional(),
+  strokeWidth: z.unknown().optional(),
+  surfaceScale: z.unknown().optional(),
+  systemLanguage: z.unknown().optional(),
+  tableValues: z.unknown().optional(),
+  targetX: z.unknown().optional(),
+  targetY: z.unknown().optional(),
+  textAnchor: z.string().optional(),
+  textDecoration: z.unknown().optional(),
+  textLength: z.unknown().optional(),
+  textRendering: z.unknown().optional(),
+  to: z.unknown().optional(),
+  transform: z.string().optional(),
+  u1: z.unknown().optional(),
+  u2: z.unknown().optional(),
+  underlinePosition: z.unknown().optional(),
+  underlineThickness: z.unknown().optional(),
+  unicode: z.unknown().optional(),
+  unicodeBidi: z.unknown().optional(),
+  unicodeRange: z.unknown().optional(),
+  unitsPerEm: z.unknown().optional(),
+  vAlphabetic: z.unknown().optional(),
+  values: z.string().optional(),
+  vectorEffect: z.unknown().optional(),
+  version: z.string().optional(),
+  vertAdvY: z.unknown().optional(),
+  vertOriginX: z.unknown().optional(),
+  vertOriginY: z.unknown().optional(),
+  vHanging: z.unknown().optional(),
+  vIdeographic: z.unknown().optional(),
+  viewBox: z.string().optional(),
+  viewTarget: z.unknown().optional(),
+  visibility: z.unknown().optional(),
+  vMathematical: z.unknown().optional(),
+  widths: z.unknown().optional(),
+  wordSpacing: z.unknown().optional(),
+  writingMode: z.unknown().optional(),
+  x1: z.unknown().optional(),
+  x2: z.unknown().optional(),
+  x: z.unknown().optional(),
+  xChannelSelector: z.string().optional(),
+  xHeight: z.unknown().optional(),
+  xlinkActuate: z.string().optional(),
+  xlinkArcrole: z.string().optional(),
+  xlinkHref: z.string().optional(),
+  xlinkRole: z.string().optional(),
+  xlinkShow: z.string().optional(),
+  xlinkTitle: z.string().optional(),
+  xlinkType: z.string().optional(),
+  xmlBase: z.string().optional(),
+  xmlLang: z.string().optional(),
+  xmlns: z.string().optional(),
+  xmlnsXlink: z.string().optional(),
+  xmlSpace: z.string().optional(),
+  y1: z.unknown().optional(),
+  y2: z.unknown().optional(),
+  y: z.unknown().optional(),
+  yChannelSelector: z.string().optional(),
+  z: z.unknown().optional(),
+  zoomAndPan: z.string().optional(),
+  variant: z.enum(["glyph", "full"]).optional(), // Logo variant - `glyph`: Cloud icon only - `full`: Cloud icon with "AETHER_MEET" wordmark below
+});
+
 export const AutocompletePropsSchema = z.object({
   items: z.array(z.unknown()), // Array of items to display in the dropdown
   value: z.array(z.unknown()).optional(), // The controlled input value
@@ -154,8 +411,31 @@ export const BreadcrumbsPropsSchema = z.object({
 });
 
 export const BubbleMapPropsSchema = z.object({
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  echarts: z.unknown(), // The ECharts core instance imported by the consumer (passed in for tree-shaking). Requires `MapChart`, `ScatterChart`, `TooltipComponent`, and a renderer registered via `echarts.use([...])`.
+  geoJson: z.unknown(), // GeoJSON `FeatureCollection` for the land base.
+  mapName: z.string().optional(), // Optional stable ECharts map registry name. Set this when the same GeoJSON is parsed into new object instances across mounts and should reuse one global ECharts registration.
+  data: z.array(z.unknown()), // Raw data rows. Coordinates/value/name are read via the accessors below.
+  lng: z.unknown(), // Longitude accessor (key of `T` or `(row) => number`).
+  lat: z.unknown(), // Latitude accessor (key of `T` or `(row) => number`).
+  value: z.unknown(), // Value accessor — drives bubble size.
+  name: z.unknown().optional(), // Optional name accessor — used by the default tooltip.
+  minRadius: z.number().optional(), // Smallest bubble radius in px. Default: `6`.
+  maxRadius: z.number().optional(), // Largest bubble radius in px. Default: `26`.
+  bubbleSize: z.unknown().optional(), // Explicit bubble radius `(value) => px`. Overrides the default `minRadius`/`maxRadius` scaling.
+  bubbleColor: z.unknown().optional(), // Bubble fill colour — constant or `(row) => color`. Defaults to the chart blue.
+  bubbleBorderColor: z.unknown().optional(), // Bubble border colour — constant or `(row) => color`. Default: `transparent`.
+  bubbleBorderWidth: z.unknown().optional(), // Bubble border width — constant or `(row) => px`. Default: `0`.
+  center: z.unknown().optional(), // Map center as `[longitude, latitude]`. Defaults to auto-fit.
+  zoom: z.number().optional(), // Zoom level — multiplies the auto-fit scale. Default: `1.25`.
+  roam: z.boolean().optional(), // Enable drag-to-pan and scroll-to-zoom. Default: `false`.
+  projection: z.unknown().optional(), // Geographic projection. Defaults to a latitude-clamped Mercator (flat 2D web-map look). Pass another d3-geo projection to override, or `null` for ECharts' raw equirectangular plotting. Use a stable reference (module-level or memoised): a new object each render rebuilds the view and resets a roamed/zoomed map.
+  showTooltip: z.boolean().optional(), // Show the tooltip. Default: `true`.
+  valueFormat: z.unknown().optional(), // Format the value for the default tooltip. Default: `toLocaleString()`.
+  tooltipFormatter: z.unknown().optional(), // Override the tooltip content for a row. Returns an HTML string rendered by ECharts' own tooltip. USE WITH CAUTION: the return value is injected as HTML. Escape any user-provided strings to avoid XSS.
+  aspectRatio: z.unknown().optional(), // Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). The height derives from the rendered width so the map fills the frame with no letterboxing. Defaults to the projected aspect of the displayed window, so the land fits edge-to-edge. Pass `height` to fix a pixel height instead.
+  height: z.number().optional(), // Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset to size by aspect ratio (the default) so the map fills the container.
+  className: z.string().optional(),
+  isDarkMode: z.boolean().optional(),
 });
 
 export const ButtonPropsSchema = z.object({
@@ -202,8 +482,27 @@ export const CheckboxPropsSchema = z.object({
 });
 
 export const ChoroplethMapPropsSchema = z.object({
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  echarts: z.unknown(), // The ECharts core instance imported by the consumer (passed in for tree-shaking). Requires `MapChart`, `VisualMapComponent`, `TooltipComponent`, and a renderer registered via `echarts.use([...])`.
+  geoJson: z.unknown(), // GeoJSON `FeatureCollection` whose regions are shaded by value.
+  mapName: z.string().optional(), // Optional stable ECharts map registry name. Set this when the same GeoJSON is parsed into new object instances across mounts and should reuse one global ECharts registration.
+  data: z.array(z.unknown()), // Raw data rows. The region key and value are read via the accessors below.
+  name: z.unknown(), // Region-key accessor (key of `T` or `(row) => string`). Each row is joined to a GeoJSON feature whose `nameProperty` equals this value.
+  value: z.unknown(), // Value accessor — drives the region's fill colour.
+  nameProperty: z.string().optional(), // GeoJSON feature property to join on. Default: `"name"`. Real-world data is often more reliably matched on an ISO-code property (e.g. `"iso_a2"`).
+  colorRange: z.array(z.string()).optional(), // Sequential colour ramp (low → high). Defaults to the Kumo choropleth blues, tuned to stay distinct from the no-data fill. Distributed across the continuous gradient.
+  noDataColor: z.string().optional(), // Fill for regions with no matching data row. Defaults to the neutral land grey.
+  showLegend: z.boolean().optional(), // Show the visualMap colour legend. Default: `false`.
+  showTooltip: z.boolean().optional(), // Show the tooltip. Default: `true`.
+  valueFormat: z.unknown().optional(), // Format the value for the default tooltip. Default: `toLocaleString()`.
+  tooltipFormatter: z.unknown().optional(), // Override the tooltip content for a row. Returns an HTML string rendered by ECharts' own tooltip. USE WITH CAUTION: the return value is injected as HTML. Escape any user-provided strings to avoid XSS.
+  center: z.unknown().optional(), // Map center as `[longitude, latitude]`. Defaults to auto-fit.
+  zoom: z.number().optional(), // Zoom level — multiplies the auto-fit scale. Default: `1.25`.
+  roam: z.boolean().optional(), // Enable drag-to-pan and scroll-to-zoom. Default: `false`.
+  projection: z.unknown().optional(), // Geographic projection. Defaults to a latitude-clamped Mercator (flat 2D web-map look). Pass another d3-geo projection to override, or `null` for ECharts' raw equirectangular plotting. Use a stable reference (module-level or memoised): a new object each render rebuilds the view and resets a roamed/zoomed map.
+  aspectRatio: z.unknown().optional(), // Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). The height derives from the rendered width so the map fills the frame with no letterboxing. Defaults to the projected aspect of the displayed window, so the regions fit edge-to-edge. Pass `height` to fix a pixel height instead.
+  height: z.number().optional(), // Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset to size by aspect ratio (the default) so the map fills the container.
+  className: z.string().optional(),
+  isDarkMode: z.boolean().optional(),
 });
 
 export const ClipboardTextPropsSchema = z.object({
@@ -466,10 +765,17 @@ export const PopoverPropsSchema = z.object({
 
 export const RadioPropsSchema = z.object({
   variant: z.enum(["default", "error"]).optional(),
-  appearance: z.enum(["default", "card", "segmented"]).optional(),
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  appearance: z.unknown().optional(), // Visual appearance applied to all Radio.Item children. - `"default"` — Standard inline radio items - `"card"` — Choice card with border, padding, and highlighted selection state - `"segmented"` — Compact single-line group for short options Individual items can override default and card appearances. Segmented is group-only and cannot be overridden by individual items.
+  legend: z.string().optional(), // Legend text for the group (required for accessibility). For more control over legend styling, omit this prop and use `<Radio.Legend>` as a child instead.
+  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]), // Child Radio.Item components (and optionally a Radio.Legend)
+  orientation: z.unknown().optional(), // Layout direction of the radio items
+  error: z.string().optional(), // Error message for the group
+  description: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Helper text for the group
   value: z.unknown().optional(), // The controlled value of the selected radio item.
+  disabled: z.boolean().optional(), // Whether all radios in the group are disabled
+  controlPosition: z.unknown().optional(), // Position of radio control relative to label: "start" puts radio before label, "end" puts label before radio. Defaults to "start" for default appearance and "end" for card appearance.
+  name: z.string().optional(), // Form submission name for the radio group
+  className: z.string().optional(), // Additional CSS classes
   defaultValue: z.unknown().optional(), // The uncontrolled initial value of the selected radio item.
   onValueChange: z.unknown().optional(), // Callback fired when the selected value changes. The second argument carries native event details about the interaction.
 });
@@ -481,7 +787,7 @@ export const SankeyChartPropsSchema = z.object({
 
 export const SelectPropsSchema = z.object({
   align: z.enum(["start", "center", "end"]).optional(), // How to align the popup relative to the specified side.
-  alignItemWithTrigger: z.boolean().optional(), // Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space.
+  alignItemWithTrigger: z.boolean().optional(), // Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space. Ignored in a filterable select.
   alignOffset: z.unknown().optional(), // Additional offset along the alignment axis in pixels. Also accepts a function that returns the offset to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side.
   anchor: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // An element to position the popup against. By default, the popup will be positioned against the trigger.
   arrowPadding: z.number().optional(), // Minimum distance to maintain between the arrow and the edges of the popup. Use it to prevent the arrow element from hanging out of the rounded corners of a popup.
@@ -560,8 +866,8 @@ export const SidebarPropsSchema = z.object({
 
 export const SliderPropsSchema = z.object({
   size: z.enum(["sm", "base"]).optional(),
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  label: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Label displayed above the slider track.
+  getAriaLabel: z.unknown().optional(), // Accessible name for each thumb. Use it when there is no visible `label`, or to tell the thumbs of a range slider apart.
   value: z.array(z.unknown()).optional(), // Controlled value. Pass an array to render one thumb per value (a range).
   defaultValue: z.array(z.unknown()).optional(), // Uncontrolled initial value. Pass an array to render one thumb per value (a range).
   onValueChange: z.unknown().optional(), // Called when the value changes while dragging or from the keyboard
@@ -671,14 +977,42 @@ export const TextPropsSchema = z.object({
 });
 
 export const TimeseriesChartPropsSchema = z.object({
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  echarts: z.unknown(), // The ECharts core instance imported by the consumer. Passed in rather than imported directly so the consumer controls which ECharts modules are bundled (tree-shaking).
+  type: z.unknown().optional(), // Visual style of each series. Defaults to `"line"`.
+  data: z.array(z.unknown()), // Array of time series data to display on the chart
+  markers: z.array(z.unknown()).optional(), // Vertical reference markers rendered on the time axis.
+  thresholds: z.array(z.unknown()).optional(), // Horizontal threshold lines rendered on the value axis.
+  xAxisName: z.string().optional(), // Label for the x-axis (time axis)
+  xAxisTickCount: z.number().optional(), // Number of ticks to display on the x-axis
+  xAxisHideLabelOverlap: z.boolean().optional(), // Whether overlapping x-axis labels are automatically hidden. Defaults to `true`.
+  xAxisTickFormat: z.unknown().optional(), // Custom formatter for x-axis tick labels. Receives the raw timestamp in milliseconds and returns a display string, overriding ECharts' built-in time formatting.
+  yAxisTickFormat: z.unknown().optional(), // Custom formatter for y-axis tick labels. Receives the raw value and returns a display string. When omitted, ECharts' built-in formatter is used.
+  yAxisTickLabelFormat: z.unknown().optional(),
+  yAxisName: z.string().optional(), // Label for the y-axis (value axis)
+  yAxisTickCount: z.number().optional(), // Number of ticks to display on the y-axis
+  yAxisMinInterval: z.number().optional(), // Minimum interval between y-axis ticks. Set to `1` for discrete count data so ECharts does not render fractional tick marks.
+  tooltipValueFormat: z.unknown().optional(), // Custom formatter for tooltip values. Receives the raw y-value and returns a display string. When omitted, the raw value is shown. Takes precedence over the deprecated `yAxisTickLabelFormat` prop.
+  tooltipTimestampFormat: z.unknown().optional(), // Custom formatter for tooltip timestamps. Receives the raw timestamp in milliseconds and returns a display string. Applies to standard series and marker tooltips. When omitted, timestamps are formatted using the browser's locale and time zone.
+  tooltipFooter: z.string().optional(), // Footer text rendered below the series rows in the tooltip. Intended for brief context such as data freshness or aggregation details. Available for every `TimeseriesChart` configuration.
+  tooltipMode: z.unknown().optional(), // Controls which series are shown in the tooltip. - `"all"` — show all series at the hovered timestamp (default) - `"single"` — show only the series whose value is closest to the cursor
+  tooltipMaxItems: z.number().optional(), // Maximum number of series rows shown in the tooltip when `tooltipMode` is `"all"`. Additional series are hidden with a `+N more` footer. Defaults to `10`.
+  tooltipBoundary: z.array(z.unknown()).optional(), // Constrains the tooltip to stay within a specific element or region. By default the tooltip avoids overflowing any clipping ancestor (scroll containers, viewports, etc.). Pass an `Element` or array of elements to restrict the tooltip to a specific container.
+  tooltipFollowCursor: z.unknown().optional(), // Which axis the tooltip follows the cursor on. - `"both"` — tooltip tracks the cursor on both axes, staying near the pointer at all times. This is the default and matches the behaviour of ECharts' built-in tooltip. - `"x"` — tooltip follows the cursor horizontally but is locked to a fixed vertical position relative to the chart. This keeps the tooltip out of the way of the data and avoids vertical jitter as series values change — the same approach used by Recharts and many dashboard UIs. Only these two modes are offered because the x-axis is always time in a `TimeseriesChart`: y-only tracking and fully-fixed positioning don't produce useful tooltip behaviour for time-series data. Powered by Base UI Tooltip's `trackCursorAxis` under the hood.
+  incomplete: z.unknown().optional(), // Indicates incomplete data periods with optional before/after timestamps in ms
+  enableLegendSelection: z.boolean().optional(), // When `true`, adds a hidden ECharts legend so consumers can drive series visibility imperatively via the `legendSelect` / `legendUnSelect` / `legendToggleSelect` actions (e.g. to build a custom interactive legend). Toggled-off series are also excluded from the tooltip. Requires the consumer to register ECharts' `LegendComponent` (`echarts.use([LegendComponent])`); otherwise the legend actions no-op and, in development, ECharts logs a "component legend is used but not imported" warning.
+  height: z.number().optional(), // Height of the chart in pixels. Defaults to `350`.
+  isDarkMode: z.boolean().optional(), // When `true`, switches the chart to ECharts' built-in dark theme
+  gradient: z.boolean().optional(), // When `true`, renders a vertical gradient fill beneath each line series. The gradient fades from the series' color at the top to transparent at the bottom. Has no effect when `type` is `"bar"`.
+  loading: z.boolean().optional(), // When `true`, hides the chart and displays a skeleton matching the chart type with a subtle shimmer.
+  ariaDescription: z.string().optional(), // Accessible description for screen readers. When provided, it is passed to ECharts' `aria.label.description` and announced when the chart receives focus. Consumers are responsible for writing a meaningful description — see the W3C guidance on complex images for recommendations.
+  optionUpdateBehavior: z.unknown().optional(), // Additional options passed as the second argument to `chart.setOption()`. Defaults to `{ notMerge: false, lazyUpdate: true }`.
 });
 
 export const ToastyPropsSchema = z.object({
   variant: z.enum(["default", "success", "error", "warning", "info"]).optional(),
-  className: z.string().optional(), // Additional CSS classes
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(), // Child elements
+  children: z.unknown(), // Application content. Toasts render via a portal above this.
+  container: z.unknown().optional(), // Container element for the portal. Use this to render toasts inside a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
+  toastManager: z.unknown().optional(), // Optional toast manager created by `createKumoToastManager()`. When provided, allows code outside the React tree (timers, module-load callbacks, query-cache listeners) to dispatch toasts via the same dedupe-aware manager that `useKumoToastManager()` returns inside the tree. Forwarded to the underlying `@base-ui/react/toast` `Toast.Provider` `toastManager` prop — see https://base-ui.com/react/components/toast for the upstream primitive.
 });
 
 export const ToolbarPropsSchema = z.object({
@@ -701,263 +1035,6 @@ export const TooltipPropsSchema = z.object({
   content: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]), // Content to display in the tooltip
 });
 
-export const AetherMeetLogoPropsSchema = z.object({
-  children: z.union([z.string(), z.number(), z.boolean(), z.null(), DynamicValueSchema]).optional(),
-  className: z.string().optional(),
-  height: z.unknown().optional(),
-  id: z.string().optional(),
-  lang: z.string().optional(),
-  media: z.string().optional(),
-  method: z.string().optional(),
-  name: z.string().optional(),
-  target: z.string().optional(),
-  type: z.string().optional(),
-  width: z.unknown().optional(),
-  accentHeight: z.unknown().optional(),
-  accumulate: z.enum(["none", "sum"]).optional(),
-  additive: z.enum(["replace", "sum"]).optional(),
-  alignmentBaseline: z.enum(["auto", "baseline", "before-edge", "text-before-edge", "middle", "central", "after-edge", "text-after-edge", "ideographic", "alphabetic", "hanging", "mathematical", "inherit"]).optional(),
-  allowReorder: z.enum(["no", "yes"]).optional(),
-  alphabetic: z.unknown().optional(),
-  amplitude: z.unknown().optional(),
-  arabicForm: z.enum(["initial", "medial", "terminal", "isolated"]).optional(),
-  ascent: z.unknown().optional(),
-  attributeName: z.string().optional(),
-  attributeType: z.string().optional(),
-  autoReverse: z.unknown().optional(),
-  azimuth: z.unknown().optional(),
-  baseFrequency: z.unknown().optional(),
-  baselineShift: z.unknown().optional(),
-  baseProfile: z.unknown().optional(),
-  bbox: z.unknown().optional(),
-  begin: z.unknown().optional(),
-  bias: z.unknown().optional(),
-  by: z.unknown().optional(),
-  calcMode: z.unknown().optional(),
-  capHeight: z.unknown().optional(),
-  clip: z.unknown().optional(),
-  clipPath: z.string().optional(),
-  clipPathUnits: z.unknown().optional(),
-  clipRule: z.unknown().optional(),
-  colorInterpolation: z.unknown().optional(),
-  colorInterpolationFilters: z.enum(["auto", "sRGB", "linearRGB", "inherit"]).optional(),
-  colorProfile: z.unknown().optional(),
-  colorRendering: z.unknown().optional(),
-  contentScriptType: z.unknown().optional(),
-  contentStyleType: z.unknown().optional(),
-  cursor: z.unknown().optional(),
-  cx: z.unknown().optional(),
-  cy: z.unknown().optional(),
-  d: z.string().optional(),
-  decelerate: z.unknown().optional(),
-  descent: z.unknown().optional(),
-  diffuseConstant: z.unknown().optional(),
-  direction: z.unknown().optional(),
-  display: z.unknown().optional(),
-  divisor: z.unknown().optional(),
-  dominantBaseline: z.unknown().optional(),
-  dur: z.unknown().optional(),
-  dx: z.unknown().optional(),
-  dy: z.unknown().optional(),
-  edgeMode: z.unknown().optional(),
-  elevation: z.unknown().optional(),
-  enableBackground: z.unknown().optional(),
-  end: z.unknown().optional(),
-  exponent: z.unknown().optional(),
-  externalResourcesRequired: z.unknown().optional(),
-  fill: z.string().optional(),
-  fillOpacity: z.unknown().optional(),
-  fillRule: z.enum(["nonzero", "evenodd", "inherit"]).optional(),
-  filter: z.string().optional(),
-  filterRes: z.unknown().optional(),
-  filterUnits: z.unknown().optional(),
-  floodColor: z.unknown().optional(),
-  floodOpacity: z.unknown().optional(),
-  focusable: z.unknown().optional(),
-  fontFamily: z.string().optional(),
-  fontSize: z.unknown().optional(),
-  fontSizeAdjust: z.unknown().optional(),
-  fontStretch: z.unknown().optional(),
-  fontStyle: z.unknown().optional(),
-  fontVariant: z.unknown().optional(),
-  fontWeight: z.unknown().optional(),
-  format: z.unknown().optional(),
-  fr: z.unknown().optional(),
-  from: z.unknown().optional(),
-  fx: z.unknown().optional(),
-  fy: z.unknown().optional(),
-  g1: z.unknown().optional(),
-  g2: z.unknown().optional(),
-  glyphName: z.unknown().optional(),
-  glyphOrientationHorizontal: z.unknown().optional(),
-  glyphOrientationVertical: z.unknown().optional(),
-  glyphRef: z.unknown().optional(),
-  gradientTransform: z.string().optional(),
-  gradientUnits: z.string().optional(),
-  hanging: z.unknown().optional(),
-  horizAdvX: z.unknown().optional(),
-  horizOriginX: z.unknown().optional(),
-  href: z.string().optional(),
-  ideographic: z.unknown().optional(),
-  imageRendering: z.unknown().optional(),
-  in2: z.unknown().optional(),
-  in: z.string().optional(),
-  intercept: z.unknown().optional(),
-  k1: z.unknown().optional(),
-  k2: z.unknown().optional(),
-  k3: z.unknown().optional(),
-  k4: z.unknown().optional(),
-  k: z.unknown().optional(),
-  kernelMatrix: z.unknown().optional(),
-  kernelUnitLength: z.unknown().optional(),
-  kerning: z.unknown().optional(),
-  keyPoints: z.unknown().optional(),
-  keySplines: z.unknown().optional(),
-  keyTimes: z.unknown().optional(),
-  lengthAdjust: z.unknown().optional(),
-  letterSpacing: z.unknown().optional(),
-  lightingColor: z.unknown().optional(),
-  limitingConeAngle: z.unknown().optional(),
-  local: z.unknown().optional(),
-  markerEnd: z.string().optional(),
-  markerHeight: z.unknown().optional(),
-  markerMid: z.string().optional(),
-  markerStart: z.string().optional(),
-  markerUnits: z.unknown().optional(),
-  markerWidth: z.unknown().optional(),
-  mask: z.string().optional(),
-  maskContentUnits: z.unknown().optional(),
-  maskUnits: z.unknown().optional(),
-  mathematical: z.unknown().optional(),
-  mode: z.unknown().optional(),
-  numOctaves: z.unknown().optional(),
-  offset: z.unknown().optional(),
-  opacity: z.unknown().optional(),
-  operator: z.unknown().optional(),
-  order: z.unknown().optional(),
-  orient: z.unknown().optional(),
-  orientation: z.unknown().optional(),
-  origin: z.unknown().optional(),
-  overflow: z.unknown().optional(),
-  overlinePosition: z.unknown().optional(),
-  overlineThickness: z.unknown().optional(),
-  paintOrder: z.unknown().optional(),
-  panose1: z.unknown().optional(),
-  path: z.string().optional(),
-  pathLength: z.unknown().optional(),
-  patternContentUnits: z.string().optional(),
-  patternTransform: z.unknown().optional(),
-  patternUnits: z.string().optional(),
-  pointerEvents: z.unknown().optional(),
-  points: z.string().optional(),
-  pointsAtX: z.unknown().optional(),
-  pointsAtY: z.unknown().optional(),
-  pointsAtZ: z.unknown().optional(),
-  preserveAlpha: z.unknown().optional(),
-  preserveAspectRatio: z.string().optional(),
-  primitiveUnits: z.unknown().optional(),
-  r: z.unknown().optional(),
-  radius: z.unknown().optional(),
-  refX: z.unknown().optional(),
-  refY: z.unknown().optional(),
-  renderingIntent: z.unknown().optional(),
-  repeatCount: z.unknown().optional(),
-  repeatDur: z.unknown().optional(),
-  requiredExtensions: z.unknown().optional(),
-  requiredFeatures: z.unknown().optional(),
-  restart: z.unknown().optional(),
-  result: z.string().optional(),
-  rotate: z.unknown().optional(),
-  rx: z.unknown().optional(),
-  ry: z.unknown().optional(),
-  scale: z.unknown().optional(),
-  seed: z.unknown().optional(),
-  shapeRendering: z.unknown().optional(),
-  slope: z.unknown().optional(),
-  spacing: z.unknown().optional(),
-  specularConstant: z.unknown().optional(),
-  specularExponent: z.unknown().optional(),
-  speed: z.unknown().optional(),
-  spreadMethod: z.string().optional(),
-  startOffset: z.unknown().optional(),
-  stdDeviation: z.unknown().optional(),
-  stemh: z.unknown().optional(),
-  stemv: z.unknown().optional(),
-  stitchTiles: z.unknown().optional(),
-  stopColor: z.string().optional(),
-  stopOpacity: z.unknown().optional(),
-  strikethroughPosition: z.unknown().optional(),
-  strikethroughThickness: z.unknown().optional(),
-  string: z.unknown().optional(),
-  stroke: z.string().optional(),
-  strokeDasharray: z.unknown().optional(),
-  strokeDashoffset: z.unknown().optional(),
-  strokeLinecap: z.enum(["butt", "round", "square", "inherit"]).optional(),
-  strokeLinejoin: z.enum(["miter", "round", "bevel", "inherit"]).optional(),
-  strokeMiterlimit: z.unknown().optional(),
-  strokeOpacity: z.unknown().optional(),
-  strokeWidth: z.unknown().optional(),
-  surfaceScale: z.unknown().optional(),
-  systemLanguage: z.unknown().optional(),
-  tableValues: z.unknown().optional(),
-  targetX: z.unknown().optional(),
-  targetY: z.unknown().optional(),
-  textAnchor: z.string().optional(),
-  textDecoration: z.unknown().optional(),
-  textLength: z.unknown().optional(),
-  textRendering: z.unknown().optional(),
-  to: z.unknown().optional(),
-  transform: z.string().optional(),
-  u1: z.unknown().optional(),
-  u2: z.unknown().optional(),
-  underlinePosition: z.unknown().optional(),
-  underlineThickness: z.unknown().optional(),
-  unicode: z.unknown().optional(),
-  unicodeBidi: z.unknown().optional(),
-  unicodeRange: z.unknown().optional(),
-  unitsPerEm: z.unknown().optional(),
-  vAlphabetic: z.unknown().optional(),
-  values: z.string().optional(),
-  vectorEffect: z.unknown().optional(),
-  version: z.string().optional(),
-  vertAdvY: z.unknown().optional(),
-  vertOriginX: z.unknown().optional(),
-  vertOriginY: z.unknown().optional(),
-  vHanging: z.unknown().optional(),
-  vIdeographic: z.unknown().optional(),
-  viewBox: z.string().optional(),
-  viewTarget: z.unknown().optional(),
-  visibility: z.unknown().optional(),
-  vMathematical: z.unknown().optional(),
-  widths: z.unknown().optional(),
-  wordSpacing: z.unknown().optional(),
-  writingMode: z.unknown().optional(),
-  x1: z.unknown().optional(),
-  x2: z.unknown().optional(),
-  x: z.unknown().optional(),
-  xChannelSelector: z.string().optional(),
-  xHeight: z.unknown().optional(),
-  xlinkActuate: z.string().optional(),
-  xlinkArcrole: z.string().optional(),
-  xlinkHref: z.string().optional(),
-  xlinkRole: z.string().optional(),
-  xlinkShow: z.string().optional(),
-  xlinkTitle: z.string().optional(),
-  xlinkType: z.string().optional(),
-  xmlBase: z.string().optional(),
-  xmlLang: z.string().optional(),
-  xmlns: z.string().optional(),
-  xmlnsXlink: z.string().optional(),
-  xmlSpace: z.string().optional(),
-  y1: z.unknown().optional(),
-  y2: z.unknown().optional(),
-  y: z.unknown().optional(),
-  yChannelSelector: z.string().optional(),
-  z: z.unknown().optional(),
-  zoomAndPan: z.string().optional(),
-  variant: z.enum(["glyph", "full"]).optional(), // Logo variant - `glyph`: Cloud icon only - `full`: Cloud icon with "AETHER_MEET" wordmark below
-});
-
 // =============================================================================
 // Component Type Union
 // =============================================================================
@@ -965,9 +1042,10 @@ export const AetherMeetLogoPropsSchema = z.object({
 /**
  * All valid component type names
  */
-export type KumoComponentType = "Autocomplete" | "Badge" | "Banner" | "Breadcrumbs" | "BubbleMap" | "Button" | "ButtonGroup" | "Chart" | "Checkbox" | "ChoroplethMap" | "ClipboardText" | "Code" | "Collapsible" | "Combobox" | "CommandPalette" | "DatePicker" | "DateRangePicker" | "Dialog" | "DropdownMenu" | "Empty" | "Field" | "GlobeMap" | "Grid" | "InlineCopyText" | "Input" | "InputArea" | "InputGroup" | "Label" | "LayerCard" | "LayerDialog" | "Link" | "Loader" | "MenuBar" | "Meter" | "Pagination" | "Popover" | "Radio" | "SankeyChart" | "Select" | "SensitiveInput" | "Sidebar" | "Slider" | "Surface" | "Switch" | "Table" | "TableOfContents" | "Tabs" | "TagInput" | "Text" | "TimeseriesChart" | "Toasty" | "Toolbar" | "Tooltip" | "AetherMeetLogo";
+export type KumoComponentType = "AetherMeetLogo" | "Autocomplete" | "Badge" | "Banner" | "Breadcrumbs" | "BubbleMap" | "Button" | "ButtonGroup" | "Chart" | "Checkbox" | "ChoroplethMap" | "ClipboardText" | "Code" | "Collapsible" | "Combobox" | "CommandPalette" | "DatePicker" | "DateRangePicker" | "Dialog" | "DropdownMenu" | "Empty" | "Field" | "GlobeMap" | "Grid" | "InlineCopyText" | "Input" | "InputArea" | "InputGroup" | "Label" | "LayerCard" | "LayerDialog" | "Link" | "Loader" | "MenuBar" | "Meter" | "Pagination" | "Popover" | "Radio" | "SankeyChart" | "Select" | "SensitiveInput" | "Sidebar" | "Slider" | "Surface" | "Switch" | "Table" | "TableOfContents" | "Tabs" | "TagInput" | "Text" | "TimeseriesChart" | "Toasty" | "Toolbar" | "Tooltip";
 
 export const KumoComponentTypeSchema = z.enum([
+  "AetherMeetLogo",
   "Autocomplete",
   "Badge",
   "Banner",
@@ -1021,13 +1099,13 @@ export const KumoComponentTypeSchema = z.enum([
   "Toasty",
   "Toolbar",
   "Tooltip",
-  "AetherMeetLogo",
 ]);
 
 /**
  * Map of component type to its props schema
  */
 export const ComponentPropsSchemas = {
+  AetherMeetLogo: AetherMeetLogoPropsSchema,
   Autocomplete: AutocompletePropsSchema,
   Badge: BadgePropsSchema,
   Banner: BannerPropsSchema,
@@ -1081,7 +1159,6 @@ export const ComponentPropsSchemas = {
   Toasty: ToastyPropsSchema,
   Toolbar: ToolbarPropsSchema,
   Tooltip: TooltipPropsSchema,
-  AetherMeetLogo: AetherMeetLogoPropsSchema,
 } as const;
 
 // =============================================================================
@@ -1138,4 +1215,4 @@ export function validateUITree(tree: unknown): SafeParseResult<UITree> {
 /**
  * List of all component names (for catalog generation)
  */
-export const KUMO_COMPONENT_NAMES = ["Autocomplete", "Badge", "Banner", "Breadcrumbs", "BubbleMap", "Button", "ButtonGroup", "Chart", "Checkbox", "ChoroplethMap", "ClipboardText", "Code", "Collapsible", "Combobox", "CommandPalette", "DatePicker", "DateRangePicker", "Dialog", "DropdownMenu", "Empty", "Field", "GlobeMap", "Grid", "InlineCopyText", "Input", "InputArea", "InputGroup", "Label", "LayerCard", "LayerDialog", "Link", "Loader", "MenuBar", "Meter", "Pagination", "Popover", "Radio", "SankeyChart", "Select", "SensitiveInput", "Sidebar", "Slider", "Surface", "Switch", "Table", "TableOfContents", "Tabs", "TagInput", "Text", "TimeseriesChart", "Toasty", "Toolbar", "Tooltip", "AetherMeetLogo"] as const;
+export const KUMO_COMPONENT_NAMES = ["AetherMeetLogo", "Autocomplete", "Badge", "Banner", "Breadcrumbs", "BubbleMap", "Button", "ButtonGroup", "Chart", "Checkbox", "ChoroplethMap", "ClipboardText", "Code", "Collapsible", "Combobox", "CommandPalette", "DatePicker", "DateRangePicker", "Dialog", "DropdownMenu", "Empty", "Field", "GlobeMap", "Grid", "InlineCopyText", "Input", "InputArea", "InputGroup", "Label", "LayerCard", "LayerDialog", "Link", "Loader", "MenuBar", "Meter", "Pagination", "Popover", "Radio", "SankeyChart", "Select", "SensitiveInput", "Sidebar", "Slider", "Surface", "Switch", "Table", "TableOfContents", "Tabs", "TagInput", "Text", "TimeseriesChart", "Toasty", "Toolbar", "Tooltip"] as const;

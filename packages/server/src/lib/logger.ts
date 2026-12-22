@@ -2,13 +2,7 @@ import pino from "pino";
 import { redactObject, redactSecrets } from "../utils/security/redact";
 
 export const logger = pino({
-	transport: {
-		target: "pino-pretty",
-		options: {
-			colorize: true,
-			levelFirst: false,
-		},
-	},
+	level: process.env.LOG_LEVEL ?? "info",
 	// Both the structured context and the message can carry credentials:
 	// commands are often logged as the message, while stderr/stdout land in
 	// the object. Redact at the single point every log line passes through.

@@ -75,22 +75,24 @@ Les schémas Drizzle conservés sont dans `src/db/schema/` :
 - `audit-log.ts` : journal d'audit.
 - `web-server-settings.ts` : marque blanche et obligation SSO.
 
-### Migration de nettoyage
+### Schéma de base
 
-`apps/meet/drizzle/0221_remove_notploy_legacy.sql` (journal idx 221) :
+`apps/meet/drizzle/` contient un seul schéma SQL de base :
 
-- ajoute `user.issuer`, `user.subject` et leurs index ;
-- ajoute `notification.enabled` et `notification.events` ;
-- supprime les colonnes héritées de `user`, `member`, `notification` et
-  `webServerSettings` ;
-- supprime 65 tables d'hébergement, de déploiement, de facturation et de
-  trafic ;
-- supprime les types énumérés hérités.
+- `0000_minimal_schema.sql` (journal idx 0) :
+- crée les 32 tables utilisées par l'API Aether Meet ;
+- crée les 3 types énumérés (`notificationType`,
+  `ObjectStorageProviderType`, `ObjectStorageCategory`) ;
+- crée les index et contraintes nécessaires (organisation, membres,
+  invitations, rôles, MFA/WebAuthn, SSO/SCIM, notifications, audit, stockage
+  objet et réglages) ;
+- ne contient plus aucune table, colonne ou type de l'héritage PaaS/Notploy.
 
-Les migrations déjà publiées ne sont pas modifiées. La migration est vérifiée
-sur une base PostgreSQL 17 vierge : il reste exactement les 32 tables utilisées
-par Aether Meet et 3 types énumérés (`notificationType`,
-`ObjectStorageProviderType`, `ObjectStorageCategory`).
+Le schéma est généré depuis `packages/server/src/db/schema/`. La migration est
+vérifiée sur une base PostgreSQL 17 vierge : 32 tables et 3 types énumérés.
+L'ancien historique de migrations a été retiré ; une base créée avec cet
+ancien historique doit être recréée ou marquée comme migrée avant d'appliquer
+le schéma de base.
 
 ## 4. Configuration
 
@@ -161,5 +163,6 @@ Voir `docker-compose.yml`, `Dockerfile`, `.env.example` et le `Makefile`.
 - Les pages `apps/meet/pages/meet*` sont conservées vides (0 octet) : l'interface
   Aether Meet n'est pas encore implémentée. La vérification TypeScript de Next
   échoue sur ces fichiers vides.
-- Les anciennes migrations Drizzle restent en historique ; seules les migrations
-  publiées sont conservées pour permettre la montée de version.
+- Le dossier `apps/meet/drizzle` est un historique remis à plat : une seule
+  migration de base, générée depuis le schéma Drizzle. Les modifications
+  suivantes créent de nouvelles migrations versionnées.
