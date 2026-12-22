@@ -1,6 +1,7 @@
 import { IS_CLOUD } from "@aether-meet/server";
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import type { GetServerSidePropsContext } from "next";
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { type ReactElement, useEffect, useState } from "react";
@@ -93,8 +94,11 @@ export default function Home({ tokenResetPassword }: Props) {
 		}
 		setIsLoading(false);
 	};
-	return (
-		<div className="flex  h-screen w-full items-center justify-center ">
+		return (
+		<div className="flex  h-screen w-full items-center justify-center " >
+			<Head>
+				<title>Reset password | Aether Meet</title>
+			</Head>
 			<div className="flex flex-col items-center gap-4 w-full">
 				<CardTitle className="text-2xl font-bold flex flex-row gap-2 items-center">
 					<Link href="/" className="flex flex-row items-center gap-2">

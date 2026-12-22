@@ -82,7 +82,7 @@ const BANNER_ACTION_ACCENTS: Record<
     ghost: "text-inherit fill-aether-danger hover:bg-aether-danger/10",
   },
   secondary: {
-    accent: "var(--color-neutral-700, oklch(37.1% 0 0))",
+    accent: "var(--color-aether-grey-26, #424242)",
     secondary:
       "text-inherit ring-aether-focus/20 fill-aether-subtle hover:!text-inherit hover:!ring-aether-focus/20 hover:bg-aether-contrast/10",
     ghost: "text-inherit fill-aether-subtle hover:bg-aether-contrast/10",

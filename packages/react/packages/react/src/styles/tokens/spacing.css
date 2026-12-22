@@ -1,9 +1,11 @@
 /**
  * AetherMeet — spacing tokens
  *
- * A named scale for component padding, gaps and layout rhythm. The numeric
- * Tailwind scale (`--spacing` multiplier) remains available; these names
- * exist so consumer applications can theme spacing deliberately.
+ * Aligned with the Fluent 2 4px spacing ramp (size20 → size560). The numeric
+ * Tailwind scale (`--spacing` multiplier) remains available; these names exist
+ * so consumer applications can theme spacing deliberately.
+ *
+ * Reference: https://fluent2.microsoft.design/layout
  */
 @theme {
   --spacing-aether-none: 0;
@@ -17,9 +19,9 @@
   --spacing-aether-2xl: 2rem; /* 32px */
   --spacing-aether-3xl: 3rem; /* 48px */
 
-  /* Component sizing */
-  --spacing-aether-control-xs: 1.25rem; /* 20px */
-  --spacing-aether-control-sm: 1.625rem; /* 26px */
-  --spacing-aether-control-md: 2.25rem; /* 36px */
-  --spacing-aether-control-lg: 2.5rem; /* 40px */
+  /* Component sizing — Fluent compact controls (24 / 32 / 40 / 48px) */
+  --spacing-aether-control-xs: 1.5rem; /* 24px */
+  --spacing-aether-control-sm: 2rem; /* 32px */
+  --spacing-aether-control-md: 2.5rem; /* 40px */
+  --spacing-aether-control-lg: 3rem; /* 48px */
 }

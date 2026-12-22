@@ -8,6 +8,13 @@
       "when": 1797953534688,
       "tag": "0000_minimal_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797953600000,
+      "tag": "0001_conversations",
+      "breakpoints": true
     }
   ]
 }

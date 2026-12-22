@@ -4,6 +4,35 @@
 compiled stylesheet, and scoped component styles. Components are built with
 Tailwind CSS v4 internally, but **consuming applications do not need Tailwind**.
 
+## Design language
+
+The visual identity is aligned with Microsoft Fluent 2 and Microsoft Teams.
+All values are defined in the package tokens and in
+`scripts/theme-generator/config.ts` (the single source of truth for semantic
+color tokens).
+
+| Area | Microsoft reference | Implementation |
+| --- | --- | --- |
+| Neutral colors | Fluent `grey` ramp | `--color-aether-grey-*` |
+| Brand colors | Fluent `brandTeams` ramp (`#5b5fc7` primary) | `--color-aether-brand-*` |
+| Status colors | Fluent shared colors (red, orange, yellow, green, teal, purple) | `--color-aether-{orange,red,emerald,teal,purple}-*` |
+| Typography | Fluent type ramp + Teams font stack (`Segoe UI`, system fallback) | `src/styles/tokens/typography.css` |
+| Radius | Fluent border radius (2 / 4 / 6 / 8 / 12 / 16 / 24px, circular) | `src/styles/tokens/radius.css` |
+| Elevation | Fluent `shadow2` → `shadow64` | `src/styles/tokens/shadows.css` |
+| Motion | Fluent durations and curves | `src/styles/tokens/motion.css` |
+| Spacing | Fluent 4px spacing ramp | `src/styles/tokens/spacing.css` |
+| Charts | Fluent shared palette | `src/components/chart/Color.ts` |
+
+References:
+
+- Fluent 2 design tokens: <https://fluent2.microsoft.design/design-tokens>
+- Fluent 2 color tokens: <https://fluent2.microsoft.design/color-tokens2>
+- Fluent 2 typography: <https://fluent2.microsoft.design/typography>
+- Fluent 2 elevation: <https://fluent2.microsoft.design/elevation>
+- Fluent UI source tokens (colors, `brandTeams`, fonts, radius, durations,
+  curves, shadows, Teams light/dark themes):
+  <https://github.com/microsoft/fluentui/tree/master/packages/tokens/src>
+
 ## Quick start (no Tailwind required)
 
 ```tsx

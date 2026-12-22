@@ -1,23 +1,41 @@
 /**
  * AetherMeet — shadow tokens
  *
- * Shadows stay subtle and mostly structural: a hairline edge plus a short
- * drop shadow. Overlays get the larger elevation.
+ * Aligned with Fluent 2 elevation: a soft ambient shadow (drop) plus a sharper
+ * key shadow (edge) combined into the official shadow2 → shadow64 ramp.
+ *
+ * Reference:
+ * https://fluent2.microsoft.design/elevation
+ * https://github.com/microsoft/fluentui/blob/master/packages/tokens/src/utils/shadows.ts
  */
 @theme {
   --shadow-aether-none: none;
-  --shadow-aether-xs: 0 1px 2px 0
-    color-mix(in oklch, var(--color-aether-shadow-drop) 100%, transparent);
+  /* Fluent shadow2 */
+  --shadow-aether-xs:
+    0 0 2px var(--color-aether-shadow-drop),
+    0 1px 2px var(--color-aether-shadow-edge);
+  /* Fluent shadow4 */
   --shadow-aether-sm:
-    0 1px 2px 0 var(--color-aether-shadow-drop),
-    0 1px 1px 0 color-mix(in oklch, var(--color-aether-shadow-edge) 60%, transparent);
+    0 0 2px var(--color-aether-shadow-drop),
+    0 2px 4px var(--color-aether-shadow-edge);
+  /* Fluent shadow8 */
   --shadow-aether-md:
-    0 4px 8px -2px var(--color-aether-shadow-drop),
-    0 2px 4px -2px var(--color-aether-shadow-drop);
+    0 0 2px var(--color-aether-shadow-drop),
+    0 4px 8px var(--color-aether-shadow-edge);
+  /* Fluent shadow16 */
   --shadow-aether-lg:
-    0 12px 24px -6px var(--color-aether-shadow-drop),
-    0 4px 8px -4px var(--color-aether-shadow-edge);
+    0 0 2px var(--color-aether-shadow-drop),
+    0 8px 16px var(--color-aether-shadow-edge);
+  /* Fluent shadow28 */
+  --shadow-aether-xl:
+    0 0 8px var(--color-aether-shadow-drop),
+    0 14px 28px var(--color-aether-shadow-edge);
+  /* Fluent shadow28 — overlays and dialogs */
   --shadow-aether-overlay:
-    0 16px 40px -8px var(--color-aether-shadow-drop),
-    0 0 0 1px var(--color-aether-arrow-edge);
+    0 0 8px var(--color-aether-shadow-drop),
+    0 14px 28px var(--color-aether-shadow-edge);
+  /* Fluent shadow64 — large surfaces */
+  --shadow-aether-2xl:
+    0 0 8px var(--color-aether-shadow-drop),
+    0 32px 64px var(--color-aether-shadow-edge);
 }

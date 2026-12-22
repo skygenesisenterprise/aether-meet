@@ -242,8 +242,7 @@ function DialogContent({
             transitionProperty: "scale, opacity",
             transitionTimingFunction:
               "var(--default-transition-timing-function)",
-            "--tw-shadow":
-              "0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03)",
+            "--tw-shadow": "var(--shadow-aether-overlay)",
             ...style,
           } as CSSProperties
         }

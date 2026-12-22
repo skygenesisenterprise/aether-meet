@@ -275,20 +275,20 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
           // Track colors based on variant
           const trackColors = isNeutral
             ? state.checked
-              ? "bg-neutral-500 dark:bg-aether-base ring-neutral-600 dark:ring-neutral-700"
-              : "bg-neutral-150 dark:bg-aether-base ring-aether-hairline"
+              ? "bg-aether-contrast dark:bg-aether-fill ring-aether-line"
+              : "bg-aether-fill dark:bg-aether-base ring-aether-hairline"
             : state.checked
-              ? "bg-blue-500 dark:bg-blue-600 ring-blue-600 dark:ring-blue-500"
-              : "bg-neutral-200 dark:bg-neutral-700 ring-neutral-300 dark:ring-neutral-600";
+              ? "bg-aether-brand ring-aether-brand"
+              : "bg-aether-fill dark:bg-aether-base ring-aether-line";
 
           // Thumb colors based on variant
           const thumbColors = isNeutral
             ? state.checked
-              ? "bg-aether-base dark:bg-neutral-400"
-              : "bg-aether-base dark:bg-neutral-850"
+              ? "bg-[var(--color-aether-white,#fff)]"
+              : "bg-aether-recessed"
             : state.checked
-              ? "bg-aether-base dark:bg-blue-300"
-              : "bg-aether-base dark:bg-neutral-850";
+              ? "bg-[var(--color-aether-white,#fff)]"
+              : "bg-aether-recessed";
 
           const trackClassName = cn(
             "relative inline-flex cursor-pointer items-center border-none p-0 ring",

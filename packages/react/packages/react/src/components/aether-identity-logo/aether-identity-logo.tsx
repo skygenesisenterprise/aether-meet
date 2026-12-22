@@ -5,9 +5,10 @@ import { cn } from "../../utils/cn";
 // Brand Colors (internal)
 // =============================================================================
 
-const AETHER_MEET_BLUE = "#1769E0";
-const AETHER_MEET_BLUE_LIGHT = "#4B91F0";
-const AETHER_MEET_TEXT_GRAPHITE = "#111318";
+// Microsoft Teams brand ramp (Fluent UI brandTeams): brand[80] / brand[100].
+const AETHER_MEET_BLUE = "#5B5FC7";
+const AETHER_MEET_BLUE_LIGHT = "#7F85F5";
+const AETHER_MEET_TEXT_GRAPHITE = "#242424";
 
 // =============================================================================
 // SVG Path Data (internal)
@@ -68,7 +69,7 @@ export const KUMO_AETHER_MEET_LOGO_VARIANTS = {
   color: {
     color: {
       description:
-        "Brand colors (blue gradient cloud, graphite text)",
+        "Brand colors (Teams purple cloud, neutral text)",
     },
     black: {
       description: "Solid black logo",
@@ -99,7 +100,7 @@ export interface AetherMeetLogoProps extends React.SVGAttributes<SVGSVGElement> 
   variant?: AetherMeetLogoVariant;
   /**
    * Color scheme
-   * - `color`: Brand colors (blue cloud, graphite wordmark)
+   * - `color`: Brand colors (Teams purple cloud, neutral wordmark)
    * - `black`: Solid black
    * - `white`: Solid white (for dark backgrounds)
    * @default "color"
@@ -301,7 +302,7 @@ export interface GenerateAetherMeetLogoSvgOptions {
   variant?: AetherMeetLogoSvgVariant;
   /**
    * Color scheme
-   * - `color`: Brand colors (blue cloud, graphite wordmark)
+   * - `color`: Brand colors (Teams purple cloud, neutral wordmark)
    * - `black`: Solid black
    * - `white`: Solid white
    * @default "color"

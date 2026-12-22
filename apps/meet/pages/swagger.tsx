@@ -2,6 +2,7 @@ import { validateRequest } from "@aether-meet/server";
 import { createServerSideHelpers } from "@trpc/react-query/server";
 import type { GetServerSidePropsContext, NextPage } from "next";
 import dynamic from "next/dynamic";
+import Head from "next/head";
 import { appRouter } from "@/server/api/root";
 import { api } from "@/utils/api";
 import "swagger-ui-react/swagger-ui.css";
@@ -36,6 +37,9 @@ const Home: NextPage = () => {
 
 	return (
 		<div className="h-screen bg-white">
+			<Head>
+				<title>API documentation | Aether Meet</title>
+			</Head>
 			<SwaggerUI
 				spec={spec}
 				persistAuthorization={true}

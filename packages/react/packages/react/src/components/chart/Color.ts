@@ -1,26 +1,35 @@
 /**
+ * Chart palette aligned with Microsoft Fluent 2 shared colors
+ * (packages/tokens/src/global/colors.ts) and the Teams brand ramp.
+ *
+ * Reference:
+ * https://fluent2.microsoft.design/color
+ * https://github.com/microsoft/fluentui/blob/master/packages/tokens/src/global/colors.ts
+ */
+
+/**
  * Categorical colors for light mode — used when assigning colors to data series
- * by index (e.g. the first series gets Blue, the second gets Violet, etc.).
+ * by index.
  */
 enum ChartCategoricalLightColors {
-  Blue = "#4290F0",
-  Yellow = "#F5B647",
-  Pink = "#E8649D",
-  Purple = "#8D58EE",
-  Teal = "#50C3B6",
-  Orange = "#D37536",
+  Blue = "#0078D4",
+  Yellow = "#EAA300",
+  Pink = "#E43BA6",
+  Purple = "#5C2E91",
+  Teal = "#038387",
+  Orange = "#CA5010",
 }
 
 /**
  * Categorical colors for dark mode
  */
 enum ChartCategoricalDarkColors {
-  Blue = "#4290F0",
-  Yellow = "#EEB720",
-  Pink = "#E8649D",
-  Purple = "#8D58EE",
-  Teal = "#50C3B6",
-  Orange = "#D37536",
+  Blue = "#479EF5",
+  Yellow = "#F2C661",
+  Pink = "#EF85C8",
+  Purple = "#9470BD",
+  Teal = "#4CB4B7",
+  Orange = "#DF8E64",
 }
 
 /**
@@ -28,41 +37,47 @@ enum ChartCategoricalDarkColors {
  * rather than just distinguishing series. Use via `ChartPalette.semantic()`.
  */
 enum ChartSemanticLightColors {
-  Attention = "#FC574A",
-  Warning = "#F8A054",
-  Success = "#00A63E",
-  Neutral = "#B9D6FF",
-  Disabled = "#CBCBCB",
-  Skeleton = "#DDDDDD",
+  Attention = "#C50F1F",
+  Warning = "#F7630C",
+  Success = "#107C10",
+  Neutral = "#D0E7F8",
+  Disabled = "#BDBDBD",
+  Skeleton = "#E0E0E0",
 }
 
 /**
  * Semantic colors for dark mode
  */
 enum ChartSemanticDarkColors {
-  Attention = "#FC574A",
-  Warning = "#F8A054",
-  Success = "#00A63E",
-  Neutral = "#8EC5FF",
-  Disabled = "#878787",
-  Skeleton = "#5C5C5C",
+  Attention = "#DC5E62",
+  Warning = "#FAA06B",
+  Success = "#54B054",
+  Neutral = "#A9D3F2",
+  Disabled = "#666666",
+  Skeleton = "#3D3D3D",
 }
 
 export type ChartSemanticColorName =
-  "Attention" | "Warning" | "Success" | "Neutral" | "Disabled" | "Skeleton";
+  | "Attention"
+  | "Warning"
+  | "Success"
+  | "Neutral"
+  | "Disabled"
+  | "Skeleton";
 
 /**
- * Sequential color palettes for light mode with the colour in position #2 of the array as the base.
+ * Sequential color palettes for light mode with the base color in position #2
+ * of the array. Derived from the Fluent blue ramp.
  */
 const sequentialLight = {
-  blues: ["#E1EAF4", "#8EBCF6", "#4290F0", "#0E58B4", "#03254F"],
+  blues: ["#D0E7F8", "#A9D3F2", "#5CAAE5", "#0078D4", "#004377"],
 };
 
 /**
- * Sequential color palettes for dark mode. These are the reverse of the light mode palettes using the same base color (position 2).
+ * Sequential color palettes for dark mode. Derived from the Fluent blue ramp.
  */
 const sequentialDark = {
-  blues: ["#03254F", "#0E58B4", "#4290F0", "#A6BFDD", "#E1EAF4"],
+  blues: ["#002440", "#005BA1", "#0078D4", "#5CAAE5", "#D0E7F8"],
 };
 
 /** Colours for GeoJSON-based map charts. */
@@ -74,27 +89,24 @@ export interface MapColors {
   /**
    * Sequential ramp (low → high) for shading choropleth regions. Tuned so the
    * lowest band stays clearly distinct from the neutral no-data fill in both
-   * modes (light: low = light blue → high = deep blue; dark: low = deep blue →
-   * high = bright blue, so higher values read brighter against the dark base).
+   * modes.
    */
   scale: string[];
 }
 
-/** Neutral land fill per mode; bubbles use the shared categorical palette. */
+/** Neutral land fill per mode (Fluent grey88 / grey24). */
 const mapAreaByMode = {
-  light: "#E5E7EB",
-  dark: "#2B2C31",
+  light: "#E6E6E6",
+  dark: "#3D3D3D",
 } as const;
 
 /**
  * Choropleth shading ramp per mode (ordered low → high), anchored on the shared
- * chart blue `#4290F0` (same as BubbleMap and `categorical(0)`) so the maps read
- * as one family. Every step stays clearly blue, and the low ends are kept
- * distinct from the neutral no-data fill in both modes.
+ * Fluent blue primary `#0078D4` (same as BubbleMap and `categorical(0)`).
  */
 const mapScaleByMode = {
-  light: ["#C8DEFB", "#8FBDF6", "#4290F0", "#1E60BE", "#0A3A7A"],
-  dark: ["#26456C", "#2C68BE", "#4290F0", "#79AEF4", "#BBD6FA"],
+  light: ["#A9D3F2", "#5CAAE5", "#0078D4", "#005BA1", "#004377"],
+  dark: ["#004377", "#005BA1", "#0078D4", "#5CAAE5", "#A9D3F2"],
 } as const;
 
 /**
@@ -124,7 +136,7 @@ export const CHART_DARK_COLORS = [
 ];
 
 /**
- * Utilities for resolving Kumo chart colors by semantic name or series index.
+ * Utilities for resolving chart colors by semantic name or series index.
  * All functions accept an `isDarkMode` flag and return the appropriate color string.
  */
 export namespace ChartPalette {
@@ -133,8 +145,8 @@ export namespace ChartPalette {
    *
    * @example
    * ```ts
-   * ChartPalette.semantic("Attention")           // "#FC574A" (light)
-   * ChartPalette.semantic("Warning", true)       // "#F8A054" (dark)
+   * ChartPalette.semantic("Attention")           // "#C50F1F" (light)
+   * ChartPalette.semantic("Warning", true)       // "#FAA06B" (dark)
    * ```
    */
   export function semantic(
@@ -186,15 +198,15 @@ export namespace ChartPalette {
    *
    * @example
    * ```ts
-   * ChartPalette.text("primary")        // "#6B7280" (light)
-   * ChartPalette.text("primary", true)  // "#9CA3AF" (dark)
-   * ChartPalette.text("secondary")      // "#9CA3AF" (light)
+   * ChartPalette.text("primary")        // "#616161" (light)
+   * ChartPalette.text("primary", true)  // "#D6D6D6" (dark)
+   * ChartPalette.text("secondary")      // "#707070" (light)
    * ```
    */
   export function text(variant: "primary" | "secondary", isDarkMode = false) {
     const colors = {
-      light: { primary: "#6B7280", secondary: "#9CA3AF" },
-      dark: { primary: "#9CA3AF", secondary: "#6B7280" },
+      light: { primary: "#616161", secondary: "#707070" },
+      dark: { primary: "#D6D6D6", secondary: "#ADADAD" },
     };
     return isDarkMode ? colors.dark[variant] : colors.light[variant];
   }

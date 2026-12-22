@@ -1,4 +1,5 @@
 import { createTRPCRouter } from "../api/trpc";
+import { conversationRouter } from "./routers/conversation";
 import { notificationRouter } from "./routers/notification";
 import { objectStorageRouter } from "./routers/object-storage";
 import { onboardingRouter } from "./routers/onboarding";
@@ -12,6 +13,7 @@ import { settingsRouter } from "./routers/settings";
 import { userRouter } from "./routers/user";
 
 export const appRouter = createTRPCRouter({
+	conversation: conversationRouter,
 	organization: organizationRouter,
 	onboarding: onboardingRouter,
 	user: userRouter,

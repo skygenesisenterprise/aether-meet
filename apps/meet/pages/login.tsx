@@ -53,32 +53,15 @@ const SAVED_LOGIN_KEY = "aether-meet.saved-login";
 const LOGIN_PATH = "/login";
 /** The second factor lives on its own page; login only hands the challenge over. */
 const TWO_FACTOR_PATH = "/two-factor";
-/** Where a signed-in account that owns no workspace finishes onboarding. */
-const CREATE_ACCOUNT_PATH = "/create-account";
+/** Destination after the user is signed in. */
+const MEET_PATH = "/meet";
 
 /**
- * Opens the workspace of the account that just signed in. The active
- * organization lives in the session, not in the sign-in response, so it is read
- * back once the session cookie exists.
+ * Opens the meet page for the account that just signed in.
  */
 async function openWorkspace() {
-	let organizationId: string | null = null;
-	try {
-		const { data } = await authClient.getSession();
-		const session = data?.session as
-			| { activeOrganizationId?: string | null }
-			| null
-			| undefined;
-		organizationId = session?.activeOrganizationId ?? null;
-	} catch {
-		// Reading the session back must not block a successful sign-in.
-	}
-
-	// Document navigation: the workspace route owns the dashboard, and the next
-	// request carries the fresh session instead of the client guessing.
-	window.location.assign(
-		organizationId ? `/${organizationId}/home` : CREATE_ACCOUNT_PATH,
-	);
+	// Document navigation: the next request carries the fresh session.
+	window.location.assign(MEET_PATH);
 }
 
 /**
@@ -301,8 +284,8 @@ export default function LoginPage({ IS_CLOUD, enforceSSO }: Props) {
 		try {
 			const { error } = await authClient.signIn.social({
 				provider,
-				callbackURL: LOGIN_PATH,
-				newUserCallbackURL: `${LOGIN_PATH}?signup=${provider}`,
+				callbackURL: MEET_PATH,
+				newUserCallbackURL: MEET_PATH,
 				errorCallbackURL: LOGIN_PATH,
 			});
 			if (error) {
@@ -609,7 +592,7 @@ export default function LoginPage({ IS_CLOUD, enforceSSO }: Props) {
 			className="flex min-h-svh flex-col bg-zenth-base text-zenth-default"
 		>
 			<Head>
-				<title>Aether Meet Dashbord | Manage Your Account</title>
+				<title>Sign in | Aether Meet</title>
 			</Head>
 			<header className="flex h-20 items-center justify-end gap-4 px-6">
 				<div className="flex items-center gap-3">
@@ -692,7 +675,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 				return {
 					redirect: {
 						permanent: false,
-						destination: status.destination ?? CREATE_ACCOUNT_PATH,
+						destination: status.destination ?? MEET_PATH,
 					},
 				};
 			}
@@ -728,7 +711,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 		return {
 			redirect: {
 				permanent: false,
-				destination: status.destination ?? CREATE_ACCOUNT_PATH,
+				destination: status.destination ?? MEET_PATH,
 			},
 		};
 	}

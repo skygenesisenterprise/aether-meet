@@ -1,11 +1,20 @@
 /**
- * Kumo Theme Configuration
+ * AetherMeet Theme Configuration
  *
  * Single source of truth for all semantic color tokens and typography.
  * This config is used to generate:
- * - theme-kumo.css (base theme)
+ * - theme-aether.css (base theme)
  * - theme-fedramp.css (fedramp overrides)
  * - Any future theme files
+ *
+ * Visual language: Microsoft Fluent 2 + Microsoft Teams.
+ * References:
+ * - https://fluent2.microsoft.design/design-tokens
+ * - https://fluent2.microsoft.design/color-tokens2
+ * - https://fluent2.microsoft.design/typography
+ * - https://github.com/microsoft/fluentui/tree/master/packages/tokens/src
+ *   (global/colors.ts, global/brandColors.ts, global/fonts.ts,
+ *    alias/lightColor.ts, alias/teamsDarkColor.ts)
  *
  * Token naming:
  * - Key = current token name used in codebase
@@ -23,10 +32,11 @@ export const THEME_CONFIG: ThemeConfig = {
   text: {
     "aether-default": {
       newName: "",
+      description: "Fluent colorNeutralForeground1",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-900, oklch(21% 0.006 285.885))",
-          dark: "var(--color-aether-neutral-100, oklch(97% 0 0))",
+          light: "var(--color-aether-grey-14, #242424)",
+          dark: "var(--color-aether-white, #ffffff)",
         },
       },
     },
@@ -34,8 +44,8 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-100, oklch(97% 0 0))",
-          dark: "var(--color-aether-neutral-900, oklch(20.5% 0 0))",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-grey-14, #242424)",
         },
       },
     },
@@ -43,92 +53,98 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-950, oklch(14.5% 0 0))", // darker than default
-          dark: "var(--color-aether-neutral-50, oklch(98.5% 0 0))", // lighter than default
+          light: "var(--color-aether-grey-10, #1a1a1a)",
+          dark: "var(--color-aether-white, #ffffff)",
         },
       },
     },
     "aether-subtle": {
       newName: "",
+      description: "Fluent colorNeutralForeground3",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-600, #5a616d)", // AA on the light canvas
-          dark: "var(--color-aether-neutral-400, #9aa1ac)", // darker than default
+          light: "var(--color-aether-grey-38, #616161)",
+          dark: "var(--color-aether-grey-68, #adadad)",
         },
       },
     },
     "aether-inactive": {
       newName: "",
+      description: "Fluent colorNeutralForegroundDisabled",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-300, oklch(87% 0 0))", // lighter than subtle
-          dark: "var(--color-aether-neutral-600, oklch(43.9% 0 0))", // darker than subtle
+          light: "var(--color-aether-grey-74, #bdbdbd)",
+          dark: "var(--color-aether-grey-36, #5c5c5c)",
         },
       },
     },
     "aether-placeholder": {
-      // in between subtle and inactive
       newName: "",
+      description: "Fluent colorNeutralForeground4",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-400, oklch(70.8% 0 0))",
-          dark: "var(--color-aether-neutral-500, oklch(55.6% 0 0))",
+          light: "var(--color-aether-grey-44, #707070)",
+          dark: "var(--color-aether-grey-60, #999999)",
         },
       },
     },
     "aether-brand": {
       newName: "",
-      description:
-        "AetherMeet brand text color (blue #1769E0, lightened in dark mode)",
+      description: "Teams brand foreground (Fluent colorBrandForeground1)",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-500, #1769e0)",
-          dark: "var(--color-aether-blue-400, #4b91f0)",
+          light: "var(--color-aether-brand-80, #5b5fc7)",
+          dark: "var(--color-aether-brand-100, #7f85f5)",
         },
       },
     },
     "aether-link": {
       newName: "",
+      description: "Fluent colorBrandForegroundLink (Teams brand)",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-800, #0b3d91)",
-          dark: "var(--color-aether-blue-400, #4b91f0)",
+          light: "var(--color-aether-brand-70, #4f52b2)",
+          dark: "var(--color-aether-brand-100, #7f85f5)",
         },
       },
     },
     "aether-info": {
       newName: "",
+      description: "Fluent blue informational foreground",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-800, #0b3d91)",
-          dark: "var(--color-aether-blue-400, #4b91f0)",
+          light: "#005a9e",
+          dark: "#479ef5",
         },
       },
     },
     "aether-success": {
       newName: "",
+      description: "Fluent colorStatusSuccessForeground1",
       theme: {
         aether: {
-          light: "var(--color-aether-emerald-800, oklch(43.2% 0.095 166.913))",
-          dark: "var(--color-aether-emerald-200, oklch(90.5% 0.093 164.15))",
+          light: "var(--color-aether-emerald-700, #0e700e)",
+          dark: "var(--color-aether-emerald-400, #54b054)",
         },
       },
     },
     "aether-danger": {
       newName: "",
+      description: "Fluent colorStatusDangerForeground1",
       theme: {
         aether: {
-          light: "var(--color-aether-red-700, oklch(50.5% 0.213 27.518))",
-          dark: "var(--color-aether-red-400, oklch(70.4% 0.191 22.216))",
+          light: "var(--color-aether-red-700, #bc2f32)",
+          dark: "var(--color-aether-red-400, #e37d80)",
         },
       },
     },
     "aether-warning": {
       newName: "",
+      description: "Fluent warning foreground",
       theme: {
         aether: {
-          light: "oklch(59.7% 0.144 57.5)",
-          dark: "var(--color-aether-orange-400, oklch(75% 0.183 55.934))",
+          light: "#bc4b09",
+          dark: "var(--color-aether-orange-300, #faa06b)",
         },
       },
     },
@@ -142,8 +158,8 @@ export const THEME_CONFIG: ThemeConfig = {
       description: "Text color for subtle orange badge",
       theme: {
         aether: {
-          light: "var(--color-aether-orange-800, oklch(47% 0.157 37.304))",
-          dark: "var(--color-aether-orange-200, oklch(90.1% 0.076 70.697))",
+          light: "var(--color-aether-orange-800, #8a3707)",
+          dark: "var(--color-aether-orange-200, #fdcfb4)",
         },
       },
     },
@@ -152,8 +168,8 @@ export const THEME_CONFIG: ThemeConfig = {
       description: "Text color for subtle teal badge",
       theme: {
         aether: {
-          light: "var(--color-aether-teal-800, oklch(43.7% 0.078 188.216))",
-          dark: "var(--color-aether-teal-200, oklch(91% 0.096 180.426))",
+          light: "var(--color-aether-teal-800, #02494c)",
+          dark: "var(--color-aether-teal-200, #9bd9db)",
         },
       },
     },
@@ -162,8 +178,8 @@ export const THEME_CONFIG: ThemeConfig = {
       description: "Text color for subtle neutral badge",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-800, oklch(26.9% 0 0))",
-          dark: "var(--color-aether-neutral-200, oklch(92.2% 0 0))",
+          light: "var(--color-aether-grey-26, #424242)",
+          dark: "var(--color-aether-grey-84, #d6d6d6)",
         },
       },
     },
@@ -173,8 +189,8 @@ export const THEME_CONFIG: ThemeConfig = {
         "Text color for inverted badge (white in light, black in dark)",
       theme: {
         aether: {
-          light: "var(--color-white, #fff)",
-          dark: "var(--color-black, #000)",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-black, #000000)",
         },
       },
     },
@@ -188,10 +204,11 @@ export const THEME_CONFIG: ThemeConfig = {
   color: {
     "aether-canvas": {
       newName: "",
+      description: "Fluent colorNeutralBackground2",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-25, #f7f8fa)",
-          dark: "var(--color-aether-neutral-1000, #0b0d10)",
+          light: "var(--color-aether-grey-98, #fafafa)",
+          dark: "var(--color-aether-grey-14, #242424)",
         },
         fedramp: {
           light: "#5b697c",
@@ -201,28 +218,31 @@ export const THEME_CONFIG: ThemeConfig = {
     },
     "aether-elevated": {
       newName: "",
+      description: "Fluent elevated/card surface",
       theme: {
         aether: {
-          light: "var(--color-white, #ffffff)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-grey-20, #333333)",
         },
       },
     },
     "aether-recessed": {
       newName: "",
+      description: "Fluent colorNeutralBackground3",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-125, #f2f4f7)",
-          dark: "var(--color-aether-graphite-950, #111318)",
+          light: "var(--color-aether-grey-96, #f5f5f5)",
+          dark: "var(--color-aether-grey-12, #1f1f1f)",
         },
       },
     },
     "aether-base": {
       newName: "",
+      description: "Fluent colorNeutralBackground1",
       theme: {
         aether: {
-          light: "var(--color-white, #ffffff)",
-          dark: "var(--color-aether-graphite-950, #111318)",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-grey-16, #292929)",
         },
         fedramp: {
           light: "#5b697c",
@@ -232,19 +252,21 @@ export const THEME_CONFIG: ThemeConfig = {
     },
     "aether-tint": {
       newName: "",
+      description: "Fluent subtle background hover",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-25, #f7f8fa)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-grey-96, #f5f5f5)",
+          dark: "var(--color-aether-grey-22, #383838)",
         },
       },
     },
     "aether-contrast": {
       newName: "",
+      description: "Fluent colorNeutralBackgroundInverted",
       theme: {
         aether: {
-          light: "var(--color-aether-graphite-950, #111318)",
-          dark: "var(--color-aether-neutral-25, #f7f8fa)",
+          light: "var(--color-aether-grey-16, #292929)",
+          dark: "var(--color-aether-white, #ffffff)",
         },
       },
     },
@@ -252,82 +274,98 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-25, #f7f8fa)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-grey-16, #292929)",
         },
       },
     },
     "aether-control": {
       newName: "",
+      description: "Input and control surface",
       theme: {
         aether: {
-          light: "var(--color-white, #ffffff)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-white, #ffffff)",
+          dark: "var(--color-aether-grey-16, #292929)",
         },
       },
     },
     "aether-interact": {
       newName: "",
+      description: "Fluent pressed/selected neutral surface",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-150, #e9ebef)",
-          dark: "var(--color-aether-graphite-700, #343a46)",
+          light: "var(--color-aether-grey-88, #e0e0e0)",
+          dark: "var(--color-aether-grey-24, #3d3d3d)",
         },
       },
     },
     "aether-fill": {
       newName: "",
+      description: "Fluent neutral fill",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-150, #e9ebef)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-grey-90, #e6e6e6)",
+          dark: "var(--color-aether-grey-20, #333333)",
         },
       },
     },
     "aether-fill-hover": {
       newName: "",
+      description: "Fluent neutral fill hover",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-25, #f7f8fa)",
-          dark: "var(--color-aether-graphite-700, #343a46)",
+          light: "var(--color-aether-grey-96, #f5f5f5)",
+          dark: "var(--color-aether-grey-22, #383838)",
         },
       },
     },
     "aether-brand": {
       newName: "",
-      description: "AetherMeet brand surface (blue #1769E0)",
+      description: "Fluent colorBrandBackground (Teams brand[80]/[70])",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-500, #1769e0)",
-          dark: "var(--color-aether-blue-500, #1769e0)",
+          light: "var(--color-aether-brand-80, #5b5fc7)",
+          dark: "var(--color-aether-brand-70, #4f52b2)",
         },
       },
     },
     "aether-brand-hover": {
       newName: "",
-      description: "Brand hover state (deep blue #0B3D91)",
+      description: "Fluent colorBrandBackgroundHover (Teams brand[70]/[80])",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-800, #0b3d91)",
-          dark: "var(--color-aether-blue-800, #0b3d91)",
+          light: "var(--color-aether-brand-70, #4f52b2)",
+          dark: "var(--color-aether-brand-80, #5b5fc7)",
+        },
+      },
+    },
+    "aether-brand-subtle": {
+      newName: "",
+      description: "Fluent colorBrandBackground2 (Teams brand[160]/[20])",
+      theme: {
+        aether: {
+          light: "var(--color-aether-brand-160, #e8ebfa)",
+          dark: "var(--color-aether-brand-20, #2f2f4a)",
         },
       },
     },
     "aether-line": {
       newName: "",
+      description: "Fluent colorNeutralStroke2",
       theme: {
         aether: {
-          light: "#e1e4ea",
-          dark: "var(--color-aether-neutral-750, #2a2f39)",
+          light: "var(--color-aether-grey-88, #e0e0e0)",
+          dark: "var(--color-aether-grey-32, #525252)",
         },
       },
     },
     "aether-hairline": {
       newName: "",
+      description: "Fluent colorNeutralStroke3",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-150, #e9ebef)",
-          dark: "var(--color-aether-graphite-900, #1b1e25)",
+          light: "var(--color-aether-grey-94, #f0f0f0)",
+          dark: "var(--color-aether-grey-24, #3d3d3d)",
         },
         fedramp: {
           light: "#c8d4e5",
@@ -337,41 +375,41 @@ export const THEME_CONFIG: ThemeConfig = {
     },
     "aether-focus": {
       newName: "",
-      description: "Primary focus ring/border color (brand blue)",
+      description: "Fluent colorStrokeFocus2",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-500, #1769e0)",
-          dark: "var(--color-aether-blue-400, #4b91f0)",
+          light: "var(--color-aether-black, #000000)",
+          dark: "var(--color-aether-white, #ffffff)",
         },
       },
     },
     "aether-shadow-edge": {
       newName: "",
-      description: "Tight spread shadow color for control thumbs/knobs",
+      description: "Fluent shadow key color",
       theme: {
         aether: {
-          light: "oklch(0% 0 0 / 0.12)",
-          dark: "oklch(100% 0 0 / 0.1)",
+          light: "rgba(0, 0, 0, 0.14)",
+          dark: "rgba(0, 0, 0, 0.28)",
         },
       },
     },
     "aether-shadow-drop": {
       newName: "",
-      description: "Drop shadow color for control thumbs/knobs",
+      description: "Fluent shadow ambient color",
       theme: {
         aether: {
-          light: "oklch(0% 0 0 / 0.08)",
-          dark: "oklch(0% 0 0 / 0.3)",
+          light: "rgba(0, 0, 0, 0.12)",
+          dark: "rgba(0, 0, 0, 0.24)",
         },
       },
     },
     "aether-arrow-edge": {
       newName: "",
       description:
-        "Arrow border edge fill for popover/tooltip arrows (visible in light mode). Matches kumo-line so the arrow border aligns with the popup outline.",
+        "Arrow border edge fill for popover/tooltip arrows (visible in light mode). Matches the popup outline.",
       theme: {
         aether: {
-          light: "oklch(14.5% 0 0 / 0.1)",
+          light: "rgba(0, 0, 0, 0.1)",
           dark: "transparent",
         },
       },
@@ -379,11 +417,11 @@ export const THEME_CONFIG: ThemeConfig = {
     "aether-arrow-stroke": {
       newName: "",
       description:
-        "Arrow border stroke fill for popover/tooltip arrows (visible in dark mode). Matches kumo-line so the arrow border aligns with the popup outline.",
+        "Arrow border stroke fill for popover/tooltip arrows (visible in dark mode). Matches the popup outline.",
       theme: {
         aether: {
           light: "transparent",
-          dark: "var(--color-aether-neutral-750, oklch(32% 0 0))",
+          dark: "var(--color-aether-grey-32, #525252)",
         },
       },
     },
@@ -391,35 +429,38 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "#1769e01f",
-          dark: "#4b91f02e",
+          light: "#0078d414",
+          dark: "#479ef526",
         },
       },
     },
     "aether-info": {
       newName: "",
+      description: "Fluent blue primary",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-500, #1769e0)",
-          dark: "var(--color-aether-blue-400, #4b91f0)",
+          light: "#0078d4",
+          dark: "#479ef5",
         },
       },
     },
     "aether-warning-tint": {
       newName: "",
+      description: "Fluent warning background (light #fff4ce, dark #433519)",
       theme: {
         aether: {
-          light: "oklch(93.1% 0.107 94.6 / 0.20)",
-          dark: "oklch(35.3% 0.079 65.0 / 0.37)",
+          light: "var(--color-aether-yellow-100, #fff4ce)",
+          dark: "#433519",
         },
       },
     },
     "aether-warning": {
       newName: "",
+      description: "Fluent orange primary",
       theme: {
         aether: {
-          light: "oklch(73.9% 0.177 58.2)",
-          dark: "oklch(64.5% 0.168 50.0)",
+          light: "var(--color-aether-orange-500, #f7630c)",
+          dark: "var(--color-aether-orange-300, #faa06b)",
         },
       },
     },
@@ -427,18 +468,18 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "oklch(93.6% 0.032 17.7 / 0.42)",
-          dark: "oklch(42.9% 0.176 28.7 / 0.17)",
+          light: "#d134381a",
+          dark: "#e37d801f",
         },
       },
     },
     "aether-danger": {
       newName: "",
-      // Aligned with fill.kumo-danger so `bg-kumo-danger` matches `fill-kumo-danger`.
+      description: "Fluent colorStatusDangerBackground3",
       theme: {
         aether: {
-          light: "var(--color-aether-red-500, oklch(63.7% 0.237 25.331))",
-          dark: "var(--color-aether-red-600, oklch(57.7% 0.245 27.325))",
+          light: "var(--color-aether-red-500, #d13438)",
+          dark: "var(--color-aether-red-500, #d13438)",
         },
       },
     },
@@ -446,17 +487,18 @@ export const THEME_CONFIG: ThemeConfig = {
       newName: "",
       theme: {
         aether: {
-          light: "oklch(96.2% 0.043 156.7 / 0.57)",
-          dark: "oklch(39.3% 0.096 152.3 / 0.20)",
+          light: "#107c101a",
+          dark: "#54b0541f",
         },
       },
     },
     "aether-success": {
       newName: "",
+      description: "Fluent colorStatusSuccessBackground3",
       theme: {
         aether: {
-          light: "var(--color-aether-emerald-600, oklch(59.6% 0.145 163.225))",
-          dark: "var(--color-aether-emerald-400, oklch(76.5% 0.177 163.223))",
+          light: "var(--color-aether-emerald-600, #107c10)",
+          dark: "var(--color-aether-emerald-600, #107c10)",
         },
       },
     },
@@ -464,25 +506,24 @@ export const THEME_CONFIG: ThemeConfig = {
     /*
      * Banner background tokens
      * Pre-baked opacity per mode so banners don't need dark: overrides.
-     * Mirrors the *-tint hues but tuned for the Banner component's surface contrast.
      */
     "aether-banner-info": {
       newName: "",
-      description: "Info banner background (informational/default variant)",
+      description: "Info banner background (Fluent blue tint60)",
       theme: {
         aether: {
-          light: "oklch(93.2% 0.032 255.585 / 0.7)",
-          dark: "oklch(37.9% 0.146 265.522 / 0.5)",
+          light: "#f3f9fd",
+          dark: "#082338",
         },
       },
     },
     "aether-banner-warning": {
       newName: "",
-      description: "Warning banner background (alert variant)",
+      description: "Warning banner background (Fluent warning)",
       theme: {
         aether: {
-          light: "var(--color-aether-yellow-100, oklch(97.3% 0.071 103.193))",
-          dark: "oklch(55.4% 0.135 66.442 / 0.5)",
+          light: "var(--color-aether-yellow-100, #fff4ce)",
+          dark: "#433519",
         },
       },
     },
@@ -492,102 +533,84 @@ export const THEME_CONFIG: ThemeConfig = {
      * Solid variants: vivid background, white text
      * Subtle variants: tinted background, darker text (flips in dark mode)
      */
-
-    // Red
     "aether-badge-red": {
       newName: "",
-      description: "Red badge background",
+      description: "Red badge background (Fluent status red)",
       theme: {
         aether: {
-          light: "var(--color-aether-red-600, oklch(57.7% 0.245 27.325))",
-          dark: "var(--color-aether-red-700, oklch(50.5% 0.213 27.518))",
+          light: "var(--color-aether-red-500, #d13438)",
+          dark: "var(--color-aether-red-500, #d13438)",
         },
       },
     },
-
-    // Green
     "aether-badge-green": {
       newName: "",
-      description: "Green badge background",
+      description: "Green badge background (Fluent status green)",
       theme: {
         aether: {
-          light: "var(--color-aether-emerald-600, oklch(59.6% 0.145 163.225))",
-          dark: "var(--color-aether-emerald-700, oklch(50.8% 0.118 165.612))",
+          light: "var(--color-aether-emerald-600, #107c10)",
+          dark: "var(--color-aether-emerald-600, #107c10)",
         },
       },
     },
-
-    // Orange
     "aether-badge-orange": {
       newName: "",
-      description: "Orange badge background",
+      description: "Orange badge background (Fluent pumpkin primary)",
       theme: {
         aether: {
-          light: "var(--color-aether-orange-650, oklch(81.5% 0.197 76))",
-          dark: "var(--color-aether-orange-650, oklch(81.5% 0.197 76))",
+          light: "var(--color-aether-orange-650, #ca5010)",
+          dark: "var(--color-aether-orange-650, #ca5010)",
         },
       },
     },
-
-    // Purple
     "aether-badge-purple": {
       newName: "",
-      description: "Purple badge background",
+      description: "Purple badge background (Fluent purple primary)",
       theme: {
         aether: {
-          light: "var(--color-aether-purple-600, oklch(55.8% 0.288 302.321))",
-          dark: "var(--color-aether-purple-700, oklch(49.6% 0.265 301.924))",
+          light: "var(--color-aether-purple-600, #5c2e91)",
+          dark: "var(--color-aether-purple-600, #5c2e91)",
         },
       },
     },
-
-    // Teal
     "aether-badge-teal": {
       newName: "",
-      description: "Teal badge background",
+      description: "Teal badge background (Fluent teal primary)",
       theme: {
         aether: {
-          light: "var(--color-aether-teal-650, oklch(54.9% 0.096 184.565))",
-          dark: "var(--color-aether-teal-700, oklch(51.1% 0.096 186.391))",
+          light: "var(--color-aether-teal-650, #038387)",
+          dark: "var(--color-aether-teal-650, #038387)",
         },
       },
     },
-
-    // Blue
     "aether-badge-blue": {
       newName: "",
-      description: "Blue badge background",
+      description: "Blue badge background (Fluent blue primary)",
       theme: {
         aether: {
-          light: "var(--color-aether-blue-500, #1769e0)",
-          dark: "var(--color-aether-blue-500, #1769e0)",
+          light: "#0078d4",
+          dark: "#0078d4",
         },
       },
     },
-
-    // Neutral
     "aether-badge-neutral": {
       newName: "",
-      description: "Neutral badge background",
+      description: "Neutral badge background (Fluent grey40)",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-500, #747b87)",
-          dark: "var(--color-aether-neutral-600, #5a616d)",
+          light: "var(--color-aether-grey-40, #666666)",
+          dark: "var(--color-aether-grey-40, #666666)",
         },
       },
     },
-    // NOTE: kumo-badge-neutral-subtle omitted — same pair as kumo-fill.
-    // Badge uses bg-kumo-fill instead.
-
-    // Inverted
     "aether-badge-inverted": {
       newName: "",
       description:
-        "Inverted badge background (near-black in light, white in dark)",
+        "Inverted badge background (Fluent grey14 in light, white in dark)",
       theme: {
         aether: {
-          light: "var(--color-aether-neutral-950, oklch(14.5% 0 0))",
-          dark: "var(--color-white, #fff)",
+          light: "var(--color-aether-grey-14, #242424)",
+          dark: "var(--color-aether-white, #ffffff)",
         },
       },
     },
@@ -597,6 +620,10 @@ export const THEME_CONFIG: ThemeConfig = {
    * Typography tokens
    * Used with: text-{size} utilities
    * CSS variables: --text-{size}, --text-{size}--line-height
+   *
+   * Aligned with the Fluent 2 type ramp:
+   * Caption 1 12/16, Body 1 14/20, Subtitle 2 16/22, Subtitle 1 20/28,
+   * Title 3 24/32, Title 2 28/36, Title 1 32/40.
    *
    * Note: Typography is NOT theme-dependent (no light/dark mode).
    * Values are the same across color modes but may differ per theme.
@@ -611,19 +638,19 @@ export const THEME_CONFIG: ThemeConfig = {
     "xs--line-height": {
       newName: "",
       theme: {
-        aether: "calc(1 / 0.75)",
+        aether: "16px",
       },
     },
     sm: {
       newName: "",
       theme: {
-        aether: "13px",
+        aether: "14px",
       },
     },
     "sm--line-height": {
       newName: "",
       theme: {
-        aether: "calc(1 / 0.85)",
+        aether: "20px",
       },
     },
     base: {
@@ -635,7 +662,7 @@ export const THEME_CONFIG: ThemeConfig = {
     "base--line-height": {
       newName: "",
       theme: {
-        aether: "1.5",
+        aether: "20px",
       },
     },
     lg: {
@@ -647,7 +674,55 @@ export const THEME_CONFIG: ThemeConfig = {
     "lg--line-height": {
       newName: "",
       theme: {
-        aether: "1.5",
+        aether: "22px",
+      },
+    },
+    xl: {
+      newName: "",
+      theme: {
+        aether: "20px",
+      },
+    },
+    "xl--line-height": {
+      newName: "",
+      theme: {
+        aether: "28px",
+      },
+    },
+    "2xl": {
+      newName: "",
+      theme: {
+        aether: "24px",
+      },
+    },
+    "2xl--line-height": {
+      newName: "",
+      theme: {
+        aether: "32px",
+      },
+    },
+    "3xl": {
+      newName: "",
+      theme: {
+        aether: "28px",
+      },
+    },
+    "3xl--line-height": {
+      newName: "",
+      theme: {
+        aether: "36px",
+      },
+    },
+    "4xl": {
+      newName: "",
+      theme: {
+        aether: "32px",
+      },
+    },
+    "4xl--line-height": {
+      newName: "",
+      theme: {
+        aether: "40px",
       },
     },
   },

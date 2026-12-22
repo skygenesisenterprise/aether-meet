@@ -9,7 +9,7 @@
 <p>
   <a href="https://meet.skygenesisenterprise.com">Applications</a> ·
   <a href="https://learn.skygenesisenterprise.com">Documentation</a> ·
-  <a href="https://status.skygenesisenterprise.com.com">Status</a> ·
+  <a href="https://status.skygenesisenterprise.com">Status</a> ·
   <a href="https://discord.gg/GUkDugVh34">Discord</a> ·
   <a href="https://github.com/skygenesisenterprise/aether-meet/issues">Issues</a>
 </p>
@@ -240,7 +240,7 @@ Redis are never published; only the dashboard and API ports are exposed.
 | Area | Stack |
 | --- | --- |
 | Application | TypeScript, Next.js 16, React 19, tRPC 11, OpenAPI, Better Auth, Drizzle ORM, Zod |
-| Runtime | Node.js 24, PostgreSQL 16, Redis 7, Pino |
+| Runtime | Node.js 24, PostgreSQL 17, Redis 7, Pino |
 | Authentication | Better Auth, OAuth 2.0 / OIDC, LDAP / Active Directory, SAML, SCIM, TOTP, WebAuthn |
 | Design system | React 19, Tailwind CSS 4, Base UI |
 | Storage | S3-compatible object storage |

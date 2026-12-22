@@ -31,7 +31,7 @@
     color: var(--text-color-aether-default);
     font-family: var(--font-aether-sans);
     font-size: var(--text-aether-base, 14px);
-    line-height: var(--text-aether-base--line-height, 1.5);
+    line-height: var(--text-aether-base--line-height, 20px);
     letter-spacing: var(--tracking-aether-normal, 0);
     -webkit-tap-highlight-color: transparent;
   }

@@ -1,4 +1,5 @@
 import type { NextPageContext } from "next";
+import Head from "next/head";
 import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,6 +20,9 @@ export default function ErrorPage({ statusCode }: Props) {
 
 	return (
 		<div className="h-screen">
+			<Head>
+				<title>{displayStatusCode} | Aether Meet</title>
+			</Head>
 			<div className="max-w-200 flex flex-col mx-auto size-full">
 				<header className="mb-auto flex justify-center z-50 w-full py-4">
 					<nav className="px-4 sm:px-6 lg:px-8" aria-label="Global">

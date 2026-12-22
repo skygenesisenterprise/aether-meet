@@ -315,7 +315,7 @@ function LayerDialogContent({
               sizeConfig.classes,
             )}
           >
-            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-aether-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-aether-hairline max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
+            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-aether-elevated p-1.5 shadow-aether-overlay max-sm:border-t max-sm:border-aether-hairline max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
               {!isDesktop && !isAlert && (
                 <div aria-hidden className="flex justify-center pt-1.5 pb-3">
                   <div className="h-1 w-10 rounded-full bg-aether-fill" />

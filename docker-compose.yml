@@ -115,12 +115,12 @@ services:
   # -------------------------------------------------------------------------
   # GROUP 1 — DATABASE
   #
-  # PostgreSQL 16, official image. No host port is published: only the services
+  # PostgreSQL 17, official image. No host port is published: only the services
   # attached to `aether-meet-internal` can reach it.
   # -------------------------------------------------------------------------
   postgres:
     profiles: ["prod", "dev"]
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: aether-meet-postgres
     restart: unless-stopped
     environment:
