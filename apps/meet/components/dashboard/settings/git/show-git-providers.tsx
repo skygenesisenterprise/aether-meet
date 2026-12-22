@@ -1,12 +1,12 @@
 import {
-	ArrowSquareOut,
-	CircleNotch,
+	Activity,
+	ExternalLinkIcon,
 	GitBranch,
-	Heartbeat,
-	Pulse,
-	Trash,
+	HeartPulse,
+	Loader2,
+	Trash2,
 	Users,
-} from "@phosphor-icons/react";
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DialogAction } from "@/components/shared/dialog-action";
@@ -33,7 +33,6 @@ import {
 	type GitProviderType,
 	gitHealthLabels,
 	gitProviderEndpoint,
-	gitProviderExternalUrl,
 	gitProviderIcon,
 	gitProviderIsSelfHosted,
 	gitProviderLabel,
@@ -43,9 +42,6 @@ import { HandleGitProvider } from "./handle-git-provider";
 
 type GitProvider = RouterOutputs["gitProvider"]["getAll"][number];
 type GitProviderHealth = RouterOutputs["gitProvider"]["health"];
-
-/** Who may use a connection: the owner only, its organization, or any. */
-type ShareScope = "private" | "organization" | "instance";
 
 /** Host of a connection endpoint, shown next to its provider type. */
 const endpointHost = (endpoint: string | null): string | null => {
@@ -69,8 +65,7 @@ const providerChildId = (provider: GitProvider): string | null => {
 		case "bitbucket":
 			return provider.bitbucket?.bitbucketId ?? null;
 		default:
-			// Every forge added in #165 shares one credential row.
-			return provider.forge?.gitForgeConnectionId ?? null;
+			return null;
 	}
 };
 
@@ -91,8 +86,6 @@ interface HealthBadgeProps {
 	isError: boolean;
 	isFetching: boolean;
 	onRefetch: () => void;
-	/** Linked account (organization) for an official GitHub connection. */
-	accountLabel?: string | null;
 }
 
 const GitHealthBadge = ({
@@ -101,7 +94,6 @@ const GitHealthBadge = ({
 	isError,
 	isFetching,
 	onRefetch,
-	accountLabel,
 }: HealthBadgeProps) => {
 	const status = isPending
 		? "checking"
@@ -127,9 +119,9 @@ const GitHealthBadge = ({
 					)}
 				>
 					{isPending || isFetching ? (
-						<CircleNotch className="size-3 animate-spin" aria-hidden="true" />
+						<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 					) : (
-						<Heartbeat className="size-3" aria-hidden="true" />
+						<HeartPulse className="size-3" aria-hidden="true" />
 					)}
 					{label}
 				</button>
@@ -141,8 +133,10 @@ const GitHealthBadge = ({
 					{health?.remediation && (
 						<span className="text-xs opacity-80">{health.remediation}</span>
 					)}
-					{accountLabel && (
-						<span className="text-xs opacity-80">Linked to {accountLabel}</span>
+					{health?.identity?.login && (
+						<span className="text-xs opacity-80">
+							Acting as {health.identity.login}
+						</span>
 					)}
 					{health?.latencyMs != null && (
 						<span className="text-xs opacity-80">
@@ -166,13 +160,10 @@ interface RowProps {
 	canEdit: boolean;
 	canDelete: boolean;
 	isOrgAdmin: boolean;
-	/** Organization the dashboard is showing; a shared connection may belong to another one. */
-	activeOrganizationId: string | null;
 	isToggling: boolean;
 	isRemoving: boolean;
-	onToggleShare: (scope: ShareScope) => void;
+	onToggleShare: (shared: boolean) => void;
 	onRemove: () => void;
-	currentUserId?: string;
 }
 
 const GitProviderRow = ({
@@ -180,12 +171,10 @@ const GitProviderRow = ({
 	canEdit,
 	canDelete,
 	isOrgAdmin,
-	activeOrganizationId,
 	isToggling,
 	isRemoving,
 	onToggleShare,
 	onRemove,
-	currentUserId,
 }: RowProps) => {
 	const {
 		data: health,
@@ -199,45 +188,17 @@ const GitProviderRow = ({
 	);
 
 	const ProviderIcon = gitProviderIcon(provider.providerType);
-	// An official GitHub connection is named after the account it is linked to,
-	// not after the forge or the user who authorized it.
-	const officialAccount =
-		provider.providerType === "github" &&
-		provider.github?.githubAppMode === "official"
-			? (provider.github.githubOfficialAccountName ??
-				provider.github.githubOfficialAccountLogin)
-			: null;
-	const shareScope: ShareScope = provider.sharedWithInstance
-		? "instance"
-		: provider.sharedWithOrganization
-			? "organization"
-			: "private";
 	const endpoint = gitProviderEndpoint(provider);
 	const selfHosted = gitProviderIsSelfHosted(provider);
 	const host = endpointHost(endpoint);
-	// A connection shared with the instance is listed from every organization,
-	// but only its owner's organization can edit, share or delete it. Offering
-	// the action anyway is what made the delete request fail with HTTP 400.
-	const ownsConnection =
-		!!activeOrganizationId && provider.organizationId === activeOrganizationId;
-	const canManage = (provider.isOwner || isOrgAdmin) && ownsConnection;
-	const canRemoveProvider = canManage && canDelete;
+	const canManage = provider.isOwner || isOrgAdmin;
 	const childId = providerChildId(provider);
 	const providerType: GitProviderType | null = isGitProviderType(
 		provider.providerType,
 	)
 		? provider.providerType
 		: null;
-	// A GitHub connection in `needsAuthorization` still has the App HTML URL
-	// but no installation id. Send the user straight to the App's install page
-	// with a `gh_setup` state so the callback stores the installation.
-	const needsAuthorization = health?.status === "needsAuthorization";
-	const viewUrl = gitProviderExternalUrl(provider, {
-		installState:
-			needsAuthorization && currentUserId
-				? `gh_setup:${provider.gitProviderId}:${currentUserId}`
-				: undefined,
-	});
+	const viewUrl = endpoint;
 
 	return (
 		<li className="group relative flex items-center gap-3 rounded-lg border bg-background px-4 py-3 transition-colors duration-150 ease-out hover:border-foreground/20 hover:bg-muted/50 focus-within:border-ring">
@@ -245,11 +206,7 @@ const GitProviderRow = ({
 
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<div className="flex min-w-0 flex-wrap items-center gap-2">
-					<span className="truncate text-sm font-medium">
-						{officialAccount
-							? `${gitProviderLabel(provider.providerType)} · ${officialAccount}`
-							: provider.name}
-					</span>
+					<span className="truncate text-sm font-medium">{provider.name}</span>
 					{!provider.isOwner && (
 						<Badge variant="secondary" className="text-xs">
 							<Users className="mr-1 size-3" />
@@ -260,15 +217,19 @@ const GitProviderRow = ({
 						provider.bitbucket?.isDeprecated && (
 							<Badge variant="yellow">Deprecated</Badge>
 						)}
-					{!officialAccount && (
-						<span className="text-xs text-muted-foreground">
-							{gitProviderLabel(provider.providerType)}
-							{" · "}
-							{selfHosted ? "self-hosted" : "SaaS"}
-							{host ? ` · ${host}` : ""}
-						</span>
-					)}
+					<span className="text-xs text-muted-foreground">
+						{gitProviderLabel(provider.providerType)}
+						{" · "}
+						{selfHosted ? "self-hosted" : "SaaS"}
+						{host ? ` · ${host}` : ""}
+					</span>
 				</div>
+
+				{health?.identity?.login && (
+					<span className="truncate text-xs text-muted-foreground">
+						Connected as {health.identity.login}
+					</span>
+				)}
 
 				{health?.capabilities && (
 					<GitCapabilityMatrix
@@ -287,24 +248,12 @@ const GitProviderRow = ({
 								<Users className="size-4 text-muted-foreground" />
 								<Switch
 									disabled={isToggling}
-									checked={provider.sharedWithInstance}
-									onCheckedChange={(checked) =>
-										onToggleShare(
-											checked
-												? "instance"
-												: provider.sharedWithOrganization
-													? "organization"
-													: "private",
-										)
-									}
+									checked={provider.sharedWithOrganization}
+									onCheckedChange={(checked) => onToggleShare(checked)}
 								/>
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>
-							{provider.sharedWithInstance
-								? "Shared with all organizations"
-								: "Share with all organizations"}
-						</TooltipContent>
+						<TooltipContent>Share with entire organization</TooltipContent>
 					</Tooltip>
 				)}
 
@@ -313,7 +262,6 @@ const GitProviderRow = ({
 					isPending={isPending}
 					isError={isError}
 					isFetching={isFetching}
-					accountLabel={officialAccount}
 					onRefetch={() => void refetch()}
 				/>
 
@@ -332,18 +280,12 @@ const GitProviderRow = ({
 									rel="noreferrer noopener"
 									onClick={(event) => event.stopPropagation()}
 								>
-									<ArrowSquareOut className="size-4" />
-									<span className="sr-only">
-										{needsAuthorization
-											? "Authorize provider"
-											: "Open provider"}
-									</span>
+									<ExternalLinkIcon className="size-4" />
+									<span className="sr-only">Open provider</span>
 								</a>
 							</Button>
 						</TooltipTrigger>
-						<TooltipContent>
-							{needsAuthorization ? "Authorize provider" : "Open provider"}
-						</TooltipContent>
+						<TooltipContent>Open provider</TooltipContent>
 					</Tooltip>
 				)}
 
@@ -355,16 +297,14 @@ const GitProviderRow = ({
 					/>
 				)}
 
-				{canRemoveProvider && (
+				{canManage && canDelete && (
 					<Tooltip>
 						<DialogAction
 							title="Delete Git Provider"
 							description={
-								provider.sharedWithInstance
-									? "This provider is shared with every organization on this instance. Deleting it will remove access for all of them. Are you sure?"
-									: provider.sharedWithOrganization
-										? "This provider is shared with the organization. Deleting it will remove access for all members. Are you sure?"
-										: "Applications and services deploying from this provider will lose access. Are you sure?"
+								provider.sharedWithOrganization
+									? "This provider is shared with the organization. Deleting it will remove access for all members. Are you sure?"
+									: "Applications and services deploying from this provider will lose access. Are you sure?"
 							}
 							type="destructive"
 							onClick={onRemove}
@@ -376,7 +316,7 @@ const GitProviderRow = ({
 									className="text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
 									isLoading={isRemoving}
 								>
-									<Trash className="size-4" />
+									<Trash2 className="size-4" />
 									<span className="sr-only">Delete provider</span>
 								</Button>
 							</TooltipTrigger>
@@ -397,7 +337,6 @@ export const ShowGitProviders = () => {
 	const { mutateAsync: remove } = api.gitProvider.remove.useMutation();
 	const { data: currentMember } = api.user.get.useQuery();
 	const { data: permissions } = api.user.getPermissions.useQuery();
-	const { data: activeOrganization } = api.organization.active.useQuery();
 
 	const isOrgAdmin =
 		currentMember?.role === "owner" || currentMember?.role === "admin";
@@ -432,11 +371,11 @@ export const ShowGitProviders = () => {
 							{isPending ? (
 								<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 									<span>Loading...</span>
-									<CircleNotch className="animate-spin size-4" />
+									<Loader2 className="animate-spin size-4" />
 								</div>
 							) : connectedCount === 0 ? (
 								<div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-									<Pulse className="size-8 text-muted-foreground" />
+									<Activity className="size-8 text-muted-foreground" />
 									<span className="font-medium text-muted-foreground">
 										No Git providers connected
 									</span>
@@ -455,25 +394,18 @@ export const ShowGitProviders = () => {
 											canEdit={!!permissions?.gitProviders.create}
 											canDelete={!!permissions?.gitProviders.delete}
 											isOrgAdmin={isOrgAdmin}
-											activeOrganizationId={
-												activeOrganization?.id ?? null
-											}
 											isToggling={isToggling}
 											isRemoving={removingId === provider.gitProviderId}
-											currentUserId={currentMember?.userId}
-											onToggleShare={(scope) => {
+											onToggleShare={(checked) => {
 												void toggleShare({
 													gitProviderId: provider.gitProviderId,
-													sharedWithOrganization: scope === "organization",
-													sharedWithInstance: scope === "instance",
+													sharedWithOrganization: checked,
 												})
 													.then(() => {
 														toast.success(
-															scope === "instance"
-																? "Provider shared with all organizations"
-																: scope === "organization"
-																	? "Provider shared with organization"
-																	: "Provider is now private",
+															checked
+																? "Provider shared with organization"
+																: "Provider unshared",
 														);
 														refetch();
 													})
@@ -488,12 +420,8 @@ export const ShowGitProviders = () => {
 														toast.success("Git provider deleted");
 														refetch();
 													})
-													.catch((error: unknown) => {
-														toast.error(
-															error instanceof Error
-																? error.message
-																: "Error deleting the Git provider",
-														);
+													.catch(() => {
+														toast.error("Error deleting the Git provider");
 													})
 													.finally(() => setRemovingId(null));
 											}}

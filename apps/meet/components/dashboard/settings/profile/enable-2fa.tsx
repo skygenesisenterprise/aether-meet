@@ -1,11 +1,6 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import {
-	Copy as CopyIcon,
-	DownloadSimple,
-	Fingerprint,
-	QrCode,
-} from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import { CopyIcon, DownloadIcon, Fingerprint, QrCode } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -75,7 +70,7 @@ const AUTHENTICATOR_APP_IDS = AUTHENTICATOR_APPS.map((app) => app.id) as [
 	...AuthenticatorAppId[],
 ];
 
-const OTP_ISSUER = "Aether Meet";
+const OTP_ISSUER = "aether-meet";
 
 const DEFAULT_AUTHENTICATOR_APP = AUTHENTICATOR_APPS[0].id;
 
@@ -105,7 +100,7 @@ export const USERNAME_PLACEHOLDER = "%username%";
 export const DATE_PLACEHOLDER = "%date%";
 export const BACKUP_CODES_PLACEHOLDER = "%backupCodes%";
 
-export const backupCodeTemplate = `Aether Meet - BACKUP VERIFICATION CODES
+export const backupCodeTemplate = `aether-meet - BACKUP VERIFICATION CODES
 
 Points to note
 --------------
@@ -372,7 +367,7 @@ export const Enable2FA = ({ label = "Enable 2FA" }: { label?: string }) => {
 											</SelectContent>
 										</Select>
 										<FormDescription>
-											Choose the authenticator app you use. Aether Meet is shown as
+											Choose the authenticator app you use. aether-meet is shown as
 											the issuer for this account.
 										</FormDescription>
 										<FormMessage />
@@ -447,7 +442,7 @@ export const Enable2FA = ({ label = "Enable 2FA" }: { label?: string }) => {
 																		size="icon"
 																		onClick={handleDownloadBackupCodes}
 																	>
-																		<DownloadSimple className="size-4" />
+																		<DownloadIcon className="size-4" />
 																	</Button>
 																</TooltipTrigger>
 																<TooltipContent>

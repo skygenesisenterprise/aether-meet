@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 #
-# Aether Meet container entrypoint — the single place that decides how a container
-# starts. Every target of the root Dockerfile calls this script, and the role is
-# selected by AETHER_MEET_ROLE (or by the first argument, which is how the one-shot
-# `migrate` job asks for the migrations):
+# Aether Meet container entrypoint — the single place that decides how a
+# container starts. Every target of the root Dockerfile calls this script, and the
+# role is selected by AETHER_MEET_ROLE (or by the first argument, which is how
+# the one-shot `migrate` job asks for the migrations):
 #
-#   api       backend: identity, wait for PostgreSQL, optionally migrate,
-#             exec dist/server.mjs (tRPC/OpenAPI, auth, WebSockets, workers, DNS)
+#   api       backend: wait for PostgreSQL, optionally migrate, exec dist/server.mjs
 #   migrate   one-shot job: wait for PostgreSQL, apply the migrations, exit
 #   client    frontend: exec `next start` (or `next dev` in development)
 #   status    standalone status page (apps/status), independent from the stack
@@ -16,20 +15,19 @@
 #   1. resolve mode (development | production)
 #   2. locate the app directory (production runs in /app, dev runs in the
 #      monorepo workspace)
-#   3. bootstrap the instance identity (PKI), shared with install.sh
-#   4. wait for PostgreSQL to accept connections
-#   5. apply database migrations (always for `migrate`, opt-in for `api`)
-#   6. exec the server
+#   3. wait for PostgreSQL to accept connections
+#   4. apply database migrations (always for `migrate`, opt-in for `api`)
+#   5. exec the server
 #
 # Escape hatches:
 #   AETHER_MEET_ROLE=api|client|migrate|status  select the role explicitly
+#   AETHER_MEET_ROLE=healthcheck                the Docker health probe
 #   AETHER_MEET_MODE=development                force dev mode
-#   AETHER_MEET_SKIP_IDENTITY=1                 skip the identity bootstrap
 #   AETHER_MEET_SKIP_DB_WAIT=1                  skip the wait-for-postgres step
 #   AETHER_MEET_SKIP_MIGRATIONS=1               skip migrations
 #   AETHER_MEET_RUN_MIGRATIONS=1                migrate before starting the API
 #   AETHER_MEET_COMMAND="<cmd>"                 run an arbitrary command instead
-#   <entrypoint> shell                      drop into a bash shell
+#   <entrypoint> shell                                drop into a bash shell
 set -euo pipefail
 
 ROLE="${1:-${AETHER_MEET_ROLE:-api}}"
@@ -59,23 +57,23 @@ if [ "$ROLE" = "healthcheck" ]; then
 	probe_role="${AETHER_MEET_ROLE:-api}"
 	case "$probe_role" in
 	client)
-		# Aether Meet has no /login route: `/` is the login/onboarding page (and may
-		# redirect to /dashboard/home or /register), so accept any non-5xx reply.
-		probe="http://127.0.0.1:${PORT:-3000}/"
-		exec node -e 'fetch(process.argv[1]).then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))' "$probe"
+		# Plain TCP probe: no HTTP GET at all. Fetching `/login` produced an
+		# automatic GET on every healthcheck interval, and any 307 to `/register`
+		# on a fresh install made the probe follow it and log both routes.
+		exec node -e "const net=require('node:net');const s=net.connect(Number(process.argv[1]),'127.0.0.1');s.on('connect',()=>{s.destroy();process.exit(0)});s.on('error',()=>process.exit(1))" "${PORT:-3000}"
 		;;
 	status)
-		probe="http://127.0.0.1:${PORT:-4100}/api/v1/pages"
+		probe="http://127.0.0.1:${PORT:-4200}/api/v1/pages"
 		;;
 	*)
 		probe="http://127.0.0.1:${PORT:-4000}/api/health"
 		;;
 	esac
-	exec node -e 'fetch(process.argv[1]).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))' "$probe"
+	exec node -e "fetch(process.argv[1]).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" "$probe"
 fi
 
 # --- Escape hatches --------------------------------------------------------
-if [ "${1:-}" = "shell" ] || [ "${2:-}" = "shell" ]; then
+if [ "${2:-}" = "shell" ] || [ "${1:-}" = "shell" ]; then
 	exec bash
 fi
 if [ -n "${AETHER_MEET_COMMAND:-}" ]; then
@@ -83,58 +81,46 @@ if [ -n "${AETHER_MEET_COMMAND:-}" ]; then
 	exec bash -lc "${AETHER_MEET_COMMAND}"
 fi
 
-# The api role needs root (/etc/aether-meet, Docker socket). The client role does
-# not: drop to the unprivileged user created in the platform image when present.
-run_unprivileged() {
-	if [ "$(id -u)" = "0" ] && id -u aether-meet >/dev/null 2>&1 && command -v gosu >/dev/null 2>&1; then
-		exec gosu aether-meet "$@"
-	fi
-	exec "$@"
-}
-
 # --- Status page application -----------------------------------------------
-# No PostgreSQL, no Redis, no migrations. The engine keeps its state in a
-# SQLite file under STATUS_DATA_DIR.
+# `AETHER_MEET_ROLE=status` runs the standalone status page (apps/status)
+# instead of the platform: no PostgreSQL, no Redis, no migrations. The engine keeps
+# its state in a SQLite file under STATUS_DATA_DIR.
 if [ "$ROLE" = "status" ]; then
-	STATUS_CONTAINER_PORT="${PORT:-4100}"
+	STATUS_CONTAINER_PORT="${PORT:-4200}"
 	if [ "$MODE" = "development" ]; then
 		log "role: status (development, port ${STATUS_CONTAINER_PORT})"
-		if [ -d ./apps/status ]; then
-			cd apps/status
-		fi
-		exec pnpm exec next dev -p "${STATUS_CONTAINER_PORT}" -H "${HOST:-${HOSTNAME:-0.0.0.0}}"
+		[ -d ./apps/status ] && cd apps/status
+		exec pnpm exec next dev -p "${STATUS_CONTAINER_PORT}"
 	fi
 	log "role: status (production, port ${STATUS_CONTAINER_PORT}, dir: $(pwd))"
-	exec ./node_modules/.bin/next start -p "${STATUS_CONTAINER_PORT}" -H "${HOST:-${HOSTNAME:-0.0.0.0}}"
+	exec ./node_modules/.bin/next start -p "${STATUS_CONTAINER_PORT}" -H "${HOSTNAME:-0.0.0.0}"
 fi
 
 # --- Frontend ---------------------------------------------------------------
-# The client serves the Next.js UI and proxies `/api/*` to the API service
-# through the rewrites in next.config.mjs (API_INTERNAL_URL). It never waits for
-# PostgreSQL, never migrates and never starts a worker.
+# The client serves the Next.js UI and proxies `/api/*` to the API through its
+# rewrites (API_INTERNAL_URL). It never waits for PostgreSQL, never migrates and
+# never starts a worker: it holds no database or Redis credentials at all.
 if [ "$ROLE" = "client" ]; then
 	CLIENT_CONTAINER_PORT="${PORT:-3000}"
 	CLIENT_BIND_HOST="${HOST:-${HOSTNAME:-0.0.0.0}}"
 	if [ "$MODE" = "development" ]; then
 		log "role: client (development, port ${CLIENT_CONTAINER_PORT})"
-		if [ -d ./apps/aether-meet ]; then
-			cd apps/aether-meet
-		fi
-		# Webpack, not Turbopack: the console imports server-only modules
-		# (@aether-meet/server, @aether-meet/status) from getServerSideProps pages, which
-		# Turbopack 16 tries to bundle into the client graph (node:fs panic).
-		run_unprivileged pnpm exec next dev --webpack -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
+		[ -d ./apps/astron ] && cd apps/astron
+		# Turbopack is the dev bundler (Next 16 default): a route compiles in about a
+		# second instead of the ~7s webpack needs for the same page. The webpack
+		# configuration is only exported for `next build --webpack`.
+		exec pnpm exec next dev -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
 	fi
 	log "role: client (production, port ${CLIENT_CONTAINER_PORT}, dir: $(pwd))"
-	run_unprivileged ./node_modules/.bin/next start -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
+	exec ./node_modules/.bin/next start -p "${CLIENT_CONTAINER_PORT}" -H "${CLIENT_BIND_HOST}"
 fi
 
 # --- Locate the backend application ----------------------------------------
 if [ -n "${AETHER_MEET_APP_DIR:-}" ]; then
 	cd "${AETHER_MEET_APP_DIR}"
-elif [ ! -f "./dist/server.mjs" ] && [ -f "./apps/aether-meet/package.json" ]; then
-	# Dev image: we are at the monorepo root, the app lives in apps/aether-meet.
-	cd apps/aether-meet
+elif [ ! -f "./dist/server.mjs" ] && [ -f "./apps/astron/package.json" ]; then
+	# Dev image: we are at the monorepo root, the app lives in apps/astron.
+	cd apps/astron
 fi
 
 if [ "$MODE" = "development" ]; then
@@ -142,8 +128,12 @@ if [ "$MODE" = "development" ]; then
 	RUNNER=(pnpm exec tsx -r dotenv/config)
 	SCRIPT_DIR="."
 	SCRIPT_EXT="ts"
-	# `tsx watch` reloads the API in place when a source file changes, including
-	# packages/server, which is imported from source in development.
+	# `pnpm dev` is the Next.js frontend (`next dev --port 3000`): running it here
+	# made the API container serve the dashboard on 3000 instead of the backend on
+	# 4000. `pnpm dev:api` starts `tsx watch server/server.ts`, which honours PORT.
+	# Compose still uses `sync+restart` for apps/astron and packages because inotify
+	# events are unreliable through bind mounts: a saved source file is copied in
+	# and the container is restarted in place.
 	SERVER_CMD=(pnpm dev:api)
 else
 	log "role: ${ROLE} (production, app dir: $(pwd))"
@@ -151,22 +141,6 @@ else
 	SCRIPT_DIR="dist"
 	SCRIPT_EXT="mjs"
 	SERVER_CMD=(node -r dotenv/config dist/server.mjs)
-fi
-
-# --- Instance identity (PKI) -----------------------------------------------
-# Self-hosted generates it locally, cloud verifies a signed entitlement.
-# install.sh doubles as a library here, so the container and the host installer
-# share one implementation and can never drift.
-if [ "${AETHER_MEET_SKIP_IDENTITY:-0}" != "1" ]; then
-	if [ -f /usr/local/bin/aether-meet-install.sh ]; then
-		log "bootstrapping the instance identity (product: ${AETHER_MEET_PRODUCT:-self})..."
-		export AETHER_MEET_SOURCE_ONLY=1
-		# shellcheck source=/dev/null
-		source /usr/local/bin/aether-meet-install.sh
-		bootstrap_identity
-	else
-		log "identity bootstrap library not found, skipping"
-	fi
 fi
 
 # --- Wait for PostgreSQL ---------------------------------------------------

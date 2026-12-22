@@ -1,7 +1,7 @@
 import {
+	getAccessibleServerIds,
 	IS_CLOUD,
 	transferService,
-	validateDeploymentTarget,
 } from "@aether-meet/server";
 import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import { TRPCError } from "@trpc/server";
@@ -26,16 +26,17 @@ export const transferRouter = createTRPCRouter({
 				deployment: ["create"],
 			});
 			if (input.targetServerId) {
-				// A transfer target must be a validated, connected deployment
-				// server — the same contract used when creating/updating a service.
-				await validateDeploymentTarget({
-					serverId: input.targetServerId,
-					session: ctx.session,
-				});
+				const accessibleIds = await getAccessibleServerIds(ctx.session);
+				if (!accessibleIds.has(input.targetServerId)) {
+					throw new TRPCError({
+						code: "UNAUTHORIZED",
+						message: "You don't have access to the target server",
+					});
+				}
 			} else if (IS_CLOUD) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message: "The Aether Meet server is not available as a target",
+					message: "The AetherMeet server is not available as a target",
 				});
 			}
 

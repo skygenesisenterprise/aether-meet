@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "@phosphor-icons/react";
+import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/router";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -34,8 +34,8 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { StatusPageOverview } from "@/lib/status";
 import { api } from "@/utils/api";
+import type { StatusPageOverview } from "@/lib/status";
 import { ComponentPicker } from "./component-picker";
 
 const IncidentFormSchema = z.object({
@@ -117,7 +117,7 @@ export const HandleIncident = ({ page }: { page: StatusPageOverview }) => {
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
 				<Button>
-					<Plus className="h-4 w-4" />
+					<PlusIcon className="h-4 w-4" />
 					New Incident
 				</Button>
 			</DialogTrigger>

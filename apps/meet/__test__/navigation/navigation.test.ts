@@ -1,4 +1,4 @@
-import { House } from "@phosphor-icons/react";
+import { House } from "lucide-react";
 import { describe, expect, it } from "vitest";
 import {
 	createNavigation,
@@ -938,8 +938,8 @@ describe("external navigation", () => {
 			"support",
 		]);
 		expect(navigation.external.map((item) => item.href)).toEqual([
-			"https://docs.aethermeet.com/docs/core",
-			"https://discord.gg/GUkDugVh34",
+			"https://docs.aether-meet.com/docs/core",
+			"https://aether-meet.com/community",
 		]);
 	});
 

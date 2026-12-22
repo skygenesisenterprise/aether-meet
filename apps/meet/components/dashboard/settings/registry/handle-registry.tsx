@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Key, NotePencil, PlugsConnected, Plus } from "@phosphor-icons/react";
+import { KeyRound, PenBoxIcon, PlugZap, PlusIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -74,7 +74,7 @@ type ProviderType = (typeof PROVIDER_TYPES)[number];
  *
  * Everything provider-specific — the endpoint, the accepted authentication
  * transports, the meaning of the namespace — comes from the server catalogue, so
- * adding a registry to Aether Meet never means editing this form. Credentials are
+ * adding a registry to aether-meet never means editing this form. Credentials are
  * either written inline or referenced from the Secrets Manager; a referenced
  * secret is resolved server-side, so the Console never has to handle it again.
  */
@@ -312,12 +312,12 @@ export const HandleRegistry = ({ registryId }: Props) => {
 								size="icon"
 								className="text-muted-foreground"
 							>
-								<NotePencil className="size-4" />
+								<PenBoxIcon className="size-4" />
 								<span className="sr-only">Edit registry</span>
 							</Button>
 						) : (
 							<Button>
-								<Plus className="mr-1 size-4" />
+								<PlusIcon className="mr-1 size-4" />
 								Add registry
 							</Button>
 						)}
@@ -555,7 +555,7 @@ export const HandleRegistry = ({ registryId }: Props) => {
 											</SelectContent>
 										</Select>
 										<FormDescription className="flex items-center gap-1">
-											<Key className="size-3" />
+											<KeyRound className="size-3" />
 											Store the password alone, or a JSON object with username
 											and password.
 										</FormDescription>
@@ -656,7 +656,7 @@ export const HandleRegistry = ({ registryId }: Props) => {
 						isLoading={isTesting}
 						onClick={form.handleSubmit(onTest)}
 					>
-						<PlugsConnected className="mr-1 size-4" />
+						<PlugZap className="mr-1 size-4" />
 						Test connection
 					</Button>
 					<Button type="submit" form="registry-form" isLoading={isPending}>

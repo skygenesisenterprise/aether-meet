@@ -1,10 +1,4 @@
-import {
-	ArrowsCounterClockwise,
-	CheckCircle,
-	Prohibit,
-	Rocket,
-	Terminal,
-} from "@phosphor-icons/react";
+import { Ban, CheckCircle2, RefreshCcw, Rocket, Terminal } from "lucide-react";
 import { useRouter } from "next/router";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { toast } from "sonner";
@@ -42,21 +36,18 @@ export const ComposeActions = ({ composeId }: Props) => {
 	const { mutateAsync: stop, isPending: isStopping } =
 		api.compose.stop.useMutation();
 	return (
-		<div className="flex flex-row flex-wrap items-center gap-2">
+		<div className="flex flex-row gap-4 w-full flex-wrap ">
 			<TooltipProvider delayDuration={0} disableHoverableContent={false}>
 				{canDeploy && (
 					<DialogAction
 						title="Deploy Compose"
 						description="Are you sure you want to deploy this compose?"
 						type="default"
-						onClick={async () => {
-							await deploy({
+						onClick={async () => {							await deploy({
 								composeId: composeId,
-							})
-								.then(() => {
-									toast.success(
-										"Deployment started — follow the progress in Deployments",
-									);
+						})
+							.then(() => {
+								toast.success("Deployment started — follow the progress in Deployments");
 									refetch();
 									router.push(
 										`/dashboard/project/${data?.environment.projectId}/environment/${data?.environmentId}/services/compose/${composeId}?tab=deployments`,
@@ -95,14 +86,11 @@ export const ComposeActions = ({ composeId }: Props) => {
 						title="Rebuild Compose"
 						description="Are you sure you want to rebuild this compose?"
 						type="default"
-						onClick={async () => {
-							await redeploy({
+						onClick={async () => {							await redeploy({
 								composeId: composeId,
 							})
-								.then(() => {
-									toast.success(
-										"Rebuild started — follow the progress in Deployments",
-									);
+							.then(() => {
+								toast.success("Rebuild started — follow the progress in Deployments");
 									refetch();
 								})
 								.catch(() => {
@@ -118,7 +106,7 @@ export const ComposeActions = ({ composeId }: Props) => {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<div className="flex items-center">
-										<ArrowsCounterClockwise className="size-4 mr-1" />
+										<RefreshCcw className="size-4 mr-1" />
 										Rebuild
 									</div>
 								</TooltipTrigger>
@@ -161,7 +149,7 @@ export const ComposeActions = ({ composeId }: Props) => {
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<div className="flex items-center">
-											<CheckCircle className="size-4 mr-1" />
+											<CheckCircle2 className="size-4 mr-1" />
 											Start
 										</div>
 									</TooltipTrigger>
@@ -200,7 +188,7 @@ export const ComposeActions = ({ composeId }: Props) => {
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<div className="flex items-center">
-											<Prohibit className="size-4 mr-1" />
+											<Ban className="size-4 mr-1" />
 											Stop
 										</div>
 									</TooltipTrigger>
@@ -229,7 +217,7 @@ export const ComposeActions = ({ composeId }: Props) => {
 				</Button>
 			</DockerTerminalModal>
 			{canUpdateService && (
-				<div className="flex h-9 flex-row items-center gap-2 rounded-md border px-3">
+				<div className="flex flex-row items-center gap-2 rounded-md px-4 py-2 border">
 					<span className="text-sm font-medium">Autodeploy</span>
 					<Switch
 						aria-label="Toggle autodeploy"

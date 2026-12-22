@@ -1,18 +1,17 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Installs or updates Aether Meet on Windows Server 2022/2025/2026.
+    Installs or updates Notploy on Windows Server 2022/2025/2026.
 
 .DESCRIPTION
     This is the complete Windows Server installer, fully implemented in
     PowerShell. It does not delegate to install.sh: the Linux installer and
     this script are two independent entry points that share the same install
-    contract (Swarm services aether-meet / aether-meet-api / aether-meet-postgres, overlay
-    network aether-meet-network, Traefik container aether-meet-traefik, config under
-    /etc/aether-meet inside the Linux runtime). The client and API services run the
-    SAME single aether-meet image; self and cloud are runtime editions, not images.
+    contract (Swarm services notploy / notploy-postgres, overlay network
+    notploy-network, Traefik container notploy-traefik, config under
+    /etc/notploy inside the Linux runtime).
 
-    Aether Meet's application, database and proxy images are Linux images. On
+    Notploy's application, database and proxy images are Linux images. On
     Windows Server they run as Linux containers inside WSL2, which provides a
     real Linux Docker engine with Swarm support. This script owns the whole
     Windows host story:
@@ -20,29 +19,27 @@
       1. verifies the host (elevated PowerShell, Windows Server 2022+),
       2. enables the WSL and VirtualMachinePlatform features,
       3. installs a WSL distribution (Ubuntu by default) in WSL2 mode,
-      4. configures mirrored networking so ports 80/443/3000/4000 are reachable
+      4. configures mirrored networking so ports 80/443/3000 are reachable
          from the LAN directly (no WSL2 NAT port-forwarding juggling),
       5. installs the Docker engine inside WSL if it is missing,
-      6. opens the Windows firewall for the Aether Meet ports,
-      7. provisions the Aether Meet stack (Swarm, secrets, client/api services,
-         Traefik, instance identity PKI) directly through the Docker engine,
-      8. installs the official CLI with `npm i -g @aether-meet/cli`.
+      6. opens the Windows firewall for the Notploy ports,
+      7. provisions the Notploy stack (Swarm, secrets, services, Traefik,
+         instance identity PKI) directly through the Docker engine.
 
     Native Windows containers are deliberately not supported: the published
-    Aether Meet images (ghcr.io/skygenesisenterprise/aether-meet) target Linux.
+    Notploy images (ghcr.io/skygenesisenterprise/notploy) target Linux.
 
     The Dokploy migration is not offered on Windows Server: Dokploy itself
     does not run there, so no migration source can exist on this host.
 
 .PARAMETER Product
-    Aether Meet edition to install: self (default) or cloud. Both use the SAME
-    single image; only runtime environment differs. Cloud requires
-    AETHER_MEET_ENTITLEMENT in the environment (or AETHER_MEET_ENTITLEMENT_FILE) plus
-    AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE, and fails closed without a valid
-    signature.
+    Notploy product to install: self (default), cloud or console.
+    Cloud and console require NOTPLOY_ENTITLEMENT in the environment (or
+    NOTPLOY_ENTITLEMENT_FILE) plus NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE, and
+    fail closed without a valid signature.
 
 .PARAMETER Action
-    Install (default) or Update an existing Aether Meet installation.
+    Install (default) or Update an existing Notploy installation.
 
 .PARAMETER WslDistro
     WSL distribution name to use/create. Defaults to "Ubuntu".
@@ -66,15 +63,15 @@
 
 .EXAMPLE
     .\install.ps1 -Product cloud
-    Cloud install with the entitlement taken from AETHER_MEET_ENTITLEMENT.
+    Cloud install with the entitlement taken from NOTPLOY_ENTITLEMENT.
 
 .EXAMPLE
     .\install.ps1 -Action Update
-    Update an existing Aether Meet installation.
+    Update an existing Notploy installation.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('self', 'cloud')]
+    [ValidateSet('self', 'cloud', 'console')]
     [string]$Product = 'self',
 
     [ValidateSet('Install', 'Update')]
@@ -97,38 +94,12 @@ $ProgressPreference = 'SilentlyContinue'
 
 # Contract shared with install.sh. Every path below lives inside the WSL
 # distribution: the Docker engine only sees Linux paths.
-$script:AetherMeetConfigDir = '/etc/aether-meet'
-$script:IdentityDir = "$script:AetherMeetConfigDir/identity"
-$script:NetworkName = 'aether-meet-network'
+$script:NotployConfigDir = '/etc/notploy'
+$script:IdentityDir = "$script:NotployConfigDir/identity"
+$script:NetworkName = 'notploy-network'
 $script:TraefikImage = 'traefik:v3.6.25'
 $script:PostgresImage = 'postgres:16'
-$script:RequiredPorts = @(80, 443, 3000, 4000)
-
-# One image for both editions; the flavour is set at runtime. Override with
-# AETHER_MEET_IMAGE, or with AETHER_MEET_REGISTRY when only the prefix changes.
-if ($env:AETHER_MEET_IMAGE) {
-    $script:AetherMeetImage = $env:AETHER_MEET_IMAGE
-}
-elseif ($env:AETHER_MEET_REGISTRY) {
-    $script:AetherMeetImage = "$($env:AETHER_MEET_REGISTRY)/aether-meet"
-}
-else {
-    $script:AetherMeetImage = 'ghcr.io/skygenesisenterprise/aether-meet'
-}
-
-# docker-publish.yml rewrites the marker below in the install.ps1 release asset
-# so a script downloaded from a release pins that exact release. The canonical
-# script (including the website copy) leaves it empty and discovers the newest
-# platform release at run time.
-# __AETHER_MEET_RELEASE_PIN__
-
-# Official CLI settings. Installation always uses `npm i -g @aether-meet/cli`
-# (optionally pinned to AETHER_MEET_CLI_VERSION) inside the same WSL runtime.
-$script:CliPackage = if ($env:AETHER_MEET_CLI_PACKAGE) { $env:AETHER_MEET_CLI_PACKAGE } else { '@aether-meet/cli' }
-$script:CliVersion = if ($env:AETHER_MEET_CLI_VERSION) { $env:AETHER_MEET_CLI_VERSION } else { 'latest' }
-$script:CliHome = if ($env:AETHER_MEET_CLI_HOME) { $env:AETHER_MEET_CLI_HOME } else { '/usr/local/lib/aether-meet-cli' }
-$script:CliBin = if ($env:AETHER_MEET_CLI_BIN) { $env:AETHER_MEET_CLI_BIN } else { '/usr/local/bin/aether-meet' }
-$script:CliNodeVersion = if ($env:AETHER_MEET_CLI_NODE_VERSION) { $env:AETHER_MEET_CLI_NODE_VERSION } else { '24.4.0' }
+$script:RequiredPorts = @(80, 443, 3000)
 
 # --- Host prerequisites -----------------------------------------------------
 
@@ -138,10 +109,6 @@ function Assert-Administrator {
     if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'This installer must run from an elevated PowerShell (Run as administrator).'
     }
-}
-
-function Get-WindowsBuildNumber {
-    [int](Get-CimInstance -ClassName Win32_OperatingSystem).BuildNumber
 }
 
 function Assert-SupportedWindows {
@@ -154,7 +121,7 @@ function Assert-SupportedWindows {
         throw "Windows build $build is not supported. Windows Server 2022 (build $minimumBuild) or later is required."
     }
     if ($os.ProductType -eq 1) {
-        Write-Warning 'This host is not a Windows Server edition. Client Windows may work for testing, but Aether Meet on Windows Server is the supported configuration.'
+        Write-Warning 'This host is not a Windows Server edition. Client Windows may work for testing, but Notploy on Windows Server is the supported configuration.'
     }
 }
 
@@ -213,14 +180,14 @@ function Install-WslDistro {
 
 function Set-WslMirroredNetworking {
     # Mirrored networking makes WSL bound ports (80/443/3000) reachable on the
-    # host's own addresses, which is what a LAN-facing Aether Meet server needs.
+    # host's own addresses, which is what a LAN-facing Notploy server needs.
     $wslConfig = Join-Path $env:USERPROFILE '.wslconfig'
     $block = @('[wsl2]', 'networkingMode=mirrored', 'dnsTunneling=true', 'autoProxy=true')
 
     if (Test-Path $wslConfig) {
         $current = Get-Content -Path $wslConfig -Raw -ErrorAction SilentlyContinue
         if ($current -match 'networkingMode\s*=\s*mirrored') { return }
-        Write-Warning ".wslconfig exists but does not set networkingMode=mirrored; appending the Aether Meet block."
+        Write-Warning ".wslconfig exists but does not set networkingMode=mirrored; appending the Notploy block."
         Add-Content -Path $wslConfig -Value "`n$($block -join "`n")"
         & wsl.exe --shutdown | Out-Null
         return
@@ -232,7 +199,7 @@ function Set-WslMirroredNetworking {
 }
 
 # Runs a shell command as root inside the WSL distribution. All Docker and
-# filesystem operations on the Aether Meet stack go through this single gateway.
+# filesystem operations on the Notploy stack go through this single gateway.
 function Invoke-WslRoot {
     param(
         [Parameter(Mandatory)][string]$Command
@@ -283,95 +250,14 @@ service docker start
     Write-Host 'Docker engine ready inside WSL.'
 }
 
-# --- Official CLI -----------------------------------------------------------
-
-function Test-WslCliRuntime {
-    $probe = Invoke-WslRootCapture -Command "export PATH='$script:CliHome/bin:`$PATH'; command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && node -e `"const [major, minor] = process.versions.node.split(\`".\`").map(Number); process.exit(major > 20 || (major === 20 && minor >= 19) ? 0 : 1)`" >/dev/null 2>&1"
-    $probe.ExitCodeOk
-}
-
-function Ensure-WslCliRuntime {
-    if (Test-WslCliRuntime) { return '' }
-
-    Write-Host 'Node.js >= 20.19 with npm was not found; preparing a private runtime...'
-    Invoke-WslRoot -Command @"
-set -e
-export PNPM_HOME='$script:CliHome'
-mkdir -p "`$PNPM_HOME"
-if [ ! -x "`$PNPM_HOME/bin/pnpm" ]; then
-    curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="`$PNPM_HOME" SHELL=/bin/sh sh -
-fi
-if [ ! -x "`$PNPM_HOME/bin/node" ]; then
-    env PNPM_HOME="`$PNPM_HOME" PATH="`$PNPM_HOME/bin:`$PATH" "`$PNPM_HOME/bin/pnpm" runtime set node '$script:CliNodeVersion' --global -y
-fi
-"@
-
-    $npmProbe = Invoke-WslRootCapture -Command @"
-for candidate in '$script:CliHome/bin/npm' '$script:CliHome/bin/npm-cli.js' '$script:CliHome/lib/node_modules/npm/bin/npm-cli.js'; do
-    [ -e "`$candidate" ] && { printf '%s' "`$candidate"; exit 0; }
-done
-exit 1
-"@
-    if (-not $npmProbe.ExitCodeOk -or -not (($npmProbe.Output -join '').Trim())) {
-        throw 'npm is unavailable. Install Node.js >= 20.19 with npm inside WSL first.'
-    }
-    "$script:CliHome/bin"
-}
-
-function Install-AetherMeetCli {
-    if ($script:CliPackage -notmatch '^@[^/]+/[^/]+$') {
-        throw "Invalid AETHER_MEET_CLI_PACKAGE '$script:CliPackage'."
-    }
-    if ($script:CliVersion -notmatch '^[A-Za-z0-9._-]+$') {
-        throw "Invalid AETHER_MEET_CLI_VERSION '$script:CliVersion'."
-    }
-
-    $nodeDir = (Invoke-WslRootCapture -Command 'dirname "$(command -v node)"').Output -join ''
-    if (-not (Test-WslCliRuntime)) { $nodeDir = Ensure-WslCliRuntime }
-    $nodeDir = $nodeDir.Trim()
-    if (-not $nodeDir) { throw 'Could not locate the Node.js runtime used for the Aether Meet CLI.' }
-
-    $spec = "$script:CliPackage@$script:CliVersion"
-    Write-Host "Installing or updating the official Aether Meet CLI: npm i -g $spec"
-    Invoke-WslRoot -Command @"
-set -e
-export PATH='$nodeDir:`$PATH'
-npm i -g '$spec'
-"@
-
-    $shimProbe = Invoke-WslRootCapture -Command @"
-set -e
-export PATH='$nodeDir:`$PATH'
-command -v aether-meet 2>/dev/null || printf '%s/bin/aether-meet' "`$(npm root -g 2>/dev/null)"
-"@
-    $shim = ($shimProbe.Output -join '').Trim()
-    if (-not $shim -or -not (Invoke-WslRootCapture -Command "[ -e '$shim' ]").ExitCodeOk) {
-        throw 'The Aether Meet CLI was installed but its executable was not found.'
-    }
-
-    $launcher = @"
-#!/bin/sh
-# Managed by the Aether Meet installer. Updated on every server update.
-PATH='$nodeDir:`$PATH'
-export PATH
-exec '$shim' "`$@"
-"@
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($launcher))
-    Invoke-WslRoot -Command "printf '%s' '$encoded' | base64 -d > '$script:CliBin' && chmod 755 '$script:CliBin'"
-
-    $version = Invoke-WslRootCapture -Command "'$script:CliBin' --version 2>/dev/null"
-    Write-Host "Aether Meet CLI ready: $(($version.Output -join '').Trim())"
-}
-
 # --- Windows firewall -------------------------------------------------------
 
-function Ensure-AetherMeetFirewallRules {
+function Ensure-NotployFirewallRules {
     $rules = @(
-        @{ Name = 'Aether Meet-HTTP';       Port = 80;   Proto = 'TCP' },
-        @{ Name = 'Aether Meet-HTTPS';      Port = 443;  Proto = 'TCP' },
-        @{ Name = 'Aether Meet-HTTPS-UDP';  Port = 443;  Proto = 'UDP' },
-        @{ Name = 'Aether Meet-Panel';      Port = 3000; Proto = 'TCP' },
-        @{ Name = 'Aether Meet-API';        Port = 4000; Proto = 'TCP' }
+        @{ Name = 'Notploy-HTTP';       Port = 80;   Proto = 'TCP' },
+        @{ Name = 'Notploy-HTTPS';      Port = 443;  Proto = 'TCP' },
+        @{ Name = 'Notploy-HTTPS-UDP';  Port = 443;  Proto = 'UDP' },
+        @{ Name = 'Notploy-Panel';      Port = 3000; Proto = 'TCP' }
     )
     foreach ($rule in $rules) {
         if ($null -eq (Get-NetFirewallRule -DisplayName $rule.Name -ErrorAction SilentlyContinue)) {
@@ -405,46 +291,19 @@ function New-HexSecret {
 # --- Product / entitlement --------------------------------------------------
 
 function Resolve-Product {
-    $resolved = $Product
-    if ($env:AETHER_MEET_PRODUCT) { $resolved = $env:AETHER_MEET_PRODUCT.ToLowerInvariant() }
-    elseif ($env:AETHER_MEET_FLAVOR) {
-        switch ($env:AETHER_MEET_FLAVOR.ToLowerInvariant()) {
-            'self' { $resolved = 'self' }
-            'selfhosted' { $resolved = 'self' }
-            'cloud' { $resolved = 'cloud' }
-            default { $resolved = $env:AETHER_MEET_FLAVOR.ToLowerInvariant() }
-        }
-    }
-    elseif ($env:IS_CLOUD -eq 'true') { $resolved = 'cloud' }
-
-    switch ($resolved) {
+    if ($env:NOTPLOY_PRODUCT) { return $env:NOTPLOY_PRODUCT.ToLowerInvariant() }
+    switch ($env:NOTPLOY_FLAVOR) {
         'self' { return 'self' }
+        'selfhosted' { return 'self' }
         'cloud' { return 'cloud' }
-        'console' { throw "Unknown edition '$resolved' (expected self or cloud). The console product no longer exists." }
-        default { throw "Unknown edition '$resolved' (expected self or cloud)." }
+        'console' { return 'console' }
     }
-}
-
-function Set-AetherMeetEditionEnvironment {
-    # `self` maps to AETHER_MEET_FLAVOR=selfhosted; `cloud` maps to cloud. Both run
-    # the same image, so this environment is the only edition selector.
-    if ($script:Product -eq 'self') {
-        $env:AETHER_MEET_FLAVOR = 'selfhosted'
-        $env:IS_CLOUD = 'false'
-    }
-    else {
-        $env:AETHER_MEET_FLAVOR = 'cloud'
-        $env:IS_CLOUD = 'true'
-    }
-    $env:AETHER_MEET_PRODUCT = $script:Product
-}
-
-function Get-AetherMeetProductEnv {
-    "-e AETHER_MEET_PRODUCT=$script:Product -e AETHER_MEET_FLAVOR=$env:AETHER_MEET_FLAVOR -e IS_CLOUD=$env:IS_CLOUD -e AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE=$script:IdentityDir/entitlement-ca.pub"
+    if ($env:IS_CLOUD -eq 'true') { return 'cloud' }
+    $Product
 }
 
 function Test-AllowUnlicensedDev {
-    switch ($env:AETHER_MEET_ALLOW_UNLICENSED_DEV) {
+    switch ($env:NOTPLOY_ALLOW_UNLICENSED_DEV) {
         '1' { }
         'true' { }
         'yes' { }
@@ -453,13 +312,13 @@ function Test-AllowUnlicensedDev {
     $env:NODE_ENV -ne 'production'
 }
 
-# Verifies the compact entitlement token against the Aether Meet public key using
+# Verifies the compact entitlement token against the Notploy public key using
 # openssl inside the WSL runtime (offline verification, same format as
-# install.sh: aether-meet-entitlement-v1.<payload>.<signature>).
+# install.sh: notploy-entitlement-v1.<payload>.<signature>).
 function Test-EntitlementToken {
     param([Parameter(Mandatory)][string]$Token)
 
-    $publicKey = $env:AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE
+    $publicKey = $env:NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE
     if (-not $publicKey) { $publicKey = "$script:IdentityDir/entitlement-ca.pub" }
 
     if (-not (Test-Path -LiteralPath (Convert-WslPathForHostProbe $publicKey))) {
@@ -467,12 +326,12 @@ function Test-EntitlementToken {
         # Windows filesystem when the path is not a Windows path.
         $exists = Invoke-WslRootCapture -Command "[ -f '$publicKey' ]"
         if (-not $exists.ExitCodeOk) {
-            throw "Aether Meet entitlement public key not found at $publicKey. Set AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE to the Aether Meet signing public key."
+            throw "Notploy entitlement public key not found at $publicKey. Set NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE to the Notploy signing public key."
         }
     }
 
     $parts = $Token.Split('.')
-    if ($parts.Count -ne 3 -or $parts[0] -ne 'aether-meet-entitlement-v1') {
+    if ($parts.Count -ne 3 -or $parts[0] -ne 'notploy-entitlement-v1') {
         throw 'The entitlement token is malformed or has an unknown version.'
     }
     $payloadB64 = $parts[1]
@@ -487,8 +346,8 @@ function Test-EntitlementToken {
         }
         $Data
     }
-    $payloadPath = '/tmp/aether-meet-entitlement-payload.json'
-    $signaturePath = '/tmp/aether-meet-entitlement-signature.bin'
+    $payloadPath = '/tmp/notploy-entitlement-payload.json'
+    $signaturePath = '/tmp/notploy-entitlement-signature.bin'
     $payloadB64Std = & $b64urlToB64 $payloadB64
     $signatureB64Std = & $b64urlToB64 $signatureB64
 
@@ -502,8 +361,8 @@ rm -f '$payloadPath' '$signaturePath'
     $check.ExitCodeOk
 }
 
-# Windows paths are never used for the Aether Meet config: everything lives inside
-# WSL. This helper exists so a Windows-style AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE
+# Windows paths are never used for the Notploy config: everything lives inside
+# WSL. This helper exists so a Windows-style NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE
 # can still be probed from PowerShell.
 function Convert-WslPathForHostProbe {
     param([Parameter(Mandatory)][string]$Path)
@@ -527,28 +386,28 @@ function Test-PortListeningInWsl {
 
 function Assert-RequiredPorts {
     if (-not (Test-SshAvailableInWsl)) {
-        Write-Warning "'ss' is not available inside WSL; skipping the listening-port check. Ensure ports 80, 443, 3000 and 4000 are free."
+        Write-Warning "'ss' is not available inside WSL; skipping the listening-port check. Ensure ports 80, 443 and 3000 are free."
         return
     }
     foreach ($port in $script:RequiredPorts) {
         if (Test-PortListeningInWsl -Port $port) {
-            $ownedByAether Meet = (Invoke-WslRootCapture -Command "docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E '^aether-meet' | grep -qE '(:${port}->|:${port}/)'").ExitCodeOk
-            if ($ownedByAether Meet) {
-                Write-Host "Port $port is served by the existing Aether Meet installation (reusing it)."
+            $ownedByNotploy = (Invoke-WslRootCapture -Command "docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E '^notploy' | grep -qE '(:${port}->|:${port}/)'").ExitCodeOk
+            if ($ownedByNotploy) {
+                Write-Host "Port $port is served by the existing Notploy installation (reusing it)."
                 continue
             }
-            throw "Port $port is already in use inside the WSL runtime. Aether Meet requires ports 80, 443, 3000 and 4000. Stop the conflicting service and re-run."
+            throw "Port $port is already in use inside the WSL runtime. Notploy requires ports 80, 443 and 3000. Stop the conflicting service and re-run."
         }
     }
 }
 
 function Assert-SwarmSafeToInstall {
     $state = (Invoke-WslRootCapture -Command "docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null").Output -join ''
-    $installed = Test-AetherMeetInstalled
+    $installed = Test-NotployInstalled
     if ($state -eq 'active' -and -not $installed) {
         throw @'
 An active Docker Swarm was detected inside the WSL runtime, and it was not
-created by Aether Meet. This installer refuses to leave or modify it. If you
+created by Notploy. This installer refuses to leave or modify it. If you
 really intend to replace it, run inside WSL:
   docker swarm leave --force
 then re-run this installer.
@@ -556,10 +415,10 @@ then re-run this installer.
     }
 }
 
-function Test-AetherMeetInstalled {
-    $svc = Invoke-WslRootCapture -Command "docker service ls --format '{{.Name}}' 2>/dev/null | grep -qE '^(aether-meet|aether-meet-api)$'"
+function Test-NotployInstalled {
+    $svc = Invoke-WslRootCapture -Command "docker service ls --format '{{.Name}}' 2>/dev/null | grep -qx 'notploy'"
     if ($svc.ExitCodeOk) { return $true }
-    $ctr = Invoke-WslRootCapture -Command "docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qE '^(aether-meet|aether-meet-api)$'"
+    $ctr = Invoke-WslRootCapture -Command "docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qE '^notploy$'"
     $ctr.ExitCodeOk
 }
 
@@ -567,9 +426,9 @@ function Assert-NoDokploy {
     # Dokploy does not run on Windows Server, but a leftover Linux runtime
     # inside WSL could theoretically hold one. Migration is Linux-only: fail
     # closed instead of guessing.
-    $found = Invoke-WslRootCapture -Command "docker ps -a --format '{{.Names}}|{{.Image}}' 2>/dev/null | grep -i 'dokploy' | grep -vi 'aether-meet' | grep -q ."
+    $found = Invoke-WslRootCapture -Command "docker ps -a --format '{{.Names}}|{{.Image}}' 2>/dev/null | grep -i 'dokploy' | grep -vi 'notploy' | grep -q ."
     if ($found.ExitCodeOk) {
-        throw 'A Dokploy installation was detected inside the WSL runtime. The Dokploy -> Aether Meet migration is only supported on Linux (install.sh). Stop or remove Dokploy, or migrate on a Linux host first.'
+        throw 'A Dokploy installation was detected inside the WSL runtime. The Dokploy -> Notploy migration is only supported on Linux (install.sh). Stop or remove Dokploy, or migrate on a Linux host first.'
     }
 }
 
@@ -592,40 +451,32 @@ function Show-SystemPreflight {
 # --- Version / image resolution ---------------------------------------------
 
 function Get-LatestVersion {
-    $version = $env:AETHER_MEET_VERSION
+    $version = $env:NOTPLOY_VERSION
+    if ($version) { return $version }
 
-    if (-not $version) {
-        Write-Host 'Detecting latest stable platform release from GitHub...'
-        try {
-            $repo = if ($env:AETHER_MEET_GITHUB_REPOSITORY) { $env:AETHER_MEET_GITHUB_REPOSITORY } else { 'skygenesisenterprise/aether-meet' }
-            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100" -TimeoutSec 10
-            # Browser, desktop and editor releases share this repository; only
-            # the bare platform tag maps to the server image.
-            $platform = $releases | Where-Object { $_.tag_name -match '^v\d+\.\d+\.\d+(-app|-cloud)?$' } | Select-Object -First 1
-            if ($platform) { $version = $platform.tag_name }
-        }
-        catch {
-            Write-Warning 'Could not detect the latest version from GitHub; falling back to "latest".'
+    Write-Host 'Detecting latest stable version from GitHub...'
+    try {
+        $response = Invoke-WebRequest -Uri 'https://api.github.com/repos/skygenesisenterprise/notploy/releases/latest' -UseBasicParsing -TimeoutSec 10
+        $tag = ($response.Content | ConvertFrom-Json).tag_name
+        if ($tag -match '^v[0-9]') {
+            Write-Host "Latest stable version detected: $tag"
+            return $tag
         }
     }
-
-    # Legacy release tags collapse to the one tag docker-publish.yml pushes.
-    if ($version -match '-(app|cloud)$') { $version = $version -replace '-(app|cloud)$', '' }
-
-    if ($version -notmatch '^(v\d+\.\d+\.\d+|latest|canary|feature)$') {
-        if ($version) { Write-Warning "Unsupported version '$version'; falling back to ""latest""." }
-        $version = 'latest'
+    catch {
+        Write-Warning 'Could not detect the latest version from GitHub; falling back to "latest".'
     }
-
-    $version
+    'latest'
 }
 
 function Resolve-DockerImage {
     param([Parameter(Mandatory)][string]$Tag)
-    # Historical `-app` / `-cloud` tags are normalised away: self and cloud
-    # share one image and one release line.
-    $Tag = $Tag -replace '-(app|cloud)$', ''
-    '{0}:{1}' -f $script:AetherMeetImage, $Tag
+    switch -Wildcard ($Tag) {
+        'v[0-9]*.[0-9]*.[0-9]*-app' { return "ghcr.io/skygenesisenterprise/notploy:$Tag" }
+        'v[0-9]*.[0-9]*.[0-9]*'     { return "ghcr.io/skygenesisenterprise/notploy:$Tag-app" }
+        'latest'                    { return 'ghcr.io/skygenesisenterprise/notploy:latest' }
+        default                     { return "ghcr.io/skygenesisenterprise/notploy:$Tag" }
+    }
 }
 
 # --- Stack provisioning -----------------------------------------------------
@@ -652,37 +503,13 @@ function Initialize-Swarm {
 function Ensure-ConfigDir {
     Invoke-WslRoot -Command @"
 set -e
-if [ -e '$script:AetherMeetConfigDir' ] && [ ! -d '$script:AetherMeetConfigDir' ]; then
-    echo "Error: $script:AetherMeetConfigDir exists but is not a directory" >&2
+if [ -e '$script:NotployConfigDir' ] && [ ! -d '$script:NotployConfigDir' ]; then
+    echo "Error: $script:NotployConfigDir exists but is not a directory" >&2
     exit 1
 fi
-mkdir -p '$script:AetherMeetConfigDir/identity' '$script:AetherMeetConfigDir/traefik/dynamic'
-chmod 700 '$script:AetherMeetConfigDir'
-
-# Traefik was previously started with config files that the installer never
-# created. Generate a minimal, idempotent defaults file; existing admin config
-# is never overwritten.
-if [ ! -f '$script:AetherMeetConfigDir/traefik/traefik.yml' ]; then
-    cat > '$script:AetherMeetConfigDir/traefik/traefik.yml' <<'TRAEFIK'
-api:
-  dashboard: true
-entryPoints:
-  web:
-    address: ":80"
-  websecure:
-    address: ":443"
-providers:
-  docker:
-    endpoint: "unix:///var/run/docker.sock"
-    swarmMode: true
-    network: aether-meet-network
-    exposedByDefault: false
-  file:
-    directory: /etc/aether-meet/traefik/dynamic
-    watch: true
-TRAEFIK
-fi
-echo 'Config directory ready: $script:AetherMeetConfigDir (mode 700)'
+mkdir -p '$script:NotployConfigDir'
+chmod 700 '$script:NotployConfigDir'
+echo 'Config directory ready: $script:NotployConfigDir (mode 700)'
 "@
 }
 
@@ -690,7 +517,7 @@ function Install-InstanceIdentity {
     Invoke-WslRoot -Command @"
 set -e
 dir='$script:IdentityDir'
-product='$script:Product'
+product='$Product'
 force='$ForceIdentity'
 
 mkdir -p "`$dir"
@@ -714,14 +541,14 @@ chmod 600 "`$dir/instance.key"
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "`$dir/ca.key" >/dev/null 2>&1
 chmod 600 "`$dir/ca.key"
 openssl req -x509 -new -key "`$dir/ca.key" -sha256 -days 3650 \
-    -subj '/O=Aether Meet/CN=Aether Meet Local Instance Root CA' \
+    -subj '/O=Notploy/CN=Notploy Local Instance Root CA' \
     -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' \
     -addext 'keyUsage=critical,keyCertSign,cRLSign' \
     -out "`$dir/ca.crt" >/dev/null 2>&1
 chmod 644 "`$dir/ca.crt"
 
 openssl req -new -key "`$dir/instance.key" \
-    -subj '/O=Aether Meet/CN=aether-meet-instance-'"`$instance_id" \
+    -subj '/O=Notploy/CN=notploy-instance-'"`$instance_id" \
     -out "`$dir/instance.csr" >/dev/null 2>&1
 
 extfile=`$(mktemp)
@@ -745,8 +572,9 @@ key_fingerprint=`$(openssl pkey -in "`$dir/instance.key" -pubout -outform DER 2>
     | openssl dgst -sha256 | sed 's/^.*= //')
 
 case "`$product" in
-    cloud) capabilities='["cloud.control-plane","cloud.managed-services","cloud.fleet"]' ;;
-    *)     capabilities='["self.hosted","self.local-registry","self.offline"]' ;;
+    cloud)   capabilities='["cloud.control-plane","cloud.managed-services","cloud.fleet"]' ;;
+    console) capabilities='["console.instance-management","console.fleet","console.remote-management"]' ;;
+    *)       capabilities='["self.hosted","self.local-registry","self.offline"]' ;;
 esac
 
 cat > "`$dir/identity.json" <<JSON
@@ -764,38 +592,18 @@ echo "Instance identity created for product '`$product' at `$dir"
 "@
 }
 
-function Install-EntitlementPublicKey {
-    $source = $env:AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE
-    if (-not $source) { return }
-
-    $target = "$script:IdentityDir/entitlement-ca.pub"
-    $hostPath = Convert-WslPathForHostProbe -Path $source
-    if (Test-Path -LiteralPath $hostPath -PathType Leaf) {
-        $key = Get-Content -LiteralPath $hostPath -Raw
-        $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($key))
-        Invoke-WslRoot -Command "printf '%s' '$encoded' | base64 -d > '$target' && chmod 644 '$target'"
-        return
-    }
-    if ($source -ne $target) {
-        $copy = Invoke-WslRootCapture -Command "cp '$source' '$target' && chmod 644 '$target'"
-        if (-not $copy.ExitCodeOk) {
-            throw "AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE points to an unreadable key: $source"
-        }
-    }
-}
-
 function Install-Entitlement {
     if (Test-AllowUnlicensedDev) {
-        Write-Warning "Running product '$script:Product' without a signed entitlement (development only)."
+        Write-Warning "Running product '$Product' without a signed entitlement (development only)."
         return
     }
 
-    $token = $env:AETHER_MEET_ENTITLEMENT
-    if (-not $token -and $env:AETHER_MEET_ENTITLEMENT_FILE -and (Test-Path $env:AETHER_MEET_ENTITLEMENT_FILE)) {
-        $token = (Get-Content -Path $env:AETHER_MEET_ENTITLEMENT_FILE -Raw).Trim()
+    $token = $env:NOTPLOY_ENTITLEMENT
+    if (-not $token -and $env:NOTPLOY_ENTITLEMENT_FILE -and (Test-Path $env:NOTPLOY_ENTITLEMENT_FILE)) {
+        $token = (Get-Content -Path $env:NOTPLOY_ENTITLEMENT_FILE -Raw).Trim()
     }
     if (-not $token) {
-        throw "Product '$script:Product' requires a signed entitlement. Provide AETHER_MEET_ENTITLEMENT (token) or AETHER_MEET_ENTITLEMENT_FILE."
+        throw "Product '$Product' requires a signed entitlement. Provide NOTPLOY_ENTITLEMENT (token) or NOTPLOY_ENTITLEMENT_FILE."
     }
     if (-not (Test-EntitlementToken -Token $token)) {
         throw "Refusing to install a protected product without a valid entitlement."
@@ -805,13 +613,12 @@ function Install-Entitlement {
 printf '%s\n' '$token' > '$script:IdentityDir/entitlement.token'
 chmod 600 '$script:IdentityDir/entitlement.token'
 "@
-    Write-Host "Entitlement verified for product '$script:Product'"
+    Write-Host "Entitlement verified for product '$Product'"
 }
 
 function Install-Identity {
     Install-InstanceIdentity
-    if ($script:Product -ne 'self') {
-        Install-EntitlementPublicKey
+    if ($Product -ne 'self') {
         Install-Entitlement
     }
 }
@@ -890,122 +697,73 @@ exit 1
 }
 
 function New-PostgresService {
-    if (Test-ServiceExists -Service 'aether-meet-postgres') {
-        Write-Host "Service 'aether-meet-postgres' already exists; leaving it untouched."
+    if (Test-ServiceExists -Service 'notploy-postgres') {
+        Write-Host "Service 'notploy-postgres' already exists; leaving it untouched."
         return
     }
     $create = Invoke-WslRootCapture -Command @"
 docker service create \
-    --name aether-meet-postgres \
+    --name notploy-postgres \
     --constraint 'node.role==manager' \
     --network $script:NetworkName \
-    --env POSTGRES_USER=aether-meet \
-    --env POSTGRES_DB=aether-meet \
-    --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
+    --env POSTGRES_USER=notploy \
+    --env POSTGRES_DB=notploy \
+    --secret source=notploy_postgres_password,target=/run/secrets/postgres_password \
     --env POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-    --mount type=volume,source=aether-meet-postgres,target=/var/lib/postgresql/data \
+    --mount type=volume,source=notploy-postgres,target=/var/lib/postgresql/data \
     $script:PostgresImage >/dev/null 2>&1
 "@
     if (-not $create.ExitCodeOk) {
-        throw "Failed to create the 'aether-meet-postgres' service."
+        throw "Failed to create the 'notploy-postgres' service."
     }
-    Write-Host "Created service 'aether-meet-postgres'."
+    Write-Host "Created service 'notploy-postgres'."
 }
 
-# Both roles run the SAME image. AETHER_MEET_ROLE selects the runtime role; the
-# self/cloud edition is passed as environment to both services.
-function New-ApiService {
+function New-AppService {
     param(
         [Parameter(Mandatory)][string]$Image,
         [Parameter(Mandatory)][string]$ReleaseTag
     )
-    if (Test-ServiceExists -Service 'aether-meet-api') {
-        Write-Host "Service 'aether-meet-api' already exists; leaving it untouched."
+    if (Test-ServiceExists -Service 'notploy') {
+        Write-Host "Service 'notploy' already exists; leaving it untouched."
         return
     }
 
-    $productEnv = Get-AetherMeetProductEnv
+    $productEnv = ''
+    if ($Product -ne 'self') {
+        $productEnv = "-e NOTPLOY_FLAVOR=$Product -e IS_CLOUD=true -e NOTPLOY_ENTITLEMENT_PUBLIC_KEY_FILE=$script:IdentityDir/entitlement-ca.pub"
+    }
+
     $create = Invoke-WslRootCapture -Command @"
 docker service create \
-    --name aether-meet-api \
+    --name notploy \
     --replicas 1 \
     --network $script:NetworkName \
     --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
-    --mount type=bind,source=$script:AetherMeetConfigDir,target=/etc/aether-meet \
-    --mount type=volume,source=aether-meet,target=/root/.docker \
-    --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
-    --secret source=aether-meet_auth_secret,target=/run/secrets/aether-meet_auth_secret \
-    --publish published=4000,target=4000,mode=host \
-    --update-parallelism 1 \
-    --update-order stop-first \
-    --constraint 'node.role == manager' \
-    $productEnv \
-    -e RELEASE_TAG=$ReleaseTag \
-    -e AETHER_MEET_ROLE=api \
-    -e AETHER_MEET_RUN_MIGRATIONS=1 \
-    -e AETHER_MEET_TEMPLATES_DIR=/app/templates/blueprints \
-    -e 'AETHER_MEET_PUBLIC_DNS=$Env:AETHER_MEET_PUBLIC_DNS' \
-    -e 'AETHER_MEET_PRIVATE_DNS=$Env:AETHER_MEET_PRIVATE_DNS' \
-    -e 'AETHER_MEET_DNS_UPSTREAM=$Env:AETHER_MEET_DNS_UPSTREAM' \
-    -e 'AETHER_MEET_ACME_STAGING=$Env:AETHER_MEET_ACME_STAGING' \
-    -e 'AETHER_MEET_HTTP01=$Env:AETHER_MEET_HTTP01' \
-    -e 'AETHER_MEET_DNS01_HOSTS=$Env:AETHER_MEET_DNS01_HOSTS' \
-    -e 'AETHER_MEET_INGRESS_ADDRESSES=$Env:AETHER_MEET_INGRESS_ADDRESSES' \
-    -e 'AETHER_MEET_LOCAL_INGRESS_ADDRESSES=$Env:AETHER_MEET_LOCAL_INGRESS_ADDRESSES' \
-    -e 'AETHER_MEET_CUSTOM_CA_PEM=$Env:AETHER_MEET_CUSTOM_CA_PEM' \
-    -e 'AETHER_MEET_TLS_VERIFY_INTERVAL_MS=$Env:AETHER_MEET_TLS_VERIFY_INTERVAL_MS' \
-    -e 'AETHER_MEET_TLS_DEGRADED_RETRY_MS=$Env:AETHER_MEET_TLS_DEGRADED_RETRY_MS' \
-    -e 'AETHER_MEET_TRAEFIK_CONVERGE_MS=$Env:AETHER_MEET_TRAEFIK_CONVERGE_MS' \
-    -e POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-    -e BETTER_AUTH_SECRET_FILE=/run/secrets/aether-meet_auth_secret \
-    '$Image' >/dev/null 2>&1
-"@
-    if (-not $create.ExitCodeOk) {
-        throw "Failed to create the 'aether-meet-api' service."
-    }
-    Write-Host "Created service 'aether-meet-api'."
-}
-
-function New-ClientService {
-    param(
-        [Parameter(Mandatory)][string]$Image,
-        [Parameter(Mandatory)][string]$ReleaseTag
-    )
-    if (Test-ServiceExists -Service 'aether-meet') {
-        Write-Host "Service 'aether-meet' already exists; leaving it untouched."
-        return
-    }
-
-    $productEnv = Get-AetherMeetProductEnv
-    $create = Invoke-WslRootCapture -Command @"
-docker service create \
-    --name aether-meet \
-    --replicas 1 \
-    --network $script:NetworkName \
-    --secret source=aether-meet_postgres_password,target=/run/secrets/postgres_password \
-    --secret source=aether-meet_auth_secret,target=/run/secrets/aether-meet_auth_secret \
+    --mount type=bind,source=$script:NotployConfigDir,target=/etc/notploy \
+    --mount type=volume,source=notploy,target=/root/.docker \
+    --secret source=notploy_postgres_password,target=/run/secrets/postgres_password \
+    --secret source=notploy_auth_secret,target=/run/secrets/notploy_auth_secret \
     --publish published=3000,target=3000,mode=host \
     --update-parallelism 1 \
     --update-order stop-first \
     --constraint 'node.role == manager' \
     $productEnv \
     -e RELEASE_TAG=$ReleaseTag \
-    -e AETHER_MEET_ROLE=client \
-    -e API_INTERNAL_URL=http://aether-meet-api:4000 \
     -e POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password \
-    -e BETTER_AUTH_SECRET_FILE=/run/secrets/aether-meet_auth_secret \
+    -e BETTER_AUTH_SECRET_FILE=/run/secrets/notploy_auth_secret \
     '$Image' >/dev/null 2>&1
 "@
     if (-not $create.ExitCodeOk) {
-        throw "Failed to create the 'aether-meet' (client) service."
+        throw "Failed to create the 'notploy' service."
     }
-    Write-Host "Created service 'aether-meet' (client)."
+    Write-Host "Created service 'notploy'."
 }
 
 function Ensure-TraefikContainer {
-    $exists = Invoke-WslRootCapture -Command 'docker inspect aether-meet-traefik >/dev/null 2>&1'
+    $exists = Invoke-WslRootCapture -Command 'docker inspect notploy-traefik >/dev/null 2>&1'
     if ($exists.ExitCodeOk) {
-        Write-Host "Container 'aether-meet-traefik' already exists; leaving it untouched."
+        Write-Host "Container 'notploy-traefik' already exists; leaving it untouched."
         return
     }
 
@@ -1020,11 +778,11 @@ function Ensure-TraefikContainer {
 
     $run = Invoke-WslRootCapture -Command @"
 docker run -d \
-    --name aether-meet-traefik \
+    --name notploy-traefik \
     --restart always \
     --network $script:NetworkName \
-    -v '$script:AetherMeetConfigDir/traefik/traefik.yml:/etc/traefik/traefik.yml' \
-    -v '$script:AetherMeetConfigDir/traefik/dynamic:/etc/aether-meet/traefik/dynamic' \
+    -v '$script:NotployConfigDir/traefik/traefik.yml:/etc/traefik/traefik.yml' \
+    -v '$script:NotployConfigDir/traefik/dynamic:/etc/notploy/traefik/dynamic' \
     -v /var/run/docker.sock:/var/run/docker.sock:ro \
     -p 80:80/tcp \
     -p 443:443/tcp \
@@ -1032,7 +790,7 @@ docker run -d \
     '$script:TraefikImage' >/dev/null 2>&1
 "@
     if (-not $run.ExitCodeOk) {
-        throw "Failed to start the Traefik container with $script:TraefikImage. Inspect with: docker logs aether-meet-traefik"
+        throw "Failed to start the Traefik container with $script:TraefikImage. Inspect with: docker logs notploy-traefik"
     }
     Write-Host "Started Traefik container ($script:TraefikImage)."
 }
@@ -1045,7 +803,7 @@ function Wait-RequiredPortsFree {
         $busy = $false
         foreach ($port in $script:RequiredPorts) {
             if (Test-PortListeningInWsl -Port $port) {
-                $owned = (Invoke-WslRootCapture -Command "docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E '^aether-meet' | grep -qE '(:${port}->|:${port}/)'").ExitCodeOk
+                $owned = (Invoke-WslRootCapture -Command "docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E '^notploy' | grep -qE '(:${port}->|:${port}/)'").ExitCodeOk
                 if (-not $owned) { $busy = $true }
             }
         }
@@ -1069,7 +827,7 @@ function Show-AccessSummary {
     }
     $privateIp = Get-PrivateIpInWsl
     Write-Host ''
-    Write-Host 'Aether Meet is installed and the client/API services are running.' -ForegroundColor Green
+    Write-Host 'Notploy is installed and the service is running.' -ForegroundColor Green
     Write-Host "Please go to http://${publicIp}:3000" -ForegroundColor Yellow
     if ($privateIp -and $privateIp -ne $publicIp) {
         Write-Host "If you are on the same local network, use http://${privateIp}:3000" -ForegroundColor Yellow
@@ -1092,7 +850,7 @@ function Invoke-Install {
 
     $versionTag = Get-LatestVersion
     $dockerImage = Resolve-DockerImage -Tag $versionTag
-    Write-Host "Installing Aether Meet version: $versionTag (image: $dockerImage)"
+    Write-Host "Installing Notploy version: $versionTag (image: $dockerImage)"
 
     $swarmState = (Invoke-WslRootCapture -Command "docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null").Output -join ''
     if ($swarmState -ne 'active') {
@@ -1104,51 +862,43 @@ function Invoke-Install {
     Install-Identity
 
     $postgresPassword = New-RandomPassword
-    Ensure-DockerSecret -Name 'aether-meet_postgres_password' -Value $postgresPassword
+    Ensure-DockerSecret -Name 'notploy_postgres_password' -Value $postgresPassword
     $authSecret = New-HexSecret -Bytes 32
-    Ensure-DockerSecret -Name 'aether-meet_auth_secret' -Value $authSecret
+    Ensure-DockerSecret -Name 'notploy_auth_secret' -Value $authSecret
     Write-Host 'Secure database credentials and auth secret stored as Docker Secrets.'
 
     New-PostgresService
-    Write-Host "Waiting for the 'aether-meet-postgres' service to converge (up to 120s)..."
-    if (-not (Wait-ServiceConvergence -Service 'aether-meet-postgres' -TimeoutSeconds 120)) {
-        Invoke-WslRoot -Command 'docker service ps aether-meet-postgres --no-trunc >&2 || true'
-        throw "The 'aether-meet-postgres' service did not converge."
+    Write-Host "Waiting for the 'notploy-postgres' service to converge (up to 120s)..."
+    if (-not (Wait-ServiceConvergence -Service 'notploy-postgres' -TimeoutSeconds 120)) {
+        Invoke-WslRoot -Command 'docker service ps notploy-postgres --no-trunc >&2 || true'
+        throw "The 'notploy-postgres' service did not converge."
     }
 
-    New-ApiService -Image $dockerImage -ReleaseTag $versionTag
-    Write-Host "Waiting for the 'aether-meet-api' service to converge (up to 180s)..."
-    if (-not (Wait-ServiceConvergence -Service 'aether-meet-api' -TimeoutSeconds 180)) {
-        Invoke-WslRoot -Command 'docker service ps aether-meet-api --no-trunc >&2 || true'
-        throw "The 'aether-meet-api' service did not converge within the timeout. Diagnose with: docker service ps aether-meet-api"
+    New-AppService -Image $dockerImage -ReleaseTag $versionTag
+    Write-Host "Waiting for the 'notploy' service to converge (up to 180s)..."
+    if (Wait-ServiceConvergence -Service 'notploy' -TimeoutSeconds 180) {
+        Write-Host "Service 'notploy' converged."
     }
-    Write-Host "Service 'aether-meet-api' converged."
-
-    New-ClientService -Image $dockerImage -ReleaseTag $versionTag
-    Write-Host "Waiting for the 'aether-meet' (client) service to converge (up to 180s)..."
-    if (-not (Wait-ServiceConvergence -Service 'aether-meet' -TimeoutSeconds 180)) {
-        Invoke-WslRoot -Command 'docker service ps aether-meet --no-trunc >&2 || true'
-        throw "The 'aether-meet' client service did not converge within the timeout. Diagnose with: docker service ps aether-meet"
+    else {
+        Invoke-WslRoot -Command 'docker service ps notploy --no-trunc >&2 || true'
+        throw "The 'notploy' service did not converge within the timeout. Diagnose with: docker service ps notploy"
     }
-    Write-Host "Service 'aether-meet' (client) converged."
 
     Ensure-TraefikContainer
-    try { Install-AetherMeetCli }
-    catch { Write-Warning "The official Aether Meet CLI could not be installed: $($_.Exception.Message)" }
     Show-AccessSummary
 }
 
 function Invoke-Update {
-    if (-not (Test-AetherMeetInstalled)) {
-        throw 'No existing Aether Meet installation was found inside the WSL runtime. Run the installer without -Action Update to install it first.'
+    if (-not (Test-NotployInstalled)) {
+        throw 'No existing Notploy installation was found inside the WSL runtime. Run the installer without -Action Update to install it first.'
     }
-    if (-not (Test-ServiceExists -Service 'aether-meet')) {
-        throw "The 'aether-meet' service is missing, so it cannot be updated. Repair or reinstall it manually."
+    if (-not (Test-ServiceExists -Service 'notploy')) {
+        throw "The 'notploy' service is missing, so it cannot be updated. Repair or reinstall it manually."
     }
 
     $versionTag = Get-LatestVersion
     $dockerImage = Resolve-DockerImage -Tag $versionTag
-    Write-Host "Preparing to update Aether Meet to version: $versionTag (image: $dockerImage)"
+    Write-Host "Preparing to update Notploy to version: $versionTag (image: $dockerImage)"
     Write-Host 'Existing service configuration, secrets, volumes and mounts are preserved.'
 
     $pull = Invoke-WslRootCapture -Command "docker pull '$dockerImage' >/dev/null 2>&1"
@@ -1156,47 +906,20 @@ function Invoke-Update {
         throw "Could not pull $dockerImage. Nothing was changed; the running version is untouched."
     }
 
-    # Old installs had a single service. Give it the client role and create the
-    # API role from the same image; both editions stay runtime-only.
-    if (-not (Test-ServiceExists -Service 'aether-meet-api')) {
-        Write-Host "Creating the 'aether-meet-api' role (same image, AETHER_MEET_ROLE=api)..."
-        New-ApiService -Image $dockerImage -ReleaseTag $versionTag
-        $productEnv = Get-AetherMeetProductEnv
-        $roleEnv = "$productEnv -e AETHER_MEET_ROLE=client -e API_INTERNAL_URL=http://aether-meet-api:4000"
-        Invoke-WslRoot -Command "docker service update $roleEnv aether-meet >/dev/null 2>&1 || true"
+    $update = Invoke-WslRootCapture -Command "docker service update --image '$dockerImage' notploy >/dev/null 2>&1"
+    if (-not $update.ExitCodeOk) {
+        throw "docker service update failed. Recover with: docker service rollback notploy"
     }
 
-    $services = @('aether-meet-api', 'aether-meet')
-    foreach ($service in $services) {
-        # Keep the deployed channel in sync with the image: update detection and
-        # the CLI both read RELEASE_TAG from the running service.
-        $update = Invoke-WslRootCapture -Command "docker service update --image '$dockerImage' --env-add 'RELEASE_TAG=$versionTag' $service >/dev/null 2>&1"
-        if (-not $update.ExitCodeOk) {
-            throw "docker service update failed for '$service'. Recover with: docker service rollback $service"
-        }
-    }
-
-    # Propagate adaptive DNS / ACME settings only when the operator supplied
-    # them; an admin-tuned service spec is left untouched otherwise.
-    foreach ($dnsEnvName in @('AETHER_MEET_PUBLIC_DNS', 'AETHER_MEET_PRIVATE_DNS', 'AETHER_MEET_DNS_UPSTREAM', 'AETHER_MEET_ACME_STAGING', 'AETHER_MEET_HTTP01', 'AETHER_MEET_DNS01_HOSTS', 'AETHER_MEET_INGRESS_ADDRESSES', 'AETHER_MEET_LOCAL_INGRESS_ADDRESSES', 'AETHER_MEET_CUSTOM_CA_PEM', 'AETHER_MEET_TLS_VERIFY_INTERVAL_MS', 'AETHER_MEET_TLS_DEGRADED_RETRY_MS', 'AETHER_MEET_TRAEFIK_CONVERGE_MS')) {
-        $dnsEnvValue = [Environment]::GetEnvironmentVariable($dnsEnvName)
-        if ([string]::IsNullOrEmpty($dnsEnvValue)) { continue }
-        Invoke-WslRoot -Command "docker service update --env-add '$dnsEnvName=$dnsEnvValue' aether-meet-api >/dev/null 2>&1 || true"
-    }
-
-    Write-Host "Waiting for the 'aether-meet-api' and 'aether-meet' services to converge (up to 180s)..."
-    if ((Wait-ServiceConvergence -Service 'aether-meet-api' -TimeoutSeconds 180) -and
-        (Wait-ServiceConvergence -Service 'aether-meet' -TimeoutSeconds 180)) {
-        Write-Host "Aether Meet has been updated to version: $versionTag."
-        try { Install-AetherMeetCli }
-        catch { Write-Warning "The official Aether Meet CLI could not be refreshed: $($_.Exception.Message)" }
+    Write-Host "Waiting for the 'notploy' service to converge (up to 180s)..."
+    if (Wait-ServiceConvergence -Service 'notploy' -TimeoutSeconds 180) {
+        Write-Host "Notploy has been updated to version: $versionTag."
     }
     else {
-        Invoke-WslRoot -Command 'docker service ps aether-meet-api --no-trunc >&2 || true'
-        Invoke-WslRoot -Command 'docker service ps aether-meet --no-trunc >&2 || true'
+        Invoke-WslRoot -Command 'docker service ps notploy --no-trunc >&2 || true'
         throw @'
 The update did not converge to a running state within the timeout.
-Recovery: docker service rollback aether-meet-api and docker service rollback aether-meet
+Recovery: docker service rollback notploy
 Note: an image rollback does not undo database schema migrations; check the
 release notes if the new version changed the schema.
 '@
@@ -1210,7 +933,15 @@ function main {
     Assert-SupportedWindows
 
     $script:Product = Resolve-Product
-    Set-AetherMeetEditionEnvironment
+    switch ($script:Product) {
+        'self' { }
+        'cloud' { }
+        'console' { }
+        default { throw "Unknown product '$script:Product' (expected self, cloud or console)." }
+    }
+    if ($script:Product -ne 'self') {
+        $env:IS_CLOUD = 'true'
+    }
 
     if (-not (Test-WslCliAvailable)) {
         Enable-WslHostFeatures
@@ -1221,7 +952,7 @@ function main {
 
     Install-WslDistro -Name $WslDistro
     Set-WslMirroredNetworking
-    Ensure-AetherMeetFirewallRules
+    Ensure-NotployFirewallRules
     Ensure-WslDocker
 
     if ($Action -eq 'Update') {

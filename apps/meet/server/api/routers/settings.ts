@@ -11,6 +11,7 @@ import {
 	cleanupImages,
 	cleanupSystem,
 	cleanupVolumes,
+	DEFAULT_UPDATE_DATA,
 	findServerById,
 	getAccessibleServerIds,
 	getConfiguredProduct,
@@ -18,8 +19,6 @@ import {
 	getLogCleanupStatus,
 	getAetherMeetImageTag,
 	getRemoteDocker,
-	getTraefikRuntimeOverview,
-	assignDashboardDomain,
 	getServerIpCandidates,
 	getUpdateData,
 	getUpdateStatus,
@@ -28,6 +27,7 @@ import {
 	isExternalJobsEnabled,
 	isManagedCloud,
 	isUpdateInstallable,
+	AETHER_MEET_IMAGE,
 	normalizeVersion,
 	parseRawConfig,
 	paths,
@@ -44,11 +44,13 @@ import {
 	reloadDockerResource,
 	sendDockerCleanupNotifications,
 	setupGPUSupport,
+	spawnAsync,
 	startLogCleanup,
 	stopLogCleanup,
 	syncDomainToInternalDns,
-	updateAetherMeetServices,
+	updateLetsEncryptEmail,
 	updateServerById,
+	updateServerTraefik,
 	updateWebServerSettings,
 	writeConfig,
 	writeMainConfig,
@@ -104,29 +106,6 @@ import {
  */
 const INSTANCE_PRODUCT = getConfiguredProduct();
 
-function dashboardError(error: unknown) {
-	const reason = error instanceof Error ? error.message : "";
-	const diagnostics: Array<[RegExp, TRPCError["code"], string]> = [
-		[/ROLLBACK_FAILED/, "SERVICE_UNAVAILABLE", "Dashboard rollback failed. Check Traefik before retrying."],
-		[/DASHBOARD_PERSIST_FAILED/, "SERVICE_UNAVAILABLE", "Could not save dashboard settings. Check the database and retry."],
-		[/TRAEFIK_LOCK|TRAEFIK_CONFIG_STALE/, "CONFLICT", "Another dashboard configuration change is in progress."],
-		[/SETTINGS_NOT_FOUND/, "NOT_FOUND", "Web server settings not found."],
-		[/MIDDLEWARE_MISSING|MIDDLEWARE_DISABLED/, "PRECONDITION_FAILED", "The redirect-to-https file middleware is missing or disabled."],
-		[/ENTRYPOINT_NOT_ACTIVE|^Entrypoint |challenge entrypoint /, "PRECONDITION_FAILED", "A required Traefik entrypoint is missing or inactive."],
-		[/RUNTIME_VERIFICATION_UNAVAILABLE/, "SERVICE_UNAVAILABLE", "The Traefik runtime API is unavailable. Check the internal API and retry."],
-		[/TRAEFIK_CONVERGENCE_TIMEOUT/, "TIMEOUT", "Traefik did not load the dashboard routes in time. Check the file provider and retry."],
-		[/TRAEFIK_REJECTED/, "PRECONDITION_FAILED", "Traefik rejected the dashboard route. Check the router and service configuration."],
-		[/DNS|CHALLENGE_TARGET/, "PRECONDITION_FAILED", "Check the DNS resolver and challenge zone configuration."],
-		[/^ACME_|^CUSTOM_RESOLVER|Certificate resolver |Let's Encrypt/, "PRECONDITION_FAILED", "Check the ACME provider, resolver and contact email."],
-		[/CERTIFICATE_OWNERSHIP_CONFLICT/, "CONFLICT", "The certificate belongs to another target."],
-		[/INVALID_HOSTNAME|CERTIFICATE_|CONFIGURATION|YAML|ROUTER_|SERVICE_/, "BAD_REQUEST", "Invalid dashboard hostname, certificate or routing configuration."],
-	];
-	for (const [pattern, code, message] of diagnostics) {
-		if (pattern.test(reason)) return new TRPCError({ code, message });
-	}
-	return new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not save dashboard settings." });
-}
-
 export const settingsRouter = createTRPCRouter({
 	getWebServerSettings: protectedProcedure.query(async () => {
 		if (isManagedCloud()) {
@@ -166,7 +145,6 @@ export const settingsRouter = createTRPCRouter({
 				host: true,
 				https: true,
 				certificateType: true,
-				customCertResolver: true,
 				letsEncryptEmail: true,
 			},
 		});
@@ -180,7 +158,6 @@ export const settingsRouter = createTRPCRouter({
 			host: settings?.host ?? null,
 			https: settings?.https ?? false,
 			certificateType: settings?.certificateType ?? "none",
-			customCertResolver: settings?.customCertResolver ?? null,
 			letsEncryptEmail: settings?.letsEncryptEmail ?? null,
 		};
 	}),
@@ -380,17 +357,46 @@ export const settingsRouter = createTRPCRouter({
 			if (isManagedCloud()) {
 				return true;
 			}
-			const settings = await assignDashboardDomain(input, ctx.session.activeOrganizationId)
-				.catch((error) => { throw dashboardError(error); });
+			// Only apply the fields explicitly provided; hostname assignment must
+			// not overwrite the existing HTTPS/certificate configuration.
+			const updates: Parameters<typeof updateWebServerSettings>[0] = {
+				host: input.host,
+			};
+			if (input.letsEncryptEmail !== undefined) {
+				updates.letsEncryptEmail = input.letsEncryptEmail;
+			}
+			if (input.certificateType !== undefined) {
+				updates.certificateType = input.certificateType;
+			}
+			if (input.https !== undefined) {
+				updates.https = input.https;
+			}
+			if (input.customCertResolver !== undefined) {
+				updates.customCertResolver = input.customCertResolver;
+			}
 
-			// Register the control-plane hostname in the organization's Aether Meet
+			const settings = await updateWebServerSettings(updates);
+
+			if (!settings) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Web server settings not found",
+				});
+			}
+
+			updateServerTraefik(settings, input.host);
+			if (input.letsEncryptEmail) {
+				updateLetsEncryptEmail(input.letsEncryptEmail);
+			}
+
+			// Register the control-plane hostname in the organization's AetherMeet
 			// Internal DNS so names like `console.aether-meet.lan` resolve inside the
 			// LAN, the same way application domains do.
 			const organizationId = ctx.session?.activeOrganizationId;
 			const internalDns =
-				settings.host && organizationId
+				input.host && organizationId
 					? await syncDomainToInternalDns({
-							host: settings.host,
+							host: input.host,
 							organizationId,
 						}).catch(() => ({
 							status: "no-provider" as const,
@@ -610,7 +616,7 @@ export const settingsRouter = createTRPCRouter({
 			if (IS_CLOUD) {
 				return true;
 			}
-			await writeConfig("aether-meet", input.traefikConfig);
+			writeConfig("aether-meet", input.traefikConfig);
 			await audit(ctx, {
 				action: "update",
 				resourceType: "settings",
@@ -633,7 +639,7 @@ export const settingsRouter = createTRPCRouter({
 			if (IS_CLOUD) {
 				return true;
 			}
-			await writeConfig("middlewares", input.traefikConfig);
+			writeConfig("middlewares", input.traefikConfig);
 			await audit(ctx, {
 				action: "update",
 				resourceType: "settings",
@@ -646,8 +652,10 @@ export const settingsRouter = createTRPCRouter({
 	 * clients. Prefer `getUpdateStatus` in the UI.
 	 */
 	getUpdateData: protectedProcedure.mutation(async () => {
-		// Self-hosted and Cloud share one image and one release line; only the
-		// runtime edition differs, so both editions get the same update status.
+		if (IS_CLOUD) {
+			return DEFAULT_UPDATE_DATA;
+		}
+
 		return await getUpdateData(packageInfo.version);
 	}),
 	/**
@@ -655,9 +663,17 @@ export const settingsRouter = createTRPCRouter({
 	 * the release is actually installable (its assets are published).
 	 */
 	getUpdateStatus: protectedProcedure.query(async () => {
+		if (IS_CLOUD) {
+			return null;
+		}
+
 		return await getUpdateStatus(packageInfo.version);
 	}),
 	updateServer: adminProcedure.mutation(async ({ ctx }) => {
+		if (IS_CLOUD) {
+			return true;
+		}
+
 		const data = await getUpdateStatus(packageInfo.version);
 		// A release whose assets are still being published is not an update: it
 		// must not be installed, and it is not an error either.
@@ -668,16 +684,14 @@ export const settingsRouter = createTRPCRouter({
 			});
 		}
 
-		try {
-			await updateAetherMeetServices(data.latestVersion);
-		} catch (error) {
-			const detail = error instanceof Error ? error.message : String(error);
-			throw new TRPCError({
-				code: "INTERNAL_SERVER_ERROR",
-				message: `Update failed: ${detail}`,
-			});
-		}
-
+		void spawnAsync("docker", [
+			"service",
+			"update",
+			"--force",
+			"--image",
+			`${AETHER_MEET_IMAGE}:${data.latestVersion}`,
+			"aether-meet",
+		]);
 		await audit(ctx, {
 			action: "update",
 			resourceType: "settings",
@@ -722,8 +736,214 @@ export const settingsRouter = createTRPCRouter({
 				}
 			}
 
-			return await getTraefikRuntimeOverview(serverId);
+			const { MAIN_TRAEFIK_PATH, DYNAMIC_TRAEFIK_PATH } = paths(!!serverId);
+			const mainConfig = await readConfigInPath(
+				`${MAIN_TRAEFIK_PATH}/traefik.yml`,
+				serverId,
+			);
+			let staticConfig: Record<string, unknown> = {};
+			let configParseErrors = 0;
+			if (mainConfig) {
+				try {
+					staticConfig = (parse(mainConfig) as Record<string, unknown>) ?? {};
+				} catch {
+					configParseErrors++;
+				}
+			}
+			const rawEntryPoints = staticConfig.entryPoints;
+			const entryPoints =
+				rawEntryPoints && typeof rawEntryPoints === "object"
+					? Object.entries(rawEntryPoints).map(([name, value]) => {
+							const address =
+								value && typeof value === "object"
+									? (value as Record<string, unknown>).address
+									: undefined;
+							return {
+								name,
+								address: typeof address === "string" ? address : null,
+							};
+						})
+					: [];
+
+			const flattenFiles = (
+				nodes: Awaited<ReturnType<typeof readDirectory>>,
+			): string[] =>
+				nodes.flatMap((node) => {
+					if (node.type === "directory") {
+						return flattenFiles(node.children ?? []);
+					}
+					return /\.(yaml|yml)$/i.test(node.name) ? [node.id] : [];
+				});
+			const dynamicRoot = await readDirectory(DYNAMIC_TRAEFIK_PATH, serverId);
+			const allConfigFiles = flattenFiles(dynamicRoot);
+			const configFiles = allConfigFiles.slice(0, 200);
+			const configs = await Promise.all(
+				configFiles.map(async (file) => {
+					const content = await readConfigInPath(file, serverId);
+					if (!content) return null;
+					try {
+						const parsed = parse(content);
+						return parsed && typeof parsed === "object"
+							? (parsed as Record<string, unknown>)
+							: null;
+					} catch {
+						configParseErrors++;
+						return null;
+					}
+				}),
+			);
+
+			const routers: Array<{
+				name: string;
+				rule: string | null;
+				entryPoints: string[];
+				service: string | null;
+				middlewares: string[];
+				tls: boolean;
+				provider: string;
+			}> = [];
+			const services: Array<{
+				name: string;
+				provider: string;
+				type: string;
+				serverCount: number | null;
+			}> = [];
+			const middlewares: Array<{ name: string; type: string }> = [];
+			const objectEntries = (value: unknown) =>
+				value && typeof value === "object" && !Array.isArray(value)
+					? Object.entries(value as Record<string, unknown>)
+					: [];
+
+			for (const config of configs) {
+				if (!config) continue;
+				const http =
+					config.http && typeof config.http === "object"
+						? (config.http as Record<string, unknown>)
+						: {};
+				for (const [name, rawRouter] of objectEntries(http.routers)) {
+					if (!rawRouter || typeof rawRouter !== "object") continue;
+					const router = rawRouter as Record<string, unknown>;
+					routers.push({
+						name,
+						rule: typeof router.rule === "string" ? router.rule : null,
+						entryPoints: Array.isArray(router.entryPoints)
+							? router.entryPoints.filter(
+									(value): value is string => typeof value === "string",
+								)
+							: [],
+						service: typeof router.service === "string" ? router.service : null,
+						middlewares: Array.isArray(router.middlewares)
+							? router.middlewares.filter(
+									(value): value is string => typeof value === "string",
+								)
+							: [],
+						tls: Boolean(router.tls),
+						provider: "file",
+					});
+				}
+				for (const [name, rawService] of objectEntries(http.services)) {
+					if (!rawService || typeof rawService !== "object") continue;
+					const service = rawService as Record<string, unknown>;
+					const type = Object.keys(service)[0] ?? "unknown";
+					const loadBalancer = service.loadBalancer;
+					const servers =
+						loadBalancer && typeof loadBalancer === "object"
+							? (loadBalancer as Record<string, unknown>).servers
+							: undefined;
+					services.push({
+						name,
+						provider: "file",
+						type,
+						serverCount: Array.isArray(servers) ? servers.length : null,
+					});
+				}
+				for (const [name, rawMiddleware] of objectEntries(http.middlewares)) {
+					if (!rawMiddleware || typeof rawMiddleware !== "object") continue;
+					middlewares.push({
+						name,
+						type:
+							Object.keys(rawMiddleware as Record<string, unknown>)[0] ??
+							"unknown",
+					});
+				}
+			}
+
+			let status: "running" | "unavailable" = "unavailable";
+			let version: string | null = null;
+			try {
+				const docker = await getRemoteDocker(serverId);
+				const containers = await docker.listContainers({ all: true });
+				for (const container of containers) {
+					const labels = container.Labels ?? {};
+					const routerNames = new Set<string>();
+					for (const key of Object.keys(labels)) {
+						const match = key.match(
+							/^traefik\.http\.routers\.([^.]+)\.(?:rule|entrypoints|service|middlewares|tls(?:\..*)?)$/i,
+						);
+						const routerName = match?.[1];
+						if (routerName) routerNames.add(routerName);
+					}
+					for (const name of routerNames) {
+						const prefix = `traefik.http.routers.${name}.`;
+						const label = (key: string) => labels[`${prefix}${key}`];
+						routers.push({
+							name,
+							rule: label("rule") ?? null,
+							entryPoints: (label("entrypoints") ?? "")
+								.split(",")
+								.map((value) => value.trim())
+								.filter(Boolean),
+							service: label("service") ?? null,
+							middlewares: (label("middlewares") ?? "")
+								.split(",")
+								.map((value) => value.trim())
+								.filter(Boolean),
+							tls:
+								label("tls") === "true" ||
+								Object.keys(labels).some((key) =>
+									key.startsWith(`${prefix}tls.`),
+								),
+							provider: "docker",
+						});
+					}
+				}
+				try {
+					const container = await docker
+						.getContainer("aether-meet-traefik")
+						.inspect();
+					if (container.State?.Running) {
+						status = "running";
+						version = container.Config?.Image ?? null;
+					}
+				} catch {
+					const service = await docker.getService("aether-meet-traefik").inspect();
+					const replicas = service.Spec?.Mode?.Replicated?.Replicas;
+					const tasks = await docker.listTasks({
+						filters: { service: [service.ID], desiredState: ["running"] },
+					});
+					if (tasks.length > 0) {
+						status = "running";
+						version = service.Spec?.TaskTemplate?.ContainerSpec?.Image ?? null;
+					}
+					if (replicas === 0) status = "unavailable";
+				}
+			} catch {
+				status = "unavailable";
+			}
+
+			return {
+				status,
+				version,
+				entryPoints,
+				routers,
+				services,
+				middlewares,
+				configFileCount: configFiles.length,
+				configFileLimitReached: allConfigFiles.length > 200,
+				configParseErrors,
+			};
 		}),
+
 	updateTraefikFile: protectedProcedure
 		.input(apiModifyTraefikConfig)
 		.mutation(async ({ input, ctx }) => {
@@ -868,7 +1088,7 @@ export const settingsRouter = createTRPCRouter({
 			});
 
 			openApiDocument.info = {
-				title: "Aether Meet API",
+				title: "AetherMeet API",
 				description: "Endpoints for aether-meet",
 				version: packageInfo.version,
 			};

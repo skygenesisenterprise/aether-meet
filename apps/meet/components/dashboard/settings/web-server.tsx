@@ -1,4 +1,4 @@
-import { WarningCircle } from "@phosphor-icons/react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +28,7 @@ export const WebServer = () => {
 							Web Server
 						</h1>
 						<p className="text-sm text-muted-foreground">
-							Configure how this Aether Meet instance exposes its web interface and
+							Configure how this aether-meet instance exposes its web interface and
 							API.
 						</p>
 					</div>
@@ -45,7 +45,7 @@ export const WebServer = () => {
 						role="alert"
 						className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-md border p-6 text-center"
 					>
-						<WarningCircle className="size-7 text-destructive" aria-hidden />
+						<CircleAlert className="size-7 text-destructive" aria-hidden />
 						<p className="text-sm text-destructive">
 							Unable to load Web Server runtime information
 							{runtimeError?.message ? `: ${runtimeError.message}` : "."}

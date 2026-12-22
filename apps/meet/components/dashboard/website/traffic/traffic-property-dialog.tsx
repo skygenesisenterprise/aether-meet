@@ -83,7 +83,7 @@ export const TrafficPropertyDialog = () => {
 						<Label htmlFor="traffic-new-domain">Domain</Label>
 						<Input
 							id="traffic-new-domain"
-							placeholder="aethermeet.com"
+							placeholder="aether-meet.com"
 							value={domain}
 							onChange={(event) => setDomain(event.target.value)}
 						/>

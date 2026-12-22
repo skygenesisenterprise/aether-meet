@@ -132,7 +132,7 @@ const pullTestImage = async () => {
 };
 
 // The code under test hardcodes the production name, so this suite cannot
-// namespace its fixtures. Skip rather than wipe a real agent on a Aether Meet host.
+// namespace its fixtures. Skip rather than wipe a real agent on a AetherMeet host.
 const hasRealMonitoring = () => {
 	const query = (cmd: string) => {
 		try {

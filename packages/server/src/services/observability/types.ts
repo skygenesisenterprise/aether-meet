@@ -36,26 +36,26 @@ export interface ObservableResourceRef {
  * Keep cardinality bounded: no secrets, no unbounded/free-form values.
  */
 export type ObservabilityLabelKey =
-	| "aether-meet_org_id"
-	| "aether-meet_server_id"
-	| "aether-meet_project_id"
-	| "aether-meet_environment_id"
-	| "aether-meet_service_id"
-	| "aether-meet_service_type"
-	| "aether-meet_container_name";
+	| "aether_meet_org_id"
+	| "aether_meet_server_id"
+	| "aether_meet_project_id"
+	| "aether_meet_environment_id"
+	| "aether_meet_service_id"
+	| "aether_meet_service_type"
+	| "aether_meet_container_name";
 
 export type ObservabilityLabels = Partial<
 	Record<ObservabilityLabelKey, string>
 >;
 
 const OBSERVABILITY_LABEL_KEYS: ReadonlySet<string> = new Set([
-	"aether-meet_org_id",
-	"aether-meet_server_id",
-	"aether-meet_project_id",
-	"aether-meet_environment_id",
-	"aether-meet_service_id",
-	"aether-meet_service_type",
-	"aether-meet_container_name",
+	"aether_meet_org_id",
+	"aether_meet_server_id",
+	"aether_meet_project_id",
+	"aether_meet_environment_id",
+	"aether_meet_service_id",
+	"aether_meet_service_type",
+	"aether_meet_container_name",
 ]);
 
 /** Guard against secret, high-cardinality, or unbounded label keys. */
@@ -66,13 +66,13 @@ export const toObservabilityLabels = (
 	ref: ObservableResourceRef,
 ): ObservabilityLabels => {
 	const labels: ObservabilityLabels = {};
-	if (ref.organizationId) labels.aether-meet_org_id = ref.organizationId;
-	if (ref.serverId) labels.aether-meet_server_id = ref.serverId;
-	if (ref.projectId) labels.aether-meet_project_id = ref.projectId;
-	if (ref.environmentId) labels.aether-meet_environment_id = ref.environmentId;
-	if (ref.serviceId) labels.aether-meet_service_id = ref.serviceId;
-	if (ref.serviceType) labels.aether-meet_service_type = ref.serviceType;
-	if (ref.containerName) labels.aether-meet_container_name = ref.containerName;
+	if (ref.organizationId) labels.aether_meet_org_id = ref.organizationId;
+	if (ref.serverId) labels.aether_meet_server_id = ref.serverId;
+	if (ref.projectId) labels.aether_meet_project_id = ref.projectId;
+	if (ref.environmentId) labels.aether_meet_environment_id = ref.environmentId;
+	if (ref.serviceId) labels.aether_meet_service_id = ref.serviceId;
+	if (ref.serviceType) labels.aether_meet_service_type = ref.serviceType;
+	if (ref.containerName) labels.aether_meet_container_name = ref.containerName;
 	return labels;
 };
 

@@ -1,18 +1,18 @@
 "use client";
 
-import {
-	ArrowsClockwise,
-	Check,
-	Clock,
-	Cube,
-	Database,
-	Stack as Layers,
-	Network,
-	Path,
-	Stack,
-	WarningCircle,
-} from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
+import {
+	Blocks,
+	Boxes,
+	Check,
+	CircleAlert,
+	Clock3,
+	Database,
+	Layers,
+	Network,
+	RefreshCw,
+	Waypoints,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -38,8 +38,7 @@ interface Props {
 	serverId?: string;
 	serverName: string;
 	local?: boolean;
-}
-type EngineInfo = RouterOutputs["docker"]["getEngineInfo"];
+}type EngineInfo = RouterOutputs["docker"]["getEngineInfo"];
 
 const serverQuery = (serverId?: string) =>
 	serverId ? `?serverId=${encodeURIComponent(serverId)}` : "";
@@ -72,14 +71,14 @@ export function DockerEngineRow({
 		<TableRow>
 			<TableCell>
 				<div className="flex flex-wrap items-center gap-2">
-					<Stack className="size-4 text-muted-foreground" aria-hidden />
+					<Blocks className="size-4 text-muted-foreground" aria-hidden />
 					<span className="font-medium">{serverName}</span>
 					{local && <Badge variant="outline">Local</Badge>}
 					{isPending ? (
 						<Badge variant="outline">Checking…</Badge>
 					) : isError ? (
 						<Badge variant="destructive" className="gap-1.5">
-							<WarningCircle className="size-3.5" aria-hidden />
+							<CircleAlert className="size-3.5" aria-hidden />
 							Unavailable
 						</Badge>
 					) : (
@@ -141,7 +140,7 @@ export function DockerEngineRow({
 						disabled={isFetching}
 						aria-label={`Refresh Docker Engine for ${serverName}`}
 					>
-						<ArrowsClockwise
+						<RefreshCw
 							className={`size-4 ${isFetching ? "animate-spin" : ""}`}
 							aria-hidden
 						/>
@@ -192,20 +191,20 @@ function DockerEngineDetails({
 }) {
 	const query = serverQuery(serverId);
 	const links = [
-		{ label: "Containers", href: `/dashboard/containers${query}`, icon: Cube },
+		{ label: "Containers", href: `/dashboard/containers${query}`, icon: Boxes },
 		{ label: "Images", href: `/dashboard/images${query}`, icon: Layers },
 		{ label: "Networks", href: `/dashboard/networks${query}`, icon: Network },
 		{ label: "Volumes", href: `/dashboard/volumes${query}`, icon: Database },
-		{ label: "Events", href: `/dashboard/events${query}`, icon: Clock },
+		{ label: "Events", href: `/dashboard/events${query}`, icon: Clock3 },
 		{ label: "Health", href: `/dashboard/health${query}`, icon: Check },
-		{ label: "Swarm", href: `/dashboard/swarm${query}`, icon: Path },
+		{ label: "Swarm", href: `/dashboard/swarm${query}`, icon: Waypoints },
 	];
 
 	return (
 		<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
 			<DialogHeader>
 				<DialogTitle className="flex items-center gap-2">
-					<Stack className="size-5 text-muted-foreground" aria-hidden />
+					<Blocks className="size-5 text-muted-foreground" aria-hidden />
 					{serverName}
 				</DialogTitle>
 				<DialogDescription>
@@ -227,7 +226,7 @@ function DockerEngineDetails({
 					<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 						{local && <Badge variant="outline">Local</Badge>}
 						<span className="flex items-center gap-1.5">
-							<Clock className="size-3.5" aria-hidden />
+							<Clock3 className="size-3.5" aria-hidden />
 							Checked{" "}
 							{formatDistanceToNow(new Date(data.checkedAt), {
 								addSuffix: true,

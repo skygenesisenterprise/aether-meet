@@ -23,7 +23,6 @@ import {
 	toAiSettingView,
 } from "@aether-meet/server/services/ai";
 import { createComposeByTemplate } from "@aether-meet/server/services/compose";
-import { validateDeploymentTarget } from "@aether-meet/server/services/deployment-target";
 import {
 	addNewService,
 	checkServiceAccess,
@@ -46,7 +45,7 @@ import {
 	protectedProcedure,
 	withPermission,
 } from "@/server/api/trpc";
-import { generatePassword } from "@/templates/utils";
+import { generatePassword } from "@aether-meet/server/templates";
 
 const asTrpcError = (error: unknown): TRPCError => {
 	if (error instanceof TRPCError) return error;
@@ -290,13 +289,6 @@ ${input.logs}`,
 				throw new TRPCError({
 					code: "UNAUTHORIZED",
 					message: "You need to use a server to create a compose",
-				});
-			}
-
-			if (input.serverId) {
-				await validateDeploymentTarget({
-					serverId: input.serverId,
-					session: ctx.session,
 				});
 			}
 

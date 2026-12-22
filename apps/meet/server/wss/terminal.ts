@@ -24,7 +24,7 @@ chmod 700 $HOME/.ssh && \\
 touch $HOME/.ssh/authorized_keys && \\
 chmod 600 $HOME/.ssh/authorized_keys && \\
 cat /etc/aether-meet/ssh/auto_generated-aether-meet-local.pub >> $HOME/.ssh/authorized_keys && \\
-echo "✓ Aether Meet SSH key added successfully. Reopen the terminal in Aether Meet to reconnect."
+echo "✓ AetherMeet SSH key added successfully. Reopen the terminal in AetherMeet to reconnect."
 # ----------------------------------------`;
 
 const COMMAND_TO_GRANT_PERMISSION_ACCESS = `

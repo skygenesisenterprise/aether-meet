@@ -1,16 +1,9 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import {
-	Code,
-	FileArrowDown,
-	GlobeHemisphereWest,
-	HardDrive,
-	Question,
-} from "@phosphor-icons/react";
+import { Code2, FileInput, Globe2, HardDrive, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { CodeEditor } from "@/components/shared/code-editor";
 import { Button } from "@/components/ui/button";
@@ -97,8 +90,9 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 	const [templateInfo, setTemplateInfo] = useState<TemplateInfo | null>(null);
 
 	const slug = slugify(projectName);
-	const { servers, showLocalOption, validate } = useDeploymentSources();
-	const shouldShowServerDropdown = servers.length > 0;
+	const { data: isCloud } = api.settings.isCloud.useQuery();
+	const { data: servers } = api.server.withSSHKey.useQuery();
+	const shouldShowServerDropdown = !!(servers && servers.length > 0);
 
 	const { mutateAsync: previewTemplate, isPending: isProcessing } =
 		api.compose.previewTemplate.useMutation();
@@ -127,12 +121,10 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 
 	const handleLoad = async (data: AddImport) => {
 		try {
-			const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
-			await validate(serverId);
 			const result = await previewTemplate({
 				appName: data.appName,
 				base64: data.base64.trim(),
-				serverId,
+				serverId: data.serverId === "aether-meet" ? undefined : data.serverId,
 			});
 			setTemplateInfo(result);
 			setPreviewOpen(true);
@@ -146,14 +138,12 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 	const handleImport = async () => {
 		const data = form.getValues();
 		try {
-			const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
-			await validate(serverId);
 			const compose = await createCompose({
 				name: data.name,
 				appName: data.appName,
 				environmentId,
 				composeType: "docker-compose",
-				serverId,
+				serverId: data.serverId === "aether-meet" ? undefined : data.serverId,
 			});
 			await importCompose({
 				composeId: compose.composeId,
@@ -183,7 +173,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 						className="w-full cursor-pointer space-x-3"
 						onSelect={(e) => e.preventDefault()}
 					>
-						<FileArrowDown className="size-4 text-muted-foreground" />
+						<FileInput className="size-4 text-muted-foreground" />
 						<span>Import</span>
 					</DropdownMenuItem>
 				</DialogTrigger>
@@ -236,9 +226,8 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<FormLabel className="break-all w-fit flex flex-row gap-1 items-center">
-															Select a Server{" "}
-															{showLocalOption ? "(Optional)" : ""}
-															<Question className="size-4 text-muted-foreground" />
+															Select a Server {!isCloud ? "(Optional)" : ""}
+															<HelpCircle className="size-4 text-muted-foreground" />
 														</FormLabel>
 													</TooltipTrigger>
 													<TooltipContent
@@ -257,23 +246,22 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 											<Select
 												onValueChange={field.onChange}
 												defaultValue={
-													field.value ||
-													(showLocalOption ? "aether-meet" : undefined)
+													field.value || (!isCloud ? "aether-meet" : undefined)
 												}
 											>
 												<SelectTrigger>
 													<SelectValue
 														placeholder={
-															showLocalOption ? "Aether Meet" : "Select a Server"
+															!isCloud ? "aether-meet" : "Select a Server"
 														}
 													/>
 												</SelectTrigger>
 												<SelectContent>
 													<SelectGroup>
-														{showLocalOption && (
+														{!isCloud && (
 															<SelectItem value="aether-meet">
 																<span className="flex items-center gap-2 justify-between w-full">
-																	<span>Aether Meet</span>
+																	<span>aether-meet</span>
 																	<span className="text-muted-foreground text-xs self-center">
 																		Default
 																	</span>
@@ -295,9 +283,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 														))}
 														<SelectLabel>
 															Servers (
-															{(servers?.length ?? 0) +
-																(showLocalOption ? 1 : 0)}
-															)
+															{(servers?.length ?? 0) + (!isCloud ? 1 : 0)})
 														</SelectLabel>
 													</SelectGroup>
 												</SelectContent>
@@ -376,7 +362,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 					<div className="flex flex-col gap-6">
 						<div className="space-y-4">
 							<div className="flex items-center gap-2">
-								<Code className="h-5 w-5 text-primary" />
+								<Code2 className="h-5 w-5 text-primary" />
 								<h3 className="text-lg font-semibold">Docker Compose</h3>
 							</div>
 							<CodeEditor
@@ -393,7 +379,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 									<Separator />
 									<div className="space-y-4">
 										<div className="flex items-center gap-2">
-											<GlobeHemisphereWest className="h-5 w-5 text-primary" />
+											<Globe2 className="h-5 w-5 text-primary" />
 											<h3 className="text-lg font-semibold">Domains</h3>
 										</div>
 										<div className="grid grid-cols-1 gap-3">
@@ -423,7 +409,7 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 									<Separator />
 									<div className="space-y-4">
 										<div className="flex items-center gap-2">
-											<Code className="h-5 w-5 text-primary" />
+											<Code2 className="h-5 w-5 text-primary" />
 											<h3 className="text-lg font-semibold">
 												Environment Variables
 											</h3>
@@ -451,20 +437,17 @@ export const AddImport = ({ environmentId, projectName }: Props) => {
 											<HardDrive className="h-5 w-5 text-primary" />
 											<h3 className="text-lg font-semibold">Mounts</h3>
 										</div>
-										<div className="grid grid-cols-1 gap-2">
-											{" "}
-											{templateInfo.template.mounts.map((mount, index) => (
-												<button
-													type="button"
-													key={index}
-													className="rounded-lg border bg-card p-2 font-mono text-sm hover:bg-accent cursor-pointer transition-colors w-full text-left"
-													onClick={() => {
-														setSelectedMount(mount);
-														setMountOpen(true);
-													}}
-												>
-													{mount.filePath}
-												</button>
+										<div className="grid grid-cols-1 gap-2">														{templateInfo.template.mounts.map((mount, index) => (
+															<button
+																type="button"
+																key={index}
+																className="rounded-lg border bg-card p-2 font-mono text-sm hover:bg-accent cursor-pointer transition-colors w-full text-left"															onClick={() => {
+																	setSelectedMount(mount);
+																	setMountOpen(true);
+																}}
+																>
+																{mount.filePath}
+															</button>
 											))}
 										</div>
 									</div>

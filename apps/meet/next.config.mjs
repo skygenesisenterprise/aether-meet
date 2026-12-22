@@ -51,16 +51,6 @@ const nextConfig = {
 	typescript: {
 		ignoreBuildErrors: true,
 	},
-	/**
-	 * The client proxies every `/api/*` call to the API role, and Next resets a
-	 * proxied request after 30 s by default (`proxyTimeout || 30_000`). One slow
-	 * procedure then fails the whole tRPC batch with "socket hang up", and the
-	 * dashboard shows no data at all. The procedures keep their own short
-	 * budgets; this is the safety net above them.
-	 */
-	experimental: {
-		proxyTimeout: 60_000,
-	},
 	transpilePackages: ["@aether-meet/server", "@aether-meet/status"],
 	/**
 	 * The client container only serves the frontend: every `/api/*` call is proxied
@@ -75,9 +65,9 @@ const nextConfig = {
 	 */
 	async rewrites() {
 		// The API service uses this same Next config for its own route handlers.
-		// In production the rewrite below is baked into .next/routes-manifest.json
-		// at build time, so the api role strips it before Next starts (server.ts).
-		// This runtime check covers `next dev`, which reads this file on boot.
+		// Applying the client proxy there rewrites `/api/*` to `http://api:4000`
+		// again, so every request loops back into the same server until the socket
+		// is reset (and `/api/health` never answers).
 		if (process.env.AETHER_MEET_ROLE === "api") return [];
 
 		const apiInternalUrl = process.env.API_INTERNAL_URL ?? "http://api:4000";

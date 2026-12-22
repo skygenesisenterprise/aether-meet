@@ -1,13 +1,6 @@
 "use client";
 
 import {
-	CaretDown,
-	CaretRight,
-	HardDrives,
-	ShieldCheck,
-	Trash,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	getCoreRowModel,
 	getPaginationRowModel,
@@ -16,6 +9,13 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import {
+	ChevronDown,
+	ChevronRight,
+	Server,
+	ShieldCheck,
+	Trash2,
+} from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -217,14 +217,11 @@ export const ShowCertificates = () => {
 				id: "server",
 				accessorFn: (row) => row.server?.name ?? "Aether Meet (Local)",
 				header: ({ column }) => (
-					<SortableHeader column={column} title="HardDrives" />
+					<SortableHeader column={column} title="Server" />
 				),
 				cell: ({ row }) => (
 					<div className="flex items-center gap-1.5">
-						<HardDrives
-							className="size-3.5 text-muted-foreground"
-							aria-hidden
-						/>
+						<Server className="size-3.5 text-muted-foreground" aria-hidden />
 						<span>
 							{row.original.server
 								? `${row.original.server.name} (${row.original.server.ipAddress})`
@@ -295,7 +292,7 @@ export const ShowCertificates = () => {
 									aria-label={`Delete ${row.original.name}`}
 									isLoading={isRemoving}
 								>
-									<Trash className="size-4" aria-hidden />
+									<Trash2 className="size-4" aria-hidden />
 								</Button>
 							</DialogAction>
 						)}
@@ -503,9 +500,9 @@ export const CertificateChain = ({
 				aria-expanded={isExpanded}
 			>
 				{isExpanded ? (
-					<CaretDown className="size-3 text-muted-foreground" />
+					<ChevronDown className="size-3 text-muted-foreground" />
 				) : (
-					<CaretRight className="size-3 text-muted-foreground" />
+					<ChevronRight className="size-3 text-muted-foreground" />
 				)}
 				<span className="text-xs text-muted-foreground">
 					Chain ({chainCount} certificates)
@@ -564,7 +561,7 @@ export const CertificateSummary = ({
 							{certificate.certificatePath}
 						</code>
 					</ConsoleDetailValue>
-					<ConsoleDetailValue label="HardDrives">
+					<ConsoleDetailValue label="Server">
 						{certificate.server
 							? `${certificate.server.name} (${certificate.server.ipAddress})`
 							: "Aether Meet (Local)"}

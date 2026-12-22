@@ -68,8 +68,8 @@ export const AwsIcon = ({ className }: Props) => (
 	</svg>
 );
 
-export const CloudflareR2Icon = ({ className }: Props) => (
-	<BrandIcon data={objectStorageBrandIcons.cloudflare} className={className} />
+export const AetherMeetR2Icon = ({ className }: Props) => (
+	<BrandIcon data={objectStorageBrandIcons.aether-meet} className={className} />
 );
 
 export const ScalewayIcon = ({ className }: Props) => (
@@ -162,7 +162,7 @@ export const S3CompatibleIcon = ({ className }: Props) => (
 );
 
 /**
- * First-party Aether Meet Internal Storage. Uses the Aether Meet brand mark published
+ * First-party AetherMeet Internal Storage. Uses the AetherMeet brand mark published
  * in `public/aether-meet.png`.
  */
 export const AetherMeetInternalIcon = ({ className }: Props) => (
@@ -178,7 +178,7 @@ export const AetherMeetInternalIcon = ({ className }: Props) => (
 
 export const objectStorageProviderIcons = {
 	aws: AwsIcon,
-	"cloudflare-r2": CloudflareR2Icon,
+	"aether-meet-r2": AetherMeetR2Icon,
 	scaleway: ScalewayIcon,
 	wasabi: WasabiIcon,
 	digitalocean: DigitalOceanIcon,

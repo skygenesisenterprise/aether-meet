@@ -14,23 +14,6 @@ import {
 	apiUpdatePort,
 } from "@/server/db/schema";
 
-/**
- * Ports are shared between applications and game servers. The application
- * router only ever manipulates application ports, so a port owned by another
- * service type is treated as an invalid request here.
- */
-const requireApplicationId = (port: {
-	application: { applicationId: string } | null;
-}) => {
-	if (!port.application) {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message: "Port is not attached to an application",
-		});
-	}
-	return port.application.applicationId;
-};
-
 export const portRouter = createTRPCRouter({
 	create: protectedProcedure
 		.input(apiCreatePort)
@@ -63,9 +46,11 @@ export const portRouter = createTRPCRouter({
 		.query(async ({ input, ctx }) => {
 			try {
 				const port = await finPortById(input.portId);
-				await checkServicePermissionAndAccess(ctx, requireApplicationId(port), {
-					service: ["read"],
-				});
+				await checkServicePermissionAndAccess(
+					ctx,
+					port.application.applicationId,
+					{ service: ["read"] },
+				);
 				return port;
 			} catch (error) {
 				throw new TRPCError({
@@ -79,9 +64,11 @@ export const portRouter = createTRPCRouter({
 		.input(apiFindOnePort)
 		.mutation(async ({ input, ctx }) => {
 			const port = await finPortById(input.portId);
-			await checkServicePermissionAndAccess(ctx, requireApplicationId(port), {
-				service: ["delete"],
-			});
+			await checkServicePermissionAndAccess(
+				ctx,
+				port.application.applicationId,
+				{ service: ["delete"] },
+			);
 			try {
 				const result = await removePortById(input.portId);
 				await audit(ctx, {
@@ -104,13 +91,15 @@ export const portRouter = createTRPCRouter({
 		.input(apiUpdatePort)
 		.mutation(async ({ input, ctx }) => {
 			const port = await finPortById(input.portId);
-			await checkServicePermissionAndAccess(ctx, requireApplicationId(port), {
-				service: ["create"],
-			});
+			await checkServicePermissionAndAccess(
+				ctx,
+				port.application.applicationId,
+				{ service: ["create"] },
+			);
 			try {
 				const result = await updatePortChecked(
 					input.portId,
-					requireApplicationId(port),
+					port.application.applicationId,
 					{
 						publishedPort: input.publishedPort,
 						targetPort: input.targetPort,

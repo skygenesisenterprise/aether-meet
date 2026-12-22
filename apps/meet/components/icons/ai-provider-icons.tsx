@@ -1,11 +1,4 @@
-import {
-	Cloud,
-	Cube,
-	FlowArrow,
-	Lightning,
-	Sparkle,
-	Stack,
-} from "@phosphor-icons/react";
+import { Boxes, Cloud, Layers, Sparkles, Workflow, Zap } from "lucide-react";
 import { aiBrandIcons } from "@/lib/ai-provider-brand-icons";
 
 interface Props {
@@ -33,7 +26,7 @@ const BrandIcon = ({
 );
 
 const OpenAiIcon = ({ className }: Props) => (
-	<Sparkle className={className} aria-hidden="true" />
+	<Sparkles className={className} aria-hidden="true" />
 );
 
 const AnthropicIcon = ({ className }: Props) => (
@@ -49,7 +42,7 @@ const MistralIcon = ({ className }: Props) => (
 );
 
 const CohereIcon = ({ className }: Props) => (
-	<Stack className={className} aria-hidden="true" />
+	<Layers className={className} aria-hidden="true" />
 );
 
 const PerplexityIcon = ({ className }: Props) => (
@@ -57,7 +50,7 @@ const PerplexityIcon = ({ className }: Props) => (
 );
 
 const DeepInfraIcon = ({ className }: Props) => (
-	<Cube className={className} aria-hidden="true" />
+	<Boxes className={className} aria-hidden="true" />
 );
 
 const OpenRouterIcon = ({ className }: Props) => (
@@ -65,7 +58,7 @@ const OpenRouterIcon = ({ className }: Props) => (
 );
 
 const ZaiIcon = ({ className }: Props) => (
-	<Lightning className={className} aria-hidden="true" />
+	<Zap className={className} aria-hidden="true" />
 );
 
 const MiniMaxIcon = ({ className }: Props) => (
@@ -81,7 +74,7 @@ const AzureIcon = ({ className }: Props) => (
 );
 
 const CustomAiIcon = ({ className }: Props) => (
-	<FlowArrow className={className} aria-hidden="true" />
+	<Workflow className={className} aria-hidden="true" />
 );
 
 export const aiProviderIcons = {

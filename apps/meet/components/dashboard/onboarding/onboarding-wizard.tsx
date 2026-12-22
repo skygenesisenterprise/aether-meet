@@ -1,5 +1,5 @@
-import { Check } from "@phosphor-icons/react";
 import { defineStepper } from "@stepperize/react";
+import { CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -111,7 +111,7 @@ export const OnboardingWizard = ({ onClose }: Props) => {
 							<div className="flex items-center gap-2.5 text-zinc-50 [&_path]:!fill-white [&_path]:!stroke-white">
 								<Logo className="size-7" />
 								<span className="text-lg font-semibold tracking-tight">
-									Aether Meet
+									aether-meet
 								</span>
 							</div>
 							{!isLastVisible && (
@@ -144,7 +144,7 @@ export const OnboardingWizard = ({ onClose }: Props) => {
 													}`}
 												>
 													{isDone ? (
-														<Check className="size-3" />
+														<CheckIcon className="size-3" />
 													) : (
 														String(index + 1).padStart(2, "0")
 													)}
@@ -199,7 +199,7 @@ export const OnboardingWizard = ({ onClose }: Props) => {
 									<GithubIcon />
 								</Link>
 								<Link
-									href="https://x.com/getaether-meet"
+									href="https://x.com/getAetherMeet"
 									target="_blank"
 									className="hover:text-zinc-200 transition-colors"
 								>
@@ -215,7 +215,7 @@ export const OnboardingWizard = ({ onClose }: Props) => {
 									</svg>
 								</Link>
 								<Link
-									href="https://discord.com/invite/GUkDugVh34"
+									href="https://aether-meet.com/invite/GUkDugVh34"
 									target="_blank"
 									className="hover:text-zinc-200 transition-colors"
 								>
@@ -277,7 +277,7 @@ export const OnboardingWizard = ({ onClose }: Props) => {
 					<DialogHeader>
 						<DialogTitle>Skip onboarding?</DialogTitle>
 						<DialogDescription>
-							If this is your first time using Aether Meet, we recommend going
+							If this is your first time using aether-meet, we recommend going
 							through these steps – it only takes a couple of minutes and gives
 							you a feel for how projects, servers, and deployments fit
 							together.

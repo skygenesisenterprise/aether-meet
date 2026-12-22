@@ -131,7 +131,7 @@ describe("grafana client", () => {
 			token: "glsa_secret",
 		});
 		await expect(client.health()).resolves.toBe(true);
-		const imported = await client.importDashboard({ title: "Aether Meet" });
+		const imported = await client.importDashboard({ title: "AetherMeet" });
 		expect(imported.uid).toBe("abc");
 		expect(seen).toHaveLength(1);
 		expect(JSON.parse(seen[0]?.body ?? "{}").overwrite).toBe(false);

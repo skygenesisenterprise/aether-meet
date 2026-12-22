@@ -1,6 +1,6 @@
-import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import { VALID_BRANCH_REGEX } from "@aether-meet/server/utils/git-branch-validation";
-import { CaretUpDown, Check, Plus, Question, X } from "@phosphor-icons/react";
+import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
+import { CheckIcon, ChevronsUpDown, HelpCircle, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -268,7 +268,7 @@ export const SaveGitlabProvider = ({ applicationId }: Props) => {
 																	(repo) => repo.name === field.value.repo,
 																)?.name ?? "Select repository")}
 
-													<CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+													<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 												</Button>
 											</FormControl>
 										</PopoverTrigger>
@@ -321,7 +321,7 @@ export const SaveGitlabProvider = ({ applicationId }: Props) => {
 																			{repo.owner.username}
 																		</span>
 																	</span>
-																	<Check
+																	<CheckIcon
 																		className={cn(
 																			"ml-auto h-4 w-4",
 																			repo.url ===
@@ -369,7 +369,7 @@ export const SaveGitlabProvider = ({ applicationId }: Props) => {
 																	(branch) => branch.name === field.value,
 																)?.name
 															: "Select branch"}
-													<CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+													<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 												</Button>
 											</FormControl>
 										</PopoverTrigger>
@@ -405,7 +405,7 @@ export const SaveGitlabProvider = ({ applicationId }: Props) => {
 																}}
 															>
 																<span className="truncate">{branch.name}</span>
-																<Check
+																<CheckIcon
 																	className={cn(
 																		"ml-auto h-4 w-4",
 																		branch.name === field.value
@@ -448,7 +448,7 @@ export const SaveGitlabProvider = ({ applicationId }: Props) => {
 										<TooltipProvider>
 											<Tooltip>
 												<TooltipTrigger asChild>
-													<Question className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
+													<HelpCircle className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
 												</TooltipTrigger>
 												<TooltipContent>
 													<p>

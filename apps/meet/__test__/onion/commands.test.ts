@@ -69,7 +69,7 @@ describe("getStartOnionServiceCommand", () => {
 	});
 
 	it("mounts the daemon-visible source of the storage", () => {
-		// The daemon resolves a bind source on its own filesystem: when Aether Meet
+		// The daemon resolves a bind source on its own filesystem: when AetherMeet
 		// keeps its configuration in a volume, the path it sees is not the one
 		// the daemon would find.
 		const command = startCommand({
@@ -105,7 +105,7 @@ describe("getStartOnionServiceCommand", () => {
 		const command = startCommand();
 
 		expect(command).toContain(q("aether-meet.onionServiceId=abc123"));
-		expect(command).toContain(q("aethermeet.composeId=compose1"));
+		expect(command).toContain(q("aether-meet.composeId=compose1"));
 	});
 
 	it("drops the image healthcheck that expects a control port", () => {

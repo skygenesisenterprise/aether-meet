@@ -823,7 +823,7 @@ export const userRouter = createTRPCRouter({
 			try {
 				const toEmail = currentInvitation?.email || "";
 				const orgName = organization?.name || "organization";
-				const subject = `You've been invited to join ${orgName} on Aether Meet`;
+				const subject = `You've been invited to join ${orgName} on AetherMeet`;
 				const html = await renderInvitationEmail({
 					email: toEmail,
 					inviteLink,

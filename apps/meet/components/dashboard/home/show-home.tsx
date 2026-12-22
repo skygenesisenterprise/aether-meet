@@ -1,17 +1,17 @@
-import {
-	ArrowRight,
-	CheckCircle,
-	Clock,
-	ClockCounterClockwise,
-	Cube,
-	HardDrives,
-	Pulse,
-	Rocket,
-	Warning,
-	WarningCircle,
-} from "@phosphor-icons/react";
 import type { inferRouterOutputs } from "@trpc/server";
 import { format, formatDistanceToNow, startOfDay } from "date-fns";
+import {
+	Activity,
+	ArrowRight,
+	Boxes,
+	CircleAlert,
+	CircleCheckBig,
+	Clock3,
+	History,
+	Rocket,
+	Server,
+	TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
 import { useMemo } from "react";
@@ -371,10 +371,7 @@ function ServiceAttention({ service }: { service: Service }) {
 				href={getWorkloadHref(service)}
 				className="flex min-w-0 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 			>
-				<WarningCircle
-					className="size-4 shrink-0 text-destructive"
-					aria-hidden
-				/>
+				<CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden />
 				<span className="flex min-w-0 flex-1 flex-col">
 					<span className="truncate text-sm font-medium">{service.name}</span>
 					<span className="truncate text-xs text-muted-foreground">
@@ -401,10 +398,7 @@ function DeploymentAttention({ deployment }: { deployment: HomeDeployment }) {
 				href={service.href}
 				className="flex min-w-0 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 			>
-				<WarningCircle
-					className="size-4 shrink-0 text-destructive"
-					aria-hidden
-				/>
+				<CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden />
 				<span className="flex min-w-0 flex-1 flex-col">
 					<span className="truncate text-sm font-medium">{service.name}</span>
 					<span className="truncate text-xs text-muted-foreground">
@@ -563,7 +557,7 @@ function InfrastructureBlock({
 								href="/dashboard/settings/servers"
 								className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 							>
-								<HardDrives
+								<Server
 									className="size-4 shrink-0 text-muted-foreground"
 									aria-hidden
 								/>
@@ -601,7 +595,7 @@ function InfrastructureBlock({
 									href={resource.href}
 									className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 								>
-									<Cube
+									<Boxes
 										className="size-4 shrink-0 text-muted-foreground"
 										aria-hidden
 									/>
@@ -621,7 +615,7 @@ function InfrastructureBlock({
 								href="/dashboard/monitoring"
 								className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 							>
-								<ClockCounterClockwise
+								<History
 									className="size-4 shrink-0 text-muted-foreground"
 									aria-hidden
 								/>
@@ -689,7 +683,7 @@ function RecentActivityBlock({
 			) : visibleDeployments.length === 0 ? (
 				<Card>
 					<CardContent className="flex items-center gap-3 py-5 text-sm text-muted-foreground">
-						<ClockCounterClockwise className="size-4 shrink-0" aria-hidden />
+						<History className="size-4 shrink-0" aria-hidden />
 						No deployment activity yet.
 					</CardContent>
 				</Card>
@@ -704,7 +698,7 @@ function RecentActivityBlock({
 										href={service.href}
 										className="flex min-w-0 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
 									>
-										<Clock
+										<Clock3
 											className="size-4 shrink-0 text-muted-foreground"
 											aria-hidden
 										/>
@@ -875,7 +869,7 @@ function DashboardSummaryBlock({
 				</div>
 				{isLoading && (
 					<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-						<Pulse className="size-3.5 animate-pulse" aria-hidden />
+						<Activity className="size-3.5 animate-pulse" aria-hidden />
 						Updating
 					</span>
 				)}
@@ -889,13 +883,13 @@ function DashboardSummaryBlock({
 							? `${stats.projects} projects · ${stats.environments} environments`
 							: "Accessible services"
 					}
-					icon={Cube}
+					icon={Boxes}
 				/>
 				<MetricTile
 					label="Healthy"
 					value={canReadServices ? running : "—"}
 					detail={canReadServices ? "Running workloads" : "Permission required"}
-					icon={CheckCircle}
+					icon={CircleCheckBig}
 					tone="text-emerald-600 dark:text-emerald-400"
 				/>
 				<MetricTile
@@ -913,7 +907,7 @@ function DashboardSummaryBlock({
 							: "—"
 					}
 					detail="Failed workloads and deployments"
-					icon={Warning}
+					icon={TriangleAlert}
 					tone="text-destructive"
 				/>
 			</div>

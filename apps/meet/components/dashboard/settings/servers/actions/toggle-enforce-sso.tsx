@@ -1,4 +1,4 @@
-import { Question } from "@phosphor-icons/react";
+import { HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -32,7 +32,7 @@ export const ToggleEnforceSSO = () => {
 					<TooltipTrigger asChild>
 						<Label className="text-primary flex items-center gap-1.5 cursor-pointer">
 							Enforce SSO
-							<Question className="size-4 text-muted-foreground" />
+							<HelpCircle className="size-4 text-muted-foreground" />
 						</Label>
 					</TooltipTrigger>
 					<TooltipContent side="top" className="max-w-sm">

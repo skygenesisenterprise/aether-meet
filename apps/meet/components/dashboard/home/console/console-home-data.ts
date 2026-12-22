@@ -1,11 +1,11 @@
+import { formatDistanceToNow } from "date-fns";
 import {
 	AppWindow,
-	BellRinging,
+	BellRing,
 	Gauge,
 	Rocket,
 	ShieldCheck,
-} from "@phosphor-icons/react";
-import { formatDistanceToNow } from "date-fns";
+} from "lucide-react";
 import type { StatusOverview } from "@/lib/status";
 import { deploymentTarget } from "../home-activity";
 import {
@@ -1888,7 +1888,7 @@ export const buildConsoleHomeModel = (
 						: "warning"
 					: "neutral",
 			href: "/dashboard/incidents",
-			icon: BellRinging,
+			icon: BellRing,
 		},
 		{
 			id: "failed-workloads",

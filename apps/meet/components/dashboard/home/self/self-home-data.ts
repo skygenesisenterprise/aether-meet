@@ -1,9 +1,4 @@
-import {
-	Cube,
-	FolderSimplePlus,
-	HardDrives,
-	Rocket,
-} from "@phosphor-icons/react";
+import { Boxes, FolderInput, Rocket, Server } from "lucide-react";
 import { buildActivityPanel } from "../home-activity";
 import { metricState, resolvedValue } from "../home-state";
 import { serverStatusGroup, workloadStatusGroup } from "../home-status";
@@ -90,7 +85,7 @@ export const buildSelfHomeModel = (data: SelfHomeData): SelfHomeModel => {
 				? `${stats.environments} environments`
 				: "Projects on this instance",
 			href: "/dashboard/projects",
-			icon: FolderSimplePlus,
+			icon: FolderInput,
 		},
 		{
 			id: "workloads",
@@ -101,7 +96,7 @@ export const buildSelfHomeModel = (data: SelfHomeData): SelfHomeModel => {
 				? `${stats.status.running} running · ${stats.status.error} failed`
 				: "Applications, compose stacks and databases",
 			href: "/dashboard/overview",
-			icon: Cube,
+			icon: Boxes,
 			tone: "info",
 		},
 		{
@@ -125,7 +120,7 @@ export const buildSelfHomeModel = (data: SelfHomeData): SelfHomeModel => {
 				? `Active out of ${servers.length} registered`
 				: "The server read permission is required",
 			href: "/dashboard/settings/servers",
-			icon: HardDrives,
+			icon: Server,
 			tone: "neutral",
 		},
 	];

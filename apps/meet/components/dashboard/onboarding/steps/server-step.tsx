@@ -1,12 +1,12 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import {
-	CheckCircle,
-	CircleNotch,
-	Copy,
-	Info,
-	XCircle,
-} from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import {
+	CheckCircle2,
+	CopyIcon,
+	InfoIcon,
+	Loader2,
+	XCircle,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -52,9 +52,9 @@ const StatusRow = ({
 }) => (
 	<div className="flex items-center gap-2 text-sm">
 		{ok ? (
-			<CheckCircle className="size-4 text-green-600 dark:text-green-500 shrink-0" />
+			<CheckCircle2 className="size-4 text-green-600 dark:text-green-500 shrink-0" />
 		) : pending ? (
-			<CircleNotch className="size-4 text-muted-foreground shrink-0 animate-spin" />
+			<Loader2 className="size-4 text-muted-foreground shrink-0 animate-spin" />
 		) : (
 			<XCircle className="size-4 text-muted-foreground shrink-0" />
 		)}
@@ -206,15 +206,15 @@ export const ServerStep = ({ onNext, plainTitle }: Props) => {
 				</span>
 				<h1 className={titleClassName}>Connect a server.</h1>
 				<p className="text-muted-foreground text-lg max-w-md leading-relaxed">
-					Aether Meet deploys to servers you own. Buy one from any VPS provider
+					aether-meet deploys to servers you own. Buy one from any VPS provider
 					(Hetzner, DigitalOcean, Hostinger...) and paste its IP below.
 				</p>
 				<div className="flex items-start gap-2.5 rounded-lg border p-3 max-w-md">
-					<Info className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+					<InfoIcon className="size-4 text-muted-foreground shrink-0 mt-0.5" />
 					<div className="flex flex-col gap-0.5">
 						<span className="text-sm font-medium">Requirements</span>
 						<span className="text-sm text-muted-foreground">
-							To ensure a smooth experience with Aether Meet, your server should
+							To ensure a smooth experience with aether-meet, your server should
 							have at least 1GB of RAM and 30GB of disk space.
 						</span>
 					</div>
@@ -231,7 +231,7 @@ export const ServerStep = ({ onNext, plainTitle }: Props) => {
 					)}
 					<div className="flex flex-col gap-2 rounded-lg border p-3">
 						<span className="text-xs font-medium text-muted-foreground">
-							1. Run this on your server to authorize Aether Meet
+							1. Run this on your server to authorize aether-meet
 						</span>
 						<div className="flex items-center gap-2">
 							<code className="flex-1 min-w-0 truncate rounded bg-muted px-2 py-1.5 text-xs">
@@ -249,7 +249,7 @@ export const ServerStep = ({ onNext, plainTitle }: Props) => {
 										toast.success("Copied to clipboard");
 									}}
 								>
-									<Copy className="size-4 text-muted-foreground" />
+									<CopyIcon className="size-4 text-muted-foreground" />
 								</button>
 							)}
 						</div>
@@ -302,12 +302,12 @@ export const ServerStep = ({ onNext, plainTitle }: Props) => {
 					<div className="flex flex-col gap-3 rounded-lg border p-4">
 						{isSettingUp ? (
 							<div className="flex items-center justify-center gap-3 py-4 text-sm text-muted-foreground">
-								<CircleNotch className="size-4 animate-spin shrink-0" />
+								<Loader2 className="size-4 animate-spin shrink-0" />
 								Setting up your server – installing Docker and dependencies…
 							</div>
 						) : isValidating && !validation ? (
 							<div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
-								<CircleNotch className="size-4 animate-spin" />
+								<Loader2 className="size-4 animate-spin" />
 								Checking your server...
 							</div>
 						) : (
@@ -318,7 +318,7 @@ export const ServerStep = ({ onNext, plainTitle }: Props) => {
 									pending={!validation?.docker?.enabled && !isReady}
 								/>
 								<StatusRow
-									label="Aether Meet network created"
+									label="aether-meet network created"
 									ok={validation?.isAetherMeetNetworkInstalled}
 									pending={!validation?.isAetherMeetNetworkInstalled && !isReady}
 								/>

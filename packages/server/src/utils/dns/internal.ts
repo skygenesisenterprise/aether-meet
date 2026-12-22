@@ -1,7 +1,7 @@
 import { db } from "@aether-meet/server/db";
 import {
 	type DnsRecordType,
-	type aether-meetInternalDnsConfigSchema,
+	type aetherIdentityInternalDnsConfigSchema,
 	dnsRecord,
 	dnsZone,
 } from "@aether-meet/server/db/schema";
@@ -10,7 +10,7 @@ import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 import type { DnsClient, DnsRecord, DnsZone } from "./types";
 
-type InternalConfig = z.infer<typeof aether-meetInternalDnsConfigSchema>;
+type InternalConfig = z.infer<typeof aetherIdentityInternalDnsConfigSchema>;
 
 /**
  * The first-party adapter is scoped to a single provider row: zones and records

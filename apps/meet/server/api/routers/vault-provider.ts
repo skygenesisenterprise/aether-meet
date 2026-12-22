@@ -168,9 +168,8 @@ export const vaultProviderRouter = createTRPCRouter({
 					message:
 						"This vault provider is not enabled for the given project/environment",
 				});
-			}
-			return await listVaultProviderSecretNames(provider.config);
-		}),
+			}	return await listVaultProviderSecretNames(provider.config);
+	}),
 
 	/**
 	 * Capability matrix for every provider type, so the Console can show what a
@@ -192,7 +191,7 @@ export const vaultProviderRouter = createTRPCRouter({
 
 	/**
 	 * Secret records (name, source and resolvability) for a connected provider,
-	 * combining the provider adapter's secrets with the ones Aether Meet manages.
+	 * combining the provider adapter's secrets with the ones AetherMeet manages.
 	 * Values are never returned, and the read is auditable.
 	 */
 	listSecrets: withPermission("vaultProvider", "read")
@@ -208,13 +207,13 @@ export const vaultProviderRouter = createTRPCRouter({
 			const managedRecords: VaultSecretRecord[] = managed.map((secret) => ({
 				id: secret.vaultSecretId,
 				name: secret.name,
-				source: "Aether Meet",
+				source: "AetherMeet",
 				resolvable: true,
 				managed: true,
 				...(secret.description ? { detail: secret.description } : {}),
 			}));
 
-			// A broken adapter must not hide the secrets Aether Meet stores itself.
+			// A broken adapter must not hide the secrets AetherMeet stores itself.
 			let external: VaultSecretRecord[] = [];
 			try {
 				external = await listVaultProviderSecretRecords(provider.config);
@@ -243,7 +242,7 @@ export const vaultProviderRouter = createTRPCRouter({
 			};
 		}),
 
-	/** Stores a secret in Aether Meet, encrypted at rest. */
+	/** Stores a secret in AetherMeet, encrypted at rest. */
 	createSecret: withPermission("vaultProvider", "create")
 		.input(apiCreateVaultSecret)
 		.mutation(async ({ ctx, input }) => {
@@ -287,10 +286,7 @@ export const vaultProviderRouter = createTRPCRouter({
 	removeSecret: withPermission("vaultProvider", "delete")
 		.input(apiRemoveVaultSecret)
 		.mutation(async ({ ctx, input }) => {
-			await removeVaultSecret(
-				input.vaultSecretId,
-				ctx.session.activeOrganizationId,
-			);
+			await removeVaultSecret(input.vaultSecretId, ctx.session.activeOrganizationId);
 			await audit(ctx, {
 				action: "delete",
 				resourceType: "vaultProvider",

@@ -1,13 +1,7 @@
 "use client";
 
-import {
-	ArrowDown,
-	ArrowsClockwise,
-	ArrowUp,
-	CircleNotch,
-	Rocket,
-} from "@phosphor-icons/react";
 import type { inferRouterOutputs } from "@trpc/server";
+import { ArrowDown, ArrowUp, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -223,7 +217,7 @@ export function ShowDeploymentsTable() {
 					onClick={() => void refetch()}
 					disabled={isFetching}
 				>
-					<ArrowsClockwise
+					<RefreshCw
 						className={`mr-2 size-4 ${isFetching ? "animate-spin" : ""}`}
 					/>
 					Refresh
@@ -232,7 +226,7 @@ export function ShowDeploymentsTable() {
 
 			{isLoading ? (
 				<div className="flex min-h-[30vh] items-center justify-center gap-3 text-muted-foreground">
-					<CircleNotch className="size-5 animate-spin" />
+					<Loader2 className="size-5 animate-spin" />
 					<span>Loading deployments...</span>
 				</div>
 			) : isError ? (
@@ -310,9 +304,7 @@ export function ShowDeploymentsTable() {
 												</TableCell>
 												<TableCell>
 													{service ? (
-														<div className="flex items-center gap-2">
-															{" "}
-															{service.icon ? (
+														<div className="flex items-center gap-2">															{service.icon ? (
 																// biome-ignore lint/performance/noImgElement: dynamic service icon URL, next/image cannot optimize it
 																<img
 																	src={service.icon}

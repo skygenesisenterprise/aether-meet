@@ -1,6 +1,6 @@
 "use client";
 
-import { Book, Circuitry, Globe } from "@phosphor-icons/react";
+import { BookIcon, CircuitBoard, GlobeIcon } from "lucide-react";
 import { useRouter } from "next/router";
 import React from "react";
 import {
@@ -106,7 +106,7 @@ export const SearchCommand = () => {
 											setOpen(false);
 										}}
 									>
-										<Book className="size-4 text-muted-foreground mr-2" />
+										<BookIcon className="size-4 text-muted-foreground mr-2" />
 										{project.name} / {defaultEnvironment.name}
 									</CommandItem>
 								);
@@ -145,10 +145,10 @@ export const SearchCommand = () => {
 											<MysqlIcon className="h-6 w-6 mr-2" />
 										)}
 										{application.type === "application" && (
-											<Globe className="h-6 w-6 mr-2" />
+											<GlobeIcon className="h-6 w-6 mr-2" />
 										)}
 										{application.type === "compose" && (
-											<Circuitry className="h-6 w-6 mr-2" />
+											<CircuitBoard className="h-6 w-6 mr-2" />
 										)}
 										<span className="grow">
 											{project.name} / {application.environmentName} /{" "}

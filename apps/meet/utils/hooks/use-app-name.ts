@@ -9,7 +9,7 @@ import {
  * Branded application name of the current environment.
  *
  * A whitelabel app name wins when set; otherwise the product decides — so the
- * three environments read "Aether Meet", "Aether Meet Cloud" and "Aether Meet Console".
+ * three environments read "AetherMeet", "Aether Meet" and "AetherMeet Console".
  * Used for the browser tab, page titles and branded surfaces.
  */
 export function useAppName(): string {

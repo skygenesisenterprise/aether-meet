@@ -1,4 +1,4 @@
-import { CaretRight, DotsThree } from "@phosphor-icons/react";
+import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
@@ -79,7 +79,7 @@ function BreadcrumbSeparator({
 			className={cn("[&>svg]:size-3.5", className)}
 			{...props}
 		>
-			{children ?? <CaretRight />}
+			{children ?? <ChevronRightIcon />}
 		</li>
 	);
 }
@@ -99,7 +99,7 @@ function BreadcrumbEllipsis({
 			)}
 			{...props}
 		>
-			<DotsThree />
+			<MoreHorizontalIcon />
 			<span className="sr-only">More</span>
 		</span>
 	);
@@ -107,10 +107,10 @@ function BreadcrumbEllipsis({
 
 export {
 	Breadcrumb,
-	BreadcrumbEllipsis,
+	BreadcrumbList,
 	BreadcrumbItem,
 	BreadcrumbLink,
-	BreadcrumbList,
 	BreadcrumbPage,
 	BreadcrumbSeparator,
+	BreadcrumbEllipsis,
 };

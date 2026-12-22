@@ -1,4 +1,4 @@
-import { TwitterLogo } from "@phosphor-icons/react";
+import { Twitter } from "lucide-react";
 import type { Post } from "@/lib/ghost";
 
 interface BlogPostCardProps {
@@ -49,7 +49,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
 							)}
 							<span>{post.primary_author?.name || "Unknown Author"}</span>
 							{post.primary_author?.twitter && (
-								<TwitterLogo className="ml-2 size-3.5" aria-hidden="true" />
+								<Twitter className="ml-2 size-3.5" aria-hidden="true" />
 							)}
 						</div>
 						<span className="mx-2">in</span>

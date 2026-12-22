@@ -194,7 +194,7 @@ export const updateApplicationStatus = async (
 };
 
 /**
- * Aether Meet Cloud: assign and provision the generated *.aether-meet.app hostname
+ * Aether Meet: assign and provision the generated *.aether-meet.app hostname
  * once a deployment is live. Imported lazily because `cloud-domain` imports
  * this module; the cycle stays safe, and domain provisioning must never turn a
  * successful deployment into a failure (the ledger records the error instead).

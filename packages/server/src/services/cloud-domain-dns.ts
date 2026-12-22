@@ -4,7 +4,7 @@ import type { DnsClient } from "@aether-meet/server/utils/dns/types";
 import { redactSecretValues } from "@aether-meet/server/utils/security/redact";
 
 /**
- * Cloudflare-side DNS bootstrap for Aether Meet Cloud hostnames (issue https://github.com/skygenesisenterprise/aether-meet/issues/113 §2).
+ * Cloudflare-side DNS bootstrap for Aether Meet hostnames (issue https://github.com/skygenesisenterprise/aether-meet/issues/113 §2).
  *
  * Ownership and uniqueness stay in the `cloud_domain` ledger; Cloudflare is
  * only the resolution layer. A single wildcard record (`*.aether-meet.app`) is
@@ -24,7 +24,7 @@ export const CLOUD_DNS_TARGET_ENV = "AETHER_MEET_CLOUD_INGRESS_TARGET";
 export const CLOUD_DNS_PROXIED_ENV = "AETHER_MEET_CLOUD_DNS_PROXIED";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const RECORD_COMMENT = "Managed by Aether Meet Cloud";
+const RECORD_COMMENT = "Managed by Aether Meet";
 
 export interface CloudDnsConfig {
 	apiToken: string;

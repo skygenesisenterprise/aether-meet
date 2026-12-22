@@ -1,1 +1,0 @@
-ALTER TABLE "git_provider" ADD COLUMN "sharedWithInstance" boolean DEFAULT false NOT NULL;

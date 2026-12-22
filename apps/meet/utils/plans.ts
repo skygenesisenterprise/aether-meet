@@ -1,5 +1,5 @@
 /**
- * Aether Meet Cloud plan catalogue and pricing helpers.
+ * Aether Meet plan catalogue and pricing helpers.
  *
  * This module is the single source of truth for the plans we market (Hobby,
  * Startup, Enterprise) and for the price maths used by both the billing page
@@ -88,11 +88,7 @@ export const PLAN_DEFINITIONS: PlanDefinition[] = [
 		contactSales: false,
 		purchaseEnabled: true,
 		includedServers: 1,
-		pricing: {
-			monthly: calculatePriceHobby(1, false),
-			annual: calculatePriceHobby(1, true),
-			unit: "server",
-		},
+		pricing: { monthly: calculatePriceHobby(1, false), annual: calculatePriceHobby(1, true), unit: "server" },
 		features: [
 			"Unlimited Deployments",
 			"Unlimited Databases",

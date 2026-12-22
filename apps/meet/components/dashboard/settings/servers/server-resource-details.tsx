@@ -1,13 +1,13 @@
-import {
-	Cpu,
-	Cube,
-	HardDrive,
-	HardDrives,
-	Memory as MemoryStick,
-	Network,
-	Pulse,
-} from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
+import {
+	Activity,
+	Boxes,
+	Cpu,
+	HardDrive,
+	MemoryStick,
+	Network,
+	ServerIcon,
+} from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
 import { useState } from "react";
@@ -76,8 +76,7 @@ export function ServerResourceDetails({ server }: { server: Server }) {
 		{ serverId: server.serverId },
 		{ enabled: open && canReadDocker },
 	);
-	const latestMetric = metrics.data
-		?.find((dataset) => dataset.data?.length)
+	const latestMetric = metrics.data?.find((dataset) => dataset.data?.length)
 		?.data?.at(-1);
 	const metricError = metrics.data?.find((dataset) => dataset.error)?.error;
 	const healthData = health.data?.error ? undefined : health.data;
@@ -93,7 +92,7 @@ export function ServerResourceDetails({ server }: { server: Server }) {
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2 text-xl">
-						<HardDrives className="size-5 text-muted-foreground" aria-hidden />
+						<ServerIcon className="size-5 text-muted-foreground" aria-hidden />
 						{server.name}
 					</DialogTitle>
 					<DialogDescription>
@@ -113,17 +112,17 @@ export function ServerResourceDetails({ server }: { server: Server }) {
 											: "secondary"
 								}
 							>
-								{!canCheckConnection
+								{								!canCheckConnection
 									? "Connection status unavailable"
 									: health.isPending
-										? "Checking connection"
-										: health.isError || health.data?.error
-											? "Unreachable"
-											: healthData
-												? "Online"
-												: server.serverStatus === "active"
-													? "Connection unknown"
-													: "Inactive"}
+								? "Checking connection"
+								: health.isError || health.data?.error
+										? "Unreachable"
+										: healthData
+											? "Online"
+											: server.serverStatus === "active"
+												? "Connection unknown"
+												: "Inactive"}
 							</Badge>
 							<Badge variant="outline">
 								{server.serverType === "build"
@@ -179,7 +178,7 @@ export function ServerResourceDetails({ server }: { server: Server }) {
 
 					<section aria-label="Server resources" className="space-y-3">
 						<h3 className="flex items-center gap-2 font-semibold">
-							<Pulse className="size-4 text-muted-foreground" aria-hidden />
+							<Activity className="size-4 text-muted-foreground" aria-hidden />
 							Resources
 						</h3>
 						<div className="grid gap-3 sm:grid-cols-3">
@@ -237,7 +236,7 @@ export function ServerResourceDetails({ server }: { server: Server }) {
 
 					<section aria-label="Docker resources" className="space-y-3">
 						<div className="flex items-center gap-2">
-							<Cube className="size-4 text-muted-foreground" aria-hidden />
+							<Boxes className="size-4 text-muted-foreground" aria-hidden />
 							<h3 className="font-semibold">Docker</h3>
 						</div>
 						<div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -474,9 +473,7 @@ function formatDuration(seconds: number) {
 	const days = Math.floor(seconds / 86_400);
 	const hours = Math.floor((seconds % 86_400) / 3_600);
 	const minutes = Math.floor((seconds % 3_600) / 60);
-	return (
-		[days && `${days}d`, hours && `${hours}h`, minutes && `${minutes}m`]
-			.filter(Boolean)
-			.join(" ") || "Less than a minute"
-	);
+	return [days && `${days}d`, hours && `${hours}h`, minutes && `${minutes}m`]
+		.filter(Boolean)
+		.join(" ") || "Less than a minute";
 }

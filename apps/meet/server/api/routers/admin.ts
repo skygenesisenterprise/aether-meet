@@ -23,7 +23,7 @@ export const adminRouter = createTRPCRouter({
 				await updateWebServerSettings({
 					metricsConfig: {
 						server: {
-							type: "Aether Meet",
+							type: "AetherMeet",
 							refreshRate: input.metricsConfig.server.refreshRate,
 							port: input.metricsConfig.server.port,
 							token: input.metricsConfig.server.token,

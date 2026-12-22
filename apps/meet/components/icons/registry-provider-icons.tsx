@@ -1,14 +1,14 @@
 import {
+	Boxes,
 	Cloud,
-	Cube,
-	Cube as Cuboid,
+	Container,
+	Cuboid,
 	Database,
-	HardDrives,
+	FolderTree,
+	Layers,
 	Package,
-	ShippingContainer,
-	Stack,
-	TreeView,
-} from "@phosphor-icons/react";
+	Server,
+} from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import {
 	type BrandIconData,
@@ -16,12 +16,12 @@ import {
 } from "@/lib/registry-provider-brand-icons";
 
 /**
- * Provider marks for ShippingContainer Registries.
+ * Provider marks for Container Registries.
  *
  * Providers are described by the server catalogue; this module only decides how
  * each one is drawn. Brands published by simple-icons are used where they exist
  * (`lib/registry-provider-brand-icons.ts`); the rest fall back to a neutral
- * glyph, and any provider Aether Meet has no mark for renders as the generic OCI
+ * glyph, and any provider AetherMeet has no mark for renders as the generic OCI
  * icon — the same adapter that serves it.
  */
 type IconProps = { className?: string };
@@ -86,17 +86,17 @@ export const GenericOciIcon = ({ className }: IconProps) => (
 /** Amazon ECR: simple-icons no longer ships the AWS mark. */
 export const EcrIcon = GlyphIcon(Cloud);
 
-/** Azure ShippingContainer Registry: same, the Azure mark is not published. */
+/** Azure Container Registry: same, the Azure mark is not published. */
 export const AcrIcon = GlyphIcon(Cloud);
 
 /** Quay has no published mark; boxes convey a multi-repository registry. */
-export const QuayIcon = GlyphIcon(Cube);
+export const QuayIcon = GlyphIcon(Boxes);
 
 /** Zot is OCI-native but unpublished in simple-icons. */
 export const ZotIcon = GlyphIcon(Cuboid);
 
 /** The reference Distribution registry carries no vendor mark of its own. */
-export const DistributionIcon = GlyphIcon(ShippingContainer);
+export const DistributionIcon = GlyphIcon(Container);
 
 export const registryProviderIcons = {
 	"docker-hub": DockerHubIcon,
@@ -120,9 +120,9 @@ export type RegistryProviderIconKey = keyof typeof registryProviderIcons;
 export const RegistryIcons = {
 	registry: Package,
 	storage: Database,
-	selfHosted: HardDrives,
-	layers: Stack,
-	tree: TreeView,
-	artifacts: Cube,
+	selfHosted: Server,
+	layers: Layers,
+	tree: FolderTree,
+	artifacts: Boxes,
 	generic: GenericOciIcon,
 } as const;

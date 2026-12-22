@@ -1,4 +1,4 @@
-import { ArrowsClockwise, CircleNotch, LockKey } from "@phosphor-icons/react";
+import { Loader2, LockKeyhole, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export const SecurityAudit = ({ serverId }: Props) => {
 						<div className="flex flex-row gap-2 justify-between w-full  max-sm:flex-col">
 							<div className="flex flex-col gap-1">
 								<div className="flex items-center gap-2">
-									<LockKey className="size-5" />
+									<LockKeyhole className="size-5" />
 									<CardTitle className="text-xl">
 										Setup Security Suggestions
 									</CardTitle>
@@ -51,7 +51,7 @@ export const SecurityAudit = ({ serverId }: Props) => {
 									setIsRefreshing(false);
 								}}
 							>
-								<ArrowsClockwise className="size-4" />
+								<RefreshCw className="size-4" />
 								Refresh
 							</Button>
 						</div>
@@ -70,7 +70,7 @@ export const SecurityAudit = ({ serverId }: Props) => {
 						</AlertBlock>
 						{isPending ? (
 							<div className="flex items-center justify-center text-muted-foreground py-4">
-								<CircleNotch className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 								<span>Checking Server configuration</span>
 							</div>
 						) : (

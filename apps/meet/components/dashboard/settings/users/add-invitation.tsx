@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Plus } from "@phosphor-icons/react";
+import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -209,7 +209,7 @@ export const AddInvitation = ({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger className="" asChild>
 				<Button>
-					<Plus className="h-4 w-4" /> {triggerLabel}
+					<PlusIcon className="h-4 w-4" /> {triggerLabel}
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-2xl">
@@ -276,7 +276,7 @@ export const AddInvitation = ({
 									<FormItem>
 										<FormLabel>Email</FormLabel>
 										<FormControl>
-											<Input placeholder={"email@aethermeet.com"} {...field} />
+											<Input placeholder={"email@aether-meet.com"} {...field} />
 										</FormControl>
 										<FormDescription>
 											This will be the email of the new user

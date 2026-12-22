@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { DiceFive } from "@phosphor-icons/react";
+import { Dices } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -77,9 +77,7 @@ export const AddPreviewDomain = ({
 
 	const updateMutation = api.domain.update.useMutation();
 	const createMutation = api.domain.create.useMutation();
-	const { mutateAsync, isError, error, isPending } = domainId
-		? updateMutation
-		: createMutation;
+	const { mutateAsync, isError, error, isPending } = domainId ? updateMutation : createMutation;
 
 	const { mutateAsync: generateDomain, isPending: isLoadingGenerate } =
 		api.domain.generateDomain.useMutation();
@@ -172,7 +170,7 @@ export const AddPreviewDomain = ({
 											<FormLabel>Host</FormLabel>
 											<div className="flex gap-2">
 												<FormControl>
-													<Input placeholder="api.aethermeet.com" {...field} />
+													<Input placeholder="api.aether-meet.com" {...field} />
 												</FormControl>
 												<TooltipProvider delayDuration={0}>
 													<Tooltip>
@@ -196,7 +194,7 @@ export const AddPreviewDomain = ({
 																		});
 																}}
 															>
-																<DiceFive className="size-4 text-muted-foreground" />
+																<Dices className="size-4 text-muted-foreground" />
 															</Button>
 														</TooltipTrigger>
 														<TooltipContent

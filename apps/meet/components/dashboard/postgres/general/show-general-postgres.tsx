@@ -1,25 +1,11 @@
-import {
-	ArrowsCounterClockwise,
-	CheckCircle,
-	Prohibit,
-	Rocket,
-	Terminal,
-} from "@phosphor-icons/react";
+import { Ban, CheckCircle2, RefreshCcw, Rocket, Terminal } from "lucide-react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DialogAction } from "@/components/shared/dialog-action";
 import { DrawerLogs } from "@/components/shared/drawer-logs";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Tooltip,
 	TooltipContent,
@@ -29,8 +15,6 @@ import {
 import { api } from "@/utils/api";
 import { type LogLine, parseLogs } from "../../docker/logs/utils";
 import { DockerTerminalModal } from "../../settings/web-server/docker-terminal-modal";
-import { ShowExternalPostgresCredentials } from "./show-external-postgres-credentials";
-import { ShowInternalPostgresCredentials } from "./show-internal-postgres-credentials";
 
 interface Props {
 	postgresId: string;
@@ -84,20 +68,11 @@ export const ShowGeneralPostgres = ({ postgresId }: Props) => {
 
 	return (
 		<div className="flex w-full flex-col gap-5 ">
-			<Card className="bg-background">
-				<CardHeader>
-					<div className="flex flex-row flex-wrap items-start justify-between gap-3">
-						<div className="flex flex-col gap-1">
-							<CardTitle className="text-xl">Deploy Settings</CardTitle>
-							<CardDescription>
-								Deploy and manage this PostgreSQL database.
-							</CardDescription>
-						</div>
-						<Badge>PostgreSQL</Badge>
-					</div>
-				</CardHeader>
-				<CardContent className="flex flex-col gap-6">
-					<div className="flex flex-row flex-wrap items-center gap-2">
+				<Card className="bg-background">
+					<CardHeader>
+						<CardTitle className="text-xl">Deploy Settings</CardTitle>
+					</CardHeader>
+					<CardContent className="flex flex-row gap-4 flex-wrap">
 						<TooltipProvider disableHoverableContent={false}>
 							{canDeploy && (
 								<DialogAction
@@ -158,7 +133,7 @@ export const ShowGeneralPostgres = ({ postgresId }: Props) => {
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<div className="flex items-center">
-													<ArrowsCounterClockwise className="size-4 mr-1" />
+													<RefreshCcw className="size-4 mr-1" />
 													Reload
 												</div>
 											</TooltipTrigger>
@@ -200,7 +175,7 @@ export const ShowGeneralPostgres = ({ postgresId }: Props) => {
 											<Tooltip>
 												<TooltipTrigger asChild>
 													<div className="flex items-center">
-														<CheckCircle className="size-4 mr-1" />
+														<CheckCircle2 className="size-4 mr-1" />
 														Start
 													</div>
 												</TooltipTrigger>
@@ -240,7 +215,7 @@ export const ShowGeneralPostgres = ({ postgresId }: Props) => {
 											<Tooltip>
 												<TooltipTrigger asChild>
 													<div className="flex items-center">
-														<Prohibit className="size-4 mr-1" />
+														<Ban className="size-4 mr-1" />
 														Stop
 													</div>
 												</TooltipTrigger>
@@ -280,23 +255,18 @@ export const ShowGeneralPostgres = ({ postgresId }: Props) => {
 								</Tooltip>
 							</Button>
 						</DockerTerminalModal>
-					</div>
-					<Separator />
-					<ShowInternalPostgresCredentials postgresId={postgresId} />
-					<Separator />
-					<ShowExternalPostgresCredentials postgresId={postgresId} />
-				</CardContent>
-			</Card>
-			<DrawerLogs
-				isOpen={isDrawerOpen}
-				onClose={() => {
-					setIsDrawerOpen(false);
-					setFilteredLogs([]);
-					setIsDeploying(false);
-					refetch();
-				}}
-				filteredLogs={filteredLogs}
-			/>
-		</div>
+					</CardContent>
+				</Card>
+				<DrawerLogs
+					isOpen={isDrawerOpen}
+					onClose={() => {
+						setIsDrawerOpen(false);
+						setFilteredLogs([]);
+						setIsDeploying(false);
+						refetch();
+					}}
+					filteredLogs={filteredLogs}
+				/>
+			</div>
 	);
 };

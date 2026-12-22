@@ -1,20 +1,20 @@
 "use client";
 
 import type { AuditLog } from "@aether-meet/server/db/schema";
-import {
-	ArrowCounterClockwise,
-	ArrowsClockwise,
-	ArrowsDownUp,
-	FileCode,
-	PlusCircle,
-	SignIn,
-	SignOut,
-	Trash,
-	UploadSimple,
-	XCircle,
-} from "@phosphor-icons/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
+import {
+	ArrowUpDown,
+	FileJson,
+	LogIn,
+	LogOut,
+	PlusCircle,
+	RefreshCw,
+	RotateCcw,
+	Trash2,
+	Upload,
+	XCircle,
+} from "lucide-react";
 import React from "react";
 import { CodeEditor } from "@/components/shared/code-editor";
 import { Button } from "@/components/ui/button";
@@ -38,18 +38,18 @@ const ACTION_CONFIG: Record<
 	},
 	update: {
 		label: "Updated",
-		icon: ArrowsClockwise,
+		icon: RefreshCw,
 		className:
 			"bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
 	},
 	delete: {
 		label: "Deleted",
-		icon: Trash,
+		icon: Trash2,
 		className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
 	},
 	deploy: {
 		label: "Deployed",
-		icon: UploadSimple,
+		icon: Upload,
 		className:
 			"bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
 	},
@@ -61,19 +61,19 @@ const ACTION_CONFIG: Record<
 	},
 	redeploy: {
 		label: "Redeployed",
-		icon: ArrowCounterClockwise,
+		icon: RotateCcw,
 		className:
 			"bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
 	},
 	login: {
 		label: "Login",
-		icon: SignIn,
+		icon: LogIn,
 		className:
 			"bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
 	},
 	logout: {
 		label: "Logout",
-		icon: SignOut,
+		icon: LogOut,
 		className:
 			"bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20",
 	},
@@ -115,7 +115,7 @@ function MetadataCell({ metadata }: { metadata: string | null }) {
 		<Dialog>
 			<DialogTrigger asChild>
 				<Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs">
-					<FileCode className="h-3.5 w-3.5" />
+					<FileJson className="h-3.5 w-3.5" />
 					View
 				</Button>
 			</DialogTrigger>
@@ -144,7 +144,7 @@ export const columns: ColumnDef<AuditLog>[] = [
 				onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 			>
 				Date
-				<ArrowsDownUp className="ml-2 h-4 w-4" />
+				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
 		cell: ({ row }) => (
@@ -161,7 +161,7 @@ export const columns: ColumnDef<AuditLog>[] = [
 				onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 			>
 				User
-				<ArrowsDownUp className="ml-2 h-4 w-4" />
+				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
 		cell: ({ row }) => (
@@ -176,7 +176,7 @@ export const columns: ColumnDef<AuditLog>[] = [
 				onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 			>
 				Action
-				<ArrowsDownUp className="ml-2 h-4 w-4" />
+				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
 		cell: ({ row }) => {

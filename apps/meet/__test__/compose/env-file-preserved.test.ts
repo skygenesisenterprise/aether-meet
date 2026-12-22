@@ -2,7 +2,7 @@ import { getBuildComposeCommand } from "@aether-meet/server/utils/builders/compo
 import { describe, expect, it, vi } from "vitest";
 
 // Compose now has a `createEnvFile` toggle (default true), mirroring the
-// Application builder's flag: when disabled, Aether Meet never writes `.env`,
+// Application builder's flag: when disabled, AetherMeet never writes `.env`,
 // so a repo-tracked file survives untouched.
 vi.mock("@aether-meet/server/utils/docker/domain", () => ({
 	writeDomainsToCompose: vi.fn().mockResolvedValue(""),
@@ -34,7 +34,7 @@ describe("getBuildComposeCommand createEnvFile toggle", () => {
 		expect(command).not.toContain("base64 -d >");
 	});
 
-	it("createEnvFile: true (default) writes Aether Meet's vars", async () => {
+	it("createEnvFile: true (default) writes AetherMeet's vars", async () => {
 		const command = await getBuildComposeCommand({
 			...baseCompose,
 			createEnvFile: true,

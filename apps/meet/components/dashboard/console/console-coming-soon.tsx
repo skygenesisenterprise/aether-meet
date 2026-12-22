@@ -1,4 +1,4 @@
-import type { Icon as IconType } from "@phosphor-icons/react";
+import type { LucideIcon } from "lucide-react";
 import {
 	ConsoleBody,
 	ConsoleEmpty,
@@ -7,7 +7,7 @@ import {
 } from "@/components/shared/console-shell";
 
 interface ConsoleComingSoonProps {
-	icon: IconType;
+	icon: LucideIcon;
 	title: string;
 	description: string;
 }

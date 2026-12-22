@@ -1,9 +1,9 @@
-import { ArrowRight, CircleNotch, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
 import { Badge } from "@/components/ui/badge";
-import { HOME_TONES } from "../home-state";
 import { HomePanel, HomePanelMessage } from "../shared/home-panel";
+import { HOME_TONES } from "../home-state";
 import type { HomeTone } from "../types";
 import type {
 	ConsoleAttentionItem,
@@ -43,10 +43,7 @@ const AttentionRow = ({ item }: { item: ConsoleAttentionItem }) => {
 
 	const content = (
 		<>
-			<span
-				className={`mt-1 h-8 w-0.5 shrink-0 rounded-full ${tone.bar}`}
-				aria-hidden
-			/>
+			<span className={`mt-1 h-8 w-0.5 shrink-0 rounded-full ${tone.bar}`} aria-hidden />
 			<span className="min-w-0 flex-1 space-y-1">
 				<span className="flex flex-wrap items-center gap-2">
 					<span className="text-sm font-medium">{item.title}</span>
@@ -69,10 +66,7 @@ const AttentionRow = ({ item }: { item: ConsoleAttentionItem }) => {
 				</span>
 			</span>
 			{item.href && (
-				<ArrowRight
-					className="mt-1 size-4 shrink-0 text-muted-foreground"
-					aria-hidden
-				/>
+				<ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
 			)}
 		</>
 	);
@@ -85,9 +79,7 @@ const AttentionRow = ({ item }: { item: ConsoleAttentionItem }) => {
 			{content}
 		</Link>
 	) : (
-		<div className="flex min-w-0 items-start gap-3 px-4 py-3 sm:px-5">
-			{content}
-		</div>
+		<div className="flex min-w-0 items-start gap-3 px-4 py-3 sm:px-5">{content}</div>
 	);
 };
 
@@ -102,7 +94,7 @@ export const ConsoleAttentionPanel = ({
 		body = (
 			<HomePanelMessage>
 				<span className="inline-flex items-center gap-2">
-					<CircleNotch className="size-4 animate-spin" aria-hidden />
+					<Loader2 className="size-4 animate-spin" aria-hidden />
 					Reading the operational sources.
 				</span>
 			</HomePanelMessage>
@@ -135,7 +127,7 @@ export const ConsoleAttentionPanel = ({
 		body = (
 			<HomePanelMessage>
 				<span className="inline-flex items-center gap-2">
-					<CircleNotch className="size-4 animate-spin" aria-hidden />
+					<Loader2 className="size-4 animate-spin" aria-hidden />
 					Some sources are still answering.
 				</span>
 			</HomePanelMessage>
@@ -143,10 +135,7 @@ export const ConsoleAttentionPanel = ({
 	} else {
 		body = (
 			<div className="flex min-h-40 flex-col items-center justify-center gap-2 px-6 py-6 text-center">
-				<ShieldCheck
-					className="size-6 text-emerald-600 dark:text-emerald-400"
-					aria-hidden
-				/>
+				<ShieldCheck className="size-6 text-emerald-600 dark:text-emerald-400" aria-hidden />
 				<p className="text-sm font-medium">No signal requires action</p>
 				<p className="max-w-md text-xs text-muted-foreground">
 					Every source listed below answered and reported nothing open. This is
@@ -189,9 +178,7 @@ export const ConsoleAttentionPanel = ({
 					))}
 				</div>
 				{attention.message && (
-					<p className="pt-1 text-amber-600 dark:text-amber-400">
-						{attention.message}
-					</p>
+					<p className="pt-1 text-amber-600 dark:text-amber-400">{attention.message}</p>
 				)}
 			</div>
 		</HomePanel>

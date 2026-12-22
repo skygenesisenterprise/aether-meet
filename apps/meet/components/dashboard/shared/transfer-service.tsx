@@ -1,6 +1,6 @@
-import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import type { ServiceType } from "@aether-meet/server/db/schema";
-import { ArrowsLeftRight } from "@phosphor-icons/react";
+import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
+import { ArrowRightLeft } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -64,19 +64,11 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 		removeSourceData: boolean;
 	} | null>(null);
 
-	// Only connected, active deployment servers can host a workload after the
-	// transfer. Build-only or disconnected servers would fail halfway through.
 	const targets = [
 		...(!isCloud && serverId
-			? [{ serverId: LOCAL_SERVER, name: "Aether Meet Server" }]
+			? [{ serverId: LOCAL_SERVER, name: "aether-meet Server" }]
 			: []),
-		...(servers ?? []).filter(
-			(server) =>
-				server.serverId !== serverId &&
-				server.serverType === "deploy" &&
-				server.serverStatus === "active" &&
-				Boolean(server.sshKeyId),
-		),
+		...(servers ?? []).filter((server) => server.serverId !== serverId),
 	];
 
 	const form = useForm<TransferForm>({
@@ -112,35 +104,10 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 		},
 	);
 
-	const onSubmit = async (values: TransferForm) => {
-		const targetServerId =
-			values.targetServerId === LOCAL_SERVER ? null : values.targetServerId;
-		try {
-			if (targetServerId) {
-				const validation = await utils.server.validate.fetch({
-					serverId: targetServerId,
-				});
-				if (!validation.docker?.enabled) {
-					throw new Error(
-						"Docker is not installed on this server. Run 'Setup Server' first.",
-					);
-				}
-				if (!validation.isMainDirectoryInstalled) {
-					throw new Error(
-						"The Aether Meet directory is missing on this server. Run 'Setup Server' first.",
-					);
-				}
-			}
-		} catch (error) {
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Unable to validate the target server",
-			);
-			return;
-		}
+	const onSubmit = (values: TransferForm) => {
 		setRequest({
-			targetServerId,
+			targetServerId:
+				values.targetServerId === LOCAL_SERVER ? null : values.targetServerId,
 			removeSourceData: values.removeSourceData,
 		});
 		setLogs([]);
@@ -159,7 +126,7 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 						className="group hover:bg-blue-500/10"
 						isLoading={isTransferring}
 					>
-						<ArrowsLeftRight className="size-4 text-primary group-hover:text-blue-500" />
+						<ArrowRightLeft className="size-4 text-primary group-hover:text-blue-500" />
 					</Button>
 				</DialogTrigger>
 				<DialogContent className="sm:max-w-lg">
@@ -167,14 +134,12 @@ export const TransferService = ({ id, type, serverId }: Props) => {
 						<DialogTitle>Transfer to another server</DialogTitle>
 						<DialogDescription>
 							Moves this service with its volumes, bind mounts, file mounts and
-							configuration to the selected server, then deploys it there. Only
-							connected and validated deployment servers can be targeted.
+							configuration to the selected server, then deploys it there.
 						</DialogDescription>
 					</DialogHeader>
 					{targets.length === 0 ? (
 						<AlertBlock type="info">
-							No other connected deployment server is available. Connect and set
-							up one in Settings → Servers, then transfer this service there.
+							There are no other servers available to transfer this service to.
 						</AlertBlock>
 					) : (
 						<Form {...form}>

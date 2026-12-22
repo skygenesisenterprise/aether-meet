@@ -1,10 +1,4 @@
-import {
-	CircleNotch,
-	Heartbeat,
-	PlugsConnected,
-	Pulse,
-	Trash,
-} from "@phosphor-icons/react";
+import { Activity, HeartPulse, Loader2, PlugZap, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -89,9 +83,9 @@ const HealthBadge = ({ registryId }: HealthBadgeProps) => {
 					)}
 				>
 					{isPending || isFetching ? (
-						<CircleNotch className="size-3 animate-spin" aria-hidden="true" />
+						<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 					) : (
-						<Heartbeat className="size-3" aria-hidden="true" />
+						<HeartPulse className="size-3" aria-hidden="true" />
 					)}
 					{label}
 				</button>
@@ -186,11 +180,11 @@ export const ShowRegistry = () => {
 						{isPending ? (
 							<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 								<span>Loading...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : count === 0 ? (
 							<div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-								<Pulse className="size-8 text-muted-foreground" />
+								<Activity className="size-8 text-muted-foreground" />
 								<span className="font-medium text-muted-foreground">
 									No container registries configured
 								</span>
@@ -247,7 +241,7 @@ export const ShowRegistry = () => {
 																	)
 																}
 															>
-																<PlugsConnected className="size-4" />
+																<PlugZap className="size-4" />
 																<span className="sr-only">Test connection</span>
 															</Button>
 														</TooltipTrigger>
@@ -299,7 +293,7 @@ export const ShowRegistry = () => {
 																			removingId === registry.registryId
 																		}
 																	>
-																		<Trash className="size-4" />
+																		<Trash2 className="size-4" />
 																		<span className="sr-only">
 																			Delete registry
 																		</span>

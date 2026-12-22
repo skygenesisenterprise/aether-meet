@@ -1,5 +1,11 @@
-import { Check, Database, GitMerge, Globe, Users } from "@phosphor-icons/react";
 import { defineStepper } from "@stepperize/react";
+import {
+	CheckIcon,
+	DatabaseIcon,
+	GitMergeIcon,
+	GlobeIcon,
+	UsersIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
@@ -22,22 +28,22 @@ const { useStepper, steps, Scoped } = defineStepper(
 
 const features = [
 	{
-		icon: Database,
+		icon: DatabaseIcon,
 		title: "Databases",
 		description: "Postgres, MySQL, MongoDB, Redis and more, one click away.",
 	},
 	{
-		icon: Globe,
+		icon: GlobeIcon,
 		title: "Custom domains",
 		description: "Attach your own domains and get automatic HTTPS.",
 	},
 	{
-		icon: GitMerge,
+		icon: GitMergeIcon,
 		title: "CI/CD",
 		description: "Auto-deploy on every push from GitHub, GitLab or Bitbucket.",
 	},
 	{
-		icon: Users,
+		icon: UsersIcon,
 		title: "Team collaboration",
 		description: "Invite teammates with fine-grained permissions.",
 	},
@@ -50,7 +56,7 @@ const WelcomeIntro = ({ onNext }: { onNext: () => void }) => (
 				Welcome
 			</span>
 			<h1 className="text-xl font-semibold tracking-tight">
-				Welcome to Aether Meet Cloud
+				Welcome to Aether Meet
 			</h1>
 			<p className="text-muted-foreground leading-relaxed">
 				Thanks for subscribing — you're all set up. Next, connect a server so
@@ -119,7 +125,7 @@ const CompleteIntro = ({ onFinish }: { onFinish: () => void }) => {
 					Go to dashboard
 				</Button>
 				<Link
-					href="https://discord.com/invite/GUkDugVh34"
+					href="https://aether-meet.com/invite/GUkDugVh34"
 					target="_blank"
 					className="text-sm text-muted-foreground hover:text-foreground transition-colors"
 				>
@@ -197,7 +203,7 @@ export const WelcomeSubscription = () => {
 													: "border border-border text-muted-foreground",
 										)}
 									>
-										{isDone ? <Check className="size-3.5" /> : index + 1}
+										{isDone ? <CheckIcon className="size-3.5" /> : index + 1}
 									</button>
 									{index < visibleStepIds.length - 1 && (
 										<span

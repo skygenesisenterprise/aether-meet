@@ -19,7 +19,6 @@ import { dockerImageRouter } from "./routers/docker-image";
 import { dockerVolumeRouter } from "./routers/docker-volume";
 import { domainRouter } from "./routers/domain";
 import { environmentRouter } from "./routers/environment";
-import { gameServerRouter } from "./routers/game-server";
 import { gitProviderRouter } from "./routers/git-provider";
 import { giteaRouter } from "./routers/gitea";
 import { githubRouter } from "./routers/github";
@@ -34,6 +33,7 @@ import { networkProviderRouter } from "./routers/network-provider";
 import { notificationRouter } from "./routers/notification";
 import { objectStorageRouter } from "./routers/object-storage";
 import { observabilityRouter } from "./routers/observability";
+import { onboardingRouter } from "./routers/onboarding";
 import { onionRouter } from "./routers/onion";
 import { operationalEventRouter } from "./routers/operational-event";
 import { organizationRouter } from "./routers/organization";
@@ -95,7 +95,6 @@ export const appRouter = createTRPCRouter({
 	dockerVolume: dockerVolumeRouter,
 	cloudDomain: cloudDomainRouter,
 	domain: domainRouter,
-	gameServer: gameServerRouter,
 	gitea: giteaRouter,
 	gitProvider: gitProviderRouter,
 	github: githubRouter,
@@ -108,6 +107,7 @@ export const appRouter = createTRPCRouter({
 	notification: notificationRouter,
 	objectStorage: objectStorageRouter,
 	observability: observabilityRouter,
+	onboarding: onboardingRouter,
 	onion: onionRouter,
 	operationalEvent: operationalEventRouter,
 	port: portRouter,

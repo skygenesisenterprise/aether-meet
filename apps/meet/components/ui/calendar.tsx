@@ -1,4 +1,8 @@
-import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import {
+	ChevronDownIcon,
+	ChevronLeftIcon,
+	ChevronRightIcon,
+} from "lucide-react";
 import * as React from "react";
 import {
 	type DayButton,
@@ -143,16 +147,23 @@ function Calendar({
 				},
 				Chevron: ({ className, orientation, ...props }) => {
 					if (orientation === "left") {
-						return <CaretLeft className={cn("size-4", className)} {...props} />;
+						return (
+							<ChevronLeftIcon className={cn("size-4", className)} {...props} />
+						);
 					}
 
 					if (orientation === "right") {
 						return (
-							<CaretRight className={cn("size-4", className)} {...props} />
+							<ChevronRightIcon
+								className={cn("size-4", className)}
+								{...props}
+							/>
 						);
 					}
 
-					return <CaretDown className={cn("size-4", className)} {...props} />;
+					return (
+						<ChevronDownIcon className={cn("size-4", className)} {...props} />
+					);
 				},
 				DayButton: ({ ...props }) => (
 					<CalendarDayButton locale={locale} {...props} />

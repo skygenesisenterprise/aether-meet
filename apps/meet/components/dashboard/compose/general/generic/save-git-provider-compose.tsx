@@ -1,6 +1,6 @@
-import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import { VALID_BRANCH_REGEX } from "@aether-meet/server/utils/git-branch-validation";
-import { Key as KeyRoundIcon, Lock, Question, X } from "@phosphor-icons/react";
+import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
+import { HelpCircle, KeyRoundIcon, LockIcon, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -154,7 +154,7 @@ export const SaveGitProviderCompose = ({ composeId }: Props) => {
 									<FormItem className="basis-40">
 										<FormLabel className="w-full inline-flex justify-between">
 											SSH Key
-											<Lock className="size-4 text-muted-foreground" />
+											<LockIcon className="size-4 text-muted-foreground" />
 										</FormLabel>
 										<FormControl>
 											<Select
@@ -235,7 +235,7 @@ export const SaveGitProviderCompose = ({ composeId }: Props) => {
 									<TooltipProvider>
 										<Tooltip>
 											<TooltipTrigger asChild>
-												<Question className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
+												<HelpCircle className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
 											</TooltipTrigger>
 											<TooltipContent className="max-w-[300px]">
 												<p>

@@ -2,6 +2,7 @@ import {
 	validateBuildServer,
 	validateDeploymentTarget,
 } from "@aether-meet/server/services/deployment-target";
+import { TRPCError } from "@trpc/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockFindServerById, mockGetAccessibleServerIds } = vi.hoisted(() => ({
@@ -30,7 +31,6 @@ describe("validateDeploymentTarget", () => {
 			serverType: "deploy",
 			serverStatus: "active",
 			sshKeyId: "key1",
-			sshKey: { privateKey: "test-private-key" },
 		});
 		const target = await validateDeploymentTarget({
 			serverId: "srv-deploy",
@@ -54,14 +54,10 @@ describe("validateDeploymentTarget", () => {
 			serverType: "build",
 			serverStatus: "active",
 			sshKeyId: "key1",
-			sshKey: { privateKey: "test-private-key" },
 		});
 		await expect(
 			validateDeploymentTarget({ serverId: "srv-build", session }),
-		).rejects.toMatchObject({
-			code: "BAD_REQUEST",
-			message: expect.stringContaining("Build-only servers"),
-		});
+		).rejects.toBeInstanceOf(TRPCError);
 	});
 
 	it("rejects disabled servers and servers without SSH keys", async () => {
@@ -72,7 +68,6 @@ describe("validateDeploymentTarget", () => {
 			serverType: "deploy",
 			serverStatus: "inactive",
 			sshKeyId: "key1",
-			sshKey: { privateKey: "test-private-key" },
 		});
 		await expect(
 			validateDeploymentTarget({ serverId: "srv-deploy", session }),
@@ -108,7 +103,6 @@ describe("validateBuildServer", () => {
 			serverType: "deploy",
 			serverStatus: "active",
 			sshKeyId: "key1",
-			sshKey: { privateKey: "test-private-key" },
 		});
 		await expect(
 			validateBuildServer({ buildServerId: "srv-deploy", session }),

@@ -29,7 +29,7 @@ import {
 		await execAsync(`docker pull traefik:v${TRAEFIK_VERSION}`);
 		await initializeStandaloneTraefik();
 		await initializePostgres();
-		console.log("Aether Meet setup completed");
+		console.log("AetherMeet setup completed");
 		exit(0);
 	} catch (e) {
 		console.error("Error in aether-meet setup", e);

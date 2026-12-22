@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretRight, Check } from "@phosphor-icons/react";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
@@ -119,7 +119,7 @@ function ContextMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<CaretRight className="ml-auto" />
+			<ChevronRightIcon className="ml-auto" />
 		</ContextMenuPrimitive.SubTrigger>
 	);
 }
@@ -162,7 +162,7 @@ function ContextMenuCheckboxItem({
 		>
 			<span className="pointer-events-none absolute right-2">
 				<ContextMenuPrimitive.ItemIndicator>
-					<Check />
+					<CheckIcon />
 				</ContextMenuPrimitive.ItemIndicator>
 			</span>
 			{children}
@@ -190,7 +190,7 @@ function ContextMenuRadioItem({
 		>
 			<span className="pointer-events-none absolute right-2">
 				<ContextMenuPrimitive.ItemIndicator>
-					<Check />
+					<CheckIcon />
 				</ContextMenuPrimitive.ItemIndicator>
 			</span>
 			{children}
@@ -249,18 +249,18 @@ function ContextMenuShortcut({
 
 export {
 	ContextMenu,
-	ContextMenuCheckboxItem,
+	ContextMenuTrigger,
 	ContextMenuContent,
-	ContextMenuGroup,
 	ContextMenuItem,
-	ContextMenuLabel,
-	ContextMenuPortal,
-	ContextMenuRadioGroup,
+	ContextMenuCheckboxItem,
 	ContextMenuRadioItem,
+	ContextMenuLabel,
 	ContextMenuSeparator,
 	ContextMenuShortcut,
+	ContextMenuGroup,
+	ContextMenuPortal,
 	ContextMenuSub,
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
-	ContextMenuTrigger,
+	ContextMenuRadioGroup,
 };

@@ -1,16 +1,14 @@
-import { readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import {
 	createDefaultMiddlewares,
 	createDefaultServerTraefikConfig,
-	recoverDashboardAssignment,
 	createDefaultTraefikConfig,
 	IS_CLOUD,
 	initCancelDeployments,
 	initCronJobs,
 	initializeNetwork,
-	initializeSwarm,
 	initSchedules,
+	initializeSwarm,
 	initVolumeBackupsCronJobs,
 	sendAetherMeetRestartNotifications,
 	setupDirectories,
@@ -95,75 +93,33 @@ if (!installation.healthy) {
 if (dev && process.env.TURBOPACK !== "1") {
 	process.env.TURBOPACK = "";
 }
-
-/**
- * One image is built for both roles, so `next build` bakes the client `/api/*`
- * rewrite into .next/routes-manifest.json. The api role serves that same
- * manifest and would otherwise proxy every API request back to itself (which
- * surfaces as a socket hang up and a 500 from /api/health). Remove the rewrite
- * before Next reads the manifest. `next dev` reads next.config.mjs at runtime,
- * so it never needs this.
- */
-const stripClientApiRewrite = () => {
-	if (process.env.AETHER_MEET_ROLE !== "api" || dev) return;
-	const manifestPath = `${process.cwd()}/.next/routes-manifest.json`;
-	try {
-		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-		const beforeFiles = manifest.rewrites?.beforeFiles;
-		if (!Array.isArray(beforeFiles)) return;
-		const kept = beforeFiles.filter(
-			(rewrite: { source?: string }) =>
-				!rewrite.source?.includes("/api/:path*"),
-		);
-		if (kept.length === beforeFiles.length) return;
-		manifest.rewrites.beforeFiles = kept;
-		writeFileSync(manifestPath, JSON.stringify(manifest));
-	} catch (error) {
-		console.warn("[next] could not strip the client API rewrite", error);
-	}
-};
-stripClientApiRewrite();
-
-/**
- * The client rewrite is baked at build time with the Compose service name
- * (`http://api:4000`). A Swarm deployment exposes the API as `aether-meet-api`,
- * and publishes it on the host, so the installer passes the reachable host
- * address through API_INTERNAL_URL. Reapply that destination at boot: no
- * image rebuild is needed for a host-specific address.
- */
-const applyClientApiRewriteTarget = () => {
-	if (dev || process.env.AETHER_MEET_ROLE === "api") return;
-	const apiInternalUrl = process.env.API_INTERNAL_URL;
-	if (!apiInternalUrl) return;
-	const manifestPath = `${process.cwd()}/.next/routes-manifest.json`;
-	try {
-		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-		const beforeFiles = manifest.rewrites?.beforeFiles;
-		if (!Array.isArray(beforeFiles)) return;
-		const destination = `${apiInternalUrl}/api/:path*`;
-		let changed = false;
-		for (const rewrite of beforeFiles) {
-			if (
-				rewrite.source?.includes("/api/:path*") &&
-				rewrite.destination !== destination
-			) {
-				rewrite.destination = destination;
-				changed = true;
-			}
-		}
-		if (changed) writeFileSync(manifestPath, JSON.stringify(manifest));
-	} catch (error) {
-		console.warn("[next] could not apply the API rewrite target", error);
-	}
-};
-applyClientApiRewriteTarget();
-
 const app = next({ dev, turbopack: process.env.TURBOPACK === "1" });
 const handle = app.getRequestHandler();
+
+/**
+ * The API container only exposes the backend surface. Next.js pages are owned
+ * exclusively by the `client` service, so a page request received here is
+ * rejected before Next compiles it: that keeps the API from duplicating (and
+ * racing) the dashboard renderer. API routes such as `/api/health`, tRPC,
+ * better-auth and the webhooks keep working.
+ */
+const isApiRoute = (url: string | undefined) =>
+	url === "/api" || url?.startsWith("/api/") === true || url?.startsWith("/api?") === true;
 void app.prepare().then(async () => {
 	try {
 		console.log("Running AetherMeetVersion: ", packageInfo.version);
 		const server = http.createServer((req, res) => {
+			if (process.env.AETHER_MEET_ROLE === "api" && !isApiRoute(req.url)) {
+				res.statusCode = 404;
+				res.setHeader("content-type", "application/json; charset=utf-8");
+				res.end(
+					JSON.stringify({
+						error: "Not Found",
+						message: "The dashboard is served by the client service.",
+					}),
+				);
+				return;
+			}
 			if (dev && req.url?.includes("_clientMiddlewareManifest.js")) {
 				const originalSetHeader = res.setHeader.bind(res);
 				res.setHeader = (
@@ -179,16 +135,14 @@ void app.prepare().then(async () => {
 					return originalSetHeader(name, value);
 				};
 				const originalWriteHead = res.writeHead.bind(res);
-				(res as any).writeHead = (statusCode: number, ...args: any[]) => {
+				(res as any).writeHead = (
+					statusCode: number,
+					...args: any[]
+				) => {
 					for (const arg of args) {
-						if (
-							arg &&
-							typeof arg === "object" &&
-							"content-type" in
-								Object.fromEntries(
-									Object.entries(arg).map(([k, v]) => [k.toLowerCase(), v]),
-								)
-						) {
+						if (arg && typeof arg === "object" && "content-type" in Object.fromEntries(
+							Object.entries(arg).map(([k, v]) => [k.toLowerCase(), v]),
+						)) {
 							(arg as Record<string, string>)["content-type"] =
 								"application/javascript; charset=utf-8";
 							(arg as Record<string, string>)["Content-Type"] =
@@ -211,11 +165,10 @@ void app.prepare().then(async () => {
 			setupDockerStatsMonitoringSocketServer(server);
 		}
 
-		if (!IS_CLOUD) await recoverDashboardAssignment();
 		server.listen(PORT, HOST);
 		console.log(`Server Started on: http://${HOST}:${PORT}`);
 
-		// Serves the Aether Meet Internal DNS zones to the local network and forwards
+		// Serves the AetherMeet Internal DNS zones to the local network and forwards
 		// everything else upstream. Disabled with AETHER_MEET_DNS_SERVER=false.
 		startInternalDnsServer();
 		// Community Console: refresh the cached GitHub activity of the followed

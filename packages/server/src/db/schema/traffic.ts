@@ -80,7 +80,7 @@ export const trafficDeviceType = pgEnum("trafficDeviceType", [
 
 /**
  * A watched domain, attached to a platform label. Several domains may share a
- * platform (`aethermeet.com`, `www.aethermeet.com`), and several platforms may live in
+ * platform (`aether-meet.com`, `www.aether-meet.com`), and several platforms may live in
  * the same organization.
  */
 export const webProperties = pgTable(

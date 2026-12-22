@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { NotePencil, Plus } from "@phosphor-icons/react";
+import { PenBoxIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -364,7 +364,7 @@ export const HandleObjectStorage = ({
 								size="icon"
 								className="text-muted-foreground"
 							>
-								<NotePencil className="size-4" />
+								<PenBoxIcon className="size-4" />
 								<span className="sr-only">Edit storage</span>
 							</Button>
 						</DialogTrigger>
@@ -374,7 +374,7 @@ export const HandleObjectStorage = ({
 			) : (
 				<DialogTrigger asChild>
 					<Button>
-						<Plus className="size-4" />
+						<PlusIcon className="size-4" />
 						Add Storage
 					</Button>
 				</DialogTrigger>
@@ -513,14 +513,14 @@ export const HandleObjectStorage = ({
 						{isInternal && (
 							<>
 								<AlertBlock type="info">
-									Aether Meet keeps these buckets on its own storage path, so no
+									aether-meet keeps these buckets on its own storage path, so no
 									external endpoint or credentials are needed. Ideal for a
 									self-hosted install that wants backups without a third party.
 								</AlertBlock>
 								{textField("rootPath", "Storage root (optional)", {
 									placeholder: "/etc/aether-meet/object-storage",
 									description:
-										"Leave empty to use the default Aether Meet storage path.",
+										"Leave empty to use the default aether-meet storage path.",
 								})}
 							</>
 						)}

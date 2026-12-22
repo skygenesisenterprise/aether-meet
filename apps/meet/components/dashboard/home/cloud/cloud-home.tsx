@@ -1,14 +1,12 @@
-import {
-	ArrowRight,
-	CreditCard,
-	FolderSimplePlus,
-} from "@phosphor-icons/react";
+import { ArrowRight, CreditCard, FolderInput } from "lucide-react";
 import Link from "next/link";
 import { HandleProject } from "@/components/dashboard/projects/handle-project";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
 import { api } from "@/utils/api";
 import { formatLimit } from "../home-state";
+import type { HomeUsageRow, MetricState } from "../types";
+import { useWorkspaceOverview } from "../use-workspace-overview";
 import { HomeEmptyState } from "../shared/home-empty";
 import { HomeHeader } from "../shared/home-header";
 import { HomePanel, HomePanelMessage } from "../shared/home-panel";
@@ -16,8 +14,6 @@ import { HomeShell } from "../shared/home-shell";
 import { RecentActivityPanel } from "../shared/recent-activity";
 import { StatusGroupPanel } from "../shared/status-overview";
 import { SummaryGrid } from "../shared/summary-grid";
-import type { HomeUsageRow, MetricState } from "../types";
-import { useWorkspaceOverview } from "../use-workspace-overview";
 import { buildCloudHomeModel } from "./cloud-home-data";
 
 /**
@@ -76,7 +72,7 @@ const PlanUsagePanel = ({
 );
 
 /**
- * Aether Meet Cloud — overview of a customer workspace.
+ * Aether Meet — overview of a customer workspace.
  *
  * Shows the applications the user is responsible for: their state, their
  * recent activity and the resources they consume. Infrastructure operated by
@@ -104,7 +100,7 @@ export const CloudHome = () => {
 			<HomeHeader
 				title="Workspace overview"
 				description="Your Cloud applications, what they last reported and what is waiting on you."
-				scope="Aether Meet Cloud"
+				scope="Aether Meet"
 				scopeDetail="Your workspace only"
 				actions={
 					<>
@@ -127,14 +123,14 @@ export const CloudHome = () => {
 			<SummaryGrid metrics={model.metrics} ariaLabel="Workspace summary" />
 			{model.isEmpty ? (
 				<HomeEmptyState
-					icon={FolderSimplePlus}
+					icon={FolderInput}
 					title="Your workspace is empty"
-					description="Create a project to organise your environments, then add the applications and databases you want Aether Meet Cloud to run for you. Deployments and workload state appear here once a project exists."
+					description="Create a project to organise your environments, then add the applications and databases you want Aether Meet to run for you. Deployments and workload state appear here once a project exists."
 				>
 					{permissions?.project.create && <HandleProject />}
 					<Button asChild variant="outline">
 						<a
-							href="https://docs.aethermeet.com/docs/core"
+							href="https://docs.aether-meet.com/docs/core"
 							target="_blank"
 							rel="noreferrer"
 						>
@@ -163,8 +159,7 @@ export const CloudHome = () => {
 									href="/dashboard/deployments"
 									className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 								>
-									All deployments{" "}
-									<ArrowRight className="size-3.5" aria-hidden />
+									All deployments <ArrowRight className="size-3.5" aria-hidden />
 								</Link>
 							}
 						/>

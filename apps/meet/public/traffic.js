@@ -2,7 +2,7 @@
 // written for evergreen browsers only (defer + fetch/sendBeacon), and it is not
 // part of the TypeScript build: tsconfig includes `*.js` with `checkJs`.
 /**
- * Aether Meet Traffic Manager — web instrumentation.
+ * AetherMeet Traffic Manager — web instrumentation.
  *
  * First-party, dependency-free and deliberately small. Include it on a watched
  * property with its public key:
@@ -19,13 +19,13 @@
  * Sessions: a session ends after 30 minutes without activity.
  * Visitors: the visitor identifier is reset after 180 days.
  * Opt-out: `navigator.doNotTrack === "1"`, `window.globalPrivacyControl`, or
- * `localStorage.aether-meet_traffic_optout = "1"` disables everything.
+ * `localStorage.aetherIdentityTraffic_optout = "1"` disables everything.
  *
- * Public API: `window.aether-meetTraffic.track("event_name")` and
- * `window.aether-meetTraffic.pageview()`.
+ * Public API: `window.aetherIdentityTraffic.track("event_name")` and
+ * `window.aetherIdentityTraffic.pageview()`.
  */
 (() => {
-	if (window.aether-meetTraffic?.version) {
+	if (window.aetherIdentityTraffic?.version) {
 		return;
 	}
 
@@ -50,10 +50,7 @@
 		return;
 	}
 
-	let endpoint = (script.getAttribute("data-endpoint") ?? "").replace(
-		/\/+$/,
-		"",
-	);
+	let endpoint = (script.getAttribute("data-endpoint") ?? "").replace(/\/+$/, "");
 	if (!endpoint) {
 		try {
 			endpoint = new URL(script.src).origin;
@@ -63,16 +60,14 @@
 	}
 
 	const respectDnt = script.getAttribute("data-respect-dnt") !== "false";
-	let sampleRate = Number.parseFloat(
-		script.getAttribute("data-sample-rate") ?? "1",
-	);
+	let sampleRate = Number.parseFloat(script.getAttribute("data-sample-rate") ?? "1");
 	if (!(sampleRate > 0) || sampleRate > 1) {
 		sampleRate = 1;
 	}
 
 	let optedOut = false;
 	try {
-		optedOut = window.localStorage.getItem("aether-meet_traffic_optout") === "1";
+		optedOut = window.localStorage.getItem("aetherIdentityTraffic_optout") === "1";
 	} catch {
 		// Storage denied (private mode, cookie policy): stay quiet rather than
 		// degrade into a stateless ping for every page view.
@@ -82,8 +77,7 @@
 		return;
 	}
 	if (
-		(respectDnt &&
-			(navigator.doNotTrack === "1" || window.doNotTrack === "1")) ||
+		(respectDnt && (navigator.doNotTrack === "1" || window.doNotTrack === "1")) ||
 		window.globalPrivacyControl === true
 	) {
 		return;
@@ -132,27 +126,27 @@
 
 	const sessionId = () => {
 		const now = Date.now();
-		const stored = readJson("aether-meet_traffic_session", window.sessionStorage);
+		const stored = readJson("aetherIdentityTraffic_session", window.sessionStorage);
 		if (
 			stored &&
 			typeof stored.id === "string" &&
 			typeof stored.at === "number" &&
 			now - stored.at < SESSION_TIMEOUT_MS
 		) {
-			writeJson("aether-meet_traffic_session", window.sessionStorage, {
+			writeJson("aetherIdentityTraffic_session", window.sessionStorage, {
 				id: stored.id,
 				at: now,
 			});
 			return stored.id;
 		}
 		const created = { id: randomId(24), at: now };
-		writeJson("aether-meet_traffic_session", window.sessionStorage, created);
+		writeJson("aetherIdentityTraffic_session", window.sessionStorage, created);
 		return created.id;
 	};
 
 	const visitorId = () => {
 		const now = Date.now();
-		const stored = readJson("aether-meet_traffic_visitor", window.localStorage);
+		const stored = readJson("aetherIdentityTraffic_visitor", window.localStorage);
 		if (
 			stored &&
 			typeof stored.id === "string" &&
@@ -162,7 +156,7 @@
 			return stored.id;
 		}
 		const created = { id: randomId(24), at: now };
-		writeJson("aether-meet_traffic_visitor", window.localStorage, created);
+		writeJson("aetherIdentityTraffic_visitor", window.localStorage, created);
 		return created.id;
 	};
 
@@ -262,7 +256,7 @@
 	const patchHistory = () => {
 		for (const method of ["pushState", "replaceState"]) {
 			const original = window.history[method];
-			if (typeof original !== "function" || original.__aether-meetPatched) {
+			if (typeof original !== "function" || original.__aetherIdentityPatched) {
 				continue;
 			}
 			const patched = (...args) => {
@@ -270,13 +264,13 @@
 				pageview();
 				return result;
 			};
-			patched.__aether-meetPatched = true;
+			patched.__aetherIdentityPatched = true;
 			window.history[method] = patched;
 		}
 		window.addEventListener("popstate", pageview);
 	};
 
-	window.aether-meetTraffic = {
+	window.aetherIdentityTraffic = {
 		version: "1.0.0",
 		track,
 		pageview,

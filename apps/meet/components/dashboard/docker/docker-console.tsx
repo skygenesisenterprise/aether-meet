@@ -1,6 +1,6 @@
 "use client";
 
-import { HardDrives, Stack } from "@phosphor-icons/react";
+import { Blocks, Server as ServerIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
@@ -129,7 +129,7 @@ export const DockerConsole = () => {
 	return (
 		<ConsoleShell>
 			<ConsoleHeader
-				icon={Stack}
+				icon={Blocks}
 				title="Docker"
 				description="Docker Engine runtime and configuration across your infrastructure."
 				actions={
@@ -140,7 +140,7 @@ export const DockerConsole = () => {
 									className="w-full min-w-48 sm:w-auto"
 									aria-label="Filter by Docker engine"
 								>
-									<HardDrives
+									<ServerIcon
 										className="size-4 text-muted-foreground"
 										aria-hidden
 									/>
@@ -183,7 +183,7 @@ export const DockerConsole = () => {
 					/>
 				) : targetCount === 0 ? (
 					<ConsoleEmpty
-						icon={HardDrives}
+						icon={ServerIcon}
 						title="No Docker Engine available"
 						description="Add a server to connect Aether Meet to a Docker Engine."
 					>

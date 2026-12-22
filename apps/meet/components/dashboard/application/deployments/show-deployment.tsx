@@ -1,5 +1,5 @@
-import { Check, CircleNotch, Copy } from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import { Check, Copy, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnalyzeLogs } from "@/components/dashboard/docker/logs/analyze-logs";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { getApiWebSocketUrl } from "@/lib/ws-url";
 import { TerminalLine } from "../../docker/logs/terminal-line";
 import { type LogLine, parseLogs } from "../../docker/logs/utils";
 
@@ -56,9 +55,10 @@ export const ShowDeployment = ({
 		if (!open || !logPath) return;
 
 		setData("");
-		const ws = new WebSocket(
-			getApiWebSocketUrl("/listen-deployment", { logPath, serverId }),
-		);
+		const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+
+		const wsUrl = `${protocol}//${window.location.host}/listen-deployment?logPath=${logPath}${serverId ? `&serverId=${serverId}` : ""}`;
+		const ws = new WebSocket(wsUrl);
 		wsRef.current = ws; // Store WebSocket instance in ref
 
 		ws.onmessage = (e) => {
@@ -79,7 +79,7 @@ export const ShowDeployment = ({
 				wsRef.current = null;
 			}
 		};
-	}, [logPath, open, serverId]);
+	}, [logPath, open]);
 
 	useEffect(() => {
 		const logs = parseLogs(data);
@@ -169,9 +169,7 @@ export const ShowDeployment = ({
 						<AnalyzeLogs logs={filteredLogs} context="build" />
 
 						{serverId && (
-							// DialogDescription renders a <p>: only phrasing content is valid
-							// inside it, so this row is a <span>, not a <div>.
-							<span className="flex items-center space-x-2">
+							<div className="flex items-center space-x-2">
 								<Checkbox
 									id="show-extra-logs"
 									checked={showExtraLogs}
@@ -185,7 +183,7 @@ export const ShowDeployment = ({
 								>
 									Show Extra Logs
 								</label>
-							</span>
+							</div>
 						)}
 					</DialogDescription>
 				</DialogHeader>
@@ -204,18 +202,20 @@ export const ShowDeployment = ({
 								noTimestamp
 							/>
 						))
-					) : optionalErrors.length > 0 ? (
-						optionalErrors.map((log: LogLine, index: number) => (
-							<TerminalLine
-								key={`extra-${log.rawTimestamp ?? ""}-${index}`}
-								log={log}
-								noTimestamp
-							/>
-						))
 					) : (
-						<div className="flex justify-center items-center h-full text-muted-foreground">
-							<CircleNotch className="h-6 w-6 animate-spin" />
-						</div>
+						optionalErrors.length > 0 ? (
+								optionalErrors.map((log: LogLine, index: number) => (
+									<TerminalLine
+										key={`extra-${log.rawTimestamp ?? ""}-${index}`}
+										log={log}
+										noTimestamp
+									/>
+								))
+							) : (
+								<div className="flex justify-center items-center h-full text-muted-foreground">
+									<Loader2 className="h-6 w-6 animate-spin" />
+								</div>
+							)
 					)}
 				</div>
 			</DialogContent>

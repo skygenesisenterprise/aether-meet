@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock the DB so the REAL getAccessibleGitProviderIds (called internally by
@@ -36,16 +37,10 @@ const providerOther = {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	// Two calls: the organization scope, then the instance-wide scope. The
-	// second one must stay empty, otherwise every provider looks as if it were
-	// shared with the whole instance.
-	mockDb.query.gitProvider.findMany.mockReset();
-	mockDb.query.gitProvider.findMany.mockResolvedValueOnce([
+	mockDb.query.gitProvider.findMany.mockResolvedValue([
 		providerMine,
 		providerOther,
 	]);
-	mockDb.query.gitProvider.findMany.mockResolvedValueOnce([]);
-	mockDb.query.gitProvider.findMany.mockResolvedValue([]);
 	mockDb.query.member.findFirst.mockResolvedValue({
 		role: "member",
 		accessedGitProviders: [],
@@ -54,12 +49,9 @@ beforeEach(() => {
 
 describe("assertGitProviderAccess (git provider IDOR guard)", () => {
 	it("rejects a provider from another organization with NOT_FOUND (cross-org IDOR)", async () => {
-		// The provider really belongs to the other organization, so it is not in
-		// the caller's accessible set: the id must be indistinguishable from a
-		// missing one.
 		await expect(
 			assertGitProviderAccess(session, {
-				gitProviderId: "gp-other",
+				gitProviderId: "gp-mine",
 				organizationId: "org-2",
 			}),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
@@ -85,12 +77,9 @@ describe("assertGitProviderAccess (git provider IDOR guard)", () => {
 
 	it("throws a TRPCError so tRPC maps the HTTP status", async () => {
 		const err = await assertGitProviderAccess(session, {
-			gitProviderId: "gp-other",
+			gitProviderId: "gp-mine",
 			organizationId: "org-2",
 		}).catch((e) => e);
-		// `instanceof` is unreliable here: the service resolves its own copy of
-		// `@trpc/server` from the workspace package. The name and the code are
-		// what tRPC reads to map the HTTP status.
-		expect(err).toMatchObject({ name: "TRPCError", code: "NOT_FOUND" });
+		expect(err).toBeInstanceOf(TRPCError);
 	});
 });

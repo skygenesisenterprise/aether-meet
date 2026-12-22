@@ -1,12 +1,12 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import {
-	ArrowsClockwise,
-	CaretUpDown,
-	Check,
-	Database as DatabaseZap,
-	NotePencil,
-	Plus,
-} from "@phosphor-icons/react";
+	CheckIcon,
+	ChevronsUpDown,
+	DatabaseZap,
+	PenBoxIcon,
+	PlusIcon,
+	RefreshCw,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -372,11 +372,11 @@ export const HandleBackup = ({
 						size="icon"
 						className="group hover:bg-blue-500/10 size-8"
 					>
-						<NotePencil className="size-3.5 text-primary group-hover:text-blue-500" />
+						<PenBoxIcon className="size-3.5 text-primary group-hover:text-blue-500" />
 					</Button>
 				) : (
 					<Button>
-						<Plus className="h-4 w-4" />
+						<PlusIcon className="h-4 w-4" />
 						{backupId ? "Update Backup" : "Create Backup"}
 					</Button>
 				)}
@@ -458,7 +458,7 @@ export const HandleBackup = ({
 																	)?.name
 																: "Select bucket"}
 
-														<CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+														<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 													</Button>
 												</FormControl>
 											</PopoverTrigger>
@@ -494,7 +494,7 @@ export const HandleBackup = ({
 																	<span className="ml-2 truncate text-xs text-muted-foreground">
 																		{bucket.bucket}
 																	</span>
-																	<Check
+																	<CheckIcon
 																		className={cn(
 																			"ml-auto h-4 w-4",
 																			bucket.objectStorageBucketId ===
@@ -568,7 +568,7 @@ export const HandleBackup = ({
 																		}
 																	}}
 																>
-																	<ArrowsClockwise className="size-4 text-muted-foreground" />
+																	<RefreshCw className="size-4 text-muted-foreground" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent

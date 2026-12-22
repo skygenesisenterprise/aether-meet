@@ -30,7 +30,7 @@ export const TrialExpiringEmail = ({
 	planName = "Hobby",
 	daysRemaining = 3,
 	endsOn = "2024-01-01",
-	billingUrl = "https://app.aethermeet.com/dashboard/settings/billing",
+	billingUrl = "https://app.aether-meet.com/dashboard/settings/billing",
 }: TemplateProps) => {
 	const dayLabel = daysRemaining === 1 ? "day" : "days";
 	const previewText =
@@ -115,10 +115,10 @@ export const TrialExpiringEmail = ({
 							<Text className="text-[#a1a1aa] text-[12px] leading-[18px] m-0">
 								This is an automated email from{" "}
 								<Link
-									href="https://aethermeet.com"
+									href="https://aether-meet.com"
 									className="text-[#71717a] underline"
 								>
-									Aether Meet Cloud
+									Aether Meet
 								</Link>
 								. If you have any questions about your billing, please contact
 								our{" "}

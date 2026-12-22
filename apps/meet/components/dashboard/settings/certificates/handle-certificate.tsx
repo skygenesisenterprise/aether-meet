@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { NotePencil, Plus, Question } from "@phosphor-icons/react";
+import { HelpCircle, PlusIcon, SquarePen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -189,11 +189,11 @@ export const HandleCertificate = ({ certificateId }: Props) => {
 						size="icon"
 						className="group hover:bg-blue-500/10"
 					>
-						<NotePencil className="size-3.5 text-primary group-hover:text-blue-500" />
+						<SquarePen className="size-3.5 text-primary group-hover:text-blue-500" />
 					</Button>
 				) : (
 					<Button>
-						<Plus className="h-4 w-4" />
+						<PlusIcon className="h-4 w-4" />
 						Add Certificate
 					</Button>
 				)}
@@ -286,7 +286,7 @@ export const HandleCertificate = ({ certificateId }: Props) => {
 												<TooltipTrigger asChild>
 													<FormLabel className="break-all w-fit flex flex-row gap-1 items-center">
 														Select a Server {!isCloud && "(Optional)"}
-														<Question className="size-4 text-muted-foreground" />
+														<HelpCircle className="size-4 text-muted-foreground" />
 													</FormLabel>
 												</TooltipTrigger>
 											</Tooltip>
@@ -300,7 +300,7 @@ export const HandleCertificate = ({ certificateId }: Props) => {
 										>
 											<SelectTrigger>
 												<SelectValue
-													placeholder={!isCloud ? "Aether Meet" : "Select a Server"}
+													placeholder={!isCloud ? "aether-meet" : "Select a Server"}
 												/>
 											</SelectTrigger>
 											<SelectContent>
@@ -308,7 +308,7 @@ export const HandleCertificate = ({ certificateId }: Props) => {
 													{!isCloud && (
 														<SelectItem value="aether-meet">
 															<span className="flex items-center gap-2 justify-between w-full">
-																<span>Aether Meet</span>
+																<span>aether-meet</span>
 																<span className="text-muted-foreground text-xs self-center">
 																	Default
 																</span>

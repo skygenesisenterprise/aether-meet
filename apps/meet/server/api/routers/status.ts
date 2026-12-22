@@ -1,5 +1,5 @@
 /**
- * Aether Meet Status bridge.
+ * AetherMeet Status bridge.
  *
  * Every procedure is a thin pass-through to the status platform over HTTP
  * (`StatusPublisher`): the console never writes to the status database
@@ -13,12 +13,8 @@
  */
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import {
-	getStatusPublisher,
-	loadStatusOverview,
-	statusErrorMessage,
-} from "@/lib/status";
 import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { getStatusPublisher, loadStatusOverview, statusErrorMessage } from "@/lib/status";
 
 const severity = z.enum(["minor", "major", "critical"]);
 const incidentState = z.enum([
@@ -176,9 +172,7 @@ export const statusRouter = createTRPCRouter({
 				published: z.boolean().default(false),
 			}),
 		)
-		.mutation(({ input }) =>
-			withStatus((client) => client.scheduleMaintenance(input)),
-		),
+		.mutation(({ input }) => withStatus((client) => client.scheduleMaintenance(input))),
 
 	setMaintenanceState: adminProcedure
 		.input(

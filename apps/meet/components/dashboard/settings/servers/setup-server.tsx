@@ -1,10 +1,5 @@
-import {
-	ArrowSquareOut,
-	Copy as CopyIcon,
-	Gear,
-	HardDrives,
-} from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import { CopyIcon, ExternalLinkIcon, ServerIcon, Settings } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -60,10 +55,6 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [filteredLogs, setFilteredLogs] = useState<LogLine[]>([]);
 	const [isDeploying, setIsDeploying] = useState(false);
-	// Terminal markers emitted by `serverSetup` (packages/server/src/setup/server-setup.ts).
-	// Kept as literals so this client component does not import the server bundle.
-	const successMarker = "Deployment completed successfully!";
-	const failureMarker = "Deployment failed!";
 	api.server.setupWithLogs.useSubscription(
 		{
 			serverId: serverId,
@@ -75,13 +66,8 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 					setIsDrawerOpen(true);
 				}
 
-				if (log === successMarker) {
+				if (log === "Deployment completed successfully!") {
 					setIsDeploying(false);
-					toast.success("Server setup completed");
-				}
-				if (log === failureMarker) {
-					setIsDeploying(false);
-					toast.error("Server setup failed — review the log for details");
 				}
 				const parsedLogs = parseLogs(log);
 				setFilteredLogs((prev) => [...prev, ...parsedLogs]);
@@ -98,7 +84,7 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 			{asButton ? (
 				<DialogTrigger asChild>
 					<Button variant="outline" size="icon" className="h-9 w-9">
-						<Gear className="h-4 w-4" />
+						<Settings className="h-4 w-4" />
 					</Button>
 				</DialogTrigger>
 			) : (
@@ -109,14 +95,14 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 						setIsOpen(true);
 					}}
 				>
-					Setup Server <Gear className="size-4" />
+					Setup Server <Settings className="size-4" />
 				</Button>
 			)}
 			<DialogContent className="sm:max-w-4xl  ">
 				<DialogHeader>
 					<div className="flex flex-col gap-1.5">
 						<DialogTitle className="flex items-center gap-2">
-							<HardDrives className="size-5" /> Setup Server
+							<ServerIcon className="size-5" /> Setup Server
 						</DialogTitle>
 						<p className="text-muted-foreground text-sm">
 							To setup a server, please click on the button below.
@@ -203,11 +189,11 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 											Automatic process
 										</span>
 										<Link
-											href="https://docs.aethermeet.com/docs/core/remote-servers/instructions#requirements"
+											href="https://docs.aether-meet.com/docs/core/remote-servers/instructions#requirements"
 											target="_blank"
 											className="text-primary flex flex-row gap-2"
 										>
-											View Tutorial <ArrowSquareOut className="size-4" />
+											View Tutorial <ExternalLinkIcon className="size-4" />
 										</Link>
 									</div>
 									<div className="flex flex-col gap-2 w-full border rounded-lg p-4">
@@ -317,7 +303,6 @@ export const SetupServer = ({ serverId, asButton = false }: Props) => {
 															type="default"
 															description="This will setup the server and all associated data"
 															onClick={async () => {
-																setFilteredLogs([]);
 																setIsDeploying(true);
 															}}
 														>

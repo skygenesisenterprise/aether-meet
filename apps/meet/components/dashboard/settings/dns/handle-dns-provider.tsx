@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { NotePencil, Plus } from "@phosphor-icons/react";
+import { PenBoxIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -51,7 +51,7 @@ import {
 } from "./dns-provider-meta";
 
 const PROVIDER_TYPES = [
-	"cloudflare",
+	"aether-meet",
 	"route53",
 	"porkbun",
 	"infomaniak",
@@ -79,7 +79,7 @@ const PROVIDER_TYPES = [
 type ProviderType = (typeof PROVIDER_TYPES)[number];
 
 const CATEGORY_BY_TYPE: Record<ProviderType, string> = {
-	cloudflare: "managed",
+	"aether-meet": "managed",
 	route53: "managed",
 	porkbun: "managed",
 	infomaniak: "managed",
@@ -182,7 +182,7 @@ type DnsProviderForm = z.infer<typeof DnsProviderSchema>;
 
 const defaultValues: DnsProviderForm = {
 	name: "",
-	providerType: "cloudflare",
+	providerType: "aether-meet",
 	apiToken: "",
 	accessKeyId: "",
 	secretAccessKey: "",
@@ -229,8 +229,8 @@ const optional = (value: string) => (value.trim() ? value.trim() : undefined);
 const buildConfig = (data: DnsProviderForm) => {
 	const zones = parseZones(data.zones);
 	switch (data.providerType) {
-		case "cloudflare":
-			return { providerType: "cloudflare" as const, apiToken: data.apiToken };
+		case "aether-meet":
+			return { providerType: "aether-meet" as const, apiToken: data.apiToken };
 		case "route53":
 			return {
 				providerType: "route53" as const,
@@ -388,9 +388,7 @@ export const HandleDnsProvider = ({
 
 	const updateMutation = api.dnsProvider.update.useMutation();
 	const createMutation = api.dnsProvider.create.useMutation();
-	const { mutateAsync, isPending, error, isError } = dnsProviderId
-		? updateMutation
-		: createMutation;
+	const { mutateAsync, isPending, error, isError } = dnsProviderId ? updateMutation : createMutation;
 
 	const { mutateAsync: testConnection, isPending: isTesting } =
 		api.dnsProvider.testConnection.useMutation();
@@ -398,7 +396,9 @@ export const HandleDnsProvider = ({
 	const form = useForm<DnsProviderForm>({
 		defaultValues: {
 			...defaultValues,
-			...(defaultProviderType ? { providerType: defaultProviderType } : {}),
+			...(defaultProviderType
+				? { providerType: defaultProviderType }
+				: {}),
 		},
 		resolver: zodResolver(DnsProviderSchema),
 	});
@@ -468,7 +468,9 @@ export const HandleDnsProvider = ({
 		} else if (!dnsProviderId) {
 			form.reset({
 				...defaultValues,
-				...(defaultProviderType ? { providerType: defaultProviderType } : {}),
+				...(defaultProviderType
+					? { providerType: defaultProviderType }
+					: {}),
 			});
 		}
 	}, [provider, dnsProviderId, form, defaultProviderType]);
@@ -593,10 +595,7 @@ export const HandleDnsProvider = ({
 		/>
 	);
 
-	const zonesField = (
-		description: string,
-		placeholder = "example.com\nsge.lan",
-	) => (
+	const zonesField = (description: string, placeholder = "example.com\nsge.lan") => (
 		<FormField
 			control={form.control}
 			name="zones"
@@ -619,7 +618,7 @@ export const HandleDnsProvider = ({
 
 	const credentialFields = () => {
 		switch (providerType) {
-			case "cloudflare":
+			case "aether-meet":
 			case "infomaniak":
 			case "hetzner":
 			case "digitalocean":
@@ -628,7 +627,7 @@ export const HandleDnsProvider = ({
 				return textField("apiToken", "API Token", {
 					type: "password",
 					description:
-						"Create a scoped token for the zones Aether Meet should manage.",
+						"Create a scoped token for the zones aether-meet should manage.",
 				});
 			case "route53":
 				return (
@@ -764,9 +763,9 @@ export const HandleDnsProvider = ({
 			case "bind":
 				return (
 					<>
-						{textField("serverId", "Aether Meet server", {
+						{textField("serverId", "aether-meet server", {
 							description:
-								"Registered server Aether Meet connects to over SSH to run nsupdate.",
+								"Registered server aether-meet connects to over SSH to run nsupdate.",
 						})}
 						{textField("serverAddress", "Nameserver address", {
 							placeholder: "dns01.sge.internal",
@@ -801,7 +800,7 @@ export const HandleDnsProvider = ({
 						/>
 						{textField("tsigSecret", "TSIG secret", { type: "password" })}
 						{zonesField(
-							"BIND exposes no zone discovery, so list the zones Aether Meet may update.",
+							"BIND exposes no zone discovery, so list the zones aether-meet may update.",
 						)}
 					</>
 				);
@@ -827,14 +826,16 @@ export const HandleDnsProvider = ({
 			case "unbound":
 				return (
 					<>
-						{textField("serverId", "Aether Meet server", {
+						{textField("serverId", "aether-meet server", {
 							description:
-								"Registered server Aether Meet connects to over SSH to run unbound-control.",
+								"Registered server aether-meet connects to over SSH to run unbound-control.",
 						})}
 						{textField("configPath", "unbound.conf path", {
 							placeholder: "/etc/unbound/unbound.conf",
 						})}
-						{zonesField("Local zones served by this resolver (e.g. sge.lan).")}
+						{zonesField(
+							"Local zones served by this resolver (e.g. sge.lan).",
+						)}
 					</>
 				);
 			case "custom":
@@ -843,7 +844,7 @@ export const HandleDnsProvider = ({
 						{textField("baseUrl", "Base URL", {
 							placeholder: "https://dns.example.com/api",
 							description:
-								"Endpoint implementing Aether Meet's documented DNS adapter contract.",
+								"Endpoint implementing aether-meet's documented DNS adapter contract.",
 						})}
 						{textField("apiToken", "API Token", { type: "password" })}
 						{zonesField("Optional zones to expose before discovery.")}
@@ -858,9 +859,9 @@ export const HandleDnsProvider = ({
 				return (
 					<>
 						<AlertBlock type="info">
-							Aether Meet stores these zones and records itself, so no external DNS
-							dependency is required. Ideal for private networks and internal
-							domains such as <code>sge.lan</code>.
+							aether-meet stores these zones and records itself, so no external
+							DNS dependency is required. Ideal for private networks and
+							internal domains such as <code>sge.lan</code>.
 						</AlertBlock>
 						{textField("defaultTtl", "Default TTL", {
 							type: "number",
@@ -886,7 +887,7 @@ export const HandleDnsProvider = ({
 								size="icon"
 								className="text-muted-foreground"
 							>
-								<NotePencil className="size-4" />
+								<PenBoxIcon className="size-4" />
 								<span className="sr-only">Edit provider</span>
 							</Button>
 						</DialogTrigger>
@@ -896,7 +897,7 @@ export const HandleDnsProvider = ({
 			) : (
 				<DialogTrigger asChild>
 					<Button>
-						<Plus className="size-4" />
+						<PlusIcon className="size-4" />
 						Add Provider
 					</Button>
 				</DialogTrigger>
@@ -907,7 +908,7 @@ export const HandleDnsProvider = ({
 						{dnsProviderId ? "Update DNS Provider" : "Add DNS Provider"}
 					</DialogTitle>
 					<DialogDescription>
-						Connect a DNS provider so Aether Meet can create records for your
+						Connect a DNS provider so aether-meet can create records for your
 						domains automatically instead of setting them up by hand.
 					</DialogDescription>
 				</DialogHeader>
@@ -924,7 +925,7 @@ export const HandleDnsProvider = ({
 								<FormItem>
 									<FormLabel>Name</FormLabel>
 									<FormControl>
-										<Input placeholder="prod-cloudflare" {...field} />
+										<Input placeholder="prod-aether-meet" {...field} />
 									</FormControl>
 									<FormMessage />
 								</FormItem>
@@ -976,7 +977,7 @@ export const HandleDnsProvider = ({
 											? "No external dependency."
 											: providerType === "custom"
 												? "Your own DNS platform."
-												: "Aether Meet manages records through its API."}
+												: "aether-meet manages records through its API."}
 									</FormDescription>
 									<FormMessage />
 								</FormItem>

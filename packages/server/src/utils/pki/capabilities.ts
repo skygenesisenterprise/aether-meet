@@ -40,7 +40,7 @@ export const capabilityDescriptions: Record<AetherMeetCapability, string> = {
 		"Host and serve container images from a registry on the instance.",
 	"self.offline":
 		"Operate without any permanent connectivity to Aether Meet services.",
-	"cloud.control-plane": "Run the managed Aether Meet Cloud control plane.",
+	"cloud.control-plane": "Run the managed Aether Meet control plane.",
 	"cloud.managed-services":
 		"Offer Aether Meet-operated managed services to tenants.",
 	"cloud.fleet": "Manage a fleet of Aether Meet instances from the cloud.",

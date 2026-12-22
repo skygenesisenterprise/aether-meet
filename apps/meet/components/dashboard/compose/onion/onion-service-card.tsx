@@ -1,5 +1,5 @@
-import { Copy, HardDrives, Info } from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import { Copy, InfoIcon, Server } from "lucide-react";
 import { toast } from "sonner";
 import { OnionRowActions } from "@/components/dashboard/compose/onion/onion-row-actions";
 import {
@@ -8,15 +8,18 @@ import {
 } from "@/components/dashboard/compose/onion/onion-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+	Card,
+	CardContent,
+} from "@/components/ui/card";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import { api } from "@/utils/api";
+import { cn } from "@/lib/utils";
 
 /**
  * Grid representation of a managed Onion Service, rendered next to the DNS
@@ -47,7 +50,7 @@ export const OnionServiceCard = ({
 				<div className="flex flex-col gap-4">
 					<div className="flex flex-wrap items-center justify-between gap-y-2">
 						<Badge variant="outline" className="w-fit">
-							<HardDrives className="mr-1 size-3" />
+							<Server className="mr-1 size-3" />
 							{onionService.serviceName}
 						</Badge>
 						<OnionRowActions onionService={onionService} />
@@ -86,7 +89,7 @@ export const OnionServiceCard = ({
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Badge variant="secondary">
-										<Info className="mr-1 size-3" />
+										<InfoIcon className="mr-1 size-3" />
 										Port: {onionService.targetPort}
 									</Badge>
 								</TooltipTrigger>
@@ -100,7 +103,7 @@ export const OnionServiceCard = ({
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Badge variant="secondary">
-										<Info className="mr-1 size-3" />
+										<InfoIcon className="mr-1 size-3" />
 										Onion port: {onionService.virtualPort}
 									</Badge>
 								</TooltipTrigger>

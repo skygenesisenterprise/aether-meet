@@ -84,10 +84,10 @@ export const InvitationEmail = ({
 								<span className="text-[#71717a]">{toEmail}</span>. This invite
 								was sent from{" "}
 								<Link
-									href="https://aethermeet.com"
+									href="https://aether-meet.com"
 									className="text-[#71717a] underline"
 								>
-									Aether Meet Cloud
+									Aether Meet
 								</Link>
 								. If you were not expecting this invitation, you can safely
 								ignore this email.

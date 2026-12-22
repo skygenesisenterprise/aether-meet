@@ -1,4 +1,4 @@
-import { Copy, HardDrives, Question } from "@phosphor-icons/react";
+import { Copy, HelpCircle, Server } from "lucide-react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
@@ -32,14 +32,14 @@ export const DnsHelperModal = ({ domain, serverIp }: Props) => {
 			    <button>, which is invalid HTML and breaks hydration. */}
 			<DialogTrigger asChild>
 				<Button variant="ghost" size="icon" className="group">
-					<Question className="size-4" />
+					<HelpCircle className="size-4" />
 					<span className="sr-only">DNS configuration guide</span>
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-2xl">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
-						<HardDrives className="size-5" />
+						<Server className="size-5" />
 						DNS Configuration Guide
 					</DialogTitle>
 					<DialogDescription>
@@ -50,7 +50,7 @@ export const DnsHelperModal = ({ domain, serverIp }: Props) => {
 				<div className="flex flex-col gap-4">
 					<AlertBlock type="info">
 						To make your domain accessible, you need to configure your DNS
-						records with your domain provider (e.g., Cloudflare, GoDaddy,
+						records with your domain provider (e.g., AetherMeet, GoDaddy,
 						NameCheap).
 					</AlertBlock>
 

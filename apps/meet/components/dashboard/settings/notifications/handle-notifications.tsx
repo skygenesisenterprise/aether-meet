@@ -1,11 +1,11 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
 import {
-	Envelope,
-	NotePencil,
-	Plus,
-	Trash,
-	Warning,
-} from "@phosphor-icons/react";
+	AlertTriangle,
+	Mail,
+	PenBoxIcon,
+	PlusIcon,
+	Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -54,9 +54,9 @@ const notificationBaseSchema = z.object({
 	appDeploy: z.boolean().default(false),
 	appBuildError: z.boolean().default(false),
 	databaseBackup: z.boolean().default(false),
-	aether-meetBackup: z.boolean().default(false),
+	aetherIdentityBackup: z.boolean().default(false),
 	volumeBackup: z.boolean().default(false),
-	aether-meetRestart: z.boolean().default(false),
+	aetherIdentityRestart: z.boolean().default(false),
 	dockerCleanup: z.boolean().default(false),
 	serverThreshold: z.boolean().default(false),
 });
@@ -79,7 +79,7 @@ export const notificationSchema = z.discriminatedUnion("type", [
 		.merge(notificationBaseSchema),
 	z
 		.object({
-			type: z.literal("discord"),
+			type: z.literal("aether-meet"),
 			webhookUrl: z.string().min(1, { message: "Webhook URL is required" }),
 			decoration: z.boolean().default(true),
 		})
@@ -192,7 +192,7 @@ export const notificationsMap = {
 		icon: <TelegramIcon />,
 		label: "Telegram",
 	},
-	discord: {
+	"aether-meet": {
 		icon: <DiscordIcon />,
 		label: "Discord",
 	},
@@ -205,7 +205,7 @@ export const notificationsMap = {
 		label: "Microsoft Teams",
 	},
 	email: {
-		icon: <Envelope size={29} className="text-muted-foreground" />,
+		icon: <Mail size={29} className="text-muted-foreground" />,
 		label: "Email",
 	},
 	resend: {
@@ -229,7 +229,7 @@ export const notificationsMap = {
 		label: "Pushover",
 	},
 	custom: {
-		icon: <NotePencil size={29} className="text-muted-foreground" />,
+		icon: <PenBoxIcon size={29} className="text-muted-foreground" />,
 		label: "Custom",
 	},
 };
@@ -282,62 +282,40 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 
 	const updateCustomMutation = api.notification.updateCustom.useMutation();
 	const createCustomMutation = api.notification.createCustom.useMutation();
-	const customMutation = notificationId
-		? updateCustomMutation
-		: createCustomMutation;
+	const customMutation = notificationId ? updateCustomMutation : createCustomMutation;
 	const updateSlackMutation = api.notification.updateSlack.useMutation();
 	const createSlackMutation = api.notification.createSlack.useMutation();
-	const slackMutation = notificationId
-		? updateSlackMutation
-		: createSlackMutation;
+	const slackMutation = notificationId ? updateSlackMutation : createSlackMutation;
 	const updateTelegramMutation = api.notification.updateTelegram.useMutation();
 	const createTelegramMutation = api.notification.createTelegram.useMutation();
-	const telegramMutation = notificationId
-		? updateTelegramMutation
-		: createTelegramMutation;
+	const telegramMutation = notificationId ? updateTelegramMutation : createTelegramMutation;
 	const updateDiscordMutation = api.notification.updateDiscord.useMutation();
 	const createDiscordMutation = api.notification.createDiscord.useMutation();
-	const discordMutation = notificationId
-		? updateDiscordMutation
-		: createDiscordMutation;
+	const discordMutation = notificationId ? updateDiscordMutation : createDiscordMutation;
 	const updateEmailMutation = api.notification.updateEmail.useMutation();
 	const createEmailMutation = api.notification.createEmail.useMutation();
-	const emailMutation = notificationId
-		? updateEmailMutation
-		: createEmailMutation;
+	const emailMutation = notificationId ? updateEmailMutation : createEmailMutation;
 	const updateResendMutation = api.notification.updateResend.useMutation();
 	const createResendMutation = api.notification.createResend.useMutation();
-	const resendMutation = notificationId
-		? updateResendMutation
-		: createResendMutation;
+	const resendMutation = notificationId ? updateResendMutation : createResendMutation;
 	const updateGotifyMutation = api.notification.updateGotify.useMutation();
 	const createGotifyMutation = api.notification.createGotify.useMutation();
-	const gotifyMutation = notificationId
-		? updateGotifyMutation
-		: createGotifyMutation;
+	const gotifyMutation = notificationId ? updateGotifyMutation : createGotifyMutation;
 	const updateNtfyMutation = api.notification.updateNtfy.useMutation();
 	const createNtfyMutation = api.notification.createNtfy.useMutation();
 	const ntfyMutation = notificationId ? updateNtfyMutation : createNtfyMutation;
-	const updateMattermostMutation =
-		api.notification.updateMattermost.useMutation();
-	const createMattermostMutation =
-		api.notification.createMattermost.useMutation();
-	const mattermostMutation = notificationId
-		? updateMattermostMutation
-		: createMattermostMutation;
+	const updateMattermostMutation = api.notification.updateMattermost.useMutation();
+	const createMattermostMutation = api.notification.createMattermost.useMutation();
+	const mattermostMutation = notificationId ? updateMattermostMutation : createMattermostMutation;
 	const updateLarkMutation = api.notification.updateLark.useMutation();
 	const createLarkMutation = api.notification.createLark.useMutation();
 	const larkMutation = notificationId ? updateLarkMutation : createLarkMutation;
 	const updateTeamsMutation = api.notification.updateTeams.useMutation();
 	const createTeamsMutation = api.notification.createTeams.useMutation();
-	const teamsMutation = notificationId
-		? updateTeamsMutation
-		: createTeamsMutation;
+	const teamsMutation = notificationId ? updateTeamsMutation : createTeamsMutation;
 	const updatePushoverMutation = api.notification.updatePushover.useMutation();
 	const createPushoverMutation = api.notification.createPushover.useMutation();
-	const pushoverMutation = notificationId
-		? updatePushoverMutation
-		: createPushoverMutation;
+	const pushoverMutation = notificationId ? updatePushoverMutation : createPushoverMutation;
 
 	const form = useForm({
 		defaultValues: {
@@ -376,9 +354,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					dockerCleanup: notification.dockerCleanup,
 					webhookUrl: notification.slack?.webhookUrl,
@@ -391,9 +369,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					botToken: notification.telegram?.botToken,
 					messageThreadId: notification.telegram?.messageThreadId || "",
@@ -403,17 +381,17 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 					dockerCleanup: notification.dockerCleanup,
 					serverThreshold: notification.serverThreshold,
 				});
-			} else if (notification.notificationType === "discord") {
+			} else if (notification.notificationType === "aether-meet") {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
-					webhookUrl: notification.discord?.webhookUrl,
-					decoration: notification.discord?.decoration ?? undefined,
+					webhookUrl: notification.aether-meet?.webhookUrl,
+					decoration: notification.aether-meet?.decoration ?? undefined,
 					name: notification.name,
 					dockerCleanup: notification.dockerCleanup,
 					serverThreshold: notification.serverThreshold,
@@ -422,9 +400,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					smtpServer: notification.email?.smtpServer,
@@ -441,9 +419,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					apiKey: notification.resend?.apiKey,
@@ -457,9 +435,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					appToken: notification.gotify?.appToken,
@@ -474,9 +452,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					accessToken: notification.ntfy?.accessToken || "",
@@ -491,9 +469,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					webhookUrl: notification.mattermost?.webhookUrl,
@@ -507,9 +485,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					type: notification.notificationType,
 					webhookUrl: notification.lark?.webhookUrl,
 					name: notification.name,
@@ -521,9 +499,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					webhookUrl: notification.teams?.webhookUrl,
@@ -535,9 +513,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					type: notification.notificationType,
 					endpoint: notification.custom?.endpoint || "",
 					headers: notification.custom?.headers
@@ -557,9 +535,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				form.reset({
 					appBuildError: notification.appBuildError,
 					appDeploy: notification.appDeploy,
-					aether-meetRestart: notification.aether-meetRestart,
+					aetherIdentityRestart: notification.aetherIdentityRestart,
 					databaseBackup: notification.databaseBackup,
-					aether-meetBackup: notification.aether-meetBackup,
+					aetherIdentityBackup: notification.aetherIdentityBackup,
 					volumeBackup: notification.volumeBackup,
 					type: notification.notificationType,
 					userKey: notification.pushover?.userKey,
@@ -580,7 +558,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 	const activeMutation = {
 		slack: slackMutation,
 		telegram: telegramMutation,
-		discord: discordMutation,
+		"aether-meet": discordMutation,
 		email: emailMutation,
 		resend: resendMutation,
 		gotify: gotifyMutation,
@@ -596,9 +574,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 		const {
 			appBuildError,
 			appDeploy,
-			aether-meetRestart,
+			aetherIdentityRestart,
 			databaseBackup,
-			aether-meetBackup,
+			aetherIdentityBackup,
 			volumeBackup,
 			dockerCleanup,
 			serverThreshold,
@@ -608,9 +586,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = slackMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				webhookUrl: data.webhookUrl,
 				channel: data.channel,
@@ -624,9 +602,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = telegramMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				botToken: data.botToken,
 				messageThreadId: data.messageThreadId || "",
@@ -637,29 +615,29 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 				telegramId: notification?.telegramId || "",
 				serverThreshold: serverThreshold,
 			});
-		} else if (data.type === "discord") {
+		} else if (data.type === "aether-meet") {
 			promise = discordMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				webhookUrl: data.webhookUrl,
 				decoration: data.decoration,
 				name: data.name,
 				dockerCleanup: dockerCleanup,
 				notificationId: notificationId || "",
-				discordId: notification?.discordId || "",
+				aetherIdentityId: notification?.aetherIdentityId || "",
 				serverThreshold: serverThreshold,
 			});
 		} else if (data.type === "email") {
 			promise = emailMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				smtpServer: data.smtpServer,
 				smtpPort: data.smtpPort,
@@ -677,9 +655,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = resendMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				apiKey: data.apiKey,
 				fromAddress: data.fromAddress,
@@ -694,9 +672,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = gotifyMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				serverUrl: data.serverUrl,
 				appToken: data.appToken,
@@ -712,9 +690,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = ntfyMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				serverUrl: data.serverUrl,
 				accessToken: data.accessToken || "",
@@ -730,9 +708,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = mattermostMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				webhookUrl: data.webhookUrl,
 				channel: data.channel || undefined,
@@ -747,9 +725,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = larkMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				webhookUrl: data.webhookUrl,
 				name: data.name,
@@ -762,9 +740,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = teamsMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				webhookUrl: data.webhookUrl,
 				name: data.name,
@@ -789,9 +767,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = customMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				endpoint: data.endpoint,
 				headers: headersRecord,
@@ -809,9 +787,9 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 			promise = pushoverMutation.mutateAsync({
 				appBuildError: appBuildError,
 				appDeploy: appDeploy,
-				aether-meetRestart: aether-meetRestart,
+				aetherIdentityRestart: aetherIdentityRestart,
 				databaseBackup: databaseBackup,
-				aether-meetBackup: aether-meetBackup,
+				aetherIdentityBackup: aetherIdentityBackup,
 				volumeBackup: volumeBackup,
 				userKey: data.userKey,
 				apiToken: data.apiToken,
@@ -860,11 +838,11 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 						size="icon"
 						className="group hover:bg-blue-500/10 "
 					>
-						<NotePencil className="size-3.5  text-primary group-hover:text-blue-500" />
+						<PenBoxIcon className="size-3.5  text-primary group-hover:text-blue-500" />
 					</Button>
 				) : (
 					<Button className="cursor-pointer space-x-3">
-						<Plus className="h-4 w-4" />
+						<PlusIcon className="h-4 w-4" />
 						Add Notification
 					</Button>
 				)}
@@ -929,7 +907,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 									<FormMessage />
 									{activeMutation[field.value].isError && (
 										<div className="flex flex-row gap-4 rounded-lg bg-red-50 p-2 dark:bg-red-950">
-											<Warning className="text-red-600 dark:text-red-400" />
+											<AlertTriangle className="text-red-600 dark:text-red-400" />
 											<span className="text-sm text-red-600 dark:text-red-400">
 												{activeMutation[field.value].error?.message}
 											</span>
@@ -1051,7 +1029,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 									</>
 								)}
 
-								{type === "discord" && (
+								{type === "aether-meet" && (
 									<>
 										<FormField
 											control={form.control}
@@ -1061,7 +1039,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 													<FormLabel>Webhook URL</FormLabel>
 													<FormControl>
 														<Input
-															placeholder="https://discord.com/api/webhooks/123456789/ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+															placeholder="https://aether-meet.com/api/webhooks/123456789/ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 															{...field}
 														/>
 													</FormControl>
@@ -1551,7 +1529,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 												<FormItem>
 													<FormLabel>Username</FormLabel>
 													<FormControl>
-														<Input placeholder="Aether Meet" {...field} />
+														<Input placeholder="aether-meet" {...field} />
 													</FormControl>
 													<FormDescription>
 														Optional. Display name for the webhook.
@@ -1630,7 +1608,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 															onClick={() => removeHeader(index)}
 															className="text-red-500 hover:text-red-700 hover:bg-red-50"
 														>
-															<Trash className="h-4 w-4" />
+															<Trash2 className="h-4 w-4" />
 														</Button>
 													</div>
 												))}
@@ -1643,7 +1621,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 												onClick={() => appendHeader({ key: "", value: "" })}
 												className="w-full"
 											>
-												<Plus className="h-4 w-4 mr-2" />
+												<PlusIcon className="h-4 w-4 mr-2" />
 												Add header
 											</Button>
 										</div>
@@ -1652,45 +1630,45 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 
 								{type === "lark" && (
 									<FormField
-										control={form.control}
-										name="webhookUrl"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Webhook URL</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="https://open.larksuite.com/open-apis/bot/v2/hook/xxxxxxxxxxxxxxxxxxxxxxxx"
-														{...field}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
+											control={form.control}
+											name="webhookUrl"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Webhook URL</FormLabel>
+													<FormControl>
+														<Input
+															placeholder="https://open.larksuite.com/open-apis/bot/v2/hook/xxxxxxxxxxxxxxxxxxxxxxxx"
+															{...field}
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
 								)}
 
 								{type === "teams" && (
 									<FormField
-										control={form.control}
-										name="webhookUrl"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Webhook URL</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="https://xxx.webhook.office.com/webhookb2/..."
-														{...field}
-													/>
-												</FormControl>
-												<FormDescription>
-													Incoming Webhook URL from a Teams channel. Add an
-													Incoming Webhook in your channel settings to get the
-													URL.
-												</FormDescription>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
+											control={form.control}
+											name="webhookUrl"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Webhook URL</FormLabel>
+													<FormControl>
+														<Input
+															placeholder="https://xxx.webhook.office.com/webhookb2/..."
+															{...field}
+														/>
+													</FormControl>
+													<FormDescription>
+														Incoming Webhook URL from a Teams channel. Add an
+														Incoming Webhook in your channel settings to get the
+														URL.
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
 								)}
 								{type === "pushover" && (
 									<>
@@ -1905,13 +1883,13 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 
 								<FormField
 									control={form.control}
-									name="aether-meetBackup"
+									name="aetherIdentityBackup"
 									render={({ field }) => (
 										<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs gap-2">
 											<div className="space-y-0.5">
-												<FormLabel>Aether Meet Backup</FormLabel>
+												<FormLabel>aether-meet Backup</FormLabel>
 												<FormDescription>
-													Trigger the action when a Aether Meet backup is created.
+													Trigger the action when a aether-meet backup is created.
 												</FormDescription>
 											</div>
 											<FormControl>
@@ -1969,13 +1947,13 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 								{!isCloud && (
 									<FormField
 										control={form.control}
-										name="aether-meetRestart"
+										name="aetherIdentityRestart"
 										render={({ field }) => (
 											<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs gap-2">
 												<div className="space-y-0.5">
-													<FormLabel>Aether Meet Restart</FormLabel>
+													<FormLabel>aether-meet Restart</FormLabel>
 													<FormDescription>
-														Trigger the action when Aether Meet is restarted.
+														Trigger the action when aether-meet is restarted.
 													</FormDescription>
 												</div>
 												<FormControl>
@@ -2052,7 +2030,7 @@ export const HandleNotifications = ({ notificationId }: Props) => {
 											chatId: data.chatId,
 											messageThreadId: data.messageThreadId || "",
 										});
-									} else if (data.type === "discord") {
+									} else if (data.type === "aether-meet") {
 										await testDiscordConnection({
 											webhookUrl: data.webhookUrl,
 											decoration: data.decoration,

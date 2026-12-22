@@ -1,20 +1,4 @@
 import {
-	ArrowLeft,
-	ArrowsDownUp,
-	CircleNotch,
-	Cloud,
-	CloudSlash,
-	Columns as Columns3,
-	DownloadSimple,
-	MagnifyingGlass,
-	NotePencil,
-	Plus,
-	SlidersHorizontal,
-	Trash,
-	TreeView,
-	UploadSimple,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	flexRender,
 	getCoreRowModel,
@@ -25,6 +9,22 @@ import {
 	useReactTable,
 	type VisibilityState,
 } from "@tanstack/react-table";
+import {
+	ArrowLeft,
+	ArrowUpDown,
+	Cloud,
+	CloudOff,
+	Columns3,
+	Download,
+	ListTree,
+	Loader2,
+	PenBoxIcon,
+	PlusIcon,
+	Search,
+	SlidersHorizontal,
+	Trash2,
+	Upload,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -126,7 +126,7 @@ const SortableHeader = ({
 		onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 	>
 		{title}
-		<ArrowsDownUp className="size-3" />
+		<ArrowUpDown className="size-3" />
 	</Button>
 );
 
@@ -134,7 +134,7 @@ const StaticHeader = ({ title }: { title: string }) => (
 	<span className="text-xs font-medium text-muted-foreground">{title}</span>
 );
 
-/** Cloudflare-style relative owner name (`@` for the apex). */
+/** AetherMeet-style relative owner name (`@` for the apex). */
 const relativeName = (name: string, zoneName: string) => {
 	if (!zoneName) return name;
 	if (name === zoneName || name === "@") return "@";
@@ -177,7 +177,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 	);
 
 	const zoneName = zones?.find((zone) => zone.id === zoneId)?.name ?? "";
-	const isCloudflare = provider?.providerType === "cloudflare";
+	const isAetherMeet = provider?.providerType === "aether-meet";
 	const canWrite = !!permissions?.dnsProvider.update;
 	const canDelete = !!permissions?.dnsProvider.delete;
 
@@ -300,7 +300,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 					</span>
 				),
 			},
-			...(isCloudflare
+			...(isAetherMeet
 				? [
 						{
 							accessorKey: "proxied",
@@ -317,7 +317,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 										{proxied ? (
 											<Cloud className="size-3.5 text-[#f6821f]" />
 										) : (
-											<CloudSlash className="size-3.5 text-muted-foreground" />
+											<CloudOff className="size-3.5 text-muted-foreground" />
 										)}
 										{proxied ? "Proxied" : "DNS only"}
 									</span>
@@ -393,7 +393,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 											className="text-muted-foreground"
 											onClick={() => openEdit(record)}
 										>
-											<NotePencil className="size-4" />
+											<PenBoxIcon className="size-4" />
 											<span className="sr-only">Edit record</span>
 										</Button>
 									</TooltipTrigger>
@@ -415,7 +415,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 												className="text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
 												isLoading={deletingId === record.id}
 											>
-												<Trash className="size-4" />
+												<Trash2 className="size-4" />
 												<span className="sr-only">Delete record</span>
 											</Button>
 										</TooltipTrigger>
@@ -428,11 +428,11 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 				},
 			},
 		],
-		[canWrite, canDelete, deletingId, editing?.id, isCloudflare, zoneName],
+		[canWrite, canDelete, deletingId, editing?.id, isAetherMeet, zoneName],
 	);
 
 	const visibleDisplayColumns = DISPLAY_COLUMNS.filter(
-		(column) => column.id !== "proxied" || isCloudflare,
+		(column) => column.id !== "proxied" || isAetherMeet,
 	);
 
 	const pageCount = Math.max(
@@ -493,12 +493,12 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 								{isPending ? (
 									<div className="flex min-h-[45vh] flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 										<span>Loading...</span>
-										<CircleNotch className="animate-spin size-4" />
+										<Loader2 className="animate-spin size-4" />
 									</div>
 								) : data?.length === 0 ? (
 									<div className="flex min-h-[45vh] w-full flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-8">
 										<div className="rounded-full bg-muted p-4">
-											<TreeView className="size-10 text-muted-foreground" />
+											<ListTree className="size-10 text-muted-foreground" />
 										</div>
 										<div className="space-y-1 text-center">
 											<p className="text-sm font-medium">
@@ -517,7 +517,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 													zoneName={zoneName}
 													trigger={
 														<Button>
-															<Plus className="size-4" />
+															<PlusIcon className="size-4" />
 															Add record
 														</Button>
 													}
@@ -526,7 +526,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 													variant="outline"
 													onClick={() => setImportOpen(true)}
 												>
-													<UploadSimple className="size-4" />
+													<Upload className="size-4" />
 													Import
 												</Button>
 											</div>
@@ -537,7 +537,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 										<div className="flex flex-wrap items-center gap-2">
 											<div className="relative min-w-52 flex-1">
 												<FocusShortcutInput
-													placeholder="MagnifyingGlass DNS records"
+													placeholder="Search DNS records"
 													value={search}
 													onChange={(e) => {
 														setSearch(e.target.value);
@@ -545,7 +545,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 													}}
 													className="pr-10"
 												/>
-												<MagnifyingGlass className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+												<Search className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 											</div>
 
 											<DropdownMenu>
@@ -618,7 +618,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 													size="sm"
 													onClick={() => setImportOpen(true)}
 												>
-													<UploadSimple className="size-4" />
+													<Upload className="size-4" />
 													Import
 												</Button>
 											)}
@@ -628,7 +628,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 												onClick={handleExport}
 												isLoading={isExporting}
 											>
-												<DownloadSimple className="size-4" />
+												<Download className="size-4" />
 												Export
 											</Button>
 											{canWrite && (
@@ -638,7 +638,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 													zoneName={zoneName}
 													trigger={
 														<Button size="sm">
-															<Plus className="size-4" />
+															<PlusIcon className="size-4" />
 															Add record
 														</Button>
 													}
@@ -854,7 +854,7 @@ export const ShowDnsRecords = ({ dnsProviderId, zoneId }: Props) => {
 							isLoading={importZone.isPending}
 							disabled={!importContent.trim()}
 						>
-							<UploadSimple className="size-4" />
+							<Upload className="size-4" />
 							Import records
 						</Button>
 					</DialogFooter>

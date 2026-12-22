@@ -1,4 +1,4 @@
-import { Minus, Plus } from "@phosphor-icons/react";
+import { MinusIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -56,7 +56,7 @@ export const NumberInputWithSteps = ({
 					onClick={handleDecrement}
 					disabled={numericValue <= 0}
 				>
-					<Minus className="h-4 w-4" />
+					<MinusIcon className="h-4 w-4" />
 				</Button>
 				<Input
 					placeholder={placeholder}
@@ -71,7 +71,7 @@ export const NumberInputWithSteps = ({
 					className="h-9 w-9 shrink-0"
 					onClick={handleIncrement}
 				>
-					<Plus className="h-4 w-4" />
+					<PlusIcon className="h-4 w-4" />
 				</Button>
 			</div>
 			{displayValue && (

@@ -1,4 +1,4 @@
-import { ArrowsSplit, Trash } from "@phosphor-icons/react";
+import { Split, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DialogAction } from "@/components/shared/dialog-action";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export const ShowRedirects = ({ applicationId }: Props) => {
 			<CardContent className="flex flex-col gap-4">
 				{data?.redirects.length === 0 ? (
 					<div className="flex w-full flex-col items-center justify-center gap-3 pt-10">
-						<ArrowsSplit className="size-8 text-muted-foreground" />
+						<Split className="size-8 text-muted-foreground" />
 						<span className="text-base text-muted-foreground">
 							No redirects configured
 						</span>
@@ -115,7 +115,7 @@ export const ShowRedirects = ({ applicationId }: Props) => {
 													className="group hover:bg-red-500/10"
 													isLoading={isRemoving}
 												>
-													<Trash className="size-4 text-primary group-hover:text-red-500" />
+													<Trash2 className="size-4 text-primary group-hover:text-red-500" />
 												</Button>
 											</DialogAction>
 										</div>

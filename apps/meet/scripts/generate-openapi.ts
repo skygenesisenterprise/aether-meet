@@ -20,10 +20,10 @@ async function generateOpenAPI() {
 		console.log("🔄 Generating OpenAPI specification...");
 
 		const openApiDocument = generateOpenApiDocument(appRouter, {
-			title: "Aether Meet API",
+			title: "AetherMeet API",
 			version: "1.0.0",
 			baseUrl: "https://your-aether-meet-instance.com/api",
-			docsUrl: "https://docs.aethermeet.com/api",
+			docsUrl: "https://docs.aether-meet.com/api",
 		});
 
 		// Derive top-level tag metadata from the operations themselves. The
@@ -46,13 +46,13 @@ async function generateOpenAPI() {
 
 		// Enhance metadata
 		openApiDocument.info = {
-			title: "Aether Meet API",
+			title: "AetherMeet API",
 			description:
-				"Complete API documentation for Aether Meet - Deploy applications, manage databases, and orchestrate your infrastructure. This API allows you to programmatically manage all aspects of your Aether Meet instance.",
+				"Complete API documentation for AetherMeet - Deploy applications, manage databases, and orchestrate your infrastructure. This API allows you to programmatically manage all aspects of your AetherMeet instance.",
 			version: "1.0.0",
 			contact: {
-				name: "Aether Meet Team",
-				url: "https://aethermeet.com",
+				name: "AetherMeet Team",
+				url: "https://aether-meet.com",
 			},
 			license: {
 				name: "Apache 2.0",
@@ -69,7 +69,7 @@ async function generateOpenAPI() {
 					in: "header",
 					name: "x-api-key",
 					description:
-						"API key authentication. Generate an API key from your Aether Meet dashboard under Settings > API Keys.",
+						"API key authentication. Generate an API key from your AetherMeet dashboard under Settings > API Keys.",
 				},
 			},
 		};
@@ -88,9 +88,7 @@ async function generateOpenAPI() {
 		for (const pathItem of Object.values(openApiDocument.paths ?? {})) {
 			for (const operation of Object.values(pathItem ?? {})) {
 				if (!operation || typeof operation !== "object") continue;
-				const secured = operation as {
-					security?: Array<Record<string, unknown>>;
-				};
+				const secured = operation as { security?: Array<Record<string, unknown>> };
 				if (!Array.isArray(secured.security)) continue;
 				secured.security = secured.security.map((requirement) =>
 					Object.hasOwn(requirement, "Authorization")
@@ -103,7 +101,7 @@ async function generateOpenAPI() {
 		// Add external docs
 		openApiDocument.externalDocs = {
 			description: "Full documentation",
-			url: "https://docs.aethermeet.com",
+			url: "https://docs.aether-meet.com",
 		};
 
 		// Write to root of repo

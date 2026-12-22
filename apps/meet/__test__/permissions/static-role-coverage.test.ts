@@ -7,7 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 /**
- * Aether Meet does not have licensed resource tiers: every resource in
+ * AetherMeet does not have licensed resource tiers: every resource in
  * `statements` is reachable by every deployment. What must hold instead is
  * that the static roles cover every resource declared in `statements`, so no
  * resource is silently unreachable for owner/admin and none is accidentally

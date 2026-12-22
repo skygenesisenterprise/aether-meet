@@ -1,11 +1,9 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Circuitry, Question } from "@phosphor-icons/react";
+import { CircuitBoard, HelpCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { DeploymentSourceSelect } from "@/components/dashboard/project/deployment-source-select";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,16 +41,12 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useDeploymentSourceOptions } from "@/hooks/use-deployment-source-options";
 import { slugify } from "@/lib/slug";
 import { api } from "@/utils/api";
 import { APP_NAME_MESSAGE, APP_NAME_REGEX } from "@/utils/schema";
 
 const AddComposeSchema = z.object({
 	composeType: z.enum(["docker-compose", "stack"]).optional(),
-	sourceType: z
-		.enum(["git", "github", "gitlab", "bitbucket", "gitea", "raw"])
-		.optional(),
 	name: z.string().min(1, {
 		message: "Name is required",
 	}),
@@ -79,12 +73,19 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 	const utils = api.useUtils();
 	const [visible, setVisible] = useState(false);
 	const slug = slugify(projectName);
-	const { servers, showLocalOption, validate } = useDeploymentSources();
-	const { defaultSource } = useDeploymentSourceOptions("compose");
+	const { data: isCloud } = api.settings.isCloud.useQuery();
+	const { data: webServerSettings } =
+		api.settings.getWebServerSettings.useQuery();
+	const showLocalOption = !isCloud && !webServerSettings?.remoteServersOnly;
+	const { data: servers } = api.server.withSSHKey.useQuery();
 	const { mutateAsync, isPending, error, isError } =
 		api.compose.create.useMutation();
 
-	const shouldShowServerDropdown = servers.length > 0;
+	const hasServers = servers && servers.length > 0;
+	// Show dropdown logic based on cloud environment
+	// Cloud: show only if there are remote servers (no aether-meet option)
+	// Self-hosted: show only if there are remote servers (aether-meet is default, hide if no remote servers)
+	const shouldShowServerDropdown = hasServers;
 
 	const form = useForm<AddCompose>({
 		defaultValues: {
@@ -101,26 +102,13 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 	}, [form, form.reset, form.formState.isSubmitSuccessful]);
 
 	const onSubmit = async (data: AddCompose) => {
-		const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
-		try {
-			await validate(serverId);
-		} catch (error) {
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Unable to validate the selected server",
-			);
-			return;
-		}
-
 		await mutateAsync({
 			name: data.name,
 			description: data.description,
 			environmentId,
 			composeType: data.composeType,
-			sourceType: data.sourceType ?? defaultSource,
 			appName: data.appName,
-			serverId,
+			serverId: data.serverId === "aether-meet" ? undefined : data.serverId,
 		})
 			.then(async () => {
 				toast.success("Compose Created");
@@ -144,7 +132,7 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 					className="w-full cursor-pointer space-x-3"
 					onSelect={(e) => e.preventDefault()}
 				>
-					<Circuitry className="size-4 text-muted-foreground" />
+					<CircuitBoard className="size-4 text-muted-foreground" />
 					<span>Compose</span>
 				</DropdownMenuItem>
 			</DialogTrigger>
@@ -187,23 +175,6 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 								)}
 							/>
 						</div>
-						<FormField
-							control={form.control}
-							name="sourceType"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Source</FormLabel>
-									<FormControl>
-										<DeploymentSourceSelect
-											kind="compose"
-											value={field.value ?? defaultSource}
-											onChange={field.onChange}
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
 						{shouldShowServerDropdown && (
 							<FormField
 								control={form.control}
@@ -216,7 +187,7 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 													<FormLabel className="break-all w-fit flex flex-row gap-1 items-center">
 														Select a Server{" "}
 														{showLocalOption ? "(Optional)" : ""}
-														<Question className="size-4 text-muted-foreground" />
+														<HelpCircle className="size-4 text-muted-foreground" />
 													</FormLabel>
 												</TooltipTrigger>
 												<TooltipContent
@@ -241,7 +212,7 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 											<SelectTrigger>
 												<SelectValue
 													placeholder={
-														showLocalOption ? "Aether Meet" : "Select a Server"
+														showLocalOption ? "aether-meet" : "Select a Server"
 													}
 												/>
 											</SelectTrigger>
@@ -250,7 +221,7 @@ export const AddCompose = ({ environmentId, projectName }: Props) => {
 													{showLocalOption && (
 														<SelectItem value="aether-meet">
 															<span className="flex items-center gap-2 justify-between w-full">
-																<span>Aether Meet</span>
+																<span>aether-meet</span>
 																<span className="text-muted-foreground text-xs self-center">
 																	Default
 																</span>

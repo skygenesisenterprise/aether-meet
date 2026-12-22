@@ -1,4 +1,4 @@
-import { CircleNotch } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -12,7 +12,7 @@ const StateCaption = ({ state }: { state: MetricState }) => {
 	if (state === "loading") {
 		return (
 			<span className="inline-flex items-center gap-1.5">
-				<CircleNotch className="size-3 animate-spin" aria-hidden />
+				<Loader2 className="size-3 animate-spin" aria-hidden />
 				{metricStateLabel(state)}
 			</span>
 		);

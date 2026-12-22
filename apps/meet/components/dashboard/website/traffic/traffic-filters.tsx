@@ -1,4 +1,4 @@
-import { ArrowsClockwise, CalendarDots } from "@phosphor-icons/react";
+import { CalendarRange, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -232,7 +232,7 @@ export const TrafficFilters = ({
 					<p>Last reception: {formatRelativeMinutesFromIso(lastEventAt)}</p>
 				</div>
 				<Button variant="outline" onClick={onRefresh} disabled={isRefetching}>
-					<ArrowsClockwise
+					<RefreshCw
 						className={`size-4 ${isRefetching ? "animate-spin" : ""}`}
 						aria-hidden
 					/>
@@ -242,7 +242,7 @@ export const TrafficFilters = ({
 
 			{filters.preset === "custom" && !filters.from && !filters.to && (
 				<Badge variant="outline" className="gap-1">
-					<CalendarDots className="size-3" aria-hidden />
+					<CalendarRange className="size-3" aria-hidden />
 					Pick both dates to load the custom range
 				</Badge>
 			)}

@@ -1,9 +1,4 @@
-import {
-	ArrowsClockwise,
-	GithubLogo,
-	Plus,
-	Trash,
-} from "@phosphor-icons/react";
+import { Github, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AlertBlock } from "@/components/shared/alert-block";
 import {
@@ -88,7 +83,7 @@ export const CommunitySourcesPanel = ({
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2 text-base">
-					<GithubLogo className="size-4" aria-hidden />
+					<Github className="size-4" aria-hidden />
 					Sources
 				</CardTitle>
 			</CardHeader>
@@ -103,7 +98,7 @@ export const CommunitySourcesPanel = ({
 					<ConsoleLoading label="Loading sources" />
 				) : (sourcesQuery.data ?? []).length === 0 ? (
 					<ConsoleEmpty
-						icon={GithubLogo}
+						icon={Github}
 						title="No GitHub source yet"
 						description="Connect a GitHub App and follow an account or organization to start tracking its repositories. No token is ever entered here: the connection is created in Git settings."
 					/>
@@ -112,7 +107,8 @@ export const CommunitySourcesPanel = ({
 						{(sourcesQuery.data ?? []).map((source) => {
 							const isStale =
 								!source.lastSuccessfulSyncAt ||
-								Date.now() - new Date(source.lastSuccessfulSyncAt).getTime() >
+								Date.now() -
+									new Date(source.lastSuccessfulSyncAt).getTime() >
 									60 * 60 * 1000;
 							return (
 								<li
@@ -121,8 +117,13 @@ export const CommunitySourcesPanel = ({
 								>
 									<div className="space-y-1">
 										<div className="flex flex-wrap items-center gap-2">
-											<span className="font-medium">{source.owner}</span>
-											<Badge variant="outline" className="text-[11px]">
+											<span className="font-medium">
+												{source.owner}
+											</span>
+											<Badge
+												variant="outline"
+												className="text-[11px]"
+											>
 												{COMMUNITY_SOURCE_STATUS_LABELS[source.status] ??
 													source.status}
 											</Badge>
@@ -145,10 +146,12 @@ export const CommunitySourcesPanel = ({
 										<Button
 											size="sm"
 											variant="outline"
-											onClick={() => syncNow.mutate({ sourceId: source.id })}
+											onClick={() =>
+												syncNow.mutate({ sourceId: source.id })
+											}
 											disabled={syncNow.isPending}
 										>
-											<ArrowsClockwise
+											<RefreshCw
 												className={`size-4 ${
 													syncNow.isPending ? "animate-spin" : ""
 												}`}
@@ -178,7 +181,7 @@ export const CommunitySourcesPanel = ({
 											disabled={removeSource.isPending}
 											aria-label={`Remove ${source.owner}`}
 										>
-											<Trash className="size-4" aria-hidden />
+											<Trash2 className="size-4" aria-hidden />
 										</Button>
 									</div>
 								</li>
@@ -194,7 +197,10 @@ export const CommunitySourcesPanel = ({
 					) : githubProviders.length === 0 ? (
 						<p className="text-sm text-muted-foreground">
 							No GitHub App is configured. Install one from{" "}
-							<a className="underline" href="/dashboard/settings/git">
+							<a
+								className="underline"
+								href="/dashboard/settings/git"
+							>
 								Git settings
 							</a>
 							, then come back here.
@@ -203,8 +209,14 @@ export const CommunitySourcesPanel = ({
 						<div className="flex flex-col gap-2 sm:flex-row sm:items-end">
 							<div className="space-y-1">
 								<Label htmlFor="community-provider">Connection</Label>
-								<Select value={providerId} onValueChange={setProviderId}>
-									<SelectTrigger id="community-provider" className="w-[220px]">
+								<Select
+									value={providerId}
+									onValueChange={setProviderId}
+								>
+									<SelectTrigger
+										id="community-provider"
+										className="w-[220px]"
+									>
 										<SelectValue placeholder="Select a connection" />
 									</SelectTrigger>
 									<SelectContent>
@@ -220,7 +232,9 @@ export const CommunitySourcesPanel = ({
 								</Select>
 							</div>
 							<div className="space-y-1">
-								<Label htmlFor="community-owner">Account or organization</Label>
+								<Label htmlFor="community-owner">
+									Account or organization
+								</Label>
 								<Input
 									id="community-owner"
 									placeholder="skygenesisenterprise"

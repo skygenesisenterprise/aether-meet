@@ -9,6 +9,7 @@ import {
 	findEnvironmentById,
 	findPostgresById,
 	findProjectById,
+	getAccessibleServerIds,
 	getContainerLogs,
 	getMountPath,
 	getServiceContainer,
@@ -22,7 +23,6 @@ import {
 	stopService,
 	stopServiceRemote,
 	updatePostgresById,
-	validateDeploymentTarget,
 } from "@aether-meet/server";
 import { db } from "@aether-meet/server/db";
 import {
@@ -85,10 +85,13 @@ export const postgresRouter = createTRPCRouter({
 				}
 
 				if (input.serverId) {
-					await validateDeploymentTarget({
-						serverId: input.serverId,
-						session: ctx.session,
-					});
+					const accessibleIds = await getAccessibleServerIds(ctx.session);
+					if (!accessibleIds.has(input.serverId)) {
+						throw new TRPCError({
+							code: "UNAUTHORIZED",
+							message: "You are not authorized to access this server",
+						});
+					}
 				}
 
 				const newPostgres = await createPostgres({

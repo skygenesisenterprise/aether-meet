@@ -17,6 +17,7 @@ import {
 	findProjectById,
 	findServerById,
 	getAccessibleServerIds,
+	validateDeploymentTarget,
 	getComposeContainer,
 	getContainerLogs,
 	getWebServerSettings,
@@ -32,7 +33,6 @@ import {
 	stopCompose,
 	updateCompose,
 	updateDeploymentStatus,
-	validateDeploymentTarget,
 } from "@aether-meet/server";
 import { paths } from "@aether-meet/server/constants";
 import { db } from "@aether-meet/server/db";
@@ -81,7 +81,7 @@ import {
 	myQueue,
 } from "@/server/queues/queueSetup";
 import { cancelDeployment, deploy } from "@/server/utils/deploy";
-import { generatePassword } from "@/templates/utils";
+import { generatePassword } from "@aether-meet/server/templates";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { audit } from "../utils/audit";
 
@@ -113,11 +113,11 @@ export const composeRouter = createTRPCRouter({
 				}
 
 				if (input.serverId) {
-					await validateDeploymentTarget({
-						serverId: input.serverId,
-						session: ctx.session,
-					});
-				}
+						await validateDeploymentTarget({
+							serverId: input.serverId,
+							session: ctx.session,
+						});
+					}
 
 				const newService = await createCompose({
 					...input,
@@ -193,27 +193,27 @@ export const composeRouter = createTRPCRouter({
 
 	update: protectedProcedure
 		.input(apiUpdateCompose)
-		.mutation(async ({ input, ctx }) => {
-			await checkServicePermissionAndAccess(ctx, input.composeId, {
+		.mutation(async ({ input, ctx }) => {				await checkServicePermissionAndAccess(ctx, input.composeId, {
 				service: ["create"],
-			});
+				});
 			if (input.serverId !== undefined) {
-				const webServerSettings = await getWebServerSettings();
-				const allowLocal = !(IS_CLOUD || webServerSettings?.remoteServersOnly);
-				if (!allowLocal && !input.serverId) {
-					throw new TRPCError({
-						code: "BAD_REQUEST",
-						message:
-							"A deployment server must be selected for this compose service.",
-					});
+					const webServerSettings = await getWebServerSettings();
+					const allowLocal = !(
+						IS_CLOUD || webServerSettings?.remoteServersOnly
+					);
+					if (!allowLocal && !input.serverId) {
+						throw new TRPCError({
+							code: "BAD_REQUEST",
+							message: "A deployment server must be selected for this compose service.",
+						});
+					}
+					if (input.serverId) {
+						await validateDeploymentTarget({
+							serverId: input.serverId,
+							session: ctx.session,
+						});
+					}
 				}
-				if (input.serverId) {
-					await validateDeploymentTarget({
-						serverId: input.serverId,
-						session: ctx.session,
-					});
-				}
-			}
 			const updated = await updateCompose(input.composeId, input);
 			await audit(ctx, {
 				action: "update",
@@ -437,11 +437,11 @@ export const composeRouter = createTRPCRouter({
 			});
 			const compose = await findComposeById(input.composeId);
 			if (compose.serverId) {
-				await validateDeploymentTarget({
-					serverId: compose.serverId,
-					session: ctx.session,
-				});
-			}
+					await validateDeploymentTarget({
+						serverId: compose.serverId,
+						session: ctx.session,
+					});
+				}
 
 			const jobData: DeploymentJob = {
 				composeId: input.composeId,
@@ -494,11 +494,11 @@ export const composeRouter = createTRPCRouter({
 			});
 			const compose = await findComposeById(input.composeId);
 			if (compose.serverId) {
-				await validateDeploymentTarget({
-					serverId: compose.serverId,
-					session: ctx.session,
-				});
-			}
+					await validateDeploymentTarget({
+						serverId: compose.serverId,
+						session: ctx.session,
+					});
+				}
 			const jobData: DeploymentJob = {
 				composeId: input.composeId,
 				titleLog: input.title || "Rebuild deployment",
@@ -640,7 +640,7 @@ export const composeRouter = createTRPCRouter({
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message:
-								'A server is required to deploy this template. Select a server to continue, or disable "Remote servers only" in Settings > Servers to deploy locally.',
+								"A server is required to deploy this template. Select a server to continue, or disable \"Remote servers only\" in Settings > Servers to deploy locally.",
 						});
 					}
 				} else {
@@ -808,7 +808,7 @@ export const composeRouter = createTRPCRouter({
 				customGitUrl: null,
 				customGitSSHKeyId: null,
 
-				sourceType: "raw", // Reset to a credential-free source
+				sourceType: "github", // Reset to default
 				composeStatus: "idle",
 				watchPaths: null,
 				enableSubmodules: false,

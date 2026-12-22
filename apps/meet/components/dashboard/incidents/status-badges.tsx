@@ -11,7 +11,10 @@ import type {
 	MaintenanceState,
 } from "@/lib/status";
 
-const SEVERITY_VARIANT: Record<IncidentSeverity, "blue" | "orange" | "red"> = {
+const SEVERITY_VARIANT: Record<
+	IncidentSeverity,
+	"blue" | "orange" | "red"
+> = {
 	minor: "blue",
 	major: "orange",
 	critical: "red",

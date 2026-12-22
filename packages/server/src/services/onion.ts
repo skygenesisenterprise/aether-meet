@@ -84,7 +84,7 @@ export const assertManagedOnionServicesEnabled = () => {
 		throw new TRPCError({
 			code: "FORBIDDEN",
 			message:
-				"Managed Tor Onion Services are disabled on Aether Meet Cloud. Enable them deliberately with AETHER_MEET_ALLOW_CLOUD_ONION_SERVICES after a security review.",
+				"Managed Tor Onion Services are disabled on Aether Meet. Enable them deliberately with AETHER_MEET_ALLOW_CLOUD_ONION_SERVICES after a security review.",
 		});
 	}
 };

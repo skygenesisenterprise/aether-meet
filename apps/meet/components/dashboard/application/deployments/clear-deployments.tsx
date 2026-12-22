@@ -1,4 +1,4 @@
-import { PaintBrush } from "@phosphor-icons/react";
+import { Paintbrush } from "lucide-react";
 import { toast } from "sonner";
 import {
 	AlertDialog,
@@ -23,15 +23,14 @@ export const ClearDeployments = ({ id, type }: Props) => {
 	const utils = api.useUtils();
 	const applicationMutation = api.application.clearDeployments.useMutation();
 	const composeMutation = api.compose.clearDeployments.useMutation();
-	const { mutateAsync, isPending } =
-		type === "application" ? applicationMutation : composeMutation;
+	const { mutateAsync, isPending } = type === "application" ? applicationMutation : composeMutation;
 
 	return (
 		<AlertDialog>
 			<AlertDialogTrigger asChild>
 				<Button variant="outline" className="w-fit" isLoading={isPending}>
 					Clear deployments
-					<PaintBrush className="size-4" />
+					<Paintbrush className="size-4" />
 				</Button>
 			</AlertDialogTrigger>
 			<AlertDialogContent>

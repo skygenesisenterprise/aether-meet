@@ -1,10 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-	ArrowsClockwise,
-	CaretUpDown,
-	Check,
-	CircleNotch,
-} from "@phosphor-icons/react";
+import { Check, ChevronsUpDown, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -145,7 +140,7 @@ export const AssignComposeNetworks = ({ composeId }: Props) => {
 					isLoading={isRefetchingServices}
 					onClick={onRetry}
 				>
-					<ArrowsClockwise className="size-4" />
+					<RefreshCw className="size-4" />
 					Refresh
 				</Button>
 			</CardHeader>
@@ -164,7 +159,7 @@ export const AssignComposeNetworks = ({ composeId }: Props) => {
 								isLoading={isRefetchingServices}
 								onClick={onRetry}
 							>
-								<ArrowsClockwise className="size-4" />
+								<RefreshCw className="size-4" />
 								Reload services
 							</Button>
 						</div>
@@ -172,7 +167,7 @@ export const AssignComposeNetworks = ({ composeId }: Props) => {
 				) : isLoadingServices ? (
 					<div className="flex flex-row gap-2 items-center justify-center py-10 text-sm text-muted-foreground">
 						<span>Loading services...</span>
-						<CircleNotch className="animate-spin size-4" />
+						<Loader2 className="animate-spin size-4" />
 					</div>
 				) : !services?.length ? (
 					<span className="py-6 text-center text-sm text-muted-foreground">
@@ -279,7 +274,7 @@ const ServiceRow = ({
 													} selected`
 												: "Select networks..."}
 										</span>
-										<CaretUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+										<ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
 									</Button>
 								</PopoverTrigger>
 								<PopoverContent

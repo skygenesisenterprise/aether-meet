@@ -255,7 +255,7 @@ export const customDnsConfigSchema = z.object({
 // First-party provider
 // ---------------------------------------------------------------------------
 
-export const aether-meetInternalDnsConfigSchema = z.object({
+export const aetherIdentityInternalDnsConfigSchema = z.object({
 	providerType: z.literal("aether-meet-internal"),
 	defaultTtl: z.number().int().positive().default(300),
 });
@@ -283,7 +283,7 @@ export const dnsProviderConfigSchema = z.discriminatedUnion("providerType", [
 	corednsDnsConfigSchema,
 	unboundDnsConfigSchema,
 	customDnsConfigSchema,
-	aether-meetInternalDnsConfigSchema,
+	aetherIdentityInternalDnsConfigSchema,
 ]);
 
 export type DnsProviderConfig = z.infer<typeof dnsProviderConfigSchema>;

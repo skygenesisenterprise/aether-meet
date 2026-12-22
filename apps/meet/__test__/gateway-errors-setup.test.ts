@@ -39,7 +39,7 @@ describe("buildGatewayErrorsEnv", () => {
 
 	test("uses safe defaults when no overrides are present", () => {
 		const env = buildGatewayErrorsEnv({});
-		expect(env).toContain("AETHER_MEET_GATEWAY_BRAND_NAME=Aether Meet");
+		expect(env).toContain("AETHER_MEET_GATEWAY_BRAND_NAME=AetherMeet");
 		expect(env).toContain("AETHER_MEET_GATEWAY_LOCALE=en");
 		expect(env).toContain("IS_CLOUD=false");
 	});

@@ -36,7 +36,7 @@ export interface CompleteTemplate {
 	};
 }
 
-export const TEMPLATES_BASE_URL = "https://templates.aethermeet.com";
+export const TEMPLATES_BASE_URL = "https://templates.aether-meet.com";
 
 export interface TemplateMetadata {
 	id: string;

@@ -1,6 +1,5 @@
 "use client";
 
-import { Network, Trash } from "@phosphor-icons/react";
 import {
 	type ColumnDef,
 	getCoreRowModel,
@@ -10,6 +9,7 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import { Network, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -138,7 +138,7 @@ const NetworkDetails = ({
 								: network.configOnly
 									? "Configuration-only"
 									: network.networkRecordId
-										? "Managed by Aether Meet"
+										? "Managed by aether-meet"
 										: "Docker network"}
 						</ConsoleDetailValue>
 						<ConsoleDetailValue label="Internal">
@@ -274,30 +274,30 @@ const NetworkDetails = ({
 				{network.networkRecordId && (
 					<section className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-4">
 						<div className="space-y-1">
-							<h3 className="font-medium">Aether Meet record</h3>
+							<h3 className="font-medium">aether-meet record</h3>
 							<p className="text-sm text-muted-foreground">
 								{isAvailable
-									? "This network is registered with Aether Meet."
+									? "This network is registered with aether-meet."
 									: "This record is stale because its Docker network is missing."}
 							</p>
 						</div>
 						{canDelete ? (
 							<DialogAction
 								title="Delete network"
-								description={`Remove "${network.name}" from Docker and Aether Meet? This action cannot be undone.`}
+								description={`Remove "${network.name}" from Docker and aether-meet? This action cannot be undone.`}
 								onClick={async () => {
 									if (networkRecordId) await onRemove(networkRecordId);
 								}}
 							>
 								<Button variant="destructive" size="sm" isLoading={isRemoving}>
-									<Trash className="size-4" aria-hidden />
+									<Trash2 className="size-4" aria-hidden />
 									Remove network
 								</Button>
 							</DialogAction>
 						) : (
 							<p className="text-sm text-muted-foreground">
 								{!isAvailable
-									? "Use Sync to remove the stale Aether Meet record."
+									? "Use Sync to remove the stale aether-meet record."
 									: isProtected
 										? "System networks cannot be removed here."
 										: "Disconnect all containers before removing this network."}
@@ -545,7 +545,7 @@ export const NetworkConsole = ({ serverId }: Props) => {
 			<ConsoleHeader
 				icon={Network}
 				title="Networks"
-				description="Manage Docker networks and connectivity across your Aether Meet infrastructure."
+				description="Manage Docker networks and connectivity across your aether-meet infrastructure."
 				actions={
 					<>
 						<ConsoleRefresh
@@ -631,7 +631,7 @@ export const NetworkConsole = ({ serverId }: Props) => {
 					<ConsoleEmpty
 						icon={Network}
 						title="No Docker networks found"
-						description="Docker returned no networks for this server. Create a network or synchronize existing Docker networks to register them with Aether Meet."
+						description="Docker returned no networks for this server. Create a network or synchronize existing Docker networks to register them with aether-meet."
 					>
 						<HandleNetwork serverId={serverId} />
 						<SyncNetworks serverId={serverId} />

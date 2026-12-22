@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleNotch, Heartbeat } from "@phosphor-icons/react";
+import { HeartPulse, Loader2 } from "lucide-react";
 import {
 	Tooltip,
 	TooltipContent,
@@ -60,9 +60,9 @@ export const SsoHealthBadge = ({ providerId }: Props) => {
 					)}
 				>
 					{isPending || isFetching ? (
-						<CircleNotch className="size-3 animate-spin" aria-hidden="true" />
+						<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 					) : (
-						<Heartbeat className="size-3" aria-hidden="true" />
+						<HeartPulse className="size-3" aria-hidden="true" />
 					)}
 					{label}
 				</button>

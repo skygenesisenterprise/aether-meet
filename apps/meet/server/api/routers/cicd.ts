@@ -69,7 +69,7 @@ import { createTRPCRouter, protectedProcedure, withCicdAction } from "../trpc";
  * 3. `assertCicdTarget` → the target is inside the token's project (and inside
  *    its environment/application/repository restrictions when set).
  * 4. `checkServicePermissionAndAccess` → the token's user still has the
- *    underlying Aether Meet permission, so revoking a member's access immediately
+ *    underlying AetherMeet permission, so revoking a member's access immediately
  *    stops their workflows from deploying.
  */
 
@@ -290,7 +290,7 @@ export const cicdRouter = createTRPCRouter({
 				tags: ["cicd"],
 				summary: "Deploy a commit",
 				description:
-					"Queues a deployment for an exact commit sha and returns the Aether Meet deployment id, which can be polled with the status endpoint.",
+					"Queues a deployment for an exact commit sha and returns the AetherMeet deployment id, which can be polled with the status endpoint.",
 			},
 		})
 		.mutation(async ({ ctx, input }) => {
@@ -376,7 +376,7 @@ export const cicdRouter = createTRPCRouter({
 					deploymentUrl: target.dashboardUrl,
 					applicationUrl: target.dashboardUrl,
 					environmentUrl: target.environmentUrl,
-					message: "Aether Meet could not start the deployment",
+					message: "AetherMeet could not start the deployment",
 				};
 			}
 
@@ -442,7 +442,7 @@ export const cicdRouter = createTRPCRouter({
 				tags: ["cicd"],
 				summary: "Get a deployment status",
 				description:
-					"Returns the Aether Meet status, the GitHub Deployments state to publish, and the links to the deployment and its logs.",
+					"Returns the AetherMeet status, the GitHub Deployments state to publish, and the links to the deployment and its logs.",
 			},
 		})
 		.query(async ({ ctx, input }) => {
@@ -460,7 +460,7 @@ export const cicdRouter = createTRPCRouter({
 				tags: ["cicd"],
 				summary: "Read deployment logs",
 				description:
-					"Returns the last lines of the build log, so a workflow can surface a failing build without asking the user to open Aether Meet.",
+					"Returns the last lines of the build log, so a workflow can surface a failing build without asking the user to open AetherMeet.",
 			},
 		})
 		.query(async ({ ctx, input }) => {
@@ -584,7 +584,7 @@ export const cicdRouter = createTRPCRouter({
 			if (!deploymentId) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message: "Aether Meet could not start the redeployment",
+					message: "AetherMeet could not start the redeployment",
 				});
 			}
 

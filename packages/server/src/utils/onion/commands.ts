@@ -113,7 +113,7 @@ export const getStartOnionServiceCommand = ({
 		"--no-healthcheck",
 		`--network ${quote([dockerNetwork])}`,
 		`--label ${quote([`aether-meet.onionServiceId=${onionServiceId}`])}`,
-		`--label ${quote([`aethermeet.composeId=${composeId}`])}`,
+		`--label ${quote([`aether-meet.composeId=${composeId}`])}`,
 		// No `--publish`: the onion address is the only ingress, the target
 		// service is never exposed on a host port by enabling an Onion Service.
 		`-v ${quote([`${bindSources.dataDir}:${paths.containerDataDir}`])}`,

@@ -1,7 +1,7 @@
 "use client";
 
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { ArrowCounterClockwise, CircleNotch } from "@phosphor-icons/react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -54,7 +54,7 @@ const formSchema = z.object({
 type FormSchema = z.infer<typeof formSchema>;
 
 const DEFAULT_CSS_TEMPLATE = `/* ============================================
-   Aether Meet Default Theme - CSS Variables
+   AetherMeet Default Theme - CSS Variables
    Modify these values to customize your instance.
 
    Theme colors use the oklch() color format
@@ -221,7 +221,7 @@ export function WhitelabelingSettings() {
 	if (isLoading) {
 		return (
 			<div className="flex items-center gap-2 justify-center min-h-[25vh]">
-				<CircleNotch className="size-6 text-muted-foreground animate-spin" />
+				<Loader2 className="size-6 text-muted-foreground animate-spin" />
 				<span className="text-sm text-muted-foreground">
 					Loading whitelabeling settings...
 				</span>
@@ -296,10 +296,10 @@ export function WhitelabelingSettings() {
 									<FormItem>
 										<FormLabel>Application Name</FormLabel>
 										<FormControl>
-											<Input placeholder="Aether Meet" {...field} />
+											<Input placeholder="AetherMeet" {...field} />
 										</FormControl>
 										<FormDescription>
-											Replaces "Aether Meet" across the entire interface.
+											Replaces "AetherMeet" across the entire interface.
 										</FormDescription>
 										<FormMessage />
 									</FormItem>
@@ -320,7 +320,7 @@ export function WhitelabelingSettings() {
 										</FormControl>
 										<FormDescription>
 											Tagline shown on the login/onboarding pages. Defaults to
-											the standard Aether Meet description if empty.
+											the standard AetherMeet description if empty.
 										</FormDescription>
 										<FormMessage />
 									</FormItem>
@@ -582,7 +582,7 @@ export function WhitelabelingSettings() {
 							onClick={handleReset}
 						>
 							<Button variant="outline" type="button" isLoading={isResetting}>
-								<ArrowCounterClockwise className="size-4 mr-2" />
+								<RotateCcw className="size-4 mr-2" />
 								Reset to Defaults
 							</Button>
 						</DialogAction>

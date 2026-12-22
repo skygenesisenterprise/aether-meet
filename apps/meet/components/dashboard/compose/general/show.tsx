@@ -6,23 +6,14 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { api } from "@/utils/api";
 import { ComposeActions } from "./actions";
-import { ComposeFileEditor } from "./compose-file-editor";
 import { ShowProviderFormCompose } from "./generic/show";
 
 interface Props {
 	composeId: string;
 }
 
-/**
- * General tab of a compose service.
- *
- * Everything that controls how the service is deployed lives in one frame: the
- * deployment actions, the source it deploys from, and — for a raw compose — the
- * file editor itself.
- */
 export const ShowGeneralCompose = ({ composeId }: Props) => {
 	const { data } = api.compose.one.useQuery(
 		{ composeId },
@@ -30,34 +21,27 @@ export const ShowGeneralCompose = ({ composeId }: Props) => {
 			enabled: !!composeId,
 		},
 	);
-	const isRaw = data?.sourceType === "raw";
 
 	return (
-		<Card className="bg-background">
-			<CardHeader>
-				<div className="flex flex-row flex-wrap items-start justify-between gap-3">
-					<div className="flex flex-col gap-1">
+		<>
+			<Card className="bg-background">
+				<CardHeader>
+					<div className="flex flex-row gap-2 justify-between flex-wrap">
 						<CardTitle className="text-xl">Deploy Settings</CardTitle>
-						<CardDescription>
-							Configure your Docker Compose file for this service.
-						</CardDescription>
-					</div>
-					<div className="flex flex-wrap items-center gap-2">
 						<Badge>
 							{data?.composeType === "docker-compose" ? "Compose" : "Stack"}
 						</Badge>
 					</div>
-				</div>
-			</CardHeader>
-			<CardContent className="flex flex-col gap-6">
-				<ComposeActions composeId={composeId} />
-				<Separator />
-				{isRaw ? (
-					<ComposeFileEditor composeId={composeId} />
-				) : (
-					<ShowProviderFormCompose composeId={composeId} />
-				)}
-			</CardContent>
-		</Card>
+
+					<CardDescription>
+						Create a compose file to deploy your compose
+					</CardDescription>
+				</CardHeader>
+				<CardContent className="flex flex-col gap-4 flex-wrap">
+					<ComposeActions composeId={composeId} />
+				</CardContent>
+			</Card>
+			<ShowProviderFormCompose composeId={composeId} />
+		</>
 	);
 };

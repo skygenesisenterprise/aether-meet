@@ -44,7 +44,7 @@ describe("getGatewayErrorPageConfig", () => {
 
 	test("falls back to safe defaults", () => {
 		const fallback = getGatewayErrorPageConfig({});
-		expect(fallback.brandName).toBe("Aether Meet");
+		expect(fallback.brandName).toBe("AetherMeet");
 		expect(fallback.docsUrl).toBeNull();
 		expect(fallback.statusUrl).toBeNull();
 		expect(fallback.supportUrl).toBeNull();

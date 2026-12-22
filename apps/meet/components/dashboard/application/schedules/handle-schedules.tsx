@@ -1,13 +1,13 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-	ArrowsClockwise,
-	CaretUpDown,
-	Check,
-	Database as DatabaseZap,
+	CheckIcon,
+	ChevronsUpDown,
+	DatabaseZap,
 	Info,
-	NotePencil,
+	PenBoxIcon,
 	PlusCircle,
-} from "@phosphor-icons/react";
+	RefreshCw,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import {
 	type Control,
@@ -289,9 +289,7 @@ export const HandleSchedules = ({ id, scheduleId, scheduleType }: Props) => {
 
 	const updateMutation = api.schedule.update.useMutation();
 	const createMutation = api.schedule.create.useMutation();
-	const { mutateAsync, isPending } = scheduleId
-		? updateMutation
-		: createMutation;
+	const { mutateAsync, isPending } = scheduleId ? updateMutation : createMutation;
 
 	const onSubmit = async (values: z.output<typeof formSchema>) => {
 		if (!id && !scheduleId) return;
@@ -338,7 +336,7 @@ export const HandleSchedules = ({ id, scheduleId, scheduleType }: Props) => {
 						size="icon"
 						className="group hover:bg-blue-500/10"
 					>
-						<NotePencil className="size-3.5 text-primary group-hover:text-blue-500" />
+						<PenBoxIcon className="size-3.5 text-primary group-hover:text-blue-500" />
 					</Button>
 				) : (
 					<Button>
@@ -416,7 +414,7 @@ export const HandleSchedules = ({ id, scheduleId, scheduleType }: Props) => {
 																	}
 																}}
 															>
-																<ArrowsClockwise className="size-4 text-muted-foreground" />
+																<RefreshCw className="size-4 text-muted-foreground" />
 															</Button>
 														</TooltipTrigger>
 														<TooltipContent
@@ -547,7 +545,7 @@ export const HandleSchedules = ({ id, scheduleId, scheduleType }: Props) => {
 													)}
 												>
 													{getTimezoneLabel(field.value)}
-													<CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+													<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 												</Button>
 											</FormControl>
 										</PopoverTrigger>
@@ -572,7 +570,7 @@ export const HandleSchedules = ({ id, scheduleId, scheduleType }: Props) => {
 																			}}
 																		>
 																			{tz.value}
-																			<Check
+																			<CheckIcon
 																				className={cn(
 																					"ml-auto h-4 w-4",
 																					field.value === tz.value

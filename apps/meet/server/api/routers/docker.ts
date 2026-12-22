@@ -6,17 +6,17 @@ import {
 	containerStop,
 	deleteContainerFile,
 	findServerById,
-	getAccessibleServerIds,
 	getConfig,
 	getContainers,
 	getContainersByAppLabel,
 	getContainersByAppNameMatch,
 	getDockerEvents,
-	getRemoteDocker,
+	getAccessibleServerIds,
 	getServerHealth as getServerHealthData,
+	getRemoteDocker,
+	IS_CLOUD,
 	getServiceContainersByAppName,
 	getStackContainersByAppName,
-	IS_CLOUD,
 	listContainerFiles,
 	readContainerFile,
 	uploadFileToContainer,
@@ -64,12 +64,10 @@ export const dockerRouter = createTRPCRouter({
 					docker.listNetworks(),
 					docker.listVolumes(),
 				]);
-			const running = containers.filter(
-				(container) => container.State === "running",
-			).length;
-			const paused = containers.filter(
-				(container) => container.State === "paused",
-			).length;
+			const running = containers.filter((container) => container.State === "running")
+				.length;
+			const paused = containers.filter((container) => container.State === "paused")
+				.length;
 
 			return {
 				engine: {
@@ -124,50 +122,48 @@ export const dockerRouter = createTRPCRouter({
 			return await getContainers(input.serverId);
 		}),
 
-	getFleetContainers: withPermission("docker", "read").query(
-		async ({ ctx }) => {
-			const accessibleIds = await getAccessibleServerIds(ctx.session);
-			const configuredServers = await db.query.server.findMany({
-				columns: {
-					serverId: true,
-					name: true,
-					sshKeyId: true,
-				},
-				where: eq(server.organizationId, ctx.session.activeOrganizationId),
-				orderBy: desc(server.createdAt),
-			});
-			const targets = [
-				...(!IS_CLOUD
-					? [{ serverId: null, name: "Aether Meet instance", local: true }]
-					: []),
-				...configuredServers
-					.filter((item) => accessibleIds.has(item.serverId) && item.sshKeyId)
-					.map((item) => ({
-						serverId: item.serverId,
-						name: item.name,
-						local: false,
-					})),
-			];
+	getFleetContainers: withPermission("docker", "read").query(async ({ ctx }) => {
+		const accessibleIds = await getAccessibleServerIds(ctx.session);
+		const configuredServers = await db.query.server.findMany({
+			columns: {
+				serverId: true,
+				name: true,
+				sshKeyId: true,
+			},
+			where: eq(server.organizationId, ctx.session.activeOrganizationId),
+			orderBy: desc(server.createdAt),
+		});
+		const targets = [
+			...(!IS_CLOUD
+				? [{ serverId: null, name: "AetherMeet instance", local: true }]
+				: []),
+			...configuredServers
+				.filter((item) => accessibleIds.has(item.serverId) && item.sshKeyId)
+				.map((item) => ({
+					serverId: item.serverId,
+					name: item.name,
+					local: false,
+				})),
+		];
 
-			return Promise.all(
-				targets.map(async (target) => {
-					try {
-						const containers = await getContainers(target.serverId);
-						return { ...target, containers, error: null };
-					} catch (error) {
-						return {
-							...target,
-							containers: [],
-							error:
-								error instanceof Error
-									? error.message
-									: "Could not connect to the Docker Engine.",
-						};
-					}
-				}),
-			);
-		},
-	),
+		return Promise.all(
+			targets.map(async (target) => {
+				try {
+					const containers = await getContainers(target.serverId);
+					return { ...target, containers, error: null };
+				} catch (error) {
+					return {
+						...target,
+						containers: [],
+						error:
+							error instanceof Error
+								? error.message
+								: "Could not connect to the Docker Engine.",
+					};
+				}
+			}),
+		);
+	}),
 
 	// Host-level diagnostics, so this requires docker.read AND server.read.
 	getServerHealth: protectedProcedure

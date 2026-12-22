@@ -9,6 +9,7 @@ import {
 	findEnvironmentById,
 	findMariadbById,
 	findProjectById,
+	getAccessibleServerIds,
 	getContainerLogs,
 	getServiceContainer,
 	getWebServerSettings,
@@ -21,7 +22,6 @@ import {
 	stopService,
 	stopServiceRemote,
 	updateMariadbById,
-	validateDeploymentTarget,
 } from "@aether-meet/server";
 import { db } from "@aether-meet/server/db";
 import {
@@ -84,10 +84,13 @@ export const mariadbRouter = createTRPCRouter({
 				}
 
 				if (input.serverId) {
-					await validateDeploymentTarget({
-						serverId: input.serverId,
-						session: ctx.session,
-					});
+					const accessibleIds = await getAccessibleServerIds(ctx.session);
+					if (!accessibleIds.has(input.serverId)) {
+						throw new TRPCError({
+							code: "UNAUTHORIZED",
+							message: "You are not authorized to access this server",
+						});
+					}
 				}
 
 				const newMariadb = await createMariadb({

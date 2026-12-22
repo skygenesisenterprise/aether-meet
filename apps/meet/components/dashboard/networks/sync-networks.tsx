@@ -1,11 +1,6 @@
 "use client";
 
-import {
-	ArrowCounterClockwise,
-	ArrowsClockwise,
-	CircleNotch,
-	Trash,
-} from "@phosphor-icons/react";
+import { Loader2, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -132,14 +127,14 @@ export const SyncNetworks = ({ serverId }: Props) => {
 		>
 			<DialogTrigger asChild>
 				<Button variant="outline">
-					<ArrowsClockwise className="size-4" />
+					<RefreshCw className="size-4" />
 					Sync
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
-						<ArrowsClockwise className="size-5 text-muted-foreground" />
+						<RefreshCw className="size-5 text-muted-foreground" />
 						Sync networks
 					</DialogTitle>
 					<DialogDescription>
@@ -153,7 +148,7 @@ export const SyncNetworks = ({ serverId }: Props) => {
 				) : isLoading ? (
 					<div className="flex flex-row gap-2 items-center justify-center py-10 text-sm text-muted-foreground">
 						<span>Scanning Docker networks...</span>
-						<CircleNotch className="animate-spin size-4" />
+						<Loader2 className="animate-spin size-4" />
 					</div>
 				) : (
 					<div className="flex flex-col gap-4">
@@ -227,7 +222,7 @@ export const SyncNetworks = ({ serverId }: Props) => {
 													onResync(changed.networkId, changed.name)
 												}
 											>
-												<ArrowCounterClockwise className="size-3.5" />
+												<RotateCcw className="size-3.5" />
 												Update
 											</Button>
 										</div>
@@ -262,7 +257,7 @@ export const SyncNetworks = ({ serverId }: Props) => {
 														onRecreate(stale.networkId, stale.name)
 													}
 												>
-													<ArrowCounterClockwise className="size-3.5" />
+													<RotateCcw className="size-3.5" />
 													Recreate
 												</Button>
 												<Button
@@ -274,7 +269,7 @@ export const SyncNetworks = ({ serverId }: Props) => {
 														onRemoveStale(stale.networkId, stale.name)
 													}
 												>
-													<Trash className="size-4 text-destructive" />
+													<Trash2 className="size-4 text-destructive" />
 												</Button>
 											</div>
 										</div>

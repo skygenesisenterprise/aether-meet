@@ -1,4 +1,4 @@
-import { CircleNotch } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -79,7 +79,7 @@ export const ShowModalLogs = ({
 							{isPending ? (
 								<div className="flex flex-row gap-2 items-center justify-center text-sm text-muted-foreground">
 									<span>Loading...</span>
-									<CircleNotch className="animate-spin size-4" />
+									<Loader2 className="animate-spin size-4" />
 								</div>
 							) : (
 								<SelectValue placeholder="Select a container" />

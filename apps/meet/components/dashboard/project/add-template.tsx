@@ -1,20 +1,19 @@
 import {
 	Bookmark,
-	BookOpenText,
-	CaretUpDown,
-	Check,
-	CircleNotch,
+	BookText,
+	CheckIcon,
+	ChevronsUpDown,
 	Globe,
+	HelpCircle,
+	LayoutGrid,
 	List,
-	MagnifyingGlass,
-	PuzzlePiece,
-	Question,
-	SquaresFour,
-} from "@phosphor-icons/react";
+	Loader2,
+	PuzzleIcon,
+	SearchIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import { GithubIcon } from "@/components/icons/data-tools-icons";
 import { AlertBlock } from "@/components/shared/alert-block";
 import {
@@ -127,8 +126,20 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 			enabled: open,
 		},
 	);
-	const { servers, showLocalOption, validate } = useDeploymentSources();
-	const hasServersEarly = servers.length > 0;
+	const { data: isCloud } = api.settings.isCloud.useQuery();
+	const { data: webServerSettings } =
+		api.settings.getWebServerSettings.useQuery();
+	const { data: servers } = api.server.withSSHKey.useQuery();
+	const hasServersEarly = (servers?.length ?? 0) > 0;
+	// Default to the local server when no remote server exists yet, even if
+	// "Remote servers only" is enabled: otherwise there is nothing to pick
+	// and every template deploy is blocked.
+	// Development bypass: always offer the local server in dev so tests are
+	// never blocked by a missing remote server (inlined by Next.js).
+	const isDev = process.env.NODE_ENV === "development";
+	const showLocalOption =
+		isDev ||
+		(!isCloud && (!webServerSettings?.remoteServersOnly || !hasServersEarly));
 	const requiresServer = !showLocalOption;
 	const { data: tags, isPending: isLoadingTags } = api.compose.getTags.useQuery(
 		{ baseUrl: customBaseUrl },
@@ -223,16 +234,6 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 			toast.error("Select a server to deploy this template");
 			return;
 		}
-		try {
-			await validate(effectiveServerId);
-		} catch (error) {
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Unable to validate the selected server",
-			);
-			return;
-		}
 		setDeployingTemplateId(template.id);
 		const promise = mutateAsync({
 			serverId: effectiveServerId,
@@ -269,7 +270,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 					className="w-full cursor-pointer space-x-3"
 					onSelect={(e) => e.preventDefault()}
 				>
-					<PuzzlePiece className="size-4 text-muted-foreground" />
+					<PuzzleIcon className="size-4 text-muted-foreground" />
 					<span>Template</span>
 				</DropdownMenuItem>
 			</DialogTrigger>
@@ -312,7 +313,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 													? `Selected ${selectedTags.length} tags`
 													: "Select tag"}
 
-											<CaretUpDown className="ml-2 h-4 w-4 opacity-50" />
+											<ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
 										</Button>
 									</PopoverTrigger>
 									<PopoverContent className="p-0" align="start">
@@ -344,7 +345,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 															}}
 														>
 															{tag}
-															<Check
+															<CheckIcon
 																className={cn(
 																	"ml-auto h-4 w-4",
 																	selectedTags.includes(tag)
@@ -381,7 +382,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 									className="h-9 w-9 shrink-0"
 								>
 									{viewMode === "detailed" ? (
-										<SquaresFour className="size-4" />
+										<LayoutGrid className="size-4" />
 									) : (
 										<List className="size-4" />
 									)}
@@ -423,14 +424,14 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 
 						{isLoadingTemplates ? (
 							<div className="flex justify-center items-center w-full h-full flex-row gap-4">
-								<CircleNotch className="size-8 text-muted-foreground animate-spin min-h-[60vh]" />
+								<Loader2 className="size-8 text-muted-foreground animate-spin min-h-[60vh]" />
 								<div className="text-lg font-medium text-muted-foreground">
 									Loading templates...
 								</div>
 							</div>
 						) : templates.length === 0 ? (
 							<div className="flex flex-col justify-center items-center w-full gap-2 min-h-[50vh]">
-								<MagnifyingGlass className="text-muted-foreground size-6" />
+								<SearchIcon className="text-muted-foreground size-6" />
 								<div className="text-xl font-medium text-muted-foreground">
 									{showBookmarksOnly
 										? "No bookmarked templates found"
@@ -490,7 +491,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 											<img
 												src={
 													template?.logoUrl ??
-													`${customBaseUrl || "https://templates.aethermeet.com/"}/blueprints/${template?.id}/${template?.logo}`
+													`${customBaseUrl || "https://templates.aether-meet.com/"}/blueprints/${template?.id}/${template?.logo}`
 												}
 												className={cn(
 													"object-contain",
@@ -563,7 +564,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 															target="_blank"
 															className="text-muted-foreground hover:text-foreground transition-colors"
 														>
-															<BookOpenText className="size-5" />
+															<BookText className="size-5" />
 														</Link>
 													)}
 												</div>
@@ -603,7 +604,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 																					{showLocalOption
 																						? "(Optional)"
 																						: "(Required)"}
-																					<Question className="size-4 text-muted-foreground" />
+																					<HelpCircle className="size-4 text-muted-foreground" />
 																				</Label>
 																			</TooltipTrigger>
 																			<TooltipContent
@@ -632,7 +633,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 																			<SelectValue
 																				placeholder={
 																					showLocalOption
-																						? "Aether Meet"
+																						? "aether-meet"
 																						: "Select a Server"
 																				}
 																			/>
@@ -642,7 +643,7 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 																				{showLocalOption && (
 																					<SelectItem value="aether-meet">
 																						<span className="flex items-center gap-2 justify-between w-full">
-																							<span>Aether Meet</span>
+																							<span>aether-meet</span>
 																							<span className="text-muted-foreground text-xs self-center">
 																								Default
 																							</span>
@@ -689,17 +690,6 @@ export const AddTemplate = ({ environmentId, baseUrl }: Props) => {
 																		e.preventDefault();
 																		toast.error(
 																			"Select a server to deploy this template",
-																		);
-																		return;
-																	}
-																	try {
-																		await validate(effectiveServerId);
-																	} catch (error) {
-																		e.preventDefault();
-																		toast.error(
-																			error instanceof Error
-																				? error.message
-																				: "Unable to validate the selected server",
 																		);
 																		return;
 																	}

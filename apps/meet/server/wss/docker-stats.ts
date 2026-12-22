@@ -102,19 +102,11 @@ export const setupDockerStatsMonitoringSocketServer = (
 		}
 
 		if (!user || !session) {
-			// A rejected socket used to close with no code and no log, so the
-			// dashboard looked frozen with nothing to diagnose.
-			console.warn(
-				`[wss] docker-stats rejected for ${appName}: no session (cookie present: ${!!req.headers.cookie})`,
-			);
-			ws.close(4001, "Authentication required");
+			ws.close();
 			return;
 		}
 
 		if (!(await canAccessDockerOverWss(user, session, null, serviceId))) {
-			console.warn(
-				`[wss] docker-stats rejected for ${appName}: user ${user.id} has no docker read permission`,
-			);
 			ws.close(4003, "Not authorized");
 			return;
 		}

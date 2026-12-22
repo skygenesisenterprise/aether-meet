@@ -1,11 +1,4 @@
 import {
-	Archive,
-	ArrowSquareOut,
-	EyeSlash,
-	Star,
-	Trash,
-} from "@phosphor-icons/react";
-import {
 	createColumnHelper,
 	getCoreRowModel,
 	getFilteredRowModel,
@@ -14,6 +7,13 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import {
+	Archive,
+	ExternalLink,
+	EyeOff,
+	Star,
+	Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { AlertBlock } from "@/components/shared/alert-block";
 import {
@@ -131,7 +131,7 @@ export const CommunityRepositoriesPanel = ({
 							)}
 							{row.original.isPrivate && (
 								<Badge variant="outline" className="text-[11px]">
-									<EyeSlash className="size-3" aria-hidden /> private
+									<EyeOff className="size-3" aria-hidden /> private
 								</Badge>
 							)}
 						</div>
@@ -147,7 +147,7 @@ export const CommunityRepositoriesPanel = ({
 								rel="noreferrer noopener"
 								className="inline-flex items-center gap-1 text-xs underline"
 							>
-								<ArrowSquareOut className="size-3" aria-hidden />
+								<ExternalLink className="size-3" aria-hidden />
 								GitHub
 							</a>
 						)}
@@ -165,7 +165,9 @@ export const CommunityRepositoriesPanel = ({
 				cell: ({ getValue }) => formatCount(getValue()),
 			}),
 			columnHelper.accessor("openPullRequests", {
-				header: ({ column }) => <SortableHeader column={column} title="PRs" />,
+				header: ({ column }) => (
+					<SortableHeader column={column} title="PRs" />
+				),
 				cell: ({ getValue }) => formatCount(getValue()),
 			}),
 			columnHelper.accessor("stars", {
@@ -202,7 +204,7 @@ export const CommunityRepositoriesPanel = ({
 						disabled={untrackRepository.isPending}
 						aria-label={`Stop tracking ${row.original.fullName}`}
 					>
-						<Trash className="size-4" aria-hidden />
+						<Trash2 className="size-4" aria-hidden />
 					</Button>
 				),
 			}),
@@ -265,7 +267,10 @@ export const CommunityRepositoriesPanel = ({
 								onValueChange={setFullName}
 								disabled={!sourceId || availableQuery.isLoading}
 							>
-								<SelectTrigger id="community-track-repo" className="w-[280px]">
+								<SelectTrigger
+									id="community-track-repo"
+									className="w-[280px]"
+								>
 									<SelectValue
 										placeholder={
 											availableQuery.isLoading
@@ -287,8 +292,12 @@ export const CommunityRepositoriesPanel = ({
 							</Select>
 						</div>
 						<Button
-							disabled={trackRepository.isPending || !sourceId || !fullName}
-							onClick={() => trackRepository.mutate({ sourceId, fullName })}
+							disabled={
+								trackRepository.isPending || !sourceId || !fullName
+							}
+							onClick={() =>
+								trackRepository.mutate({ sourceId, fullName })
+							}
 						>
 							Track
 						</Button>
@@ -323,7 +332,10 @@ export const CommunityRepositoriesPanel = ({
 					description="Pick a repository above to start following its issues, pull requests, releases and activity."
 				/>
 			) : (
-				<ConsoleTable table={table} empty="No repository matches the search." />
+				<ConsoleTable
+					table={table}
+					empty="No repository matches the search."
+				/>
 			)}
 		</div>
 	);

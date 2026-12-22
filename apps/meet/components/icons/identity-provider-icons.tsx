@@ -1,26 +1,26 @@
-import type { Icon as IconType } from "@phosphor-icons/react";
 import {
-	Bank,
-	Buildings,
-	GithubLogo,
-	Key,
+	Building2,
+	Github,
+	KeyRound,
+	Landmark,
+	type LucideIcon,
 	Network,
 	ShieldCheck,
-} from "@phosphor-icons/react";
+} from "lucide-react";
 import type { ProviderProtocol } from "@/components/proprietary/sso/sso-provider-meta";
 
 /**
  * Icon shown for each identity provider protocol. Protocols share a generic
- * icon because Aether Meet addresses them by protocol, not by vendor.
+ * icon because AetherMeet addresses them by protocol, not by vendor.
  */
-export const identityProviderIcons: Record<ProviderProtocol, IconType> = {
-	oidc: Key,
-	saml: Bank,
+export const identityProviderIcons: Record<ProviderProtocol, LucideIcon> = {
+	oidc: KeyRound,
+	saml: Landmark,
 	ldap: Network,
-	"active-directory": Buildings,
-	oauth2: GithubLogo,
+	"active-directory": Building2,
+	oauth2: Github,
 	custom: ShieldCheck,
 };
 
-export const identityProviderIcon = (protocol: string): IconType =>
+export const identityProviderIcon = (protocol: string): LucideIcon =>
 	identityProviderIcons[protocol as ProviderProtocol] ?? ShieldCheck;

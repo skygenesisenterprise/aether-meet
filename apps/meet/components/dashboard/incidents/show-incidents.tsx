@@ -1,9 +1,9 @@
 import {
-	ArrowsClockwise,
-	HardDrives,
-	Tray,
-	Warning,
-} from "@phosphor-icons/react";
+	InboxIcon,
+	RefreshCwIcon,
+	ServerCogIcon,
+	TriangleAlert,
+} from "lucide-react";
 import { useRouter } from "next/router";
 import * as React from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -24,7 +24,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@/components/ui/tabs";
 import type { StatusOverview, StatusPageOverview } from "@/lib/status";
 import { useDebounce } from "@/utils/hooks/use-debounce";
 import { HandleIncident } from "./handle-incident";
@@ -127,13 +132,13 @@ export const ShowIncidents = ({ overview }: { overview: StatusOverview }) => {
 	const header = (
 		<CardHeader>
 			<CardTitle className="text-xl flex flex-row gap-2">
-				<Warning className="size-6 text-muted-foreground self-center" />
+				<TriangleAlert className="size-6 text-muted-foreground self-center" />
 				Incidents
 			</CardTitle>
 			<CardDescription>
-				Platform incidents and maintenance windows, mirrored from the Aether Meet
-				Status pages — whatever their origin: this console, the status page
-				itself or the monitoring pipeline.
+				Platform incidents and maintenance windows, mirrored from the
+				Aether Meet Status pages — whatever their origin: this console, the
+				status page itself or the monitoring pipeline.
 			</CardDescription>
 			{selected ? (
 				<CardAction className="flex flex-row gap-2">
@@ -149,7 +154,7 @@ export const ShowIncidents = ({ overview }: { overview: StatusOverview }) => {
 	if (!overview.configured) {
 		body = (
 			<EmptyPanel
-				icon={HardDrives}
+				icon={ServerCogIcon}
 				title="No status instance connected"
 				description="Point the console at a Aether Meet Status instance to declare incidents and maintenance windows from here. Set STATUS_URL (the status app origin) and STATUS_TOKEN (an administration token with the read, write and publish scopes) on the console server, then reload."
 			/>
@@ -162,7 +167,7 @@ export const ShowIncidents = ({ overview }: { overview: StatusOverview }) => {
 					<AlertDescription>{overview.error}</AlertDescription>
 				</Alert>
 				<Button variant="outline" onClick={retry}>
-					<ArrowsClockwise className="h-4 w-4" />
+					<RefreshCwIcon className="h-4 w-4" />
 					Retry
 				</Button>
 			</div>
@@ -170,7 +175,7 @@ export const ShowIncidents = ({ overview }: { overview: StatusOverview }) => {
 	} else if (!selected) {
 		body = (
 			<EmptyPanel
-				icon={Tray}
+				icon={InboxIcon}
 				title="No status page configured"
 				description="Create a status page on the status instance first; incidents and maintenance windows then belong to it and appear here."
 			/>

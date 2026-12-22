@@ -145,7 +145,7 @@ export const notificationRouter = createTRPCRouter({
 			try {
 				await sendSlackNotification(input, {
 					channel: input.channel,
-					text: "Hi, From Aether Meet 👋",
+					text: "Hi, From AetherMeet 👋",
 				});
 				return true;
 			} catch (error) {
@@ -212,7 +212,7 @@ export const notificationRouter = createTRPCRouter({
 		.input(apiTestTelegramConnection)
 		.mutation(async ({ input }) => {
 			try {
-				await sendTelegramNotification(input, "Hi, From Aether Meet 👋");
+				await sendTelegramNotification(input, "Hi, From AetherMeet 👋");
 				return true;
 			} catch (error) {
 				throw new TRPCError({
@@ -284,7 +284,7 @@ export const notificationRouter = createTRPCRouter({
 
 				await sendDiscordNotification(input, {
 					title: decorate(">", "`🤚` - Test Notification"),
-					description: decorate(">", "Hi, From Aether Meet 👋"),
+					description: decorate(">", "Hi, From AetherMeet 👋"),
 					color: 0xf3f7f4,
 				});
 
@@ -352,7 +352,7 @@ export const notificationRouter = createTRPCRouter({
 				await sendEmailNotification(
 					input,
 					"Test Email",
-					"<p>Hi, From Aether Meet 👋</p>",
+					"<p>Hi, From AetherMeet 👋</p>",
 				);
 				return true;
 			} catch (error) {
@@ -418,7 +418,7 @@ export const notificationRouter = createTRPCRouter({
 				await sendResendNotification(
 					input,
 					"Test Email",
-					"<p>Hi, From Aether Meet 👋</p>",
+					"<p>Hi, From AetherMeet 👋</p>",
 				);
 				return true;
 			} catch (error) {
@@ -474,7 +474,7 @@ export const notificationRouter = createTRPCRouter({
 			with: {
 				slack: true,
 				telegram: true,
-				discord: true,
+				"aether-meet": true,
 				email: true,
 				resend: true,
 				gotify: true,
@@ -492,7 +492,7 @@ export const notificationRouter = createTRPCRouter({
 	receiveNotification: publicProcedure
 		.input(
 			z.object({
-				ServerType: z.enum(["Aether Meet", "Remote"]).default("Aether Meet"),
+				ServerType: z.enum(["AetherMeet", "Remote"]).default("AetherMeet"),
 				Type: z.enum(["Memory", "CPU"]),
 				Value: z.number(),
 				Threshold: z.number(),
@@ -506,7 +506,7 @@ export const notificationRouter = createTRPCRouter({
 				let organizationId = "";
 				let ServerName = "";
 				let ServerId: string | undefined;
-				if (input.ServerType === "Aether Meet") {
+				if (input.ServerType === "AetherMeet") {
 					const settings = await getWebServerSettings();
 					if (
 						!settings?.metricsConfig?.server?.token ||
@@ -519,7 +519,7 @@ export const notificationRouter = createTRPCRouter({
 					}
 
 					organizationId = "";
-					ServerName = "Aether Meet";
+					ServerName = "AetherMeet";
 				} else {
 					const result = await db
 						.select()
@@ -607,7 +607,7 @@ export const notificationRouter = createTRPCRouter({
 				await sendGotifyNotification(
 					input,
 					"Test Notification",
-					"Hi, From Aether Meet 👋",
+					"Hi, From AetherMeet 👋",
 				);
 				return true;
 			} catch (error) {
@@ -673,8 +673,8 @@ export const notificationRouter = createTRPCRouter({
 					input,
 					"Test Notification",
 					"",
-					"view, visit Aether Meet on Github, https://github.com/skygenesisenterprise/aether-meet, clear=true;",
-					"Hi, From Aether Meet 👋",
+					"view, visit AetherMeet on Github, https://github.com/skygenesisenterprise/aether-meet, clear=true;",
+					"Hi, From AetherMeet 👋",
 				);
 				return true;
 			} catch (error) {
@@ -743,9 +743,9 @@ export const notificationRouter = createTRPCRouter({
 		.mutation(async ({ input }) => {
 			try {
 				await sendMattermostNotification(input, {
-					text: "Hi, From Aether Meet 👋",
+					text: "Hi, From AetherMeet 👋",
 					channel: input.channel,
-					username: input.username || "Aether Meet Bot",
+					username: input.username || "AetherMeet Bot",
 				});
 				return true;
 			} catch (error) {
@@ -806,7 +806,7 @@ export const notificationRouter = createTRPCRouter({
 			try {
 				await sendCustomNotification(input, {
 					title: "Test Notification",
-					message: "Hi, From Aether Meet 👋",
+					message: "Hi, From AetherMeet 👋",
 					timestamp: new Date().toISOString(),
 				});
 				return true;
@@ -872,7 +872,7 @@ export const notificationRouter = createTRPCRouter({
 				await sendLarkNotification(input, {
 					msg_type: "text",
 					content: {
-						text: "Hi, From Aether Meet 👋",
+						text: "Hi, From AetherMeet 👋",
 					},
 				});
 				return true;
@@ -937,7 +937,7 @@ export const notificationRouter = createTRPCRouter({
 			try {
 				await sendTeamsNotification(input, {
 					title: "🤚 Test Notification",
-					facts: [{ name: "Message", value: "Hi, From Aether Meet 👋" }],
+					facts: [{ name: "Message", value: "Hi, From AetherMeet 👋" }],
 				});
 				return true;
 			} catch (error) {
@@ -1005,7 +1005,7 @@ export const notificationRouter = createTRPCRouter({
 				await sendPushoverNotification(
 					input,
 					"Test Notification",
-					"Hi, From Aether Meet 👋",
+					"Hi, From AetherMeet 👋",
 				);
 				return true;
 			} catch (error) {

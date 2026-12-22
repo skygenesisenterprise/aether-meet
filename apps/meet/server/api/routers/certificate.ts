@@ -5,7 +5,7 @@ import {
 	findCertificatesByOrganization,
 	findPublicCertificateById,
 	getCertificateChainDetails,
-	IS_CLOUD,findServerById,
+	IS_CLOUD,
 	parseCertificate,
 	removeCertificateById,
 	toPublicCertificate,
@@ -69,8 +69,7 @@ export const certificateRouter = createTRPCRouter({
 				});
 			}
 
-			if(input.serverId && (await findServerById(input.serverId)).organizationId!==ctx.session.activeOrganizationId) throw new TRPCError({code:"FORBIDDEN"});
-   assertValidCertificate(input.certificateData, input.privateKey);
+			assertValidCertificate(input.certificateData, input.privateKey);
 
 			const cert = await createCertificate(
 				input,
@@ -107,7 +106,6 @@ export const certificateRouter = createTRPCRouter({
 				ctx.session.activeOrganizationId,
 				"delete",
 			);
-   if(certificate.certificatePath.startsWith("native-")) throw new TRPCError({code:"BAD_REQUEST",message:"Managed by native ACME"});
 			await audit(ctx, {
 				action: "delete",
 				resourceType: "certificate",
@@ -123,9 +121,7 @@ export const certificateRouter = createTRPCRouter({
 	 * secret material is loaded into the API process for a list request.
 	 */
 	all: withPermission("certificate", "read").query(async ({ ctx }) => {
-		return await findCertificatesByOrganization(
-			ctx.session.activeOrganizationId,
-		);
+		return await findCertificatesByOrganization(ctx.session.activeOrganizationId);
 	}),
 
 	update: withPermission("certificate", "update")
@@ -137,7 +133,6 @@ export const certificateRouter = createTRPCRouter({
 				ctx.session.activeOrganizationId,
 				"update",
 			);
-   if(certificate.certificatePath.startsWith("native-")) throw new TRPCError({code:"BAD_REQUEST",message:"Managed by native ACME"});
 
 			if (input.certificateData || input.privateKey) {
 				// Re-validate against the stored material so a partial update
@@ -177,18 +172,14 @@ export const certificateRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ input }) => {
-			const result = validateCertificate(
-				input.certificateData,
-				input.privateKey,
-				{
-					requiredHostnames: input.requiredHostnames,
-				},
-			);
+			const result = validateCertificate(input.certificateData, input.privateKey, {
+				requiredHostnames: input.requiredHostnames,
+			});
 			return result;
 		}),
 
 	/**
-	 * Per-certificate detail for a bundled chain: Aether Meet parses the PEM
+	 * Per-certificate detail for a bundled chain: AetherMeet parses the PEM
 	 * server side so the browser never has to hand-roll X.509 parsing on
 	 * attacker-supplied input.
 	 */

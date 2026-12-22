@@ -22,9 +22,9 @@ const LOGO_MIME_TYPES: Record<string, string> = {
 /**
  * Walks up from the working directory until a `templates/blueprints` directory
  * is found, so the monorepo layout works whether we run from packages/server,
- * from apps/aether-meet, or through the standalone esbuild bundle.
+ * from apps/identity, or through the standalone esbuild bundle.
  *
- * In a production image only apps/aether-meet artifacts are shipped (/app), so no
+ * In a production image only apps/identity artifacts are shipped (/app), so no
  * blueprints directory exists and callers keep using the remote gallery.
  */
 function discoverBlueprintsDir(): string | null {

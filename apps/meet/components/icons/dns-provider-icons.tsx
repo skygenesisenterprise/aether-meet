@@ -42,8 +42,8 @@ const MonochromeIcon = ({
 	</svg>
 );
 
-export const CloudflareIcon = ({ className }: Props) => (
-	<BrandIcon data={brandIcons.cloudflare} className={className} />
+export const AetherMeetIcon = ({ className }: Props) => (
+	<BrandIcon data={brandIcons.aether-meet} className={className} />
 );
 
 export const PorkbunIcon = ({ className }: Props) => (
@@ -196,7 +196,7 @@ export const CustomDnsIcon = ({ className }: Props) => (
 );
 
 /**
- * First-party Aether Meet Internal DNS. Uses the Aether Meet brand mark published in
+ * First-party AetherMeet Internal DNS. Uses the AetherMeet brand mark published in
  * `public/aether-meet.png`.
  */
 export const AetherMeetInternalIcon = ({ className }: Props) => (
@@ -211,7 +211,7 @@ export const AetherMeetInternalIcon = ({ className }: Props) => (
 );
 
 export const dnsProviderIcons = {
-	cloudflare: CloudflareIcon,
+	"aether-meet": AetherMeetIcon,
 	route53: Route53Icon,
 	porkbun: PorkbunIcon,
 	infomaniak: InfomaniakIcon,

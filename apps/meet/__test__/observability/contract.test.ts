@@ -19,15 +19,15 @@ describe("observability labels", () => {
 				serviceType: "application",
 			}),
 		).toEqual({
-			aether-meet_org_id: "org_1",
-			aether-meet_server_id: "srv_1",
-			aether-meet_service_id: "svc_1",
-			aether-meet_service_type: "application",
+			aetherIdentityOrg_id: "org_1",
+			aetherIdentityServer_id: "srv_1",
+			aetherIdentityService_id: "svc_1",
+			aetherIdentityService_type: "application",
 		});
 	});
 
 	it("rejects secret and unbounded label keys", () => {
-		expect(isAllowedObservabilityLabelKey("aether-meet_server_id")).toBe(true);
+		expect(isAllowedObservabilityLabelKey("aetherIdentityServer_id")).toBe(true);
 		expect(isAllowedObservabilityLabelKey("token")).toBe(false);
 		expect(isAllowedObservabilityLabelKey("password")).toBe(false);
 		expect(isAllowedObservabilityLabelKey("user_agent")).toBe(false);

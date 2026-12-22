@@ -16,14 +16,14 @@ import {
 } from "@aether-meet/server/services/dns-provider";
 
 describe("maskDnsProviderConfig", () => {
-	it("masks the apiToken for a cloudflare config", () => {
+	it("masks the apiToken for a aether-meet config", () => {
 		const masked = maskDnsProviderConfig({
-			providerType: "cloudflare",
+			providerType: "aether-meet",
 			apiToken: "real-token",
 		});
 
 		expect(masked).toEqual({
-			providerType: "cloudflare",
+			providerType: "aether-meet",
 			apiToken: DNS_SECRET_MASK,
 		});
 	});
@@ -44,22 +44,22 @@ describe("maskDnsProviderConfig", () => {
 
 	it("leaves an empty sensitive field untouched instead of masking a blank value", () => {
 		const masked = maskDnsProviderConfig({
-			providerType: "cloudflare",
+			providerType: "aether-meet",
 			apiToken: "",
 		});
 
-		expect(masked).toEqual({ providerType: "cloudflare", apiToken: "" });
+		expect(masked).toEqual({ providerType: "aether-meet", apiToken: "" });
 	});
 });
 
 describe("mergeDnsProviderConfig", () => {
 	it("restores the real secret when the incoming config still has the mask placeholder", () => {
 		const existing = {
-			providerType: "cloudflare" as const,
+			providerType: "aether-meet" as const,
 			apiToken: "real-token",
 		};
 		const incoming = {
-			providerType: "cloudflare" as const,
+			providerType: "aether-meet" as const,
 			apiToken: DNS_SECRET_MASK,
 		};
 
@@ -68,11 +68,11 @@ describe("mergeDnsProviderConfig", () => {
 
 	it("keeps a freshly entered secret instead of the stored one", () => {
 		const existing = {
-			providerType: "cloudflare" as const,
+			providerType: "aether-meet" as const,
 			apiToken: "old-token",
 		};
 		const incoming = {
-			providerType: "cloudflare" as const,
+			providerType: "aether-meet" as const,
 			apiToken: "new-token",
 		};
 
@@ -81,7 +81,7 @@ describe("mergeDnsProviderConfig", () => {
 
 	it("throws when switching provider type while the field is still masked", () => {
 		const existing = {
-			providerType: "cloudflare" as const,
+			providerType: "aether-meet" as const,
 			apiToken: "real-token",
 		};
 		const incoming = {

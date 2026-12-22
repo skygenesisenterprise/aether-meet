@@ -21,8 +21,8 @@ import {
 } from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import {
-	adminProcedure,
 	createTRPCRouter,
+	adminProcedure,
 	withPermission,
 } from "@/server/api/trpc";
 import { audit } from "@/server/api/utils/audit";

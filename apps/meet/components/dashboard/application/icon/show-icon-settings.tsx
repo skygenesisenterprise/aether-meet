@@ -1,10 +1,4 @@
-import {
-	Circuitry,
-	Globe,
-	MagnifyingGlass,
-	PencilSimple,
-	X,
-} from "@phosphor-icons/react";
+import { CircuitBoard, GlobeIcon, Pencil, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -170,12 +164,12 @@ export const ShowIconSettings = ({
 							className="h-8 w-8 object-contain"
 						/>
 					) : serviceType === "compose" ? (
-						<Circuitry className="h-6 w-6 text-muted-foreground" />
+						<CircuitBoard className="h-6 w-6 text-muted-foreground" />
 					) : (
-						<Globe className="h-6 w-6 text-muted-foreground" />
+						<GlobeIcon className="h-6 w-6 text-muted-foreground" />
 					)}
 					<div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-						<PencilSimple className="h-3 w-3 text-white" />
+						<Pencil className="h-3 w-3 text-white" />
 					</div>
 				</button>
 			</DialogTrigger>
@@ -199,9 +193,9 @@ export const ShowIconSettings = ({
 
 				<div className="space-y-4">
 					<div className="relative">
-						<MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+						<Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
 						<Input
-							placeholder="MagnifyingGlass icons (e.g. react, vue, docker)..."
+							placeholder="Search icons (e.g. react, vue, docker)..."
 							value={iconSearchQuery}
 							onChange={(e) => setIconSearchQuery(e.target.value)}
 							className="pl-9"

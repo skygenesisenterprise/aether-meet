@@ -1,4 +1,4 @@
-import { AppWindow, Cube, Rocket, Stack } from "@phosphor-icons/react";
+import { AppWindow, Boxes, Layers, Rocket } from "lucide-react";
 import { buildActivityPanel } from "../home-activity";
 import { metricState, resolvedValue } from "../home-state";
 import { workloadStatusGroup } from "../home-status";
@@ -100,7 +100,7 @@ export const buildCloudHomeModel = (data: CloudHomeData): CloudHomeModel => {
 				? `${stats.status.running} running · ${stats.status.error} failed`
 				: "Everything this workspace runs",
 			href: "/dashboard/overview",
-			icon: Cube,
+			icon: Boxes,
 		},
 		{
 			id: "environments",
@@ -111,7 +111,7 @@ export const buildCloudHomeModel = (data: CloudHomeData): CloudHomeModel => {
 				? `Across ${stats.projects} projects`
 				: "Environments in this workspace",
 			href: "/dashboard/projects",
-			icon: Stack,
+			icon: Layers,
 		},
 		{
 			id: "deployments",

@@ -1,4 +1,4 @@
-import { Key, PlayCircle, Warning } from "@phosphor-icons/react";
+import { KeyRound, PlayCircle, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -259,7 +259,7 @@ export const TrafficSourcesPanel = ({
 												onClick={() => setInstallKey(row.publicKey)}
 											>
 												{" "}
-												<Key className="size-4" aria-hidden />
+												<KeyRound className="size-4" aria-hidden />
 												Install
 											</Button>
 										)}
@@ -289,7 +289,7 @@ export const TrafficSourcesPanel = ({
 								.filter((row) => row.warnings.length > 0)
 								.map((row) => (
 									<div key={row.sourceId} className="flex items-start gap-2">
-										<Warning
+										<TriangleAlert
 											className="mt-0.5 size-4 shrink-0 text-orange-500"
 											aria-hidden
 										/>
@@ -321,7 +321,7 @@ export const TrafficSourcesPanel = ({
 						{`<script defer src="${installEndpoint}/traffic.js"\n        data-property-key="${installKey ?? ""}"\n        data-endpoint="${installEndpoint}"></script>`}
 					</pre>
 					<pre className="overflow-x-auto rounded-md border bg-muted p-3 text-xs">
-						{`// Explicit events (optional)\nwindow.aether-meetTraffic.track("signup_completed");`}
+						{`// Explicit events (optional)\nwindow.aetherIdentityTraffic.track("signup_completed");`}
 					</pre>
 					<AlertBlock type="info">
 						The public key identifies the property; it is not a secret. The

@@ -8,7 +8,7 @@ import { LOCAL_PARTITION } from "./in-memory-queue";
  * Resolve the effective builds concurrency for a queue partition.
  *
  * - `LOCAL_PARTITION` -> concurrency stored on the web server settings (the
- *   local Aether Meet web server).
+ *   local AetherMeet web server).
  * - any other partition -> concurrency stored on the matching `server` row.
  */
 export const resolveBuildsConcurrency = async (

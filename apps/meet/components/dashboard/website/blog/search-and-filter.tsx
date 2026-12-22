@@ -1,4 +1,4 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
 	Select,
@@ -32,14 +32,14 @@ export function SearchAndFilter({
 	selectedTag,
 	onSearchChange,
 	onTagChange,
-	searchPlaceholder = "MagnifyingGlass posts...",
+	searchPlaceholder = "Search posts...",
 	allTagsText = "All Tags",
 }: SearchAndFilterProps) {
 	return (
 		<div className="mb-8 flex flex-col gap-4 md:flex-row">
 			<div className="relative flex-1">
 				<div className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center">
-					<MagnifyingGlass className="size-5 text-muted-foreground" />
+					<Search className="size-5 text-muted-foreground" />
 				</div>
 				<Input
 					type="text"

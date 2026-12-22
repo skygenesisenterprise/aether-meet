@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleNotch } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -135,14 +135,14 @@ export const SsoProviderDetailsDialog = ({ provider, onOpenChange }: Props) => {
 					)}
 					{callbackPath && !baseURL && (
 						<p className="text-xs text-muted-foreground">
-							Replace {"{baseURL}"} with your Aether Meet URL (e.g.
+							Replace {"{baseURL}"} with your AetherMeet URL (e.g.
 							https://your-domain.com).
 						</p>
 					)}
 
 					{isPending ? (
 						<div className="flex items-center gap-2 rounded-md border p-3 text-sm text-muted-foreground">
-							<CircleNotch className="size-4 animate-spin" />
+							<Loader2 className="size-4 animate-spin" />
 							Running diagnostics...
 						</div>
 					) : (

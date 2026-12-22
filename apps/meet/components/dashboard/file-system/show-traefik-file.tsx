@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { CircleNotch } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,16 +34,7 @@ interface Props {
 	serverId?: string;
 }
 
-const isSensitivePath = (filePath: string) => {
-	const normalized = filePath.replace(/\\/g, "/").toLowerCase();
-	const base = normalized.split("/").pop() || "";
-	return base === "acme.json" || base.endsWith(".key") || base.endsWith(".pem") || base.includes("privkey");
-};
-
 export const ShowTraefikFile = ({ path, serverId }: Props) => {
-	const sensitive = isSensitivePath(path);
-	const isJson = path.toLowerCase().endsWith(".json");
-	const isYaml = /\.ya?ml$/i.test(path);
 	const {
 		data,
 		refetch,
@@ -58,7 +49,7 @@ export const ShowTraefikFile = ({ path, serverId }: Props) => {
 		},
 	);
 	const [canEdit, setCanEdit] = useState(true);
-	const [skipYamlValidation, setSkipYamlValidation] = useState(isJson || sensitive);
+	const [skipYamlValidation, setSkipYamlValidation] = useState(false);
 
 	const { mutateAsync, isPending, error, isError } =
 		api.settings.updateTraefikFile.useMutation();
@@ -75,16 +66,10 @@ export const ShowTraefikFile = ({ path, serverId }: Props) => {
 		form.reset({
 			traefikConfig: data || "",
 		});
-		setSkipYamlValidation(isJson || sensitive);
-		setCanEdit(true);
-	}, [form, form.reset, data, isJson, sensitive]);
+	}, [form, form.reset, data]);
 
 	const onSubmit = async (data: UpdateServerMiddlewareConfig) => {
-		if (sensitive) {
-			toast.error("Sensitive Traefik files are read-only in this editor");
-			return;
-		}
-		if (!skipYamlValidation && isYaml) {
+		if (!skipYamlValidation) {
 			const { valid, error } = validateAndFormatYAML(data.traefikConfig);
 			if (!valid) {
 				form.setError("traefikConfig", {
@@ -123,7 +108,7 @@ export const ShowTraefikFile = ({ path, serverId }: Props) => {
 								<span className="text-muted-foreground text-lg font-medium">
 									Loading...
 								</span>
-								<CircleNotch className="animate-spin size-8 text-muted-foreground" />
+								<Loader2 className="animate-spin size-8 text-muted-foreground" />
 							</div>
 						) : (
 							<FormField
@@ -161,12 +146,11 @@ routers:
 												className="shadow-xs"
 												variant="secondary"
 												type="button"
-												disabled={sensitive}
 												onClick={async () => {
 													setCanEdit(!canEdit);
 												}}
 											>
-												{sensitive ? "Read-only" : canEdit ? "Unlock" : "Lock"}
+												{canEdit ? "Unlock" : "Lock"}
 											</Button>
 										</div>
 									</FormItem>
@@ -175,40 +159,31 @@ routers:
 						)}
 					</div>
 					<div className="flex flex-col gap-4">
-						{isYaml && !sensitive && (
-							<>
-								<div className="flex items-center space-x-2">
-									<Checkbox
-										id="skip-yaml-validation"
-										checked={skipYamlValidation}
-										onCheckedChange={(checked) =>
-											setSkipYamlValidation(checked === true)
-										}
-									/>
-									<Label
-										htmlFor="skip-yaml-validation"
-										className="text-sm font-normal cursor-pointer"
-									>
-										Skip YAML validation (for Go templating)
-									</Label>
-								</div>
-								<p className="text-sm text-muted-foreground -mt-2">
-									Traefik supports Go templating in dynamic configs (e.g.{" "}
-									<code className="text-xs">{"{{range}}"}</code>). Configs using
-									templates will fail standard YAML validation. Check this to save
-									without validation.
-								</p>
-							</>
-						)}
-						{sensitive && (
-							<p className="text-sm text-muted-foreground">
-								This file may contain sensitive certificate/key material and is read-only here.
-							</p>
-						)}
+						<div className="flex items-center space-x-2">
+							<Checkbox
+								id="skip-yaml-validation"
+								checked={skipYamlValidation}
+								onCheckedChange={(checked) =>
+									setSkipYamlValidation(checked === true)
+								}
+							/>
+							<Label
+								htmlFor="skip-yaml-validation"
+								className="text-sm font-normal cursor-pointer"
+							>
+								Skip YAML validation (for Go templating)
+							</Label>
+						</div>
+						<p className="text-sm text-muted-foreground -mt-2">
+							Traefik supports Go templating in dynamic configs (e.g.{" "}
+							<code className="text-xs">{"{{range}}"}</code>). Configs using
+							templates will fail standard YAML validation. Check this to save
+							without validation.
+						</p>
 						<div className="flex justify-end">
 							<Button
 								isLoading={isPending}
-								disabled={canEdit || isLoadingFile || sensitive}
+								disabled={canEdit || isLoadingFile}
 								type="submit"
 							>
 								Update

@@ -1,7 +1,7 @@
 import type { DnsProviderIconKey } from "@/components/icons/dns-provider-icons";
 
 export const dnsProviderLabels: Record<string, string> = {
-	cloudflare: "Cloudflare",
+	"aether-meet": "AetherMeet",
 	route53: "AWS Route53",
 	porkbun: "Porkbun",
 	infomaniak: "Infomaniak",
@@ -23,7 +23,7 @@ export const dnsProviderLabels: Record<string, string> = {
 	coredns: "CoreDNS",
 	unbound: "Unbound",
 	custom: "Custom provider",
-	"aether-meet-internal": "Aether Meet Internal DNS",
+	"aether-meet-internal": "aether-meet Internal DNS",
 };
 
 export const dnsProviderCategoryLabels: Record<string, string> = {
@@ -36,7 +36,7 @@ export const dnsProviderCategoryDescriptions: Record<string, string> = {
 	managed: "Hosted DNS services reached through their own API.",
 	"self-hosted":
 		"DNS servers you operate yourself, reached through their management interface.",
-	internal: "Aether Meet's own internal DNS, with no external dependency.",
+	internal: "aether-meet's own internal DNS, with no external dependency.",
 };
 
 export const dnsProviderCategoryOrder = [
@@ -45,7 +45,8 @@ export const dnsProviderCategoryOrder = [
 	"internal",
 ] as const;
 
-export type DnsProviderCategoryKey = (typeof dnsProviderCategoryOrder)[number];
+export type DnsProviderCategoryKey =
+	(typeof dnsProviderCategoryOrder)[number];
 
 export const dnsCapabilityLabels: Record<string, string> = {
 	zones: "Zones",
@@ -65,7 +66,9 @@ export const dnsCapabilityLabels: Record<string, string> = {
 	automaticSync: "Automatic sync",
 };
 
-export const dnsProviderIconKey = (providerType: string): DnsProviderIconKey =>
+export const dnsProviderIconKey = (
+	providerType: string,
+): DnsProviderIconKey =>
 	(providerType in dnsProviderLabels
 		? providerType
 		: "custom") as DnsProviderIconKey;

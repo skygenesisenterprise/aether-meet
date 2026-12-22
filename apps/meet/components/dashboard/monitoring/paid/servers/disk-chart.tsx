@@ -1,4 +1,4 @@
-import { HardDrive } from "@phosphor-icons/react";
+import { HardDrive } from "lucide-react";
 import {
 	Label,
 	PolarGrid,

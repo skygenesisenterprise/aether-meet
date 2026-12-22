@@ -480,10 +480,10 @@ export const upsertTrafficSource = async (
  * absence of data until a collector actually receives something.
  */
 export const RECOMMENDED_SGE_PROPERTIES = [
-	{ platform: "website", domain: "aethermeet.com", name: "Aether Meet Website" },
-	{ platform: "docs", domain: "docs.aethermeet.com", name: "Aether Meet Docs" },
-	{ platform: "app", domain: "app.aethermeet.com", name: "Aether Meet Cloud" },
-	{ platform: "api", domain: "api.aethermeet.com", name: "Aether Meet API" },
+	{ platform: "website", domain: "aether-meet.com", name: "Aether Meet Website" },
+	{ platform: "docs", domain: "docs.aether-meet.com", name: "Aether Meet Docs" },
+	{ platform: "app", domain: "app.aether-meet.com", name: "Aether Meet" },
+	{ platform: "api", domain: "api.aether-meet.com", name: "Aether Meet API" },
 ] as const;
 
 export const declareRecommendedProperties = async (

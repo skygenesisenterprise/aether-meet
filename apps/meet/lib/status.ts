@@ -1,5 +1,5 @@
 /**
- * Bridge between the Aether Meet Console and a Aether Meet Status instance.
+ * Bridge between the AetherMeet Console and a AetherMeet Status instance.
  *
  * The console never touches the status database: it talks to the status
  * application over HTTP through the official integration client

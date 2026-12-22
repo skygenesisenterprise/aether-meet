@@ -341,7 +341,7 @@ export interface ResolvableProperty {
  * Resolve a request host to the property that owns it.
  *
  * Exact domain first, then the longest matching parent domain when sub-domains
- * are allowed, so `docs.aethermeet.com` wins over a declared `aethermeet.com` when
+ * are allowed, so `docs.aether-meet.com` wins over a declared `aether-meet.com` when
  * both are watched separately.
  */
 export const resolvePropertyId = (

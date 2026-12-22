@@ -1,9 +1,4 @@
-import {
-	ArrowSquareOut,
-	CircleNotch,
-	DownloadSimple,
-	FileText,
-} from "@phosphor-icons/react";
+import { Download, ExternalLink, FileText, Loader2 } from "lucide-react";
 import type Stripe from "stripe";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,7 +61,7 @@ export const ShowInvoices = () => {
 				<div className="flex items-center justify-center min-h-[20vh]">
 					<span className="text-base text-muted-foreground flex flex-row gap-3 items-center">
 						Loading invoices...
-						<CircleNotch className="animate-spin" />
+						<Loader2 className="animate-spin" />
 					</span>
 				</div>
 			) : invoices && invoices.length > 0 ? (
@@ -107,7 +102,7 @@ export const ShowInvoices = () => {
 														)
 													}
 												>
-													<ArrowSquareOut className="h-4 w-4" />
+													<ExternalLink className="h-4 w-4" />
 												</Button>
 											)}
 											{invoice.invoicePdf && (
@@ -118,7 +113,7 @@ export const ShowInvoices = () => {
 														window.open(invoice.invoicePdf || "", "_blank")
 													}
 												>
-													<DownloadSimple className="h-4 w-4" />
+													<Download className="h-4 w-4" />
 												</Button>
 											)}
 										</div>

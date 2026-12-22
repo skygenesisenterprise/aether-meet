@@ -1,14 +1,6 @@
 "use client";
 
 import {
-	Cube,
-	HardDrives,
-	Network,
-	Path,
-	ShippingContainer,
-	WarningCircle,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	getCoreRowModel,
 	getPaginationRowModel,
@@ -17,6 +9,14 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import {
+	Boxes,
+	CircleAlert,
+	Container,
+	Network,
+	Server,
+	Waypoints,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -46,13 +46,6 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-import {
 	Table,
 	TableBody,
 	TableCell,
@@ -60,6 +53,13 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { api, type RouterOutputs } from "@/utils/api";
 
 type SwarmData = RouterOutputs["swarm"]["getConsole"];
@@ -117,7 +117,7 @@ const NodeDetails = ({ node }: { node: SwarmNode | null }) => {
 		<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
 			<DialogHeader>
 				<DialogTitle className="flex items-center gap-2">
-					<HardDrives className="size-5 text-muted-foreground" aria-hidden />
+					<Server className="size-5 text-muted-foreground" aria-hidden />
 					{node.hostname ?? node.id}
 				</DialogTitle>
 				<DialogDescription>
@@ -207,7 +207,7 @@ const ServiceDetails = ({
 		<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
 			<DialogHeader>
 				<DialogTitle className="flex items-center gap-2">
-					<Cube className="size-5 text-muted-foreground" aria-hidden />
+					<Boxes className="size-5 text-muted-foreground" aria-hidden />
 					{service.name}
 				</DialogTitle>
 				<DialogDescription>
@@ -421,16 +421,14 @@ export const SwarmConsole = ({ serverId }: Props) => {
 
 	const nodes = useMemo(
 		() =>
-			(data?.nodes ?? []).filter(
-				(node) =>
-					searchable(search, [
-						node.hostname,
-						node.id,
-						node.role,
-						node.state,
-						node.availability,
-					]) &&
-					(stateFilter === "all" || node.state === stateFilter),
+			(data?.nodes ?? []).filter((node) =>
+				searchable(search, [
+					node.hostname,
+					node.id,
+					node.role,
+					node.state,
+					node.availability,
+				]) && (stateFilter === "all" || node.state === stateFilter),
 			),
 		[data?.nodes, search, stateFilter],
 	);
@@ -456,18 +454,16 @@ export const SwarmConsole = ({ serverId }: Props) => {
 	);
 	const tasks = useMemo(
 		() =>
-			(data?.tasks ?? []).filter(
-				(task) =>
-					searchable(search, [
-						task.id,
-						task.serviceName,
-						task.nodeName,
-						task.state,
-						task.error,
-						task.message,
-						task.containerId,
-					]) &&
-					(stateFilter === "all" || task.state === stateFilter),
+			(data?.tasks ?? []).filter((task) =>
+				searchable(search, [
+					task.id,
+					task.serviceName,
+					task.nodeName,
+					task.state,
+					task.error,
+					task.message,
+					task.containerId,
+				]) && (stateFilter === "all" || task.state === stateFilter),
 			),
 		[data?.tasks, search, stateFilter],
 	);
@@ -639,7 +635,7 @@ export const SwarmConsole = ({ serverId }: Props) => {
 			},
 			{
 				accessorKey: "containerId",
-				header: "ShippingContainer",
+				header: "Container",
 				cell: ({ row }) =>
 					row.original.containerId ? (
 						<Link
@@ -722,7 +718,7 @@ export const SwarmConsole = ({ serverId }: Props) => {
 	return (
 		<ConsoleShell>
 			<ConsoleHeader
-				icon={Path}
+				icon={Waypoints}
 				title="Swarm"
 				description="Manage Docker Swarm clusters, nodes and workload orchestration."
 				status={
@@ -777,13 +773,13 @@ export const SwarmConsole = ({ serverId }: Props) => {
 					/>
 				) : data.state !== "active" ? (
 					<ConsoleEmpty
-						icon={WarningCircle}
+						icon={CircleAlert}
 						title="Swarm is not initialized on this Docker Engine"
 						description={`Docker reports the local Swarm state as "${data.state}". Initialize or join a cluster using your existing Docker administration process; Aether Meet does not expose a Swarm initialization action.`}
 					/>
 				) : !data.controlPlaneAvailable ? (
 					<ConsoleEmpty
-						icon={HardDrives}
+						icon={Server}
 						title="Manager control plane unavailable"
 						description="This Docker Engine is a Swarm worker. Docker reports the node as active, but node, service and task inventories must be queried from a manager."
 					>
@@ -793,7 +789,7 @@ export const SwarmConsole = ({ serverId }: Props) => {
 					</ConsoleEmpty>
 				) : !hasInventory ? (
 					<ConsoleEmpty
-						icon={Path}
+						icon={Waypoints}
 						title="No Swarm inventory"
 						description="Docker Swarm reported no nodes, services or tasks for this engine."
 					/>
@@ -944,7 +940,7 @@ export const SwarmConsole = ({ serverId }: Props) => {
 						<div className="flex flex-wrap items-center gap-2 border-t pt-4">
 							<Button asChild size="sm" variant="outline">
 								<Link href={`/dashboard/containers${serverQuery}`}>
-									<ShippingContainer className="size-4" aria-hidden />
+									<Container className="size-4" aria-hidden />
 									Containers
 								</Link>
 							</Button>

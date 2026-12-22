@@ -10,13 +10,13 @@
 // import { getServerAuthSession } from "@/server/auth";
 import { db } from "@aether-meet/server/db";
 import type { statements } from "@aether-meet/server/lib/access-control";
-import { type RequestApiKey, validateRequest } from "@aether-meet/server/lib/auth";
 import {
 	type CicdAction,
 	type CicdTokenScope,
 	cicdScopeAllows,
 	parseCicdTokenScope,
 } from "@aether-meet/server/lib/cicd-scope";
+import { validateRequest, type RequestApiKey } from "@aether-meet/server/lib/auth";
 import { checkPermission } from "@aether-meet/server/services/permission";
 import type { OpenApiMeta } from "@aether-meet/trpc-openapi";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -272,7 +272,7 @@ export const cicdProcedure = t.procedure.use(({ ctx, next }) => {
 		throw new TRPCError({
 			code: "UNAUTHORIZED",
 			message:
-				"This endpoint requires a Aether Meet CI/CD API token. Send it as `x-api-key` or `Authorization: Bearer <token>`.",
+				"This endpoint requires a AetherMeet CI/CD API token. Send it as `x-api-key` or `Authorization: Bearer <token>`.",
 		});
 	}
 

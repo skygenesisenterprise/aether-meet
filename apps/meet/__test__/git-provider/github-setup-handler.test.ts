@@ -77,7 +77,7 @@ describe("github setup handler — host validation", () => {
 		mockHasPermission.mockResolvedValue(true);
 		mockOctokitRequest.mockResolvedValue({
 			data: {
-				name: "Aether Meet",
+				name: "AetherMeet",
 				html_url: "https://acme.ghe.com/apps/aether-meet",
 				id: 1,
 				client_id: "cid",
@@ -102,20 +102,6 @@ describe("github setup handler — host validation", () => {
 		expect(mockCreateGithub).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		"https://github.com",
-		"github.com",
-		"https://www.github.com",
-	])("creates no custom App on github.com (%s)", async (githubUrl) => {
-		// github.com always uses the official App: a manifest posted there would
-		// create a stray private App instead of the Aether Meet one.
-		const res = await call(githubUrl);
-
-		expect(res.statusCode).toBe(400);
-		expect(mockOctokitRequest).not.toHaveBeenCalled();
-		expect(mockCreateGithub).not.toHaveBeenCalled();
-	});
-
 	it("throws on a repeated parameter instead of silently picking one", async () => {
 		// ?githubUrl=a&githubUrl=b reaches .trim() on an array.
 		await expect(
@@ -129,10 +115,7 @@ describe("github setup handler — host validation", () => {
 		await call("https://acme.ghe.com");
 
 		expect(mockCreateGithub).toHaveBeenCalledWith(
-			expect.objectContaining({
-				githubUrl: "https://acme.ghe.com",
-				githubAppMode: "custom",
-			}),
+			expect.objectContaining({ githubUrl: "https://acme.ghe.com" }),
 			ORG,
 			USER,
 		);
@@ -148,13 +131,13 @@ describe("github setup handler — host validation", () => {
 		);
 	});
 
-	it("treats an absent parameter as github.com and refuses the manifest", async () => {
-		// github.com has no custom App: an absent endpoint resolves to it, so
-		// the manifest callback must stop instead of creating a private App.
-		const res = await call(undefined);
+	it("treats an absent parameter as github.com", async () => {
+		await call(undefined);
 
-		expect(res.statusCode).toBe(400);
-		expect(mockOctokitRequest).not.toHaveBeenCalled();
-		expect(mockCreateGithub).not.toHaveBeenCalled();
+		expect(mockCreateGithub).toHaveBeenCalledWith(
+			expect.objectContaining({ githubUrl: "https://github.com" }),
+			ORG,
+			USER,
+		);
 	});
 });

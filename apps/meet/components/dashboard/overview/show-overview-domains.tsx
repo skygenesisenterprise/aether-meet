@@ -1,6 +1,6 @@
 import type { OverviewDomainSortBy } from "@aether-meet/server/services/overview-shared";
 import { sortOverviewDomains } from "@aether-meet/server/services/overview-shared";
-import { ArrowSquareOut, CircleNotch } from "@phosphor-icons/react";
+import { ExternalLink, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -205,7 +205,7 @@ export const ShowOverviewDomains = () => {
 
 				{isLoading && (
 					<div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-						<CircleNotch className="size-4 animate-spin" />
+						<Loader2 className="size-4 animate-spin" />
 						Loading domains...
 					</div>
 				)}
@@ -254,7 +254,7 @@ export const ShowOverviewDomains = () => {
 													href={`${domain.https ? "https" : "http"}://${domain.host}${domain.path}`}
 												>
 													{domain.host}
-													<ArrowSquareOut className="size-3" />
+													<ExternalLink className="size-3" />
 												</Link>
 											</TableCell>
 											<TableCell>

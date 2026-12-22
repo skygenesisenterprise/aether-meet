@@ -1,5 +1,5 @@
 import type { CompletionSource } from "@codemirror/autocomplete";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { CodeEditor } from "@/components/shared/code-editor";
@@ -55,9 +55,9 @@ export const Secrets = (props: Props) => {
 						onPressedChange={setIsVisible}
 					>
 						{isVisible ? (
-							<EyeSlash className="h-4 w-4 text-muted-foreground" />
+							<EyeOffIcon className="h-4 w-4 text-muted-foreground" />
 						) : (
-							<Eye className="h-4 w-4 text-muted-foreground" />
+							<EyeIcon className="h-4 w-4 text-muted-foreground" />
 						)}
 					</Toggle>
 				</div>

@@ -62,7 +62,6 @@ import {
 	applications,
 	compose,
 	environments,
-	gameServers,
 	libsql,
 	mariadb,
 	mongo,
@@ -285,17 +284,6 @@ export const projectRouter = createTRPCRouter({
 									applicationStatus: true,
 								},
 							},
-							gameServers: {
-								where: buildServiceFilter(
-									gameServers.gameServerId,
-									accessedServices,
-								),
-								columns: {
-									gameServerId: true,
-									name: true,
-									gameServerStatus: true,
-								},
-							},
 							mariadb: {
 								where: buildServiceFilter(mariadb.mariadbId, accessedServices),
 								columns: {
@@ -410,13 +398,6 @@ export const projectRouter = createTRPCRouter({
 						libsql: {
 							columns: {
 								libsqlId: true,
-							},
-						},
-						gameServers: {
-							columns: {
-								gameServerId: true,
-								name: true,
-								gameServerStatus: true,
 							},
 						},
 					},

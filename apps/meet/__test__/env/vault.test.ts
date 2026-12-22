@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const findMany = vi.fn();
 
 vi.mock("@aether-meet/server/db", () => {
-	// Aether Meet-managed secrets are read with the core `db.select()` builder; the
+	// AetherMeet-managed secrets are read with the core `db.select()` builder; the
 	// chain resolves to an empty list, matching an install with no managed secret.
 	type MockChain = {
 		from: () => MockChain;

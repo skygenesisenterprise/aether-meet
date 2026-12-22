@@ -7,7 +7,6 @@ import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { useTheme } from "next-themes";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fixMacOsAltKeys } from "@/lib/terminal-keyboard";
-import { getApiWebSocketUrl } from "@/lib/ws-url";
 
 interface Props {
 	id: string;
@@ -70,16 +69,10 @@ export const DockerTerminal: React.FC<Props> = ({
 			term.loadAddon(addonFit);
 			addonFit.fit();
 
-			ws = new WebSocket(
-				getApiWebSocketUrl("/docker-container-terminal", {
-					containerId,
-					activeWay,
-					cols: term.cols,
-					rows: term.rows,
-					serverId,
-					serviceId,
-				}),
-			);
+			const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+			const wsUrl = `${protocol}//${window.location.host}/docker-container-terminal?containerId=${containerId}&activeWay=${activeWay}&cols=${term.cols}&rows=${term.rows}${serverId ? `&serverId=${serverId}` : ""}${serviceId ? `&serviceId=${serviceId}` : ""}`;
+
+			ws = new WebSocket(wsUrl);
 			const addonAttach = new AttachAddon(ws);
 			term.loadAddon(addonAttach);
 
@@ -105,7 +98,7 @@ export const DockerTerminal: React.FC<Props> = ({
 			}
 			term?.dispose();
 		};
-	}, [containerId, activeWay, id, serverId, serviceId]);
+	}, [containerId, activeWay, id]);
 
 	const hasContainer =
 		!!containerId && containerId !== PLACEHOLDER_CONTAINER_ID;

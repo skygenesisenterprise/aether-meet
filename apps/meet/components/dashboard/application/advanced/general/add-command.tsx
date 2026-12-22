@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Plus, Trash } from "@phosphor-icons/react";
+import { Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -166,7 +166,7 @@ export const AddCommand = ({ applicationId }: Props) => {
 														size="icon"
 														onClick={() => remove(index)}
 													>
-														<Trash className="h-4 w-4" />
+														<Trash2 className="h-4 w-4" />
 													</Button>
 												</div>
 												<FormMessage />

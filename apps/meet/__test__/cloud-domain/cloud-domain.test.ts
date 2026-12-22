@@ -108,7 +108,7 @@ describe("cloudHostnameCandidates", () => {
 
 describe("getCloudDomainBase / normalizeCloudDomainBase", () => {
 	it("normalizes a valid wildcard zone", () => {
-		expect(normalizeCloudDomainBase(".Aether Meet.App.")).toBe("aether-meet.app");
+		expect(normalizeCloudDomainBase(".aether-meet.App.")).toBe("aether-meet.app");
 	});
 
 	it("rejects invalid zones", () => {

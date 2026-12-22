@@ -4,7 +4,7 @@ import { createCommand } from "@aether-meet/server/utils/builders/compose";
 import { parse, quote } from "shell-quote";
 import { describe, expect, it } from "vitest";
 
-const MARK = `/tmp/aether-meet_compose_pwned_${process.pid}`;
+const MARK = `/tmp/aetherIdentityCompose_pwned_${process.pid}`;
 
 const base = {
 	composeType: "docker-compose" as const,

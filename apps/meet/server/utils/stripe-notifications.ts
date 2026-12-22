@@ -59,7 +59,7 @@ export const sendInvoiceEmail = async (
 
 		await sendEmail({
 			email: admin.email,
-			subject: `Aether Meet Invoice ${invoice.number || ""} - ${amountFormatted}`,
+			subject: `AetherMeet Invoice ${invoice.number || ""} - ${amountFormatted}`,
 			text: htmlContent,
 			attachments,
 		});
@@ -97,7 +97,7 @@ export const sendPaymentFailedEmail = async (
 
 		await sendEmail({
 			email: admin.email,
-			subject: `Action required: Aether Meet payment failed - ${amountFormatted}`,
+			subject: `Action required: AetherMeet payment failed - ${amountFormatted}`,
 			text: htmlContent,
 		});
 

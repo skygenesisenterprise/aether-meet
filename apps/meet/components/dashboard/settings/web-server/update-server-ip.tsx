@@ -5,7 +5,7 @@ import {
 	isLocalIpScope,
 	isValidIpAddress,
 } from "@aether-meet/server/utils/ip-address";
-import { CaretUpDown } from "@phosphor-icons/react";
+import { ChevronsUpDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -120,7 +120,7 @@ export const UpdateServerIp = ({ children }: Props) => {
 				<DialogHeader>
 					<DialogTitle>Update Server IP</DialogTitle>
 					<DialogDescription>
-						The address Aether Meet uses to build the URLs of your apps and domains.
+						The address aether-meet uses to build the URLs of your apps and domains.
 						On a private network, declare the LAN address of this machine (for
 						example <code>192.168.1.122</code>) instead of the public IP.
 					</DialogDescription>
@@ -152,7 +152,7 @@ export const UpdateServerIp = ({ children }: Props) => {
 														type="button"
 														isLoading={isCandidatesPending}
 													>
-														<CaretUpDown className="size-4" />
+														<ChevronsUpDown className="size-4" />
 														Detected
 													</Button>
 												</DropdownMenuTrigger>

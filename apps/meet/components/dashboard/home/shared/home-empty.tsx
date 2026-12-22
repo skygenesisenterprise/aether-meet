@@ -1,4 +1,4 @@
-import type { Icon as IconType } from "@phosphor-icons/react";
+import type { LucideIcon } from "lucide-react";
 import type * as React from "react";
 import { Card } from "@/components/ui/card";
 
@@ -13,7 +13,7 @@ export const HomeEmptyState = ({
 	description,
 	children,
 }: {
-	icon: IconType;
+	icon: LucideIcon;
 	title: string;
 	description: string;
 	children?: React.ReactNode;

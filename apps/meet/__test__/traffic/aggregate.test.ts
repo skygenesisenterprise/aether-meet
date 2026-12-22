@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 
 const event = (overrides: Partial<TrafficHttpEvent> = {}): TrafficHttpEvent => ({
 	timestamp: new Date("2026-10-12T09:04:05.000Z"),
-	host: "aethermeet.com",
+	host: "aether-meet.com",
 	route: "/pricing",
 	method: "GET",
 	status: 200,

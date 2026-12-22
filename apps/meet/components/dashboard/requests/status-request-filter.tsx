@@ -1,4 +1,4 @@
-import { Check, PlusCircle } from "@phosphor-icons/react";
+import { CheckIcon, PlusCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -107,7 +107,7 @@ export function DataTableFacetedFilter({
 													: "opacity-50 [&_svg]:invisible",
 											)}
 										>
-											<Check className={cn("h-4 w-4")} />
+											<CheckIcon className={cn("h-4 w-4")} />
 										</div>
 										{option.icon && (
 											<option.icon className="mr-2 h-4 w-4 text-muted-foreground" />

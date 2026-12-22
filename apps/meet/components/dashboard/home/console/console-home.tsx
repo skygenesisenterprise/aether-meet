@@ -1,9 +1,5 @@
-import {
-	ArrowRight,
-	ArrowsClockwise,
-	ShieldWarning,
-} from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
+import { ArrowRight, RefreshCw, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
@@ -12,10 +8,10 @@ import { HomeHeader } from "../shared/home-header";
 import { HomeShell } from "../shared/home-shell";
 import { RecentActivityPanel } from "../shared/recent-activity";
 import { StatusGroupPanel } from "../shared/status-overview";
+import { buildConsoleHomeModel } from "./console-home-data";
 import { ConsoleAttentionPanel } from "./console-attention";
 import { ConsoleCapacityPanel } from "./console-capacity";
 import { ConsoleDependencyPanel } from "./console-dependencies";
-import { buildConsoleHomeModel } from "./console-home-data";
 import { ConsoleSummary } from "./console-summary";
 import { useConsoleOverview } from "./use-console-overview";
 
@@ -75,7 +71,7 @@ export const ConsoleHome = () => {
 		<HomeShell>
 			<HomeHeader
 				title="Platform overview"
-				description="Operator workbench for Aether Meet Cloud: incidents, operations, measured capacity and the dependencies Aether Meet records."
+				description="Operator workbench for Aether Meet: incidents, operations, measured capacity and the dependencies Aether Meet records."
 				scope="Aether Meet Console"
 				scopeDetail="Status platform · this console host · this organization"
 				actions={
@@ -89,7 +85,7 @@ export const ConsoleHome = () => {
 							onClick={() => void overview.refresh()}
 							disabled={overview.isRefreshing}
 						>
-							<ArrowsClockwise
+							<RefreshCw
 								className={`size-4 ${overview.isRefreshing ? "animate-spin" : ""}`}
 								aria-hidden
 							/>
@@ -111,14 +107,14 @@ export const ConsoleHome = () => {
 
 			{model.hasPartialError && (
 				<AlertBlock type="error">
-					Some sources could not be read. The panels below only cover the
-					sources that answered, and no availability is inferred for the others.
+					Some sources could not be read. The panels below only cover the sources
+					that answered, and no availability is inferred for the others.
 				</AlertBlock>
 			)}
 
 			{!model.isOperator && (
 				<HomeEmptyState
-					icon={ShieldWarning}
+					icon={ShieldAlert}
 					title="Operator access required"
 					description="The platform view is limited to the owners and administrators of this console instance. The organization's own workloads, deployments and backups remain available below."
 				/>

@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Cloud, CloudSlash, Plus, X } from "@phosphor-icons/react";
+import { Cloud, CloudOff, PlusIcon, XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -200,7 +200,7 @@ export const DnsRecordForm = ({
 	const type = form.watch("type");
 	const proxied = form.watch("proxied");
 	const canProxy =
-		provider?.providerType === "cloudflare" && PROXIABLE_TYPES.includes(type);
+		provider?.providerType === "aether-meet" && PROXIABLE_TYPES.includes(type);
 	const supportsMultipleValues = provider?.providerType === "route53";
 	const usesAutomaticTtl = canProxy && proxied;
 
@@ -371,7 +371,7 @@ export const DnsRecordForm = ({
 													: "text-foreground",
 											)}
 										>
-											<CloudSlash className="size-3.5" />
+											<CloudOff className="size-3.5" />
 											DNS only
 										</button>
 										<button
@@ -391,8 +391,8 @@ export const DnsRecordForm = ({
 									</fieldset>
 									<FormDescription>
 										{field.value
-											? "Traffic runs through Cloudflare and the origin IP stays hidden."
-											: "Cloudflare only answers the DNS query; traffic reaches the origin directly."}
+											? "Traffic runs through AetherMeet and the origin IP stays hidden."
+											: "AetherMeet only answers the DNS query; traffic reaches the origin directly."}
 									</FormDescription>
 								</FormItem>
 							)}
@@ -501,7 +501,7 @@ export const DnsRecordPanel = ({
 					onClick={onClose}
 					aria-label="Close panel"
 				>
-					<X className="size-4" />
+					<XIcon className="size-4" />
 				</Button>
 			</div>
 
@@ -540,7 +540,7 @@ export const AddDnsRecordDialog = ({
 			<DialogTrigger asChild>
 				{trigger ?? (
 					<Button>
-						<Plus className="size-4" />
+						<PlusIcon className="size-4" />
 						Add record
 					</Button>
 				)}

@@ -66,7 +66,7 @@ export function formatContactDataForHubSpot(
 			},
 		],
 		context: {
-			pageUri: "https://app.aethermeet.com/register",
+			pageUri: "https://app.aether-meet.com/register",
 			pageName: "Sign Up",
 		},
 	};

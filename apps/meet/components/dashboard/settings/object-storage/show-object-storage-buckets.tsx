@@ -1,9 +1,4 @@
-import {
-	ArrowLeft,
-	CircleNotch,
-	HardDrive,
-	Trash,
-} from "@phosphor-icons/react";
+import { ArrowLeft, HardDrive, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -87,7 +82,7 @@ export const ShowObjectStorageBuckets = ({
 						{isPending ? (
 							<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 								<span>Loading...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : (buckets?.length ?? 0) === 0 ? (
 							<div className="flex min-h-[45vh] w-full flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-8">
@@ -168,7 +163,7 @@ export const ShowObjectStorageBuckets = ({
 																	removingId === bucket.objectStorageBucketId
 																}
 															>
-																<Trash className="size-4" />
+																<Trash2 className="size-4" />
 																<span className="sr-only">Delete bucket</span>
 															</Button>
 														</TooltipTrigger>

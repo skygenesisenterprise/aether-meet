@@ -140,10 +140,10 @@ export const PaymentFailedEmail = ({
 							<Text className="text-[#a1a1aa] text-[12px] leading-[18px] m-0">
 								This is an automated email from{" "}
 								<Link
-									href="https://aethermeet.com"
+									href="https://aether-meet.com"
 									className="text-[#71717a] underline"
 								>
-									Aether Meet Cloud
+									Aether Meet
 								</Link>
 								. If you have any questions about your billing, please contact
 								our{" "}

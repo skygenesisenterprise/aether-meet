@@ -2,17 +2,6 @@
 
 import type { OverviewServiceType } from "@aether-meet/server/services/overview-shared";
 import {
-	ArrowsClockwise,
-	ArrowsDownUp,
-	CircleNotch,
-	Circuitry,
-	DotsThree,
-	Globe,
-	HardDrives,
-	MagnifyingGlass,
-	Prohibit,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	flexRender,
 	getCoreRowModel,
@@ -22,6 +11,17 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import {
+	ArrowUpDown,
+	Ban,
+	CircuitBoard,
+	GlobeIcon,
+	Loader2,
+	MoreHorizontal,
+	RefreshCw,
+	Search,
+	Server as ServerIcon,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -78,7 +78,6 @@ const TYPE_LABELS: Record<OverviewServiceType, string> = {
 	redis: "Redis",
 	compose: "Compose",
 	libsql: "Libsql",
-	"game-server": "Game Server",
 };
 
 const ID_KEY_BY_TYPE: Partial<Record<OverviewServiceType, string>> = {
@@ -141,7 +140,7 @@ const SortableHeader = ({
 		onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 	>
 		{title}
-		<ArrowsDownUp className="ml-2 size-4" aria-hidden />
+		<ArrowUpDown className="ml-2 size-4" aria-hidden />
 	</Button>
 );
 
@@ -163,9 +162,12 @@ const ServiceIcon = ({ service }: { service: ServiceRow }) => {
 		);
 	}
 	return service.type === "compose" ? (
-		<Circuitry className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+		<CircuitBoard
+			className="size-5 shrink-0 text-muted-foreground"
+			aria-hidden
+		/>
 	) : (
-		<Globe className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+		<GlobeIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
 	);
 };
 
@@ -196,7 +198,7 @@ const ServiceDetails = ({ service }: { service: ServiceRow | null }) => {
 					{service.name}
 				</DialogTitle>
 				<DialogDescription>
-					Aether Meet workload summary. Runtime and deployment controls remain
+					aether-meet workload summary. Runtime and deployment controls remain
 					available on the service page.
 				</DialogDescription>
 			</DialogHeader>
@@ -461,7 +463,7 @@ export const ShowOverviewServices = () => {
 				header: "Target server",
 				cell: ({ row }) => (
 					<div className="flex min-w-32 items-center gap-1.5 text-muted-foreground">
-						<HardDrives className="size-3.5 shrink-0" aria-hidden />
+						<ServerIcon className="size-3.5 shrink-0" aria-hidden />
 						<span className="truncate">
 							{row.original.serverName ?? "Not available"}
 						</span>
@@ -504,7 +506,7 @@ export const ShowOverviewServices = () => {
 									size="icon-sm"
 									aria-label={`Actions for ${service.name}`}
 								>
-									<DotsThree className="size-4" aria-hidden />
+									<MoreHorizontal className="size-4" aria-hidden />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
@@ -518,7 +520,7 @@ export const ShowOverviewServices = () => {
 									<DropdownMenuItem
 										onSelect={(event) => event.preventDefault()}
 									>
-										<ArrowsClockwise className="size-4" aria-hidden />
+										<RefreshCw className="size-4" aria-hidden />
 										Deploy
 									</DropdownMenuItem>
 								</DialogAction>
@@ -531,7 +533,7 @@ export const ShowOverviewServices = () => {
 										className="text-orange-500 focus:text-orange-500"
 										onSelect={(event) => event.preventDefault()}
 									>
-										<Prohibit className="size-4" aria-hidden />
+										<Ban className="size-4" aria-hidden />
 										Stop
 									</DropdownMenuItem>
 								</DialogAction>
@@ -562,7 +564,7 @@ export const ShowOverviewServices = () => {
 					<div className="space-y-1">
 						<h1 className="text-2xl font-semibold tracking-tight">Services</h1>
 						<p className="text-sm text-muted-foreground">
-							Manage and operate the workloads deployed through Aether Meet.
+							Manage and operate the workloads deployed through aether-meet.
 						</p>
 					</div>
 					<Button
@@ -570,7 +572,7 @@ export const ShowOverviewServices = () => {
 						onClick={() => void refetch()}
 						disabled={isPending || isRefetching}
 					>
-						<ArrowsClockwise
+						<RefreshCw
 							className={`size-4 ${isRefetching ? "animate-spin" : ""}`}
 							aria-hidden
 						/>
@@ -589,16 +591,16 @@ export const ShowOverviewServices = () => {
 							</div>
 							<div className="grid gap-2 sm:grid-cols-[minmax(14rem,1fr)_12rem_12rem_12rem]">
 								<div className="relative">
-									<MagnifyingGlass
+									<Search
 										className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
 										aria-hidden
 									/>
 									<Input
 										className="pl-9"
-										placeholder="MagnifyingGlass service, project, environment…"
+										placeholder="Search service, project, environment…"
 										value={search}
 										onChange={(event) => setSearch(event.target.value)}
-										aria-label="MagnifyingGlass services"
+										aria-label="Search services"
 									/>
 								</div>
 								<Select value={projectFilter} onValueChange={setProjectFilter}>
@@ -660,8 +662,8 @@ export const ShowOverviewServices = () => {
 							className="flex min-h-56 items-center justify-center gap-2 text-sm text-muted-foreground"
 							role="status"
 						>
-							Loading Aether Meet services…
-							<CircleNotch className="size-4 animate-spin" aria-hidden />
+							Loading aether-meet services…
+							<Loader2 className="size-4 animate-spin" aria-hidden />
 						</div>
 					) : isError ? (
 						<div className="space-y-3">
@@ -669,7 +671,7 @@ export const ShowOverviewServices = () => {
 								Could not load services: {error.message}
 							</AlertBlock>
 							<Button variant="outline" onClick={() => void refetch()}>
-								<ArrowsClockwise className="size-4" aria-hidden />
+								<RefreshCw className="size-4" aria-hidden />
 								Retry
 							</Button>
 						</div>

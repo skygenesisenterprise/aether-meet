@@ -1,4 +1,4 @@
-import { LockKey, Trash } from "@phosphor-icons/react";
+import { LockKeyhole, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DialogAction } from "@/components/shared/dialog-action";
 import { ToggleVisibilityInput } from "@/components/shared/toggle-visibility-input";
@@ -48,7 +48,7 @@ export const ShowSecurity = ({ applicationId }: Props) => {
 			<CardContent className="flex flex-col gap-4">
 				{data?.security.length === 0 ? (
 					<div className="flex w-full flex-col items-center justify-center gap-3 pt-10">
-						<LockKey className="size-8 text-muted-foreground" />
+						<LockKeyhole className="size-8 text-muted-foreground" />
 						<span className="text-base text-muted-foreground">
 							No security configured
 						</span>
@@ -106,7 +106,7 @@ export const ShowSecurity = ({ applicationId }: Props) => {
 													className="group hover:bg-red-500/10"
 													isLoading={isRemoving}
 												>
-													<Trash className="size-4 text-primary group-hover:text-red-500" />
+													<Trash2 className="size-4 text-primary group-hover:text-red-500" />
 												</Button>
 											</DialogAction>
 										</div>

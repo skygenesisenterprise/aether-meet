@@ -7,8 +7,8 @@ import {
 import { TRPCError } from "@trpc/server";
 import { apiUpdateWhitelabeling } from "@/server/db/schema";
 import {
-	adminProcedure,
 	createTRPCRouter,
+	adminProcedure,
 	protectedProcedure,
 	publicProcedure,
 } from "../../trpc";

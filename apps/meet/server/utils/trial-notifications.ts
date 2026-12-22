@@ -69,8 +69,8 @@ export const sendTrialExpiringEmail = async (
 		email: owner.email,
 		subject:
 			daysRemaining === 1
-				? "Your Aether Meet trial ends tomorrow"
-				: `Your Aether Meet trial ends in ${daysRemaining} days`,
+				? "Your AetherMeet trial ends tomorrow"
+				: `Your AetherMeet trial ends in ${daysRemaining} days`,
 		text: htmlContent,
 	});
 

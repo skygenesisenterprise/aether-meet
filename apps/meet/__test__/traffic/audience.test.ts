@@ -87,7 +87,7 @@ describe("audience payload validation", () => {
 describe("normalizeAudienceEvents", () => {
 	const options = {
 		now: new Date("2026-10-12T09:00:30.000Z"),
-		siteHost: "aethermeet.com",
+		siteHost: "aether-meet.com",
 	};
 
 	it("normalises a page view", () => {
@@ -105,7 +105,7 @@ describe("normalizeAudienceEvents", () => {
 
 	it("drops an internal referrer instead of counting the site as its own source", () => {
 		const parsed = audienceIngestPayloadSchema.parse(
-			payload([pageview({ referrer: "https://aethermeet.com/docs?token=1" })]),
+			payload([pageview({ referrer: "https://aether-meet.com/docs?token=1" })]),
 		);
 		expect(normalizeAudienceEvents(parsed, options)[0]?.referrerHost).toBe("");
 	});
@@ -139,16 +139,16 @@ describe("isAudienceOriginAllowed", () => {
 	it("accepts the property domain and its sub-domains by default", () => {
 		expect(
 			isAudienceOriginAllowed({
-				origin: "https://aethermeet.com",
+				origin: "https://aether-meet.com",
 				allowedOrigins: undefined,
-				propertyDomain: "aethermeet.com",
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(true);
 		expect(
 			isAudienceOriginAllowed({
-				origin: "https://www.aethermeet.com",
+				origin: "https://www.aether-meet.com",
 				allowedOrigins: undefined,
-				propertyDomain: "aethermeet.com",
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(true);
 	});
@@ -158,14 +158,14 @@ describe("isAudienceOriginAllowed", () => {
 			isAudienceOriginAllowed({
 				origin: "https://evil.example.com",
 				allowedOrigins: undefined,
-				propertyDomain: "aethermeet.com",
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(false);
 		expect(
 			isAudienceOriginAllowed({
 				origin: "not-an-origin",
 				allowedOrigins: undefined,
-				propertyDomain: "aethermeet.com",
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(false);
 	});
@@ -173,16 +173,16 @@ describe("isAudienceOriginAllowed", () => {
 	it("honours an explicit allow-list, including sub-domain look-alikes", () => {
 		expect(
 			isAudienceOriginAllowed({
-				origin: "https://docs.aethermeet.com",
-				allowedOrigins: ["docs.aethermeet.com"],
-				propertyDomain: "aethermeet.com",
+				origin: "https://docs.aether-meet.com",
+				allowedOrigins: ["docs.aether-meet.com"],
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(true);
 		expect(
 			isAudienceOriginAllowed({
-				origin: "https://aethermeet.com",
-				allowedOrigins: ["docs.aethermeet.com"],
-				propertyDomain: "aethermeet.com",
+				origin: "https://aether-meet.com",
+				allowedOrigins: ["docs.aether-meet.com"],
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(false);
 	});
@@ -191,8 +191,8 @@ describe("isAudienceOriginAllowed", () => {
 		expect(
 			isAudienceOriginAllowed({
 				origin: undefined,
-				allowedOrigins: ["docs.aethermeet.com"],
-				propertyDomain: "aethermeet.com",
+				allowedOrigins: ["docs.aether-meet.com"],
+				propertyDomain: "aether-meet.com",
 			}),
 		).toBe(true);
 	});

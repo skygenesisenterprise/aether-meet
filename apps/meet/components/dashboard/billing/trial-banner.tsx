@@ -1,4 +1,4 @@
-import { Rocket } from "@phosphor-icons/react";
+import { Rocket } from "lucide-react";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { api } from "@/utils/api";

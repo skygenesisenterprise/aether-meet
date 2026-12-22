@@ -1,11 +1,11 @@
 import {
-	ArrowsClockwise,
-	CheckCircle,
-	CircleNotch,
-	HardDrive,
-	Warning,
+	AlertTriangle,
+	CheckCircle2,
+	HardDriveDownload,
+	Loader2,
+	RefreshCw,
 	XCircle,
-} from "@phosphor-icons/react";
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -44,7 +44,7 @@ const ServiceStatusItem = ({
 }) => (
 	<div className="flex items-center gap-2">
 		{service.status === "healthy" ? (
-			<CheckCircle className="h-4 w-4 text-green-500" />
+			<CheckCircle2 className="h-4 w-4 text-green-500" />
 		) : (
 			<XCircle className="h-4 w-4 text-red-500" />
 		)}
@@ -106,19 +106,7 @@ export const UpdateWebServer = ({
 		healthResult.postgres.status === "healthy" &&
 		healthResult.traefik.status === "healthy";
 
-	// 2 s between attempts, about two minutes in total. Without a cap, a server
-	// that never comes back leaves the dialog spinning forever.
-	const HEALTH_CHECK_INTERVAL_MS = 2000;
-	const MAX_HEALTH_CHECK_ATTEMPTS = 60;
-
-	const checkIsUpdateFinished = async (attempt = 0) => {
-		if (attempt >= MAX_HEALTH_CHECK_ATTEMPTS) {
-			toast.error(
-				"The server did not answer after the update. Reload the page to check the new version.",
-			);
-			return;
-		}
-
+	const checkIsUpdateFinished = async () => {
 		try {
 			const response = await fetch("/api/health");
 			if (!response.ok) {
@@ -133,10 +121,8 @@ export const UpdateWebServer = ({
 				window.location.reload();
 			}, 2000);
 		} catch {
-			await new Promise((resolve) =>
-				setTimeout(resolve, HEALTH_CHECK_INTERVAL_MS),
-			);
-			void checkIsUpdateFinished(attempt + 1);
+			await new Promise((resolve) => setTimeout(resolve, 2000));
+			void checkIsUpdateFinished();
 		}
 	};
 
@@ -151,14 +137,9 @@ export const UpdateWebServer = ({
 		} catch (error) {
 			setModalState("results");
 			console.error("Error updating server:", error);
-			// The server explains why it refused (no Swarm service, invalid tag,
-			// pull failure). Show that text instead of a generic message.
-			toast.error("The server could not be updated", {
-				description:
-					error instanceof Error && error.message
-						? error.message
-						: "Please try again.",
-			});
+			toast.error(
+				"An error occurred while updating the server, please try again.",
+			);
 		}
 	};
 
@@ -186,7 +167,7 @@ export const UpdateWebServer = ({
 						variant="secondary"
 						onClick={() => setOpen(true)}
 					>
-						<HardDrive className="h-4 w-4" />
+						<HardDriveDownload className="h-4 w-4" />
 						<span className="absolute -right-1 -top-2 flex h-3 w-3">
 							<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
 							<span className="relative inline-flex rounded-full h-3 w-3 bg-green-500" />
@@ -220,7 +201,7 @@ export const UpdateWebServer = ({
 
 							{modalState === "checking" && (
 								<span className="flex items-center gap-2">
-									<CircleNotch className="animate-spin h-4 w-4" />
+									<Loader2 className="animate-spin h-4 w-4" />
 									Checking PostgreSQL and Traefik...
 								</span>
 							)}
@@ -240,7 +221,7 @@ export const UpdateWebServer = ({
 
 									{!allHealthy && (
 										<div className="flex items-start gap-2 rounded-md border border-yellow-500/30 bg-yellow-500/10 p-3">
-											<Warning className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
+											<AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
 											<span className="text-sm text-yellow-600 dark:text-yellow-400">
 												Some services are not healthy. You can still proceed
 												with the update.
@@ -258,7 +239,7 @@ export const UpdateWebServer = ({
 
 							{modalState === "results" && !healthResult && (
 								<div className="flex items-start gap-2 rounded-md border border-yellow-500/30 bg-yellow-500/10 p-3">
-									<Warning className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
+									<AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
 									<span className="text-sm text-yellow-600 dark:text-yellow-400">
 										Could not verify services. You can still proceed with the
 										update.
@@ -268,7 +249,7 @@ export const UpdateWebServer = ({
 
 							{modalState === "updating" && (
 								<span className="flex items-center gap-2">
-									<CircleNotch className="animate-spin h-4 w-4" />
+									<Loader2 className="animate-spin h-4 w-4" />
 									The server is being updated, please wait...
 								</span>
 							)}
@@ -279,7 +260,7 @@ export const UpdateWebServer = ({
 					<AlertDialogFooter>
 						<AlertDialogCancel onClick={handleClose}>Cancel</AlertDialogCancel>
 						<Button variant="secondary" onClick={handleVerify}>
-							<ArrowsClockwise className="h-4 w-4" />
+							<RefreshCw className="h-4 w-4" />
 							Verify Status
 						</Button>
 						<AlertDialogAction onClick={handleConfirm}>
@@ -291,7 +272,7 @@ export const UpdateWebServer = ({
 					<AlertDialogFooter>
 						<AlertDialogCancel onClick={handleClose}>Cancel</AlertDialogCancel>
 						<Button variant="secondary" onClick={handleVerify}>
-							<ArrowsClockwise className="h-4 w-4" />
+							<RefreshCw className="h-4 w-4" />
 							Re-check
 						</Button>
 						<AlertDialogAction onClick={handleConfirm}>

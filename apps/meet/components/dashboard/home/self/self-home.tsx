@@ -1,19 +1,19 @@
-import { ArrowRight, BookOpen, FolderSimplePlus } from "@phosphor-icons/react";
+import { ArrowRight, BookOpen, FolderInput } from "lucide-react";
 import Link from "next/link";
 import { HandleProject } from "@/components/dashboard/projects/handle-project";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceOverview } from "../use-workspace-overview";
 import { HomeEmptyState } from "../shared/home-empty";
 import { HomeHeader } from "../shared/home-header";
 import { HomeShell } from "../shared/home-shell";
 import { RecentActivityPanel } from "../shared/recent-activity";
 import { StatusGroupPanel } from "../shared/status-overview";
 import { SummaryGrid } from "../shared/summary-grid";
-import { useWorkspaceOverview } from "../use-workspace-overview";
 import { buildSelfHomeModel } from "./self-home-data";
 
 /**
- * Aether Meet Self — overview of the instance the user administers.
+ * aether-meet Self — overview of the instance the user administers.
  *
  * Sources are all local to the instance: project counts, service state,
  * deployments, servers and operational events. Nothing here depends on a
@@ -27,14 +27,14 @@ export const SelfHome = () => {
 		<HomeShell>
 			<HomeHeader
 				title="Instance overview"
-				description="The state of this self-hosted Aether Meet instance: what it operates and what needs attention."
+				description="The state of this self-hosted aether-meet instance: what it operates and what needs attention."
 				scope="Self-hosted"
 				scopeDetail="This instance and its own organisation"
 				actions={
 					<>
 						<Button asChild variant="outline" size="sm">
 							<a
-								href="https://docs.aethermeet.com/docs/core"
+								href="https://docs.aether-meet.com/docs/core"
 								target="_blank"
 								rel="noreferrer"
 							>
@@ -55,7 +55,7 @@ export const SelfHome = () => {
 			<SummaryGrid metrics={model.metrics} ariaLabel="Instance summary" />
 			{model.isEmpty ? (
 				<HomeEmptyState
-					icon={FolderSimplePlus}
+					icon={FolderInput}
 					title="This instance has no project yet"
 					description="Create a project to group your environments, applications and databases. Deployments, service state and server counts then appear on this page."
 				>
@@ -67,7 +67,7 @@ export const SelfHome = () => {
 					</Button>
 					<Button asChild variant="outline">
 						<a
-							href="https://docs.aethermeet.com/docs/core"
+							href="https://docs.aether-meet.com/docs/core"
 							target="_blank"
 							rel="noreferrer"
 						>
@@ -91,8 +91,7 @@ export const SelfHome = () => {
 									href="/dashboard/deployments"
 									className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 								>
-									All deployments{" "}
-									<ArrowRight className="size-3.5" aria-hidden />
+									All deployments <ArrowRight className="size-3.5" aria-hidden />
 								</Link>
 							}
 						/>

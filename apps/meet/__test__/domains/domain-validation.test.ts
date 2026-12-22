@@ -14,8 +14,11 @@ const mocks = vi.hoisted(() => ({
 	resolve6: vi.fn(),
 }));
 
-vi.mock("node:dns/promises", () => ({
- Resolver:class { resolve4=mocks.resolve4; resolve6=mocks.resolve6; },
+vi.mock("node:dns", () => ({
+	default: {
+		resolve4: mocks.resolve4,
+		resolve6: mocks.resolve6,
+	},
 }));
 
 vi.mock("@aether-meet/server/utils/process/execAsync", () => ({
@@ -64,7 +67,7 @@ describe("getServerIpCandidates", () => {
 		);
 	});
 
-	it("includes every address assigned to the local Aether Meet host", async () => {
+	it("includes every address assigned to the local AetherMeet host", async () => {
 		mocks.getWebServerSettings.mockResolvedValue({
 			serverIp: "10.0.0.10",
 		});
@@ -125,10 +128,18 @@ describe("validateDomain", () => {
 		const noIpv4 = Object.assign(new Error("queryA ENODATA example.com"), {
 			code: "ENODATA",
 		});
-		mocks.resolve4.mockRejectedValue(noIpv4);
-  mocks.resolve6.mockResolvedValue(["2001:db8::10"]);
+		mocks.resolve4.mockImplementation(
+			(_domain: string, callback: (error: Error | null) => void) =>
+				callback(noIpv4),
+		);
+		mocks.resolve6.mockImplementation(
+			(
+				_domain: string,
+				callback: (error: Error | null, addresses?: string[]) => void,
+			) => callback(null, ["2001:db8::10"]),
+		);
 
-  await expect(
+		await expect(
 			validateDomain("example.com", ["2001:db8::10"]),
 		).resolves.toMatchObject({
 			isValid: true,

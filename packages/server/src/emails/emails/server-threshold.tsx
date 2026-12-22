@@ -41,7 +41,7 @@ export const ServerThresholdEmail = ({
 						<Section className="mt-[32px]">
 							<Img
 								src={
-									"https://raw.githubusercontent.com/skygenesisenterprise/aether-meet/refs/heads/master/apps/aether-meet/logo.png"
+									"https://raw.githubusercontent.com/skygenesisenterprise/aether-meet/refs/heads/master/apps/identity/logo.png"
 								}
 								width="100"
 								height="50"

@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { NotePencil, Plus } from "@phosphor-icons/react";
+import { PenBoxIcon, PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,7 +42,7 @@ interface Props {
 export const HandleSecurity = ({
 	applicationId,
 	securityId,
-	children = <Plus className="h-4 w-4" />,
+	children = <PlusIcon className="h-4 w-4" />,
 }: Props) => {
 	const utils = api.useUtils();
 	const [isOpen, setIsOpen] = useState(false);
@@ -57,9 +57,7 @@ export const HandleSecurity = ({
 
 	const updateMutation = api.security.update.useMutation();
 	const createMutation = api.security.create.useMutation();
-	const { mutateAsync, isPending, error, isError } = securityId
-		? updateMutation
-		: createMutation;
+	const { mutateAsync, isPending, error, isError } = securityId ? updateMutation : createMutation;
 
 	const form = useForm<AddSecurity>({
 		defaultValues: {
@@ -111,7 +109,7 @@ export const HandleSecurity = ({
 						size="icon"
 						className="group hover:bg-blue-500/10 "
 					>
-						<NotePencil className="size-3.5  text-primary group-hover:text-blue-500" />
+						<PenBoxIcon className="size-3.5  text-primary group-hover:text-blue-500" />
 					</Button>
 				) : (
 					<Button>{children}</Button>

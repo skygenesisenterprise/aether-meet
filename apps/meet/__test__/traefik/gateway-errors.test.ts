@@ -47,7 +47,7 @@ describe("buildGatewayErrorsConfig", () => {
 			errors: {
 				status: ["500-599"],
 				service: "aether-meet-gateway-errors",
-				query: "/__aether-meet_error?status={status}",
+				query: "/__aether-meeterror?status={status}",
 			},
 		});
 		expect(http?.services?.["aether-meet-gateway-errors"]).toEqual({

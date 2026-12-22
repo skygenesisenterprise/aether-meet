@@ -1,12 +1,6 @@
-import type { Icon as IconType } from "@phosphor-icons/react";
-import {
-	ArrowsClockwise,
-	ArrowsDownUp,
-	CircleNotch,
-	MagnifyingGlass,
-} from "@phosphor-icons/react";
 import { flexRender, type useReactTable } from "@tanstack/react-table";
-
+import type { LucideIcon } from "lucide-react";
+import { ArrowUpDown, Loader2, RefreshCw, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
@@ -36,7 +30,7 @@ export const ConsoleShell = ({ children }: { children: ReactNode }) => (
 );
 
 interface ConsoleHeaderProps {
-	icon: IconType;
+	icon: LucideIcon;
 	title: string;
 	description: string;
 	status?: ReactNode;
@@ -87,7 +81,7 @@ export const ConsoleRefresh = ({
 		onClick={onClick}
 		disabled={disabled || isRefetching}
 	>
-		<ArrowsClockwise
+		<RefreshCw
 			className={`size-4 ${isRefetching ? "animate-spin" : ""}`}
 			aria-hidden
 		/>
@@ -109,7 +103,7 @@ export const ConsoleSearch = ({
 	className?: string;
 }) => (
 	<div className={`relative ${className ?? ""}`}>
-		<MagnifyingGlass
+		<Search
 			className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
 			aria-hidden
 		/>
@@ -157,7 +151,7 @@ export const ConsoleLoading = ({ label }: { label: string }) => (
 		role="status"
 	>
 		{label}
-		<CircleNotch className="size-4 animate-spin" aria-hidden />
+		<Loader2 className="size-4 animate-spin" aria-hidden />
 	</div>
 );
 
@@ -171,7 +165,7 @@ export const ConsoleError = ({
 	<div className="space-y-3">
 		<AlertBlock type="error">{message}</AlertBlock>
 		<Button variant="outline" onClick={onRetry}>
-			<ArrowsClockwise className="size-4" aria-hidden />
+			<RefreshCw className="size-4" aria-hidden />
 			Retry
 		</Button>
 	</div>
@@ -184,7 +178,7 @@ export const ConsoleEmpty = ({
 	children,
 	className,
 }: {
-	icon: IconType;
+	icon: LucideIcon;
 	title: string;
 	description: string;
 	children?: ReactNode;
@@ -237,7 +231,7 @@ export const SortableHeader = ({
 		onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 	>
 		{title}
-		<ArrowsDownUp className="ml-2 size-4" aria-hidden />
+		<ArrowUpDown className="ml-2 size-4" aria-hidden />
 	</Button>
 );
 

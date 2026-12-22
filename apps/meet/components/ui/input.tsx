@@ -1,10 +1,5 @@
-import {
-	ArrowsCounterClockwise,
-	Clipboard,
-	Eye,
-	EyeSlash,
-} from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import { Clipboard, EyeIcon, EyeOffIcon, RefreshCcw } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -104,7 +99,7 @@ function Input({
 							title="Generate password"
 							tabIndex={-1}
 						>
-							<ArrowsCounterClockwise className="h-4 w-4" />
+							<RefreshCcw className="h-4 w-4" />
 						</button>
 					)}
 					<button
@@ -114,9 +109,9 @@ function Input({
 						tabIndex={-1}
 					>
 						{showPassword ? (
-							<EyeSlash className="h-4 w-4" />
+							<EyeOffIcon className="h-4 w-4" />
 						) : (
-							<Eye className="h-4 w-4" />
+							<EyeIcon className="h-4 w-4" />
 						)}
 					</button>
 				</div>

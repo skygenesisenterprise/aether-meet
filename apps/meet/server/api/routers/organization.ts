@@ -1,13 +1,16 @@
+import { TRPCError } from "@trpc/server";
 import { db } from "@aether-meet/server/db";
 import { IS_CLOUD, sendInvitationEmail } from "@aether-meet/server/index";
-import { TRPCError } from "@trpc/server";
+import { insertAuditLog } from "@aether-meet/server/services/proprietary/audit-log";
 import { and, desc, eq, exists } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { audit } from "@/server/api/utils/audit";
 import {
 	assertMemberLimit,
-	assertOrganizationLimit,
+	assertOrganizationQuotaInTransaction,
+	getOrganizationLimitForUser,
+	lockOrganizationCreation,
 } from "@/server/api/utils/plan-limits";
 import {
 	invitation,
@@ -26,67 +29,71 @@ export const organizationRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			if (!IS_CLOUD) {
-				const isInstancePrivileged =
-					ctx.user.role === "owner" || ctx.user.role === "admin";
-				const canCreateOrganization =
-					isInstancePrivileged ||
-					(await db.query.member.findFirst({
-						where: and(
-							eq(member.userId, ctx.user.id),
-							eq(member.role, "owner"),
-						),
-						columns: { id: true },
-					}));
-
-				if (!canCreateOrganization) {
-					throw new TRPCError({
-						code: "FORBIDDEN",
-						message: "Only an organization owner can create an organization",
-					});
-				}
-			}
-
-			if (IS_CLOUD) {
-				await assertOrganizationLimit(ctx.user.id);
-			}
-
-			const result = await db
-				.insert(organization)
-				.values({
-					...input,
-					slug: nanoid(),
-					createdAt: new Date(),
-					ownerId: ctx.user.id,
-				})
-				.returning()
-				.then((res) => res[0]);
-
-			if (!result) {
+			if (ctx.user.role !== "owner" && ctx.user.role !== "admin" && !IS_CLOUD) {
 				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: "Failed to create organization",
+					code: "FORBIDDEN",
+					message: "Only the organization owner can create an organization",
 				});
 			}
 
-			// Check if this is the user's first organization
-			const existingMemberships = await db.query.member.findMany({
-				where: eq(member.userId, ctx.user.id),
-			});
+			// The quota is read before the transaction (plan resolution may call the
+			// billing provider) and enforced once the account row is locked, so two
+			// simultaneous creations cannot both pass the same limit.
+			const organizationLimit = IS_CLOUD
+				? await getOrganizationLimitForUser(ctx.user.id)
+				: null;
 
-			await db.insert(member).values({
-				organizationId: result.id,
-				role: "owner",
-				createdAt: new Date(),
-				userId: ctx.user.id,
+			// Organization, owner membership and audit entry commit together: an
+			// account never ends up with a workspace it is not a member of, and a
+			// failed creation never leaves an orphan organization behind.
+			return await db.transaction(async (tx) => {
+				await lockOrganizationCreation(tx, ctx.user.id);
+				await assertOrganizationQuotaInTransaction(
+					tx,
+					ctx.user.id,
+					organizationLimit,
+				);
+
+				const [result] = await tx
+					.insert(organization)
+					.values({
+						...input,
+						slug: nanoid(),
+						createdAt: new Date(),
+						ownerId: ctx.user.id,
+					})
+					.returning();
+
+				if (!result) {
+					throw new TRPCError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: "Failed to create organization",
+					});
+				}
+
+				await tx.insert(member).values({
+					organizationId: result.id,
+					role: "owner",
+					createdAt: new Date(),
+					userId: ctx.user.id,
+				});
+
+				await insertAuditLog(
+					{
+						organizationId: result.id,
+						userId: ctx.user.id,
+						userEmail: ctx.user.email,
+						userRole: ctx.user.role,
+						action: "create",
+						resourceType: "organization",
+						resourceId: result.id,
+						resourceName: result.name,
+					},
+					tx,
+				);
+
+				return result;
 			});
-			await audit(ctx, {
-				action: "create",
-				resourceType: "organization",
-				resourceId: result.id,
-				resourceName: result.name,
-			});
-			return result;
 		}),
 	all: protectedProcedure.query(async ({ ctx }) => {
 		const memberResult = await db.query.organization.findMany({
@@ -393,7 +400,7 @@ export const organizationRouter = createTRPCRouter({
 				const host =
 					process.env.NODE_ENV === "development"
 						? "http://localhost:3000"
-						: "https://app.aethermeet.com";
+						: "https://dash.aether-meet.com";
 				const inviteLink = `${host}/invitation?token=${created.id}`;
 
 				const org = await db.query.organization.findFirst({

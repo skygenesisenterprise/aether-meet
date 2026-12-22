@@ -1,4 +1,4 @@
-import { ArrowsClockwise } from "@phosphor-icons/react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useMemo } from "react";
 import { Cell, Label, Pie, PieChart } from "recharts";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from "@/components/ui/chart";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/utils/api";
 
 const TYPE_TO_KEY: Record<string, string> = {
@@ -53,10 +52,6 @@ export const DockerDiskUsageChart = () => {
 	const { data, isLoading, refetch, isRefetching } =
 		api.settings.getDockerDiskUsage.useQuery(undefined, {
 			refetchOnWindowFocus: false,
-			// The API answers from a snapshot that it refreshes in the background,
-			// because `docker system df` needs about 40 s on a busy host. The first
-			// read after a start is empty, so poll until the snapshot is ready.
-			refetchInterval: 15_000,
 		});
 
 	const { chartData, totalBytes } = useMemo(() => {
@@ -81,15 +76,19 @@ export const DockerDiskUsageChart = () => {
 		};
 	}, [data]);
 
-	// `docker system df` runs in the background, so the answer is empty until
-	// the first snapshot is ready. A skeleton shows the wait without promising
-	// a delay: the poll above fills the chart as soon as the data exists.
-	if (isLoading || chartData.length === 0) {
+	if (isLoading) {
 		return (
-			<div className="mt-4 flex w-full flex-col gap-2" aria-busy="true">
-				<Skeleton className="h-4 w-32" />
-				<Skeleton className="mx-auto mt-2 aspect-square w-48 rounded-full" />
+			<div className="flex items-center justify-center h-64">
+				<Loader2 className="size-5 animate-spin text-muted-foreground" />
 			</div>
+		);
+	}
+
+	if (chartData.length === 0) {
+		return (
+			<p className="text-xs text-muted-foreground mt-4">
+				No Docker disk usage data available.
+			</p>
 		);
 	}
 
@@ -106,7 +105,7 @@ export const DockerDiskUsageChart = () => {
 					onClick={() => refetch()}
 					disabled={isRefetching}
 				>
-					<ArrowsClockwise
+					<RefreshCw
 						className={`size-3.5 ${isRefetching ? "animate-spin" : ""}`}
 					/>
 				</Button>

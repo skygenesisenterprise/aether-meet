@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { NotePencil, Palette, Plus } from "@phosphor-icons/react";
+import { Palette, PenBoxIcon, PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -67,9 +67,7 @@ export const HandleTag = ({ tagId, onCreated }: HandleTagProps) => {
 
 	const updateMutation = api.tag.update.useMutation();
 	const createMutation = api.tag.create.useMutation();
-	const { mutateAsync, error, isError } = tagId
-		? updateMutation
-		: createMutation;
+	const { mutateAsync, error, isError } = tagId ? updateMutation : createMutation;
 
 	const { data: tag } = api.tag.one.useQuery(
 		{
@@ -129,11 +127,11 @@ export const HandleTag = ({ tagId, onCreated }: HandleTagProps) => {
 			<DialogTrigger asChild>
 				{tagId ? (
 					<Button variant="ghost" size="icon" className="h-8 w-8">
-						<NotePencil className="h-4 w-4" />
+						<PenBoxIcon className="h-4 w-4" />
 					</Button>
 				) : (
 					<Button>
-						<Plus className="h-4 w-4" />
+						<PlusIcon className="h-4 w-4" />
 						Create Tag
 					</Button>
 				)}

@@ -1,14 +1,14 @@
 import { createMetricUsage } from "@aether-meet/server/monitoring/status";
 import {
-	CaretDown,
 	Check,
-	CircleNotch,
+	ChevronDown,
 	Cpu,
 	HardDrive,
-	HardDrives,
-	Memory as MemoryStick,
+	LoaderCircle,
+	MemoryStick,
 	Network,
-} from "@phosphor-icons/react";
+	Server as ServerIcon,
+} from "lucide-react";
 import { useRouter } from "next/router";
 import { useEffect, useMemo } from "react";
 import { ContainerFreeMonitoring } from "@/components/dashboard/monitoring/free/container/show-free-container-monitoring";
@@ -265,7 +265,9 @@ function MetricUsageCard({
 				unit={unit}
 				precision={2}
 			/>
-			{detail && <p className="mt-2 text-xs text-muted-foreground">{detail}</p>}
+			{detail && (
+				<p className="mt-2 text-xs text-muted-foreground">{detail}</p>
+			)}
 		</div>
 	);
 }
@@ -285,11 +287,6 @@ export function MonitoringOverview() {
 	);
 	const isStaleWorkspace =
 		!!requestedServerId && !!serversQuery.data && !selectedServer;
-	// A `?workspace=server:<id>` link falls back to "global" until the server
-	// list arrives. Do not mount the host panel in that window: it would open a
-	// socket, close it on the next render, and flash the wrong data. A plain
-	// page open has no requested server and starts the panel at once.
-	const isResolvingWorkspace = !!requestedServerId && serversQuery.isPending;
 	const workspace =
 		requestedServerId && selectedServer
 			? ({ type: "server", serverId: selectedServer.serverId } as const)
@@ -351,10 +348,10 @@ export function MonitoringOverview() {
 									aria-label={`Data workspace: ${workspaceLabel}`}
 								>
 									<span className="flex min-w-0 items-center gap-2">
-										<HardDrives className="size-4 shrink-0 text-muted-foreground" />
+										<ServerIcon className="size-4 shrink-0 text-muted-foreground" />
 										<span className="truncate">{workspaceLabel}</span>
 									</span>
-									<CaretDown className="size-4 shrink-0 text-muted-foreground" />
+									<ChevronDown className="size-4 shrink-0 text-muted-foreground" />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="start" className="w-64">
@@ -366,7 +363,7 @@ export function MonitoringOverview() {
 											workspace.type === "global" ? "true" : undefined
 										}
 									>
-										<HardDrives className="size-4" />
+										<ServerIcon className="size-4" />
 										Global
 										{workspace.type === "global" && (
 											<Check className="ml-auto size-4" />
@@ -389,7 +386,7 @@ export function MonitoringOverview() {
 														: undefined
 												}
 											>
-												<HardDrives className="size-4 text-muted-foreground" />
+												<ServerIcon className="size-4 text-muted-foreground" />
 												<span className="truncate">{server.name}</span>
 												{selectedServer?.serverId === server.serverId && (
 													<Check className="ml-auto size-4" />
@@ -417,15 +414,15 @@ export function MonitoringOverview() {
 					</Alert>
 				)}
 
-				{workspace.type === "global" && !isResolvingWorkspace && (
-					<section aria-label="Default Aether Meet instance monitoring">
+				{workspace.type === "global" && (
+					<section aria-label="Default aether-meet instance monitoring">
 						<ContainerFreeMonitoring appName="aether-meet" />
 					</section>
 				)}
 
 				{serversQuery.isPending || metricsQuery.isLoading ? (
 					<div className="flex min-h-64 items-center justify-center text-muted-foreground">
-						<CircleNotch className="mr-2 size-5 animate-spin" />
+						<LoaderCircle className="mr-2 size-5 animate-spin" />
 						Loading server monitoring data…
 					</div>
 				) : metricsQuery.isError ? (

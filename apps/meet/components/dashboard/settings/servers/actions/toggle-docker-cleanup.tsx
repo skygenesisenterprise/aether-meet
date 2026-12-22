@@ -1,4 +1,4 @@
-import { Question } from "@phosphor-icons/react";
+import { HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -64,12 +64,12 @@ export const ToggleDockerCleanup = ({ serverId }: Props) => {
 					<TooltipTrigger asChild>
 						<Label className="text-primary flex items-center gap-1.5 cursor-pointer">
 							Daily Docker Cleanup
-							<Question className="size-4 text-muted-foreground" />
+							<HelpCircle className="size-4 text-muted-foreground" />
 						</Label>
 					</TooltipTrigger>
 					<TooltipContent side="top" className="max-w-sm">
 						<p>
-							When enabled, Aether Meet automatically runs Docker cleanup once a day
+							When enabled, aether-meet automatically runs Docker cleanup once a day
 							on this server. It removes stopped containers, unused images, and
 							build cache to reclaim disk space. Images used only by on-demand
 							Compose services—such as backup runners, scheduled jobs, or
@@ -81,7 +81,7 @@ export const ToggleDockerCleanup = ({ serverId }: Props) => {
 							Leave this off if you need to retain those images or want to
 							control when cleanup runs. For a custom cleanup schedule, create a{" "}
 							<a
-								href="https://docs.aethermeet.com/docs/core/schedule-jobs#example-1-automatic-docker-cleanup"
+								href="https://docs.aether-meet.com/docs/core/schedule-jobs#example-1-automatic-docker-cleanup"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="underline text-primary"

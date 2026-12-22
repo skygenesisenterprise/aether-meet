@@ -56,15 +56,14 @@ describe("update check", () => {
 		it("turns a bare version into the published release tag", async () => {
 			const { toReleaseTag } = await importFresh();
 
-			expect(toReleaseTag("0.30.6")).toBe("v0.30.6");
-			expect(toReleaseTag("v0.30.6")).toBe("v0.30.6");
+			expect(toReleaseTag("0.30.6")).toBe("v0.30.6-app");
+			expect(toReleaseTag("v0.30.6")).toBe("v0.30.6-app");
 		});
 
-		it("normalizes legacy -app and -cloud tags to the shared release tag", async () => {
+		it("leaves an already suffixed release tag untouched", async () => {
 			const { toReleaseTag } = await importFresh();
 
-			expect(toReleaseTag("v0.30.6-app")).toBe("v0.30.6");
-			expect(toReleaseTag("v0.30.6-cloud")).toBe("v0.30.6");
+			expect(toReleaseTag("v0.30.6-app")).toBe("v0.30.6-app");
 		});
 
 		it("leaves channels and branch tags untouched", async () => {
@@ -82,16 +81,16 @@ describe("update check", () => {
 			const { getUpdateData } = await importFresh();
 			fetchMock.mockResolvedValue(
 				okResponse([
-					release("v0.30.6"),
-					release("v0.30.7"),
-					release("v0.31.0"),
+					release("v0.30.6-app"),
+					release("v0.30.7-app"),
+					release("v0.31.0-app"),
 				]),
 			);
 
 			const data = await getUpdateData("0.30.6");
 
 			expect(data).toEqual({
-				latestVersion: "v0.31.0",
+				latestVersion: "v0.31.0-app",
 				updateAvailable: true,
 			});
 			expect(fetchMock).toHaveBeenCalledWith(
@@ -102,57 +101,45 @@ describe("update check", () => {
 
 		it("reports no update when the newest release is the running one", async () => {
 			const { getUpdateData } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.6")]));
+			fetchMock.mockResolvedValue(okResponse([release("v0.30.6-app")]));
 
 			expect(await getUpdateData("0.30.6")).toEqual({
-				latestVersion: "v0.30.6",
+				latestVersion: "v0.30.6-app",
 				updateAvailable: false,
 			});
 		});
 
 		it("reports no update when the installed version is ahead", async () => {
 			const { getUpdateData } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.6")]));
+			fetchMock.mockResolvedValue(okResponse([release("v0.30.6-app")]));
 
 			expect(await getUpdateData("0.31.0")).toEqual({
-				latestVersion: "v0.30.6",
+				latestVersion: "v0.30.6-app",
 				updateAvailable: false,
 			});
 		});
 
-		it("ignores the other releases of the repository, drafts and prereleases", async () => {
+		it("ignores the other images of the publish matrix, drafts and prereleases", async () => {
 			const { getUpdateData } = await importFresh();
 			fetchMock.mockResolvedValue(
 				okResponse([
-					release("v9.9.9-browser"),
+					release("v9.9.9-cloud"),
 					release("v9.9.9-mcp"),
-					release("v9.9.9", { draft: true }),
-					release("v8.8.8", { prerelease: true }),
-					release("v0.30.7"),
+					release("v9.9.9-app", { draft: true }),
+					release("v8.8.8-app", { prerelease: true }),
+					release("v0.30.7-app"),
 				]),
 			);
 
 			expect(await getUpdateData("0.30.6")).toEqual({
-				latestVersion: "v0.30.7",
+				latestVersion: "v0.30.7-app",
 				updateAvailable: true,
 			});
 		});
 
-		it("normalizes a legacy platform release to the shared image tag", async () => {
-			const { getUpdateData } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.7-cloud")]));
-
-			expect(await getUpdateData("0.30.6")).toEqual({
-				latestVersion: "v0.30.7",
-				updateAvailable: true,
-			});
-		});
-
-		it("returns no update data when no platform release exists", async () => {
+		it("returns no update data when no self-hosted release exists", async () => {
 			const { getUpdateData, DEFAULT_UPDATE_DATA } = await importFresh();
-			fetchMock.mockResolvedValue(
-				okResponse([release("v1.0.0-browser"), release("v1.0.0-vscode")]),
-			);
+			fetchMock.mockResolvedValue(okResponse([release("v1.0.0-cloud")]));
 
 			expect(await getUpdateData("0.30.6")).toEqual(DEFAULT_UPDATE_DATA);
 		});
@@ -171,7 +158,7 @@ describe("update check", () => {
 
 		it("returns no update data for an unparseable version", async () => {
 			const { getUpdateData, DEFAULT_UPDATE_DATA } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.7")]));
+			fetchMock.mockResolvedValue(okResponse([release("v0.30.7-app")]));
 
 			expect(await getUpdateData("not-a-version")).toEqual(
 				DEFAULT_UPDATE_DATA,
@@ -180,7 +167,7 @@ describe("update check", () => {
 
 		it("caches the releases so the dashboard polling does not exhaust the rate limit", async () => {
 			const { getUpdateData } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.7")]));
+			fetchMock.mockResolvedValue(okResponse([release("v0.30.7-app")]));
 
 			await getUpdateData("0.30.6");
 			await getUpdateData("0.30.6");
@@ -193,7 +180,7 @@ describe("update check", () => {
 			vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
 			const { getUpdateData } = await importFresh();
 
-			fetchMock.mockResolvedValue(okResponse([release("v0.30.7")]));
+			fetchMock.mockResolvedValue(okResponse([release("v0.30.7-app")]));
 			const first = await getUpdateData("0.30.6");
 
 			// Past the cache lifetime, GitHub now answers with a rate limit.
@@ -394,7 +381,7 @@ describe("update check", () => {
 	describe("getUpdateStatus", () => {
 		it("is up_to_date when the newest release is the running one", async () => {
 			const { getUpdateStatus } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([completeRelease("v1.0.1")]));
+			fetchMock.mockResolvedValue(okResponse([completeRelease("v1.0.1-app")]));
 
 			const status = await getUpdateStatus("1.0.1");
 
@@ -407,7 +394,7 @@ describe("update check", () => {
 		it("is ready when a newer release has its assets", async () => {
 			const { getUpdateStatus } = await importFresh();
 			fetchMock.mockResolvedValue(
-				okResponse([completeRelease("v1.0.2")]),
+				okResponse([completeRelease("v1.0.2-app")]),
 			);
 
 			const status = await getUpdateStatus("1.0.1");
@@ -415,14 +402,14 @@ describe("update check", () => {
 			expect(status.status).toBe("ready");
 			expect(status.assetsReady).toBe(true);
 			expect(status.updateAvailable).toBe(true);
-			expect(status.latestVersion).toBe("v1.0.2");
+			expect(status.latestVersion).toBe("v1.0.2-app");
 			expect(status.latestNormalizedVersion).toBe("1.0.2");
-			expect(status.releaseUrl).toContain("v1.0.2");
+			expect(status.releaseUrl).toContain("v1.0.2-app");
 		});
 
 		it("is waiting_for_assets when the release has no assets yet", async () => {
 			const { getUpdateStatus } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v1.0.2")]));
+			fetchMock.mockResolvedValue(okResponse([release("v1.0.2-app")]));
 
 			const status = await getUpdateStatus("1.0.1");
 
@@ -434,7 +421,7 @@ describe("update check", () => {
 
 		it("is up_to_date when the installed version is ahead", async () => {
 			const { getUpdateStatus } = await importFresh();
-			fetchMock.mockResolvedValue(okResponse([completeRelease("v1.0.1")]));
+			fetchMock.mockResolvedValue(okResponse([completeRelease("v1.0.1-app")]));
 
 			const status = await getUpdateStatus("1.0.2");
 
@@ -445,7 +432,7 @@ describe("update check", () => {
 		it("keeps the last known status when GitHub is unavailable", async () => {
 			const { getUpdateStatus } = await importFresh();
 			fetchMock.mockResolvedValue(
-				okResponse([completeRelease("v1.0.2")]),
+				okResponse([completeRelease("v1.0.2-app")]),
 			);
 			const first = await getUpdateStatus("1.0.1");
 
@@ -468,7 +455,7 @@ describe("update check", () => {
 		it("coalesces concurrent lookups into a single GitHub request", async () => {
 			const { getUpdateStatus } = await importFresh();
 			fetchMock.mockResolvedValue(
-				okResponse([completeRelease("v1.0.2")]),
+				okResponse([completeRelease("v1.0.2-app")]),
 			);
 
 			await Promise.all([
@@ -485,7 +472,7 @@ describe("update check", () => {
 		it("only allows the ready status", async () => {
 			const { getUpdateStatus, isUpdateInstallable, invalidateUpdateCache } =
 				await importFresh();
-			fetchMock.mockResolvedValue(okResponse([release("v1.0.2")]));
+			fetchMock.mockResolvedValue(okResponse([release("v1.0.2-app")]));
 
 			const waiting = await getUpdateStatus("1.0.1");
 			expect(waiting.status).toBe("waiting_for_assets");
@@ -494,7 +481,7 @@ describe("update check", () => {
 			// A later check finds the assets published: same version, now installable.
 			invalidateUpdateCache();
 			fetchMock.mockResolvedValue(
-				okResponse([completeRelease("v1.0.2")]),
+				okResponse([completeRelease("v1.0.2-app")]),
 			);
 			const ready = await getUpdateStatus("1.0.1");
 			expect(ready.status).toBe("ready");
@@ -522,55 +509,8 @@ describe("update check", () => {
 			await reloadDockerResource("aether-meet", undefined, "0.30.7");
 
 			expect(execAsync).toHaveBeenLastCalledWith(
-				"docker service update --force --image ghcr.io/skygenesisenterprise/aether-meet:v0.30.7 aether-meet",
+				"docker service update --force --image ghcr.io/skygenesisenterprise/aether-meet:v0.30.7-app aether-meet",
 			);
-		});
-	});
-
-	describe("updateAetherMeetServices", () => {
-		it("pulls the image first and moves both swarm roles together", async () => {
-			const execAsync = vi.fn().mockResolvedValue({ stdout: "", stderr: "" });
-			vi.doMock("@aether-meet/server/utils/process/execAsync", () => ({
-				execAsync,
-				execAsyncRemote: vi.fn(),
-			}));
-
-			vi.resetModules();
-			const { updateAetherMeetServices } = await import(
-				"@aether-meet/server/services/settings"
-			);
-
-			await updateAetherMeetServices("0.30.7");
-
-			const image = "ghcr.io/skygenesisenterprise/aether-meet:v0.30.7";
-			expect(execAsync).toHaveBeenCalledTimes(5);
-			expect(execAsync).toHaveBeenNthCalledWith(1, `docker pull ${image}`);
-			expect(execAsync).toHaveBeenNthCalledWith(
-				4,
-				`docker service update --force --image ${image} --env-add RELEASE_TAG=v0.30.7 aether-meet-api`,
-			);
-			expect(execAsync).toHaveBeenNthCalledWith(
-				5,
-				`docker service update --force --image ${image} --env-add RELEASE_TAG=v0.30.7 aether-meet`,
-			);
-		});
-
-		it("refuses to pull an arbitrary tag", async () => {
-			const execAsync = vi.fn();
-			vi.doMock("@aether-meet/server/utils/process/execAsync", () => ({
-				execAsync,
-				execAsyncRemote: vi.fn(),
-			}));
-
-			vi.resetModules();
-			const { updateAetherMeetServices } = await import(
-				"@aether-meet/server/services/settings"
-			);
-
-			await expect(updateAetherMeetServices("latest; rm -rf /")).rejects.toThrow(
-				"invalid image tag",
-			);
-			expect(execAsync).not.toHaveBeenCalled();
 		});
 	});
 

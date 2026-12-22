@@ -1,9 +1,4 @@
-import {
-	CircleNotch,
-	HardDrive,
-	Heartbeat,
-	Trash,
-} from "@phosphor-icons/react";
+import { HardDrive, HeartPulse, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -81,9 +76,9 @@ const HealthBadge = ({ objectStorageProviderId }: HealthBadgeProps) => {
 					)}
 				>
 					{isPending || isFetching ? (
-						<CircleNotch className="size-3 animate-spin" aria-hidden="true" />
+						<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 					) : (
-						<Heartbeat className="size-3" aria-hidden="true" />
+						<HeartPulse className="size-3" aria-hidden="true" />
 					)}
 					{label}
 				</button>
@@ -150,7 +145,7 @@ export const ShowObjectStorage = () => {
 						{isPending ? (
 							<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 								<span>Loading...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : providerCount === 0 ? (
 							<div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
@@ -160,7 +155,7 @@ export const ShowObjectStorage = () => {
 								</span>
 								<span className="max-w-sm text-center text-sm text-muted-foreground">
 									Use <span className="font-medium">Add Storage</span> to
-									connect an external provider such as AWS S3 or Cloudflare R2,
+									connect an external provider such as AWS S3 or AetherMeet R2,
 									or a self-hosted S3-compatible endpoint.
 								</span>
 							</div>
@@ -248,7 +243,7 @@ export const ShowObjectStorage = () => {
 																		provider.objectStorageProviderId
 																	}
 																>
-																	<Trash className="size-4" />
+																	<Trash2 className="size-4" />
 																	<span className="sr-only">
 																		Delete storage
 																	</span>

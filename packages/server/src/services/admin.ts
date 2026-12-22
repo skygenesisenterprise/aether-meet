@@ -106,7 +106,7 @@ export const removeUserById = async (userId: string) => {
 
 export const getAetherMeetUrl = async () => {
 	if (IS_CLOUD) {
-		return "https://app.aethermeet.com";
+		return "https://app.aether-meet.com";
 	}
 	const settings = await getWebServerSettings();
 

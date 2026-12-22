@@ -1,11 +1,7 @@
 "use client";
 
-import {
-	ArrowSquareOut,
-	ArrowsClockwise,
-	CircleNotch,
-} from "@phosphor-icons/react";
 import type { inferRouterOutputs } from "@trpc/server";
+import { ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,8 +12,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import type { AppRouter } from "@/server/api/root";
 import { api } from "@/utils/api";
+import type { AppRouter } from "@/server/api/root";
 
 type DeploymentRow =
 	inferRouterOutputs<AppRouter>["deployment"]["allCentralized"][number];
@@ -63,10 +59,7 @@ function getServiceContext(deployment: DeploymentRow) {
 	return null;
 }
 
-function DetailField({
-	label,
-	children,
-}: React.PropsWithChildren<{ label: string }>) {
+function DetailField({ label, children }: React.PropsWithChildren<{ label: string }>) {
 	return (
 		<div className="min-w-0 space-y-1">
 			<p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -149,7 +142,7 @@ export function DeploymentDetailDialog({
 										href={`/dashboard/project/${service.projectId}`}
 									>
 										{service.projectName}
-										<ArrowSquareOut className="size-3" />
+										<ExternalLink className="size-3" />
 									</Link>
 								) : (
 									"Not available"
@@ -162,7 +155,7 @@ export function DeploymentDetailDialog({
 										href={`/dashboard/project/${service.projectId}/environment/${service.environmentId}`}
 									>
 										{service.environmentName}
-										<ArrowSquareOut className="size-3" />
+										<ExternalLink className="size-3" />
 									</Link>
 								) : (
 									"Not available"
@@ -180,7 +173,7 @@ export function DeploymentDetailDialog({
 											href="/dashboard/overview"
 										>
 											View services
-											<ArrowSquareOut className="size-3" />
+											<ExternalLink className="size-3" />
 										</Link>
 									</div>
 								) : (
@@ -253,7 +246,7 @@ export function DeploymentDetailDialog({
 									onClick={() => void refetch()}
 									disabled={isFetching || deployment.logPath == null}
 								>
-									<ArrowsClockwise
+									<RefreshCw
 										className={`mr-2 size-4 ${isFetching ? "animate-spin" : ""}`}
 									/>
 									Refresh logs
@@ -265,7 +258,7 @@ export function DeploymentDetailDialog({
 								</p>
 							) : isLoading ? (
 								<div className="flex min-h-32 items-center justify-center gap-2 text-sm text-muted-foreground">
-									<CircleNotch className="size-4 animate-spin" />
+									<Loader2 className="size-4 animate-spin" />
 									Loading logs...
 								</div>
 							) : isError ? (

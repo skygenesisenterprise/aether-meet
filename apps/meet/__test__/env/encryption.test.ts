@@ -152,7 +152,7 @@ describe("Dokploy-encrypted values (migration compatibility)", () => {
 		expect(decryptValue(fromDokploy)).toBe(value);
 	});
 
-	it("re-encrypts migrated values under the Aether Meet key on write", () => {
+	it("re-encrypts migrated values under the AetherMeet key on write", () => {
 		const value = "KEY=migrated";
 		const fromDokploy = sealWithTag(
 			"dokploy:db-encryption:v1",

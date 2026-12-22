@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -49,19 +49,13 @@ const buildSchema = (isEdit: boolean) =>
 					// biome-ignore lint/suspicious/noTemplateCurlyInString: vault ${{...}} reference syntax shown as documentation, not a JS template
 					"Only letters, numbers, dots, dashes and underscores (used in ${{vault.<name>.<secret>}})",
 			}),
-		value: isEdit
-			? z.string()
-			: z.string().min(1, { message: "Value is required" }),
+		value: isEdit ? z.string() : z.string().min(1, { message: "Value is required" }),
 		description: z.string(),
 	});
 
 type VaultSecretForm = z.infer<ReturnType<typeof buildSchema>>;
 
-export const HandleVaultSecret = ({
-	vaultProviderId,
-	secret,
-	trigger,
-}: Props) => {
+export const HandleVaultSecret = ({ vaultProviderId, secret, trigger }: Props) => {
 	const utils = api.useUtils();
 	const [isOpen, setIsOpen] = useState(false);
 	const isEdit = !!secret;
@@ -131,7 +125,9 @@ export const HandleVaultSecret = ({
 			<DialogTrigger asChild>{trigger}</DialogTrigger>
 			<DialogContent className="max-h-screen overflow-y-auto sm:max-w-lg">
 				<DialogHeader>
-					<DialogTitle>{isEdit ? "Update Secret" : "Add Secret"}</DialogTitle>
+					<DialogTitle>
+						{isEdit ? "Update Secret" : "Add Secret"}
+					</DialogTitle>
 					<DialogDescription>
 						Store a secret directly in Aether Meet, encrypted at rest. Reference it
 						in an environment variable with{" "}

@@ -1,23 +1,23 @@
 import type { VaultSecretRecord } from "@aether-meet/server";
 import {
 	ArrowLeft,
-	ArrowsClockwise,
 	Check,
-	CircleNotch,
 	Copy,
-	Key,
-	MagnifyingGlass,
-	NotePencil,
-	Plus,
-	Trash,
-} from "@phosphor-icons/react";
-import copy from "copy-to-clipboard";
+	KeyRound,
+	Loader2,
+	PenBoxIcon,
+	PlusIcon,
+	RefreshCw,
+	Search,
+	Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import copy from "copy-to-clipboard";
 import { toast } from "sonner";
-import { vaultProviderIcons } from "@/components/icons/vault-provider-icons";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { DialogAction } from "@/components/shared/dialog-action";
+import { vaultProviderIcons } from "@/components/icons/vault-provider-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,7 +73,8 @@ const healthStyles: Record<string, string> = {
 		"border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
 	degraded:
 		"border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-	unreachable: "border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400",
+	unreachable:
+		"border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400",
 	misconfigured:
 		"border-orange-500/25 bg-orange-500/10 text-orange-600 dark:text-orange-400",
 	checking: "border-border bg-muted/40 text-muted-foreground",
@@ -128,9 +129,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 	const [search, setSearch] = useState("");
 	const [removingId, setRemovingId] = useState<string | null>(null);
 
-	const { data: provider } = api.vaultProvider.one.useQuery({
-		vaultProviderId,
-	});
+	const { data: provider } = api.vaultProvider.one.useQuery({ vaultProviderId });
 	const { data: permissions } = api.user.getPermissions.useQuery();
 	const canRead = !!permissions?.vaultProvider.read;
 	const canCreate = !!permissions?.vaultProvider.create;
@@ -159,7 +158,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 	);
 	const ProviderIcon = provider
 		? vaultProviderIcons[vaultProviderIconKey(provider.providerType)]
-		: Key;
+		: KeyRound;
 
 	const records = useMemo(() => data?.secrets ?? [], [data]);
 
@@ -208,11 +207,11 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 									{providerName || "Secrets records"}
 								</CardTitle>
 								<CardDescription>
-									Secrets this provider exposes. Reference one in an environment
-									variable with{" "}
+									Secrets this provider exposes. Reference one in an
+									environment variable with{" "}
 									{/* biome-ignore lint/suspicious/noTemplateCurlyInString: vault ${{...}} reference syntax shown as documentation, not a JS template */}
-									<code>{"${{vault.<name>.<secret>}}"}</code>. Values are
-									fetched at deploy time and never stored in Aether Meet.
+									<code>{"${{vault.<name>.<secret>}}"}</code>. Values are fetched
+									at deploy time and never stored in aether-meet.
 								</CardDescription>
 							</CardHeader>
 						</div>
@@ -232,12 +231,9 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 									)}
 								>
 									{isHealthPending ? (
-										<CircleNotch
-											className="size-3 animate-spin"
-											aria-hidden="true"
-										/>
+										<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 									) : (
-										<Key className="size-3" aria-hidden="true" />
+										<KeyRound className="size-3" aria-hidden="true" />
 									)}
 									{healthStatus === "checking"
 										? "Checking"
@@ -248,7 +244,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 										vaultProviderId={vaultProviderId}
 										trigger={
 											<Button size="sm">
-												<Plus className="size-4" />
+												<PlusIcon className="size-4" />
 												Add Secrets
 											</Button>
 										}
@@ -275,12 +271,12 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 						{isPending ? (
 							<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 								<span>Loading secrets...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : records.length === 0 ? (
 							<div className="flex min-h-[45vh] w-full flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-8">
 								<div className="rounded-full bg-muted p-4">
-									<Key className="size-10 text-muted-foreground" />
+									<KeyRound className="size-10 text-muted-foreground" />
 								</div>
 								<div className="space-y-1 text-center">
 									<p className="text-sm font-medium">No secrets found</p>
@@ -296,12 +292,12 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 								<div className="flex flex-wrap items-center gap-2">
 									<div className="relative min-w-52 flex-1">
 										<Input
-											placeholder="MagnifyingGlass secrets"
+											placeholder="Search secrets"
 											value={search}
 											onChange={(event) => setSearch(event.target.value)}
 											className="pr-10"
 										/>
-										<MagnifyingGlass className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+										<Search className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 									</div>
 									<Button
 										variant="outline"
@@ -309,7 +305,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 										isLoading={isFetching}
 										onClick={() => void refetch()}
 									>
-										<ArrowsClockwise className="size-4" />
+										<RefreshCw className="size-4" />
 										Refresh
 									</Button>
 								</div>
@@ -327,12 +323,8 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 										<TableHeader className="[&_tr]:border-b">
 											<TableRow className="bg-muted/40 hover:bg-muted/40">
 												<TableHead className="h-9 px-4 text-xs">Name</TableHead>
-												<TableHead className="h-9 px-4 text-xs">
-													Source
-												</TableHead>
-												<TableHead className="h-9 px-4 text-xs">
-													Status
-												</TableHead>
+												<TableHead className="h-9 px-4 text-xs">Source</TableHead>
+												<TableHead className="h-9 px-4 text-xs">Status</TableHead>
 												<TableHead className="h-9 px-4 text-xs">
 													Reference
 												</TableHead>
@@ -356,7 +348,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 													<TableRow key={record.name}>
 														<TableCell className="px-4 py-2">
 															<div className="flex items-center gap-2">
-																<Key
+																<KeyRound
 																	className="size-3.5 shrink-0 text-muted-foreground"
 																	aria-hidden="true"
 																/>
@@ -413,10 +405,8 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 																				size="icon-sm"
 																				className="text-muted-foreground"
 																			>
-																				<NotePencil className="size-4" />
-																				<span className="sr-only">
-																					Edit secret
-																				</span>
+																				<PenBoxIcon className="size-4" />
+																				<span className="sr-only">Edit secret</span>
 																			</Button>
 																		}
 																	/>
@@ -426,9 +416,7 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 																		title="Delete Secret"
 																		description={`Delete the secret "${record.name}"? Deployments referencing it will fail to resolve it.`}
 																		type="destructive"
-																		onClick={() =>
-																			handleDeleteSecret(record.id as string)
-																		}
+																		onClick={() => handleDeleteSecret(record.id as string)}
 																	>
 																		<Button
 																			variant="ghost"
@@ -436,10 +424,8 @@ export const ShowVaultSecrets = ({ vaultProviderId }: Props) => {
 																			className="text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
 																			isLoading={removingId === record.id}
 																		>
-																			<Trash className="size-4" />
-																			<span className="sr-only">
-																				Delete secret
-																			</span>
+																			<Trash2 className="size-4" />
+																			<span className="sr-only">Delete secret</span>
 																		</Button>
 																	</DialogAction>
 																)}

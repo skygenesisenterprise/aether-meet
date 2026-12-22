@@ -1,14 +1,14 @@
 "use client";
-import {
-	ArrowSquareOut,
-	CircleNotch,
-	Clock,
-	Key as KeyIcon,
-	Pulse,
-	Tag,
-	Trash,
-} from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
+import {
+	ActivityIcon,
+	ClockIcon,
+	ExternalLinkIcon,
+	KeyIcon,
+	Loader2,
+	Tag,
+	Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -94,7 +94,7 @@ export const ShowApiKeys = () => {
 						className="flex flex-row gap-2 items-center"
 					>
 						<span className="text-sm font-medium">View</span>
-						<ArrowSquareOut className="size-4" />
+						<ExternalLinkIcon className="size-4" />
 					</Link>
 				</div>
 			</CardHeader>
@@ -107,7 +107,7 @@ export const ShowApiKeys = () => {
 					</AlertBlock>
 				) : isLoading ? (
 					<div className="flex min-h-24 items-center justify-center">
-						<CircleNotch className="size-5 animate-spin text-muted-foreground" />
+						<Loader2 className="size-5 animate-spin text-muted-foreground" />
 					</div>
 				) : (
 					<div className="flex flex-col gap-4">
@@ -138,13 +138,13 @@ export const ShowApiKeys = () => {
 														</Badge>
 													)}
 													<span className="flex items-center gap-1">
-														<Clock className="size-3.5" />
+														<ClockIcon className="size-3.5" />
 														Created{" "}
 														{formatDistanceToNow(new Date(apiKey.createdAt))}{" "}
 														ago
 													</span>
 													<span className="flex items-center gap-1">
-														<Pulse className="size-3.5" />
+														<ActivityIcon className="size-3.5" />
 														{apiKey.lastRequest
 															? `Last used ${formatDistanceToNow(
 																	new Date(apiKey.lastRequest),
@@ -156,7 +156,7 @@ export const ShowApiKeys = () => {
 															variant="outline"
 															className="flex items-center gap-1"
 														>
-															<Clock className="size-3.5" />
+															<ClockIcon className="size-3.5" />
 															Expires in{" "}
 															{formatDistanceToNow(new Date(apiKey.expiresAt))}
 														</Badge>
@@ -202,7 +202,7 @@ export const ShowApiKeys = () => {
 													isLoading={isLoadingDelete}
 													aria-label={`Delete ${apiKey.name}`}
 												>
-													<Trash className="size-4" />
+													<Trash2 className="size-4" />
 												</Button>
 											</DialogAction>
 										</div>

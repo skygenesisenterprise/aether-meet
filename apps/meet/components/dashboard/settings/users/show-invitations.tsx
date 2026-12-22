@@ -1,6 +1,6 @@
-import { CircleNotch, DotsThree, Envelope, Users } from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
 import { format, isPast } from "date-fns";
+import { Loader2, Mail, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 import { DialogAction } from "@/components/shared/dialog-action";
 import { Badge } from "@/components/ui/badge";
@@ -27,13 +27,8 @@ import { AddInvitation } from "./add-invitation";
 type Invitation = RouterOutputs["organization"]["allInvitations"][number];
 
 export const ShowInvitations = () => {
-	const {
-		data: invitations,
-		isPending,
-		isError,
-		error,
-		refetch,
-	} = api.organization.allInvitations.useQuery();
+	const { data: invitations, isPending, isError, error, refetch } =
+		api.organization.allInvitations.useQuery();
 	const { mutateAsync: removeInvitation } =
 		api.organization.removeInvitation.useMutation();
 
@@ -68,7 +63,7 @@ export const ShowInvitations = () => {
 			<CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="space-y-1">
 					<CardTitle className="flex items-center gap-2 text-xl">
-						<Envelope className="size-5 text-muted-foreground" aria-hidden />
+						<Mail className="size-5 text-muted-foreground" aria-hidden />
 						Invitations
 					</CardTitle>
 					<CardDescription>
@@ -81,7 +76,7 @@ export const ShowInvitations = () => {
 				{isPending ? (
 					<div className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
 						<span>Loading invitations…</span>
-						<CircleNotch className="size-4 animate-spin" />
+						<Loader2 className="size-4 animate-spin" />
 					</div>
 				) : isError ? (
 					<div role="alert" className="p-6 text-sm text-destructive">
@@ -180,8 +175,7 @@ export const ShowInvitations = () => {
 
 function InvitationStatus({ invitation }: { invitation: Invitation }) {
 	const expired = isPast(new Date(invitation.expiresAt));
-	const status =
-		invitation.status === "pending" && expired ? "expired" : invitation.status;
+	const status = invitation.status === "pending" && expired ? "expired" : invitation.status;
 	return (
 		<Badge
 			variant={
@@ -216,7 +210,7 @@ function InvitationActions({
 					size="icon-sm"
 					aria-label={`Actions for invitation to ${invitation.email}`}
 				>
-					<DotsThree className="size-4" />
+					<MoreHorizontal className="size-4" />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
@@ -224,9 +218,7 @@ function InvitationActions({
 				{isPending && !isExpired && (
 					<DropdownMenuItem
 						onSelect={() => {
-							copy(
-								`${window.location.origin}/invitation?token=${invitation.id}`,
-							);
+							copy(`${window.location.origin}/invitation?token=${invitation.id}`);
 							toast.success("Invitation copied to clipboard");
 						}}
 					>

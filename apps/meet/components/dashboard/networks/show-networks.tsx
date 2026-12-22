@@ -1,14 +1,6 @@
 "use client";
 
 import {
-	ArrowCounterClockwise,
-	ArrowsDownUp,
-	CircleNotch,
-	Network,
-	ShieldCheck,
-	Trash,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	flexRender,
 	getCoreRowModel,
@@ -19,6 +11,14 @@ import {
 	useReactTable,
 } from "@tanstack/react-table";
 import type { inferRouterOutputs } from "@trpc/server";
+import {
+	ArrowUpDown,
+	Loader2,
+	Network,
+	RotateCcw,
+	ShieldCheck,
+	Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { HandleNetwork } from "@/components/dashboard/networks/handle-network";
@@ -80,7 +80,7 @@ const SortableHeader = ({
 		onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 	>
 		{title}
-		<ArrowsDownUp className="ml-2 size-4" />
+		<ArrowUpDown className="ml-2 size-4" />
 	</Button>
 );
 
@@ -190,7 +190,7 @@ export const ShowNetworks = ({ serverId }: Props) => {
 											}
 										}}
 									>
-										<ArrowCounterClockwise className="size-3.5" />
+										<RotateCcw className="size-3.5" />
 										Recreate
 									</Button>
 								</>
@@ -316,7 +316,7 @@ export const ShowNetworks = ({ serverId }: Props) => {
 								size="icon-sm"
 								aria-label="Delete network"
 							>
-								<Trash className="size-4 text-destructive" />
+								<Trash2 className="size-4 text-destructive" />
 							</Button>
 						</DialogAction>
 					</div>
@@ -376,7 +376,7 @@ export const ShowNetworks = ({ serverId }: Props) => {
 						{isLoading ? (
 							<div className="flex flex-row gap-2 items-center justify-center text-sm text-muted-foreground min-h-[45vh]">
 								<span>Loading...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : !networks?.length ? (
 							<div className="flex min-h-[45vh] w-full flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-8">

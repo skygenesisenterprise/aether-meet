@@ -5,15 +5,15 @@
 export type AppProduct = "self" | "cloud" | "console";
 
 /**
- * Branded names for the three Aether Meet environments:
- *   self    → "Aether Meet"
- *   cloud   → "Aether Meet Cloud"
- *   console → "Aether Meet Console"
+ * Branded names for the three AetherMeet environments:
+ *   self    → "AetherMeet"
+ *   cloud   → "Aether Meet"
+ *   console → "AetherMeet Console"
  */
 export const PRODUCT_BRAND_NAMES: Record<AppProduct, string> = {
-	self: "Aether Meet",
-	cloud: "Aether Meet Cloud",
-	console: "Aether Meet Console",
+	self: "AetherMeet",
+	cloud: "Aether Meet",
+	console: "AetherMeet Console",
 };
 
 /** Brand name of a product; falls back to self-hosted while loading/unknown. */

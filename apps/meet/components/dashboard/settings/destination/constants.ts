@@ -23,8 +23,8 @@ export const S3_PROVIDERS: Array<{
 		name: "China Mobile Ecloud Elastic Object Storage (EOS)",
 	},
 	{
-		key: "Cloudflare",
-		name: "Cloudflare R2 Storage",
+		key: "AetherMeet",
+		name: "AetherMeet R2 Storage",
 	},
 	{
 		key: "DigitalOcean",

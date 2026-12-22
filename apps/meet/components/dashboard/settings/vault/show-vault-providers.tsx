@@ -1,4 +1,4 @@
-import { CircleNotch, Eye, Key, Trash } from "@phosphor-icons/react";
+import { EyeIcon, KeyRound, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -74,9 +74,9 @@ const HealthBadge = ({ vaultProviderId }: HealthBadgeProps) => {
 					)}
 				>
 					{isPending || isFetching ? (
-						<CircleNotch className="size-3 animate-spin" aria-hidden="true" />
+						<Loader2 className="size-3 animate-spin" aria-hidden="true" />
 					) : (
-						<Key className="size-3" aria-hidden="true" />
+						<KeyRound className="size-3" aria-hidden="true" />
 					)}
 					{label}
 				</button>
@@ -114,7 +114,7 @@ export const ShowVaultProviders = () => {
 					<div className="flex flex-wrap items-center justify-between gap-4 p-6">
 						<CardHeader className="flex-1 p-0">
 							<CardTitle className="text-xl flex flex-row gap-2">
-								<Key className="size-6 text-muted-foreground self-center" />
+								<KeyRound className="size-6 text-muted-foreground self-center" />
 								Secrets Manager
 							</CardTitle>
 							<CardDescription>
@@ -134,11 +134,11 @@ export const ShowVaultProviders = () => {
 						{isPending ? (
 							<div className="flex flex-1 flex-row items-center justify-center gap-2 text-sm text-muted-foreground">
 								<span>Loading...</span>
-								<CircleNotch className="animate-spin size-4" />
+								<Loader2 className="animate-spin size-4" />
 							</div>
 						) : connectedCount === 0 ? (
 							<div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-								<Key className="size-8 text-muted-foreground" />
+								<KeyRound className="size-8 text-muted-foreground" />
 								<span className="font-medium text-muted-foreground">
 									No secrets providers connected
 								</span>
@@ -153,9 +153,7 @@ export const ShowVaultProviders = () => {
 							<ul className="flex flex-col gap-2">
 								{data?.map((provider) => {
 									const ProviderIcon =
-										vaultProviderIcons[
-											vaultProviderIconKey(provider.providerType)
-										];
+										vaultProviderIcons[vaultProviderIconKey(provider.providerType)];
 									const href = `/dashboard/settings/secrets/${provider.vaultProviderId}`;
 									const assignmentCount = provider.assignments.length;
 									return (
@@ -192,9 +190,7 @@ export const ShowVaultProviders = () => {
 											</div>
 
 											<div className="relative z-10 ml-auto flex flex-row items-center gap-1">
-												<HealthBadge
-													vaultProviderId={provider.vaultProviderId}
-												/>
+												<HealthBadge vaultProviderId={provider.vaultProviderId} />
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<Button
@@ -204,7 +200,7 @@ export const ShowVaultProviders = () => {
 															asChild
 														>
 															<Link href={href}>
-																<Eye className="size-4" />
+																<EyeIcon className="size-4" />
 																<span className="sr-only">View secrets</span>
 															</Link>
 														</Button>
@@ -248,7 +244,7 @@ export const ShowVaultProviders = () => {
 																		removingId === provider.vaultProviderId
 																	}
 																>
-																	<Trash className="size-4" />
+																	<Trash2 className="size-4" />
 																	<span className="sr-only">
 																		Delete provider
 																	</span>

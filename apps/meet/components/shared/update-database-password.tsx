@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { NotePencil } from "@phosphor-icons/react";
+import { PenBox } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -95,7 +95,7 @@ export const UpdateDatabasePassword = ({
 		>
 			<DialogTrigger asChild>
 				<Button variant="ghost" size="icon">
-					<NotePencil className="size-3.5 text-muted-foreground" />
+					<PenBox className="size-3.5 text-muted-foreground" />
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-lg">
@@ -108,7 +108,7 @@ export const UpdateDatabasePassword = ({
 				{error && <AlertBlock type="error">{error}</AlertBlock>}
 				<AlertBlock type="warning" className="my-4">
 					This will change the {label.toLowerCase()} both in the running
-					database container and in Aether Meet. The container must be running for
+					database container and in AetherMeet. The container must be running for
 					this operation to succeed.
 				</AlertBlock>
 				<Form {...form}>

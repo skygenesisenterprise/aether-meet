@@ -1,4 +1,4 @@
-import { CircleNotch } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
 	Sheet,
@@ -68,7 +68,7 @@ export const DrawerLogs = ({ isOpen, onClose, filteredLogs }: Props) => {
 						))
 					) : (
 						<div className="flex justify-center items-center h-full text-muted-foreground">
-							<CircleNotch className="h-6 w-6 animate-spin" />
+							<Loader2 className="h-6 w-6 animate-spin" />
 						</div>
 					)}
 				</div>

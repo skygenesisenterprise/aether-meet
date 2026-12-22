@@ -1,13 +1,6 @@
 "use client";
 
 import {
-	ArrowsClockwise,
-	Clock,
-	HardDrives,
-	Terminal,
-	Trash,
-} from "@phosphor-icons/react";
-import {
 	type ColumnDef,
 	getCoreRowModel,
 	getPaginationRowModel,
@@ -17,6 +10,17 @@ import {
 	useReactTable,
 } from "@tanstack/react-table";
 import { formatDistanceToNow } from "date-fns";
+import {
+	Activity,
+	Clock3,
+	Cpu,
+	HardDrive,
+	MemoryStick,
+	RefreshCw,
+	Server as ServerIcon,
+	Terminal,
+	Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
@@ -38,6 +42,7 @@ import {
 } from "@/components/shared/console-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
 	Select,
 	SelectContent,
@@ -102,13 +107,29 @@ export const ServersConsole = ({ serverId }: Props) => {
 	const canUseTerminal = !!permissions?.server.terminal;
 	const isCloud = !!cloudQuery.data;
 
+	const servicesQuery = api.overview.services.useQuery(undefined, {
+		enabled: canReadServices && cloudQuery.data === false,
+		refetchInterval: 30_000,
+	});
+
 	const servers = serversQuery.data ?? [];
+	const showLocalInstance = cloudQuery.data === false;
+	const localServices =
+		servicesQuery.data?.filter((service) => service.serverId === null) ?? [];
 	const enabledCount = servers.filter(
 		(server) => server.serverStatus === "active",
 	).length;
 	const disabledCount = servers.length - enabledCount;
 
 	const normalizedSearch = search.trim().toLocaleLowerCase();
+	const localMatches =
+		!normalizedSearch ||
+		"local aether-meet localhost control plane".includes(normalizedSearch);
+	const showFilteredLocal =
+		showLocalInstance &&
+		localMatches &&
+		(statusFilter === "all" || statusFilter === "active") &&
+		(roleFilter === "all" || roleFilter === "deploy");
 
 	const filteredServers = useMemo(
 		() =>
@@ -146,7 +167,7 @@ export const ServersConsole = ({ serverId }: Props) => {
 				cell: ({ row }) => (
 					<div className="space-y-1">
 						<div className="flex flex-wrap items-center gap-2">
-							<HardDrives
+							<ServerIcon
 								className="size-4 shrink-0 text-muted-foreground"
 								aria-hidden
 							/>
@@ -277,9 +298,9 @@ export const ServersConsole = ({ serverId }: Props) => {
 			{router.query?.success && cloudQuery.data && <WelcomeSubscription />}
 			<ConsoleShell>
 				<ConsoleHeader
-					icon={HardDrives}
+					icon={ServerIcon}
 					title="Servers"
-					description="Manage the execution servers Aether Meet can use to run workloads."
+					description="Manage the execution servers aether-meet can use to run workloads."
 					actions={
 						<>
 							<ConsoleRefresh
@@ -308,54 +329,59 @@ export const ServersConsole = ({ serverId }: Props) => {
 				/>
 
 				<ConsoleBody>
-					{!isLoading && !isError && servers.length > 0 && (
-						<>
-							<ConsoleSummary>
-								<SummaryMetric
-									label="Execution targets"
-									value={servers.length}
-								/>
-								<SummaryMetric label="Enabled" value={enabledCount} />
-								<SummaryMetric label="Disabled" value={disabledCount} />
-							</ConsoleSummary>
-							<ConsoleToolbar className="md:grid-cols-[minmax(12rem,1fr)_10rem_10rem]">
-								<ConsoleSearch
-									value={search}
-									onChange={setSearch}
-									placeholder="Search by name or address"
-									ariaLabel="Search servers by name or address"
-								/>
-								<Select
-									value={statusFilter}
-									onValueChange={(value: StatusFilter) =>
-										setStatusFilter(value)
-									}
-								>
-									<SelectTrigger aria-label="Filter by server status">
-										<SelectValue placeholder="All statuses" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="all">All statuses</SelectItem>
-										<SelectItem value="active">Enabled</SelectItem>
-										<SelectItem value="inactive">Disabled</SelectItem>
-									</SelectContent>
-								</Select>
-								<Select
-									value={roleFilter}
-									onValueChange={(value: RoleFilter) => setRoleFilter(value)}
-								>
-									<SelectTrigger aria-label="Filter by server role">
-										<SelectValue placeholder="All roles" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="all">All roles</SelectItem>
-										<SelectItem value="deploy">Deployment</SelectItem>
-										<SelectItem value="build">Build</SelectItem>
-									</SelectContent>
-								</Select>
-							</ConsoleToolbar>
-						</>
-					)}
+					{!isLoading &&
+						!isError &&
+						(servers.length > 0 || showLocalInstance) && (
+							<>
+								<ConsoleSummary>
+									<SummaryMetric
+										label="Execution targets"
+										value={servers.length + Number(showLocalInstance)}
+									/>
+									<SummaryMetric
+										label="Enabled"
+										value={enabledCount + Number(showLocalInstance)}
+									/>
+									<SummaryMetric label="Disabled" value={disabledCount} />
+								</ConsoleSummary>
+								<ConsoleToolbar className="md:grid-cols-[minmax(12rem,1fr)_10rem_10rem]">
+									<ConsoleSearch
+										value={search}
+										onChange={setSearch}
+										placeholder="Search by name or address"
+										ariaLabel="Search servers by name or address"
+									/>
+									<Select
+										value={statusFilter}
+										onValueChange={(value: StatusFilter) =>
+											setStatusFilter(value)
+										}
+									>
+										<SelectTrigger aria-label="Filter by server status">
+											<SelectValue placeholder="All statuses" />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="all">All statuses</SelectItem>
+											<SelectItem value="active">Enabled</SelectItem>
+											<SelectItem value="inactive">Disabled</SelectItem>
+										</SelectContent>
+									</Select>
+									<Select
+										value={roleFilter}
+										onValueChange={(value: RoleFilter) => setRoleFilter(value)}
+									>
+										<SelectTrigger aria-label="Filter by server role">
+											<SelectValue placeholder="All roles" />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="all">All roles</SelectItem>
+											<SelectItem value="deploy">Deployment</SelectItem>
+											<SelectItem value="build">Build</SelectItem>
+										</SelectContent>
+									</Select>
+								</ConsoleToolbar>
+							</>
+						)}
 
 					{isLoading ? (
 						<ConsoleLoading label="Loading execution servers…" />
@@ -368,21 +394,28 @@ export const ServersConsole = ({ serverId }: Props) => {
 								void permissionsQuery.refetch();
 							}}
 						/>
-					) : servers.length === 0 ? (
+					) : servers.length === 0 && !showLocalInstance ? (
 						<ConsoleEmpty
-							icon={HardDrives}
+							icon={ServerIcon}
 							title="No execution servers configured"
-							description="Servers are the machines Aether Meet connects to run and manage your workloads. Add a server to start managing your infrastructure."
+							description="Servers are the machines aether-meet connects to run and manage your workloads. Add a server to start managing your infrastructure."
 						>
 							{canCreateServer && <HandleServers />}
 						</ConsoleEmpty>
-					) : filteredServers.length === 0 ? (
+					) : filteredServers.length === 0 && !showFilteredLocal ? (
 						<ConsoleNoMatch
 							message="No servers match these search and filter settings."
 							onClear={clearFilters}
 						/>
 					) : (
 						<div className="space-y-4">
+							{showFilteredLocal && (
+								<LocalExecutionTarget
+									canReadDocker={canReadDocker}
+									canReadServices={canReadServices}
+									services={localServices}
+								/>
+							)}
 							<ConsoleTable
 								table={table}
 								empty="No servers match these search and filter settings."
@@ -429,7 +462,7 @@ function ServerRowActions({
 					aria-label={`Refresh connection status for ${server.name}`}
 					title="Test connection / refresh"
 				>
-					<ArrowsClockwise className="size-4" aria-hidden />
+					<RefreshCw className="size-4" aria-hidden />
 				</Button>
 			)}
 			{isActive && canCreateServer && (
@@ -489,7 +522,7 @@ function ServerRowActions({
 						className="text-destructive hover:bg-destructive/10 hover:text-destructive"
 						aria-label={`Remove ${server.name}`}
 					>
-						<Trash className="size-4" aria-hidden />
+						<Trash2 className="size-4" aria-hidden />
 					</Button>
 				</DeleteServerModal>
 			)}
@@ -527,11 +560,196 @@ function ServerConnectionBadge({
 			<ConnectionBadge status={status} />
 			{checkedAt && (
 				<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-					<Clock className="size-3.5" aria-hidden />
+					<Clock3 className="size-3.5" aria-hidden />
 					Checked{" "}
 					{formatDistanceToNow(new Date(checkedAt), { addSuffix: true })}
 				</p>
 			)}
+		</div>
+	);
+}
+
+function LocalExecutionTarget({
+	canReadDocker,
+	canReadServices,
+	services,
+}: {
+	canReadDocker: boolean;
+	canReadServices: boolean;
+	services: RouterOutputs["overview"]["services"];
+}) {
+	const health = api.docker.getServerHealth.useQuery(
+		{},
+		{
+			enabled: canReadDocker,
+			refetchInterval: 60_000,
+			refetchOnWindowFocus: false,
+		},
+	);
+	const images = api.dockerImage.getImages.useQuery(
+		{},
+		{ enabled: canReadDocker, refetchOnWindowFocus: false },
+	);
+	const status = getConnectionStatus({
+		isActive: true,
+		canCheck: canReadDocker,
+		isPending: health.isPending,
+		isError: health.isError,
+		error: health.data?.error,
+	});
+
+	return (
+		<Card className="border-primary/30">
+			<CardContent className="grid gap-4 p-4 lg:grid-cols-[minmax(15rem,1.2fr)_minmax(17rem,1fr)_auto] lg:items-center">
+				<div className="min-w-0 space-y-2">
+					<div className="flex flex-wrap items-center gap-2">
+						<ServerIcon className="size-4 text-muted-foreground" aria-hidden />
+						<h2 className="font-semibold">aether-meet instance</h2>
+						<Badge variant="outline">Local</Badge>
+						<ConnectionBadge status={status} />
+					</div>
+					<p className="text-sm text-muted-foreground">
+						Local Docker execution target on this self-hosted instance.
+					</p>
+					{health.data?.checkedAt && !health.data.error && (
+						<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+							<Clock3 className="size-3.5" aria-hidden />
+							Checked{" "}
+							{formatDistanceToNow(new Date(health.data.checkedAt), {
+								addSuffix: true,
+							})}
+						</p>
+					)}
+				</div>
+				<div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+					<ResourceValue
+						icon={Cpu}
+						label="CPU"
+						value={
+							health.data?.error ? undefined : health.data?.resources.cpuCount
+						}
+						format={(value) => `${value} cores`}
+						loading={health.isPending}
+					/>
+					<ResourceValue
+						icon={MemoryStick}
+						label="Memory"
+						value={
+							health.data?.error
+								? undefined
+								: health.data?.resources.memTotalBytes
+						}
+						format={(total) => {
+							const used = health.data?.resources.memUsedBytes;
+							return used === undefined
+								? formatBytes(total)
+								: `${formatBytes(used)} / ${formatBytes(total)}`;
+						}}
+						loading={health.isPending}
+					/>
+					<ResourceValue
+						icon={HardDrive}
+						label="Disk"
+						value={
+							health.data?.error ? undefined : health.data?.disk.totalBytes
+						}
+						format={(total) => {
+							const used = health.data?.disk.usedBytes;
+							return used === undefined
+								? formatBytes(total)
+								: `${formatBytes(used)} / ${formatBytes(total)}`;
+						}}
+						loading={health.isPending}
+					/>
+					<ResourceValue
+						icon={Activity}
+						label="Docker"
+						value={
+							health.data?.error
+								? undefined
+								: health.data?.containers.containerCount
+						}
+						format={(count) => `${count} containers`}
+						loading={health.isPending}
+					/>
+				</div>
+				<div className="flex flex-wrap items-center gap-2 border-t pt-3 lg:border-t-0 lg:pt-0">
+					{canReadDocker && (
+						<span className="text-xs text-muted-foreground">
+							{images.isPending
+								? "Images loading…"
+								: images.isError
+									? "Images unavailable"
+									: `${images.data?.length ?? "—"} images`}
+							{" · "}
+							{health.data?.error
+								? "Networks unavailable"
+								: health.data
+									? `${health.data.dockerNetworks.count} networks`
+									: "Networks loading…"}
+						</span>
+					)}
+					<Button asChild variant="outline" size="sm">
+						<Link href="/dashboard/docker">Open local Docker</Link>
+					</Button>
+					{canReadServices && services.length > 0 && (
+						<ul className="basis-full space-y-1 border-t pt-2">
+							{services.slice(0, 4).map((service) => (
+								<li key={`${service.type}-${service.id}`}>
+									<Link
+										href={`/dashboard/project/${service.projectId}/environment/${service.environmentId}/services/${service.type}/${service.id}`}
+										className="flex items-center justify-between gap-2 text-sm hover:text-primary"
+									>
+										<span className="truncate">{service.name}</span>
+										<Badge variant="outline">{service.status}</Badge>
+									</Link>
+								</li>
+							))}
+							{services.length > 4 && (
+								<li className="text-xs text-muted-foreground">
+									And {services.length - 4} more workloads
+								</li>
+							)}
+						</ul>
+					)}
+					{health.isError && (
+						<p className="basis-full text-sm text-destructive">
+							{health.error.message}
+						</p>
+					)}
+					{health.data?.error && (
+						<p className="basis-full text-sm text-destructive">
+							{health.data.error}
+						</p>
+					)}
+				</div>
+			</CardContent>
+		</Card>
+	);
+}
+
+function ResourceValue<T extends number>({
+	icon: Icon,
+	label,
+	value,
+	format,
+	loading,
+}: {
+	icon: typeof Cpu;
+	label: string;
+	value: T | undefined;
+	format: (value: T) => string;
+	loading: boolean;
+}) {
+	return (
+		<div className="min-w-0">
+			<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+				<Icon className="size-3.5" aria-hidden />
+				{label}
+			</p>
+			<p className="mt-1 truncate font-medium tabular-nums">
+				{loading ? "Checking…" : value === undefined ? "—" : format(value)}
+			</p>
 		</div>
 	);
 }

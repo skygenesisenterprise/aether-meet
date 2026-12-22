@@ -1,4 +1,10 @@
-import { Book, Database, GitMerge, Globe, Users } from "@phosphor-icons/react";
+import {
+	BookIcon,
+	DatabaseIcon,
+	GitMergeIcon,
+	GlobeIcon,
+	UsersIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -14,22 +20,22 @@ interface Props {
 
 const features = [
 	{
-		icon: Database,
+		icon: DatabaseIcon,
 		title: "Databases",
 		description: "Postgres, MySQL, MongoDB, Redis and more, one click away.",
 	},
 	{
-		icon: Globe,
+		icon: GlobeIcon,
 		title: "Custom domains",
 		description: "Attach your own domains and get automatic HTTPS.",
 	},
 	{
-		icon: GitMerge,
+		icon: GitMergeIcon,
 		title: "CI/CD",
 		description: "Auto-deploy on every push from GitHub, GitLab or Bitbucket.",
 	},
 	{
-		icon: Users,
+		icon: UsersIcon,
 		title: "Team collaboration",
 		description: "Invite teammates with fine-grained permissions.",
 	},
@@ -113,11 +119,11 @@ export const CompleteStep = ({ projectId, environmentId, onFinish }: Props) => {
 				</Button>
 				<Button variant="ghost" asChild>
 					<Link
-						href="https://docs.aethermeet.com/docs/core"
+						href="https://docs.aether-meet.com/docs/core"
 						target="_blank"
 						className="flex items-center gap-1.5"
 					>
-						<Book size={14} />
+						<BookIcon size={14} />
 						Read the docs
 					</Link>
 				</Button>

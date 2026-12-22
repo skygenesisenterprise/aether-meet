@@ -9,16 +9,6 @@ const mocks = vi.hoisted(() => ({
 	writeFileRemote: vi.fn(),
 }));
 
-vi.mock("@aether-meet/server/services/traefik-runtime", () => ({
-	getTraefikRuntimeOverview: vi.fn(async () => ({
-		status: "unavailable",
-		runtimeAvailable: false,
-		routers: [],
-		services: [],
-		entryPoints: [],
-	})),
-}));
-
 vi.mock("@aether-meet/server/utils/process/execAsync", async (importOriginal) => {
 	const actual =
 		await importOriginal<
@@ -34,28 +24,16 @@ vi.mock("@aether-meet/server/utils/process/execAsync", async (importOriginal) =>
 describe("writeAppTraefikConfig", () => {
 	let cwd: string;
 	let dynamicPath: string;
-	let remoteContent: string | null;
 
 	beforeEach(() => {
-		vi.stubEnv("AETHER_MEET_TRAEFIK_CONVERGE_MS", "0");
 		cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aether-meet-traefik-"));
 		dynamicPath = path.join(cwd, ".docker", "traefik", "dynamic");
 		fs.mkdirSync(dynamicPath, { recursive: true });
 		vi.spyOn(process, "cwd").mockReturnValue(cwd);
 		vi.clearAllMocks();
-		remoteContent = null;
-		mocks.execAsyncRemote.mockImplementation(async (_serverId, command) => {
-			if (command.startsWith("cat ")) return { stdout: remoteContent ?? "", stderr: "" };
-			if (command.startsWith("rm -f ")) remoteContent = null;
-			return { stdout: "", stderr: "" };
-		});
-		mocks.writeFileRemote.mockImplementation(async (_serverId, _remotePath, content) => {
-			remoteContent = content;
-		});
 	});
 
 	afterEach(() => {
-		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 		fs.rmSync(cwd, { recursive: true, force: true });
 	});
@@ -100,7 +78,7 @@ describe("writeAppTraefikConfig", () => {
 	});
 
 	it("removes the remote file instead of writing empty routers/services", async () => {
-		remoteContent = "stale content";
+		mocks.execAsyncRemote.mockResolvedValue({ stdout: "", stderr: "" });
 
 		await writeAppTraefikConfig(
 			{ http: { routers: {}, services: {} } },
@@ -108,12 +86,15 @@ describe("writeAppTraefikConfig", () => {
 			"server-id",
 		);
 
-		expect(mocks.writeFileRemote).not.toHaveBeenCalled();
-		const commands = mocks.execAsyncRemote.mock.calls.map(([, command]) => command);
-		expect(commands.some((command) => /^rm -f /.test(command) && command.includes("no-domain-app.yml"))).toBe(true);
+		expect(mocks.execAsyncRemote).toHaveBeenCalledOnce();
+		const [, command] = mocks.execAsyncRemote.mock.calls[0] ?? [];
+		expect(command).toMatch(/^rm -f /);
+		expect(command).toContain("no-domain-app.yml");
 	});
 
 	it("writes the remote file when routers/services are present", async () => {
+		mocks.writeFileRemote.mockResolvedValue(undefined);
+
 		await writeAppTraefikConfig(
 			{
 				http: {

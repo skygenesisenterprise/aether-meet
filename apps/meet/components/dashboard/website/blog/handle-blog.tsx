@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "@phosphor-icons/react";
+import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -107,7 +107,7 @@ export const HandleBlog = () => {
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
 				<Button>
-					<Plus className="h-4 w-4" />
+					<PlusIcon className="h-4 w-4" />
 					New Blog
 				</Button>
 			</DialogTrigger>
@@ -135,7 +135,7 @@ export const HandleBlog = () => {
 									<FormLabel>Title</FormLabel>
 									<FormControl>
 										<Input
-											placeholder="e.g., Introducing Aether Meet Cloud"
+											placeholder="e.g., Introducing Aether Meet"
 											{...field}
 										/>
 									</FormControl>

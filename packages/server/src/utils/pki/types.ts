@@ -22,12 +22,12 @@
  * contact with Aether Meet services. `cloud` and `console` are protected products
  * that require a Aether Meet-signed entitlement.
  */
-export const aether-meetProducts = ["self", "cloud", "console"] as const;
-export type AetherMeetProduct = (typeof aether-meetProducts)[number];
+export const aetherIdentityProducts = ["self", "cloud", "console"] as const;
+export type AetherMeetProduct = (typeof aetherIdentityProducts)[number];
 
-export const aether-meetProductLabels: Record<AetherMeetProduct, string> = {
+export const aetherIdentityProductLabels: Record<AetherMeetProduct, string> = {
 	self: "Self-hosted",
-	cloud: "Aether Meet Cloud",
+	cloud: "Aether Meet",
 	console: "Aether Meet Console",
 };
 
@@ -39,7 +39,7 @@ export const aether-meetProductLabels: Record<AetherMeetProduct, string> = {
  * naturally. The set is closed and validated: an unknown capability is never
  * trusted because it arrived in a token.
  */
-export const aether-meetCapabilities = [
+export const aetherIdentityCapabilities = [
 	"self.hosted",
 	"self.local-registry",
 	"self.offline",
@@ -50,7 +50,7 @@ export const aether-meetCapabilities = [
 	"console.fleet",
 	"console.remote-management",
 ] as const;
-export type AetherMeetCapability = (typeof aether-meetCapabilities)[number];
+export type AetherMeetCapability = (typeof aetherIdentityCapabilities)[number];
 
 /** Capabilities granted by default to each product. */
 export const productCapabilities: Record<
@@ -76,12 +76,12 @@ export const protectedProducts: readonly AetherMeetProduct[] = [
 ];
 
 export const isAetherMeetProduct = (value: string): value is AetherMeetProduct =>
-	(aether-meetProducts as readonly string[]).includes(value);
+	(aetherIdentityProducts as readonly string[]).includes(value);
 
 export const isAetherMeetCapability = (
 	value: string,
 ): value is AetherMeetCapability =>
-	(aether-meetCapabilities as readonly string[]).includes(value);
+	(aetherIdentityCapabilities as readonly string[]).includes(value);
 
 /**
  * Private-extension OID carrying the instance identity document in the X.509
@@ -219,7 +219,7 @@ export type EntitlementVerification =
 
 export const TRUST_ANCHOR_LABELS: Record<TrustAnchorKind, string> = {
 	local: "Local instance CA",
-	aether-meet: "Aether Meet issuing CA",
+	"aether-meet": "Aether Meet issuing CA",
 };
 
 export const INSTANCE_IDENTITY_STATUS_LABELS: Record<

@@ -1,9 +1,8 @@
-import { Robot } from "@phosphor-icons/react";
 import { defineStepper } from "@stepperize/react";
+import { Bot } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import { AlertBlock } from "@/components/shared/alert-block";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,7 +99,6 @@ export const TemplateGenerator = ({ environmentId }: Props) => {
 	const stepper = useStepper();
 	const { data: aiSettings } = api.ai.getAll.useQuery();
 	const { mutateAsync } = api.ai.deploy.useMutation();
-	const { validate } = useDeploymentSources();
 	const [templateInfo, setTemplateInfo] =
 		useState<TemplateInfo>(defaultTemplateInfo);
 	const utils = api.useUtils();
@@ -122,18 +120,6 @@ export const TemplateGenerator = ({ environmentId }: Props) => {
 	};
 
 	const onSubmit = async () => {
-		const serverId = templateInfo.server?.serverId;
-		try {
-			await validate(serverId);
-		} catch (error) {
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Unable to validate the selected server",
-			);
-			return;
-		}
-
 		await mutateAsync({
 			environmentId: environmentId,
 			id: templateInfo.details?.id || "",
@@ -144,7 +130,9 @@ export const TemplateGenerator = ({ environmentId }: Props) => {
 				.map((env: any) => `${env.name}=${env.value}`)
 				.join("\n"),
 			domains: templateInfo?.details?.domains || [],
-			...(serverId && { serverId }),
+			...(templateInfo.server?.serverId && {
+				serverId: templateInfo.server?.serverId || "",
+			}),
 			configFiles: templateInfo?.details?.configFiles || [],
 		})
 			.then(async () => {
@@ -167,7 +155,7 @@ export const TemplateGenerator = ({ environmentId }: Props) => {
 					className="w-full cursor-pointer space-x-3"
 					onSelect={(e) => e.preventDefault()}
 				>
-					<Robot className="size-4 text-muted-foreground" />
+					<Bot className="size-4 text-muted-foreground" />
 					<span>AI Assistant</span>
 				</DropdownMenuItem>
 			</DialogTrigger>

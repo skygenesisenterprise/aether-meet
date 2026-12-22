@@ -1,10 +1,10 @@
 import {
-	DEFAULT_THRESHOLDS,
-	getMetricStatus,
 	type MetricStatus,
 	type MetricThresholds,
+	DEFAULT_THRESHOLDS,
+	getMetricStatus,
 } from "@aether-meet/server/monitoring/status";
-import type { Icon as IconType } from "@phosphor-icons/react";
+import type { LucideIcon } from "lucide-react";
 import type * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -59,7 +59,7 @@ interface Props {
 	/** Custom formatter for a single value (overrides `unit`/`precision`). */
 	formatValue?: (value: number) => string;
 	/** Optional leading icon. */
-	icon?: IconType;
+	icon?: LucideIcon;
 	/** Optional trailing chart or extra content. */
 	children?: React.ReactNode;
 	className?: string;
@@ -83,8 +83,7 @@ export function MetricUsage({
 		100,
 		Math.max(0, percentage ?? (total && total > 0 ? (used / total) * 100 : 0)),
 	);
-	const resolvedStatus =
-		status ?? getMetricStatus(resolvedPercentage, thresholds);
+	const resolvedStatus = status ?? getMetricStatus(resolvedPercentage, thresholds);
 	const presentation = STATUS_PRESENTATION[resolvedStatus];
 	const hasCapacity = typeof total === "number" && total > 0;
 	const format = (value: number) =>

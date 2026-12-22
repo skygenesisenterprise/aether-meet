@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -219,9 +219,9 @@ export const ShowEnvironment = ({ id, type }: Props) => {
 							onPressedChange={setIsEnvVisible}
 						>
 							{isEnvVisible ? (
-								<EyeSlash className="h-4 w-4 text-muted-foreground" />
+								<EyeOffIcon className="h-4 w-4 text-muted-foreground" />
 							) : (
-								<Eye className="h-4 w-4 text-muted-foreground" />
+								<EyeIcon className="h-4 w-4 text-muted-foreground" />
 							)}
 						</Toggle>
 					</div>
@@ -237,8 +237,8 @@ export const ShowEnvironment = ({ id, type }: Props) => {
 								control={form.control}
 								name="environment"
 								render={({ field }) => (
-									<FormItem>
-										<FormControl className="">
+								<FormItem>
+									<FormControl className="">
 											<CodeEditor
 												style={
 													{

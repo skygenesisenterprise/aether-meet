@@ -1,11 +1,11 @@
-import {
-	ArrowUpRight,
-	CheckCircle,
-	CircleNotch,
-	Copy,
-	XCircle,
-} from "@phosphor-icons/react";
 import copy from "copy-to-clipboard";
+import {
+	ArrowUpRightIcon,
+	CheckCircle2,
+	CopyIcon,
+	Loader2,
+	XCircleIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -157,11 +157,11 @@ export const DeployStep = ({ environmentId, onNext, plainTitle }: Props) => {
 						}`}
 					>
 						{isDone ? (
-							<CheckCircle className="size-3.5" />
+							<CheckCircle2 className="size-3.5" />
 						) : isError ? (
-							<XCircle className="size-3.5" />
+							<XCircleIcon className="size-3.5" />
 						) : (
-							<CircleNotch className="size-3.5 animate-spin" />
+							<Loader2 className="size-3.5 animate-spin" />
 						)}
 						{isDone ? "Live" : isError ? "Deploy failed" : "Deploying"}
 					</span>
@@ -202,11 +202,11 @@ export const DeployStep = ({ environmentId, onNext, plainTitle }: Props) => {
 										toast.success("Copied to clipboard");
 									}}
 								>
-									<Copy className="size-4" />
+									<CopyIcon className="size-4" />
 								</Button>
 								<Button variant="ghost" size="icon" asChild>
 									<a href={deploying.url} target="_blank" rel="noreferrer">
-										<ArrowUpRight className="size-4" />
+										<ArrowUpRightIcon className="size-4" />
 									</a>
 								</Button>
 							</div>
@@ -215,7 +215,7 @@ export const DeployStep = ({ environmentId, onNext, plainTitle }: Props) => {
 				) : !isDone && !isError ? (
 					<div className="rounded-2xl border p-5 max-w-md">
 						<div className="flex items-center gap-3 text-sm text-muted-foreground">
-							<CircleNotch className="size-4 animate-spin shrink-0" />
+							<Loader2 className="size-4 animate-spin shrink-0" />
 							Waiting for the build to finish...
 						</div>
 					</div>
@@ -260,7 +260,7 @@ export const DeployStep = ({ environmentId, onNext, plainTitle }: Props) => {
 					<span className="font-mono text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-2">
 						{starting === "nginx" ? (
 							<>
-								<CircleNotch className="size-3.5 animate-spin" />
+								<Loader2 className="size-3.5 animate-spin" />
 								Starting...
 							</>
 						) : (
@@ -286,11 +286,9 @@ export const DeployStep = ({ environmentId, onNext, plainTitle }: Props) => {
 								isLoading={starting === template.id}
 								onClick={() => handleTemplate(template.id)}
 								className="justify-start"
-							>
-								{" "}
-								{/* biome-ignore lint/performance/noImgElement: dynamic template logo URL, next/image cannot optimize it */}
+							>								{/* biome-ignore lint/performance/noImgElement: dynamic template logo URL, next/image cannot optimize it */}
 								<img
-									src={`/api/templates/${template.id}/${template.logo}`}
+								src={`/api/templates/${template.id}/${template.logo}`}
 									alt={template.name}
 									className="size-4 object-contain shrink-0"
 								/>

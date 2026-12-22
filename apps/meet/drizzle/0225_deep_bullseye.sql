@@ -1,1 +1,0 @@
-ALTER TABLE "github" ADD COLUMN "githubOfficialAccountName" text;

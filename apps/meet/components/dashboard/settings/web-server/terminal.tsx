@@ -7,7 +7,6 @@ import { AttachAddon } from "@xterm/addon-attach";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { useTheme } from "next-themes";
 import { fixMacOsAltKeys } from "@/lib/terminal-keyboard";
-import { getApiWebSocketUrl } from "@/lib/ws-url";
 import { getLocalServerData } from "./local-server-config";
 
 interface Props {
@@ -52,19 +51,22 @@ export const Terminal: React.FC<Props> = ({ id, serverId }) => {
 		term.loadAddon(addonFit);
 		addonFit.fit();
 
-		const params: Record<string, string | number> = {
-			serverId,
-			cols: term.cols,
-			rows: term.rows,
-		};
+		const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+
+		const urlParams = new URLSearchParams();
+		urlParams.set("serverId", serverId);
+		urlParams.set("cols", term.cols.toString());
+		urlParams.set("rows", term.rows.toString());
 
 		if (serverId === "local") {
 			const { port, username } = getLocalServerData();
-			params.port = port;
-			params.username = username;
+			urlParams.set("port", port.toString());
+			urlParams.set("username", username);
 		}
 
-		const ws = new WebSocket(getApiWebSocketUrl("/terminal", params));
+		const wsUrl = `${protocol}//${window.location.host}/terminal?${urlParams}`;
+
+		const ws = new WebSocket(wsUrl);
 		const addonAttach = new AttachAddon(ws);
 		term.loadAddon(addonAttach);
 

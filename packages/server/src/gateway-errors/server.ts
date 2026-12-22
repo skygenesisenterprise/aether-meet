@@ -117,8 +117,8 @@ export const handleGatewayErrorRequest = (
 	response.setHeader("X-Frame-Options", "DENY");
 	response.setHeader("Referrer-Policy", "no-referrer");
 	response.setHeader("X-Robots-Tag", "noindex, nofollow");
-	response.setHeader("X-Aether Meet-Error-Code", definition.code);
-	response.setHeader("X-Aether Meet-Request-Id", requestId);
+	response.setHeader("X-AetherMeet-Error-Code", definition.code);
+	response.setHeader("X-AetherMeet-Request-Id", requestId);
 	response.setHeader(
 		"Content-Security-Policy",
 		"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",

@@ -55,12 +55,7 @@ export const displayMetricValue = (metric: HomeMetric): string => {
 
 export const HOME_TONES: Record<
 	HomeTone,
-	{
-		bar: string;
-		dot: string;
-		text: string;
-		badge: "green" | "yellow" | "red" | "blue" | "blank";
-	}
+	{ bar: string; dot: string; text: string; badge: "green" | "yellow" | "red" | "blue" | "blank" }
 > = {
 	healthy: {
 		bar: "bg-emerald-500",
@@ -141,5 +136,6 @@ export const formatLimit = (limit: number | null): string =>
 	limit === null ? "Unlimited" : String(limit);
 
 /** Sum of a segment distribution. */
-export const segmentTotal = (segments: Array<{ value: number }>): number =>
-	segments.reduce((total, segment) => total + segment.value, 0);
+export const segmentTotal = (
+	segments: Array<{ value: number }>,
+): number => segments.reduce((total, segment) => total + segment.value, 0);

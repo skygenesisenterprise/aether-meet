@@ -1,9 +1,4 @@
-import {
-	CheckCircle,
-	Info,
-	Warning,
-	WarningCircle,
-} from "@phosphor-icons/react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props extends React.ComponentPropsWithoutRef<"div"> {
@@ -19,16 +14,16 @@ const iconMap = {
 	success: {
 		className:
 			"bg-green-50 dark:bg-green-950 text-green-600 dark:text-green-400",
-		icon: CheckCircle,
+		icon: CheckCircle2,
 	},
 	warning: {
 		className:
 			"bg-orange-50 dark:bg-orange-950 text-orange-600 dark:text-orange-400",
-		icon: WarningCircle,
+		icon: AlertCircle,
 	},
 	error: {
 		className: "bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400",
-		icon: Warning,
+		icon: AlertTriangle,
 	},
 };
 

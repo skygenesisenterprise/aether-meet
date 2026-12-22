@@ -23,7 +23,7 @@ const traefikLine = (overrides: Record<string, unknown> = {}) =>
 		Duration: 45_000_000,
 		OriginStatus: 200,
 		RequestContentSize: 12,
-		RequestHost: "aethermeet.com",
+		RequestHost: "aether-meet.com",
 		RequestMethod: "get",
 		RequestPath: "/pricing?token=super-secret#anchor",
 		RequestProtocol: "HTTP/2.0",
@@ -93,8 +93,8 @@ describe("normalizeRoute", () => {
 
 describe("host and referrer normalisation", () => {
 	it("lowercases hosts and drops the port", () => {
-		expect(normalizeHost("AetherMeet.COM:8443")).toBe("aethermeet.com");
-		expect(normalizeHost("aethermeet.com.")).toBe("aethermeet.com");
+		expect(normalizeHost("aether-meet.COM:8443")).toBe("aether-meet.com");
+		expect(normalizeHost("aether-meet.com.")).toBe("aether-meet.com");
 		expect(normalizeHost("[::1]:3000")).toBe("::1");
 		expect(normalizeHost(null)).toBe("");
 	});
@@ -142,7 +142,7 @@ describe("parseTraefikAccessLogLine", () => {
 		const event = parseTraefikAccessLogLine(traefikLine());
 		expect(event).not.toBeNull();
 		expect(event).toMatchObject({
-			host: "aethermeet.com",
+			host: "aether-meet.com",
 			route: "/pricing",
 			method: "GET",
 			status: 200,
@@ -172,7 +172,7 @@ describe("parseTraefikAccessLogLine", () => {
 		// A record truncated by log rotation must be dropped, not guessed at.
 		expect(
 			parseTraefikAccessLogLine(
-				'{"StartUTC":"2026-01-01","RequestHost":"aethermeet.com"',
+				'{"StartUTC":"2026-01-01","RequestHost":"aether-meet.com"',
 			),
 		).toBeNull();
 	});
@@ -216,17 +216,17 @@ describe("parseTraefikAccessLog", () => {
 
 describe("resolvePropertyId", () => {
 	const properties = [
-		{ id: "apex", domain: "aethermeet.com", matchesSubdomains: true },
-		{ id: "docs", domain: "docs.aethermeet.com", matchesSubdomains: false },
-		{ id: "api", domain: "api.aethermeet.com", matchesSubdomains: false },
+		{ id: "apex", domain: "aether-meet.com", matchesSubdomains: true },
+		{ id: "docs", domain: "docs.aether-meet.com", matchesSubdomains: false },
+		{ id: "api", domain: "api.aether-meet.com", matchesSubdomains: false },
 	];
 
 	it("prefers the most specific declared domain", () => {
-		expect(resolvePropertyId("aethermeet.com", properties)).toBe("apex");
-		expect(resolvePropertyId("www.aethermeet.com", properties)).toBe("apex");
-		expect(resolvePropertyId("docs.aethermeet.com", properties)).toBe("docs");
+		expect(resolvePropertyId("aether-meet.com", properties)).toBe("apex");
+		expect(resolvePropertyId("www.aether-meet.com", properties)).toBe("apex");
+		expect(resolvePropertyId("docs.aether-meet.com", properties)).toBe("docs");
 		expect(
-			resolvePropertyId("deep.docs.aethermeet.com", properties),
+			resolvePropertyId("deep.docs.aether-meet.com", properties),
 		).toBe("apex");
 	});
 
@@ -237,8 +237,8 @@ describe("resolvePropertyId", () => {
 
 	it("ignores sub-domains when the property forbids them", () => {
 		expect(
-			resolvePropertyId("extra.api.aethermeet.com", [
-				{ id: "api", domain: "api.aethermeet.com", matchesSubdomains: false },
+			resolvePropertyId("extra.api.aether-meet.com", [
+				{ id: "api", domain: "api.aether-meet.com", matchesSubdomains: false },
 			]),
 		).toBeUndefined();
 	});

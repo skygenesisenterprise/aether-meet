@@ -79,11 +79,6 @@ export interface ServerMetrics {
 	timestamp: string;
 }
 
-// The monitoring page reads this on every load, inside a tRPC batch that also
-// carries the Docker stats. A monitoring host that accepts the connection but
-// never answers must fail fast instead of holding the whole page.
-const METRICS_REQUEST_TIMEOUT_MS = 5_000;
-
 async function fetchServerMetrics(input: {
 	url: string;
 	token: string;
@@ -91,25 +86,11 @@ async function fetchServerMetrics(input: {
 }): Promise<ServerMetrics[]> {
 	const url = new URL(input.url);
 	url.searchParams.append("limit", input.dataPoints);
-	let response: Response;
-	try {
-		response = await fetch(url.toString(), {
-			headers: {
-				Authorization: `Bearer ${input.token}`,
-			},
-			signal: AbortSignal.timeout(METRICS_REQUEST_TIMEOUT_MS),
-		});
-	} catch (error) {
-		if (
-			error instanceof Error &&
-			(error.name === "TimeoutError" || error.name === "AbortError")
-		) {
-			throw new Error(
-				`The monitoring endpoint ${url.host} did not answer within ${METRICS_REQUEST_TIMEOUT_MS / 1000} seconds.`,
-			);
-		}
-		throw error;
-	}
+	const response = await fetch(url.toString(), {
+		headers: {
+			Authorization: `Bearer ${input.token}`,
+		},
+	});
 	if (!response.ok) {
 		throw new Error(
 			`Error ${response.status}: ${response.statusText}. Ensure the container is running and this service is included in the monitoring configuration.`,
@@ -150,8 +131,8 @@ const toServerOnboardingError = (
 		code: "BAD_REQUEST",
 		message:
 			phase === "provision"
-				? "Could not connect to the server or install Aether Meet's SSH key. Check the address, port, credentials, and that this account has root or passwordless sudo access."
-				: "Aether Meet's SSH key was installed but could not be verified. Ensure public key authentication is enabled for this account.",
+				? "Could not connect to the server or install AetherMeet's SSH key. Check the address, port, credentials, and that this account has root or passwordless sudo access."
+				: "AetherMeet's SSH key was installed but could not be verified. Ensure public key authentication is enabled for this account.",
 		cause: error,
 	});
 };
@@ -239,7 +220,7 @@ export const serverRouter = createTRPCRouter({
 				}
 			};
 
-			// 1. Reach the server, authenticate, and install Aether Meet's public key.
+			// 1. Reach the server, authenticate, and install AetherMeet's public key.
 			// Connectivity, authentication, authorization and host-key failures are
 			// distinguished so the error shown to the user is actionable.
 			try {
@@ -566,7 +547,7 @@ export const serverRouter = createTRPCRouter({
 				if (webServerSettings) {
 					metricTargets.unshift({
 						serverId: "aether-meet-instance",
-						name: "Aether Meet instance",
+						name: "AetherMeet instance",
 						ipAddress: webServerSettings.serverIp ?? "",
 						metricsConfig: webServerSettings.metricsConfig,
 					});
@@ -669,18 +650,9 @@ export const serverRouter = createTRPCRouter({
 					});
 				}
 				return observable<string>((emit) => {
-					// `serverSetup` records success/failure in the deployment and emits a
-					// terminal marker. Complete the stream afterwards so the client can
-					// release the subscription instead of holding it open forever.
-					void serverSetup(input.serverId, (log) => {
+					serverSetup(input.serverId, (log) => {
 						emit.next(log);
-					})
-						.catch((error) => {
-							console.error("Server setup subscription failed", error);
-						})
-						.finally(() => {
-							emit.complete();
-						});
+					});
 				});
 			} catch (error) {
 				throw error;

@@ -1,10 +1,9 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Database, Question, Warning } from "@phosphor-icons/react";
+import { AlertTriangle, Database, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import {
 	LibsqlIcon,
 	MariadbIcon,
@@ -219,7 +218,11 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 	const utils = api.useUtils();
 	const [visible, setVisible] = useState(false);
 	const slug = slugify(projectName);
-	const { servers, showLocalOption, validate } = useDeploymentSources();
+	const { data: isCloud } = api.settings.isCloud.useQuery();
+	const { data: webServerSettings } =
+		api.settings.getWebServerSettings.useQuery();
+	const showLocalOption = !isCloud && !webServerSettings?.remoteServersOnly;
+	const { data: servers } = api.server.withSSHKey.useQuery();
 	const libsqlMutation = api.libsql.create.useMutation();
 	const mariadbMutation = api.mariadb.create.useMutation();
 	const mongoMutation = api.mongo.create.useMutation();
@@ -230,7 +233,11 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 	// Get environment data to extract projectId
 	const { data: environment } = api.environment.one.useQuery({ environmentId });
 
-	const shouldShowServerDropdown = servers.length > 0;
+	const hasServers = servers && servers.length > 0;
+	// Show dropdown logic based on cloud environment
+	// Cloud: show only if there are remote servers (no aether-meet option)
+	// Self-hosted: show only if there are remote servers (aether-meet is default, hide if no remote servers)
+	const shouldShowServerDropdown = hasServers;
 
 	const form = useForm({
 		defaultValues: {
@@ -260,26 +267,13 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 	const onSubmit = async (data: AddDatabase) => {
 		const defaultDockerImage =
 			data.dockerImage || dockerImageDefaultPlaceholder[data.type];
-		const serverId = data.serverId === "aether-meet" ? undefined : data.serverId;
-		const databaseServerId = serverId ?? null;
-
-		try {
-			await validate(serverId);
-		} catch (error) {
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Unable to validate the selected server",
-			);
-			return;
-		}
 
 		let promise: Promise<unknown> | null = null;
 		const commonParams = {
 			name: data.name,
 			appName: data.appName,
 			dockerImage: defaultDockerImage,
-			serverId,
+			serverId: data.serverId === "aether-meet" ? undefined : data.serverId,
 			environmentId,
 			description: data.description,
 		};
@@ -293,7 +287,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 				databasePassword: data.databasePassword,
 				databaseUser:
 					data.databaseUser || databasesUserDefaultPlaceholder[data.type],
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 			});
 		} else if (data.type === "mariadb") {
 			promise = mariadbMutation.mutateAsync({
@@ -303,7 +297,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 				databaseName: data.databaseName || "mariadb",
 				databaseUser:
 					data.databaseUser || databasesUserDefaultPlaceholder[data.type],
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 			});
 		} else if (data.type === "mongo") {
 			promise = mongoMutation.mutateAsync({
@@ -311,7 +305,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 				databasePassword: data.databasePassword,
 				databaseUser:
 					data.databaseUser || databasesUserDefaultPlaceholder[data.type],
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 				replicaSets: data.replicaSets,
 			});
 		} else if (data.type === "mysql") {
@@ -321,7 +315,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 				databaseName: data.databaseName || "mysql",
 				databaseUser:
 					data.databaseUser || databasesUserDefaultPlaceholder[data.type],
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 				databaseRootPassword: data.databaseRootPassword || "",
 			});
 		} else if (data.type === "postgres") {
@@ -331,13 +325,13 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 				databaseName: data.databaseName || "postgres",
 				databaseUser:
 					data.databaseUser || databasesUserDefaultPlaceholder[data.type],
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 			});
 		} else if (data.type === "redis") {
 			promise = redisMutation.mutateAsync({
 				...commonParams,
 				databasePassword: data.databasePassword,
-				serverId: databaseServerId,
+				serverId: data.serverId === "aether-meet" ? null : data.serverId,
 			});
 		}
 
@@ -432,7 +426,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 									<FormMessage />
 									{activeMutation[field.value].isError && (
 										<div className="flex flex-row gap-4 rounded-lg bg-red-50 p-2 dark:bg-red-950">
-											<Warning className="text-red-600 dark:text-red-400" />
+											<AlertTriangle className="text-red-600 dark:text-red-400" />
 											<span className="text-sm text-red-600 dark:text-red-400">
 												{activeMutation[field.value].error?.message}
 											</span>
@@ -486,7 +480,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 													<SelectTrigger>
 														<SelectValue
 															placeholder={
-																showLocalOption ? "Aether Meet" : "Select a Server"
+																showLocalOption ? "aether-meet" : "Select a Server"
 															}
 														/>
 													</SelectTrigger>
@@ -495,7 +489,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 															{showLocalOption && (
 																<SelectItem value="aether-meet">
 																	<span className="flex items-center gap-2 justify-between w-full">
-																		<span>Aether Meet</span>
+																		<span>aether-meet</span>
 																		<span className="text-muted-foreground text-xs self-center">
 																			Default
 																		</span>
@@ -532,7 +526,7 @@ export const AddDatabase = ({ environmentId, projectName }: Props) => {
 												<TooltipProvider delayDuration={0}>
 													<Tooltip>
 														<TooltipTrigger asChild>
-															<Question className="size-4 text-muted-foreground" />
+															<HelpCircle className="size-4 text-muted-foreground" />
 														</TooltipTrigger>
 														<TooltipContent side="right">
 															<p>

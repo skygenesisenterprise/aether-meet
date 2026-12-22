@@ -1,7 +1,5 @@
 "use client";
 
-import { toast } from "sonner";
-import { useDeploymentSources } from "@/components/dashboard/project/use-deployment-sources";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,8 +23,14 @@ const examples = [
 ];
 
 export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
-	const { servers, showLocalOption, validate } = useDeploymentSources();
-	const shouldShowServerDropdown = servers.length > 0;
+	// Get servers from the API
+	const { data: servers } = api.server.withSSHKey.useQuery();
+	const { data: isCloud } = api.settings.isCloud.useQuery();
+	const hasServers = servers && servers.length > 0;
+	// Show dropdown logic based on cloud environment
+	// Cloud: show only if there are remote servers (no aether-meet option)
+	// Self-hosted: show only if there are remote servers (aether-meet is default, hide if no remote servers)
+	const shouldShowServerDropdown = hasServers;
 
 	const handleExampleClick = (example: string) => {
 		setTemplateInfo({ ...templateInfo, userInput: example });
@@ -57,26 +61,16 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 							<Select
 								value={
 									templateInfo.server?.serverId ||
-									(showLocalOption ? "aether-meet" : undefined)
+									(!isCloud ? "aether-meet" : undefined)
 								}
-								onValueChange={async (value) => {
-									try {
-										await validate(value === "aether-meet" ? undefined : value);
-									} catch (error) {
-										toast.error(
-											error instanceof Error
-												? error.message
-												: "Unable to validate the selected server",
-										);
-										return;
-									}
+								onValueChange={(value) => {
 									if (value === "aether-meet") {
 										setTemplateInfo({
 											...templateInfo,
 											server: undefined,
 										});
 									} else {
-										const server = servers.find((s) => s.serverId === value);
+										const server = servers?.find((s) => s.serverId === value);
 										if (server) {
 											setTemplateInfo({
 												...templateInfo,
@@ -88,17 +82,15 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 							>
 								<SelectTrigger className="w-full">
 									<SelectValue
-										placeholder={
-											showLocalOption ? "Aether Meet" : "Select a Server"
-										}
+										placeholder={!isCloud ? "aether-meet" : "Select a Server"}
 									/>
 								</SelectTrigger>
 								<SelectContent>
 									<SelectGroup>
-										{showLocalOption && (
+										{!isCloud && (
 											<SelectItem value="aether-meet">
 												<span className="flex items-center gap-2 justify-between w-full">
-													<span>Aether Meet</span>
+													<span>aether-meet</span>
 													<span className="text-muted-foreground text-xs self-center">
 														Default
 													</span>
@@ -111,7 +103,7 @@ export const StepOne = ({ setTemplateInfo, templateInfo }: any) => {
 											</SelectItem>
 										))}
 										<SelectLabel>
-											Servers ({servers.length + (showLocalOption ? 1 : 0)})
+											Servers ({servers?.length + (!isCloud ? 1 : 0)})
 										</SelectLabel>
 									</SelectGroup>
 								</SelectContent>

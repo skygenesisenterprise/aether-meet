@@ -1,4 +1,4 @@
-import { CaretUpDown, Check, X } from "@phosphor-icons/react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertBlock } from "@/components/shared/alert-block";
@@ -197,7 +197,7 @@ export const AssignNetworks = ({ id, type }: Props) => {
 										} selected`
 									: "Select networks..."}
 							</span>
-							<CaretUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+							<ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
 						</Button>
 					</PopoverTrigger>
 					<PopoverContent

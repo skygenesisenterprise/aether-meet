@@ -1,4 +1,4 @@
-import { CaretRight, Check } from "@phosphor-icons/react";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import * as React from "react";
 import { markNestedPopupClosed } from "@/components/ui/nested-popup-context";
@@ -135,7 +135,7 @@ function DropdownMenuCheckboxItem({
 				data-slot="dropdown-menu-checkbox-item-indicator"
 			>
 				<DropdownMenuPrimitive.ItemIndicator>
-					<Check />
+					<CheckIcon />
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
 			{children}
@@ -177,7 +177,7 @@ function DropdownMenuRadioItem({
 				data-slot="dropdown-menu-radio-item-indicator"
 			>
 				<DropdownMenuPrimitive.ItemIndicator>
-					<Check />
+					<CheckIcon />
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
 			{children}
@@ -259,7 +259,7 @@ function DropdownMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<CaretRight className="ml-auto" />
+			<ChevronRightIcon className="ml-auto" />
 		</DropdownMenuPrimitive.SubTrigger>
 	);
 }
@@ -282,18 +282,18 @@ function DropdownMenuSubContent({
 
 export {
 	DropdownMenu,
-	DropdownMenuCheckboxItem,
+	DropdownMenuPortal,
+	DropdownMenuTrigger,
 	DropdownMenuContent,
 	DropdownMenuGroup,
-	DropdownMenuItem,
 	DropdownMenuLabel,
-	DropdownMenuPortal,
+	DropdownMenuItem,
+	DropdownMenuCheckboxItem,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
 	DropdownMenuShortcut,
 	DropdownMenuSub,
-	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-	DropdownMenuTrigger,
+	DropdownMenuSubContent,
 };

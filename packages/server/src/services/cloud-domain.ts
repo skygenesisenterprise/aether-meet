@@ -12,7 +12,7 @@ import { ensureCloudWildcardRecord } from "./cloud-domain-dns";
 import { isManagedCloud } from "./instance-identity";
 
 /**
- * Aether Meet Cloud managed hostnames (issue https://github.com/skygenesisenterprise/aether-meet/issues/113).
+ * Aether Meet managed hostnames (issue https://github.com/skygenesisenterprise/aether-meet/issues/113).
  *
  * Allocation lives in `cloud_domain`, not in `domain`: the ledger must survive
  * application deletion so a released hostname can never be handed to another

@@ -1,5 +1,5 @@
 import { standardSchemaResolver as zodResolver } from "@hookform/resolvers/standard-schema";
-import { Plus, Question, SlidersHorizontal, X } from "@phosphor-icons/react";
+import { HelpCircle, Plus, Settings2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -157,7 +157,7 @@ export const ShowPreviewSettings = ({ applicationId }: Props) => {
 			<Dialog open={isOpen} onOpenChange={setIsOpen}>
 				<DialogTrigger asChild>
 					<Button variant="outline">
-						<SlidersHorizontal className="size-4" />
+						<Settings2 className="size-4" />
 						Configure
 					</Button>
 				</DialogTrigger>
@@ -234,7 +234,7 @@ export const ShowPreviewSettings = ({ applicationId }: Props) => {
 													<TooltipProvider>
 														<Tooltip>
 															<TooltipTrigger asChild>
-																<Question className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
+																<HelpCircle className="size-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
 															</TooltipTrigger>
 															<TooltipContent>
 																<p>

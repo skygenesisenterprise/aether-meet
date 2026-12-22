@@ -100,7 +100,7 @@ const readGatewayErrorsScript = (): string | null => {
 	const candidates = [
 		process.env.AETHER_MEET_GATEWAY_ERRORS_SCRIPT_PATH,
 		path.join(process.cwd(), "dist/gateway-errors-server.cjs"),
-		path.join(process.cwd(), "apps/aether-meet/dist/gateway-errors-server.cjs"),
+		path.join(process.cwd(), "apps/identity/dist/gateway-errors-server.cjs"),
 	].filter((candidate): candidate is string => Boolean(candidate));
 
 	for (const candidate of candidates) {

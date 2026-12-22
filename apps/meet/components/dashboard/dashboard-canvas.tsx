@@ -1,14 +1,14 @@
 import {
-	ArrowCounterClockwise,
 	ArrowDown,
-	ArrowsClockwise,
-	ArrowsLeftRight,
+	ArrowLeftRight,
 	ArrowUp,
-	Record as CircleDot,
+	CircleDot,
 	Database,
+	LayoutDashboard,
+	RefreshCw,
+	RotateCcw,
 	SlidersHorizontal,
-	SquaresFour,
-} from "@phosphor-icons/react";
+} from "lucide-react";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,7 @@ export function DashboardCanvas({
 	title,
 	description,
 	widgets,
-	dataSourceLabel = "Aether Meet API",
+	dataSourceLabel = "aether-meet API",
 	emptyMessage = "No dashboard blocks are available.",
 }: DashboardCanvasProps) {
 	const [preferences, setPreferences] = useState<DashboardPreferences>({
@@ -196,7 +196,7 @@ export function DashboardCanvas({
 									size="icon-sm"
 									aria-label="Dashboard blocks"
 								>
-									<SquaresFour aria-hidden />
+									<LayoutDashboard aria-hidden />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-56">
@@ -234,7 +234,7 @@ export function DashboardCanvas({
 												setPreferences({ hidden: [], order: [], sizes: {} })
 											}
 										>
-											<ArrowCounterClockwise aria-hidden />
+											<RotateCcw aria-hidden />
 											Reset layout
 										</DropdownMenuItem>
 									</>
@@ -247,7 +247,7 @@ export function DashboardCanvas({
 							aria-label="Refresh dashboard data"
 							onClick={() => window.location.reload()}
 						>
-							<ArrowsClockwise aria-hidden />
+							<RefreshCw aria-hidden />
 						</Button>
 					</div>
 				</div>
@@ -324,7 +324,7 @@ export function DashboardCanvas({
 													}))
 												}
 											>
-												<ArrowsLeftRight aria-hidden />
+												<ArrowLeftRight aria-hidden />
 											</Button>
 										</div>
 									</div>
@@ -336,7 +336,10 @@ export function DashboardCanvas({
 				</ul>
 			) : (
 				<div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-12 text-center">
-					<SquaresFour className="size-8 text-muted-foreground" aria-hidden />
+					<LayoutDashboard
+						className="size-8 text-muted-foreground"
+						aria-hidden
+					/>
 					<p className="text-sm text-muted-foreground">
 						{preferences.hidden.length > 0
 							? "All dashboard blocks are hidden."
@@ -353,7 +356,7 @@ export function DashboardCanvas({
 								}))
 							}
 						>
-							<ArrowCounterClockwise aria-hidden />
+							<RotateCcw aria-hidden />
 							Restore default blocks
 						</Button>
 					)}

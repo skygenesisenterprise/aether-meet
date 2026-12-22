@@ -1,6 +1,6 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 
-import { NotePencil, Plus } from "@phosphor-icons/react";
+import { PlusIcon, SquarePen } from "lucide-react";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -220,12 +220,12 @@ export const HandleProject = ({ projectId }: Props) => {
 						className="w-full cursor-pointer space-x-3"
 						onSelect={(e) => e.preventDefault()}
 					>
-						<NotePencil className="size-4" />
+						<SquarePen className="size-4" />
 						<span>Update</span>
 					</DropdownMenuItem>
 				) : (
 					<Button>
-						<Plus className="h-4 w-4" />
+						<PlusIcon className="h-4 w-4" />
 						Create Project
 					</Button>
 				)}

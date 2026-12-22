@@ -1,4 +1,4 @@
-import { CircleNotch, Copy } from "@phosphor-icons/react";
+import { Copy, Loader2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -35,8 +35,7 @@ export type Services = {
 		| "mongo"
 		| "mysql"
 		| "postgres"
-		| "redis"
-		| "game-server";
+		| "redis";
 	description?: string | null;
 	id: string;
 	createdAt: string;
@@ -139,11 +138,6 @@ export const DuplicateProject = ({
 		}
 
 		// TODO: Update duplicate API to support targetProjectId and targetEnvironmentId
-		if (selectedServices.some((service) => service.type === "game-server")) {
-			toast.error("Duplicating game servers is not supported yet");
-			return;
-		}
-
 		await duplicateProject({
 			sourceEnvironmentId: selectedTargetEnvironment,
 			name,
@@ -151,15 +145,7 @@ export const DuplicateProject = ({
 			includeServices: true,
 			selectedServices: selectedServices.map((service) => ({
 				id: service.id,
-				type: service.type as
-					| "application"
-					| "compose"
-					| "libsql"
-					| "mariadb"
-					| "mongo"
-					| "mysql"
-					| "postgres"
-					| "redis",
+				type: service.type,
 			})),
 			duplicateInSameProject: duplicateType === "existing-environment",
 		});
@@ -249,70 +235,71 @@ export const DuplicateProject = ({
 						</>
 					)}
 
-					{duplicateType === "existing-environment" &&
-						(allProjects?.filter((p) => p.projectId !== environmentId)
-							.length === 0 ? (
-							<div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
-								<p className="text-sm text-muted-foreground">
-									No other projects available. Create a new project first.
-								</p>
-							</div>
-						) : (
-							<>
-								{/* Step 1: Select Project */}
-								<div className="grid gap-2">
-									<Label>Target Project</Label>
-									<Select
-										value={selectedTargetProject}
-										onValueChange={(value) => {
-											setSelectedTargetProject(value);
-											setSelectedTargetEnvironment(""); // Reset environment when project changes
-										}}
-									>
-										<SelectTrigger>
-											<SelectValue placeholder="Select target project" />
-										</SelectTrigger>
-										<SelectContent>
-											{allProjects
-												?.filter((p) => p.projectId !== environmentId)
-												.map((project) => (
-													<SelectItem
-														key={project.projectId}
-														value={project.projectId}
-													>
-														{project.name}
-													</SelectItem>
-												))}
-										</SelectContent>
-									</Select>
+					{duplicateType === "existing-environment" && (
+						allProjects?.filter((p) => p.projectId !== environmentId)
+								.length === 0 ? (
+								<div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
+									<p className="text-sm text-muted-foreground">
+										No other projects available. Create a new project first.
+									</p>
 								</div>
-
-								{/* Step 2: Select Environment (only show if project is selected) */}
-								{selectedTargetProject && (
+							) : (
+								<>
+									{/* Step 1: Select Project */}
 									<div className="grid gap-2">
-										<Label>Target Environment</Label>
+										<Label>Target Project</Label>
 										<Select
-											value={selectedTargetEnvironment}
-											onValueChange={setSelectedTargetEnvironment}
+											value={selectedTargetProject}
+											onValueChange={(value) => {
+												setSelectedTargetProject(value);
+												setSelectedTargetEnvironment(""); // Reset environment when project changes
+											}}
 										>
 											<SelectTrigger>
-												<SelectValue placeholder="Select target environment" />
+												<SelectValue placeholder="Select target project" />
 											</SelectTrigger>
 											<SelectContent>
-												{selectedProjectEnvironments?.map((env) => (
-													<SelectItem
-														key={env.environmentId}
-														value={env.environmentId}
-													>
-														{env.name}
-													</SelectItem>
-												))}
+												{allProjects
+													?.filter((p) => p.projectId !== environmentId)
+													.map((project) => (
+														<SelectItem
+															key={project.projectId}
+															value={project.projectId}
+														>
+															{project.name}
+														</SelectItem>
+													))}
 											</SelectContent>
 										</Select>
 									</div>
-								)}
-							</>
-						))}
+
+									{/* Step 2: Select Environment (only show if project is selected) */}
+									{selectedTargetProject && (
+										<div className="grid gap-2">
+											<Label>Target Environment</Label>
+											<Select
+												value={selectedTargetEnvironment}
+												onValueChange={setSelectedTargetEnvironment}
+											>
+												<SelectTrigger>
+													<SelectValue placeholder="Select target environment" />
+												</SelectTrigger>
+												<SelectContent>
+													{selectedProjectEnvironments?.map((env) => (
+														<SelectItem
+															key={env.environmentId}
+															value={env.environmentId}
+														>
+															{env.name}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+										</div>
+									)}
+								</>
+							)
+					)}
 
 					<div className="grid gap-2">
 						<Label>Selected services to duplicate</Label>
@@ -347,7 +334,7 @@ export const DuplicateProject = ({
 					>
 						{isPending ? (
 							<>
-								<CircleNotch className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 								{duplicateType === "new-project"
 									? "Duplicating to new project..."
 									: "Duplicating to environment..."}
