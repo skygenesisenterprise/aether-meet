@@ -5,7 +5,6 @@ import {
 	findObjectStorageBucketsByOrganizationId,
 	findObjectStorageProviderInOrganization,
 	findObjectStorageProvidersByOrganizationId,
-	getObjectStorageBucketUsage,
 	getObjectStorageProviderHealth,
 	listObjectStorageDescriptors,
 	maskObjectStorageConfig,
@@ -165,7 +164,6 @@ export const objectStorageRouter = createTRPCRouter({
 				providerType,
 				config,
 				bucket: input.bucket,
-				serverId: input.serverId,
 			});
 			return true;
 		}),
@@ -245,21 +243,10 @@ export const objectStorageRouter = createTRPCRouter({
 			return true;
 		}),
 
-	/**
-	 * Every bucket in the organization, enriched with the number of backup
-	 * destinations that consume it (the "usage/status" the issue asks for).
-	 */
 	buckets: withPermission("objectStorage", "read").query(async ({ ctx }) => {
-		const [buckets, usage] = await Promise.all([
-			findObjectStorageBucketsByOrganizationId(
-				ctx.session.activeOrganizationId,
-			),
-			getObjectStorageBucketUsage(ctx.session.activeOrganizationId),
-		]);
-		return buckets.map((bucket) => ({
-			...bucket,
-			usedBy: usage[bucket.objectStorageBucketId] ?? 0,
-		}));
+		return await findObjectStorageBucketsByOrganizationId(
+			ctx.session.activeOrganizationId,
+		);
 	}),
 
 	bucket: withPermission("objectStorage", "read")
@@ -302,7 +289,6 @@ export const objectStorageRouter = createTRPCRouter({
 				providerType: provider.providerType,
 				config: provider.config,
 				bucket: bucket.bucket,
-				serverId: input.serverId,
 			});
 			return true;
 		}),

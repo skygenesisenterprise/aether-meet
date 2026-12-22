@@ -3,10 +3,8 @@ import {
 	createOrganizationUserWithCredentials,
 	findNotificationById,
 	findOrganizationById,
-	findUserById,
 	getAetherMeetUrl,
 	getUserByToken,
-	getWebServerSettings,
 	IS_CLOUD,
 	removeUserById,
 	renderInvitationEmail,
@@ -17,7 +15,6 @@ import {
 import { db } from "@aether-meet/server/db";
 import {
 	account,
-	apiAssignPermissions,
 	apiFindOneToken,
 	apikey,
 	apiUpdateUser,
@@ -37,7 +34,6 @@ import { z } from "zod";
 import { apiKeyNameSchema, parseApiKeyOrganizationId } from "@/lib/api-keys";
 import { audit } from "@/server/api/utils/audit";
 import {
-	adminProcedure,
 	createTRPCRouter,
 	protectedProcedure,
 	publicProcedure,
@@ -51,11 +47,9 @@ const apiCreateApiKey = z.object({
 	metadata: z.object({
 		organizationId: z.string(),
 	}),
-	// Rate limiting
 	rateLimitEnabled: z.boolean().optional(),
 	rateLimitTimeWindow: z.number().optional(),
 	rateLimitMax: z.number().optional(),
-	// Request limiting
 	remaining: z.number().optional(),
 	refillAmount: z.number().optional(),
 	refillInterval: z.number().optional(),
@@ -88,7 +82,6 @@ export const userRouter = createTRPCRouter({
 				},
 			});
 
-			// If user not found in the organization, deny access
 			if (!memberResult) {
 				throw new TRPCError({
 					code: "NOT_FOUND",
@@ -96,10 +89,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Allow access if:
-			// 1. User is requesting their own information
-			// 2. User is owner/admin
-			// 3. User has member.update permission (custom roles managing permissions)
 			if (
 				memberResult.userId !== ctx.user.id &&
 				ctx.user.role !== "owner" &&
@@ -148,11 +137,6 @@ export const userRouter = createTRPCRouter({
 						allowImpersonation: true,
 						twoFactorEnabled: true,
 						twoFactorMethod: true,
-						stripeCustomerId: true,
-						stripeSubscriptionId: true,
-						serversQuantity: true,
-						isEnterpriseCloud: true,
-						sendInvoiceNotifications: true,
 					},
 				},
 			},
@@ -175,43 +159,6 @@ export const userRouter = createTRPCRouter({
 		}
 		return false;
 	}),
-	getBackups: adminProcedure.query(async ({ ctx }) => {
-		const memberResult = await db.query.member.findFirst({
-			where: and(
-				eq(member.userId, ctx.user.id),
-				eq(member.organizationId, ctx.session?.activeOrganizationId || ""),
-			),
-			with: {
-				user: {
-					with: {
-						backups: {
-							with: {
-								destination: true,
-								deployments: true,
-							},
-						},
-					},
-				},
-			},
-		});
-
-		return memberResult?.user;
-	}),
-	getServerMetrics: withPermission("monitoring", "read").query(
-		async ({ ctx }) => {
-			const memberResult = await db.query.member.findFirst({
-				where: and(
-					eq(member.userId, ctx.user.id),
-					eq(member.organizationId, ctx.session?.activeOrganizationId || ""),
-				),
-				with: {
-					user: true,
-				},
-			});
-
-			return memberResult?.user;
-		},
-	),
 	update: protectedProcedure
 		.input(apiUpdateUser)
 		.mutation(async ({ input, ctx }) => {
@@ -364,17 +311,6 @@ export const userRouter = createTRPCRouter({
 		.query(async ({ input }) => {
 			return await getUserByToken(input.token);
 		}),
-	getMetricsToken: withPermission("monitoring", "read").query(
-		async ({ ctx }) => {
-			const user = await findUserById(ctx.user.ownerId);
-			const settings = await getWebServerSettings();
-			return {
-				serverIp: settings?.serverIp,
-				enabledFeatures: user.enablePaidFeatures,
-				metricsConfig: settings?.metricsConfig,
-			};
-		},
-	),
 	remove: protectedProcedure
 		.input(
 			z.object({
@@ -386,7 +322,6 @@ export const userRouter = createTRPCRouter({
 				return true;
 			}
 
-			// Ensure the acting user has admin privileges in the active organization
 			if (ctx.user.role !== "owner" && ctx.user.role !== "admin") {
 				throw new TRPCError({
 					code: "FORBIDDEN",
@@ -394,7 +329,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Fetch target member within the active organization
 			const targetMember = await db.query.member.findFirst({
 				where: and(
 					eq(member.userId, input.userId),
@@ -409,7 +343,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Never allow deleting the organization owner via this endpoint
 			if (targetMember.role === "owner") {
 				throw new TRPCError({
 					code: "FORBIDDEN",
@@ -417,7 +350,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Admin self-protection: an admin cannot delete themselves
 			if (targetMember.role === "admin" && input.userId === ctx.user.id) {
 				throw new TRPCError({
 					code: "FORBIDDEN",
@@ -426,8 +358,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Only owners can delete admins
-			// Admins can only delete members
 			if (ctx.user.role === "admin" && targetMember.role === "admin") {
 				throw new TRPCError({
 					code: "FORBIDDEN",
@@ -444,51 +374,6 @@ export const userRouter = createTRPCRouter({
 			});
 			return result;
 		}),
-	assignPermissions: withPermission("member", "update")
-		.input(apiAssignPermissions)
-		.mutation(async ({ input, ctx }) => {
-			try {
-				const organization = await findOrganizationById(
-					ctx.session?.activeOrganizationId || "",
-				);
-
-				if (organization?.ownerId !== ctx.user.ownerId) {
-					throw new TRPCError({
-						code: "UNAUTHORIZED",
-						message: "You are not allowed to assign permissions",
-					});
-				}
-
-				const { id, accessedGitProviders, accessedServers, ...rest } = input;
-
-				await db
-					.update(member)
-					.set({
-						...rest,
-						...(accessedGitProviders !== undefined
-							? { accessedGitProviders }
-							: {}),
-						...(accessedServers !== undefined ? { accessedServers } : {}),
-					})
-					.where(
-						and(
-							eq(member.userId, input.id),
-							eq(
-								member.organizationId,
-								ctx.session?.activeOrganizationId || "",
-							),
-						),
-					);
-				await audit(ctx, {
-					action: "update",
-					resourceType: "user",
-					resourceId: input.id,
-					metadata: { permissions: rest },
-				});
-			} catch (error) {
-				throw error;
-			}
-		}),
 	getInvitations: protectedProcedure.query(async ({ ctx }) => {
 		return await db.query.invitation.findMany({
 			where: and(
@@ -501,90 +386,8 @@ export const userRouter = createTRPCRouter({
 			},
 		});
 	}),
-
-	getContainerMetrics: withPermission("monitoring", "read")
-		.input(
-			z.object({
-				url: z.string(),
-				token: z.string(),
-				appName: z.string(),
-				dataPoints: z.string(),
-			}),
-		)
-		.query(async ({ input }) => {
-			try {
-				if (!input.appName) {
-					throw new Error(
-						[
-							"No Application Selected:",
-							"",
-							"Make Sure to select an application to monitor.",
-						].join("\n"),
-					);
-				}
-				const url = new URL(`${input.url}/metrics/containers`);
-				url.searchParams.append("limit", input.dataPoints);
-				url.searchParams.append("appName", input.appName);
-				const response = await fetch(url.toString(), {
-					headers: {
-						Authorization: `Bearer ${input.token}`,
-					},
-				});
-				if (!response.ok) {
-					throw new Error(
-						`Error ${response.status}: ${response.statusText}. Please verify that the application "${input.appName}" is running and this service is included in the monitoring configuration.`,
-					);
-				}
-
-				const data = await response.json();
-				if (!Array.isArray(data) || data.length === 0) {
-					throw new Error(
-						[
-							`No monitoring data available for "${input.appName}". This could be because:`,
-							"",
-							"1. The container was recently started - wait a few minutes for data to be collected",
-							"2. The container is not running - verify its status",
-							"3. The service is not included in your monitoring configuration",
-						].join("\n"),
-					);
-				}
-				return data as {
-					containerId: string;
-					containerName: string;
-					containerImage: string;
-					containerLabels: string;
-					containerCommand: string;
-					containerCreated: string;
-				}[];
-			} catch (error) {
-				throw error;
-			}
-		}),
-
-	generateToken: protectedProcedure.mutation(async () => {
-		return "token";
-	}),
-
-	/**
-	 * Lists the caller's API keys for the active organization.
-	 *
-	 * Dedicated instead of reusing `user.get`, which has to drag the whole
-	 * member/user graph along and previously returned keys belonging to every
-	 * organization the user belongs to — so a key scoped to org A was listed
-	 * while org B was selected. The organization now comes from the key's
-	 * `metadata` blob (see `parseApiKeyOrganizationId`), the same value
-	 * `validateRequest` uses to authenticate the key.
-	 *
-	 * The `key` column is deliberately absent: the secret is only ever shown
-	 * once, at creation, by better-auth. Everything a client needs to
-	 * recognise a key afterwards is the `prefix` plus the stored name.
-	 */
 	apiKeys: withPermission("api", "read")
 		.meta({
-			// Listing credentials is a dashboard concern, not part of the
-			// published REST surface: the response is metadata about every key a
-			// user holds, and an API key is enough to fetch it. Callers that do
-			// want the public endpoint get `user.createApiKey`/`user.deleteApiKey`.
 			openapi: {
 				enabled: false,
 				method: "GET",
@@ -626,7 +429,6 @@ export const userRouter = createTRPCRouter({
 				}))
 				.filter((key) => key.organizationId === organizationId);
 		}),
-
 	deleteApiKey: withPermission("api", "read")
 		.input(
 			z.object({
@@ -652,9 +454,6 @@ export const userRouter = createTRPCRouter({
 				});
 			}
 
-			// Ownership alone is not enough: a key is scoped to one organization,
-			// so revoking it has to happen from that organization. Otherwise a
-			// user could delete a key belonging to an org they have since left.
 			const organizationId = parseApiKeyOrganizationId(apiKeyToDelete.metadata);
 			if (organizationId !== ctx.session.activeOrganizationId) {
 				throw new TRPCError({
@@ -666,17 +465,15 @@ export const userRouter = createTRPCRouter({
 			await db.delete(apikey).where(eq(apikey.id, input.apiKeyId));
 			await audit(ctx, {
 				action: "delete",
-				resourceType: "user",
+				resourceType: "apiKey",
 				resourceId: input.apiKeyId,
 				resourceName: apiKeyToDelete.name || undefined,
 			});
 			return true;
 		}),
-
 	createApiKey: withPermission("api", "read")
 		.input(apiCreateApiKey)
 		.mutation(async ({ input, ctx }) => {
-			// Verify user is a member of the organization specified in metadata
 			if (input.metadata?.organizationId) {
 				const userMember = await db.query.member.findFirst({
 					where: and(
@@ -696,13 +493,12 @@ export const userRouter = createTRPCRouter({
 			const apiKey = await createApiKey(ctx.user.id, input);
 			await audit(ctx, {
 				action: "create",
-				resourceType: "user",
+				resourceType: "apiKey",
 				resourceId: apiKey.id,
 				resourceName: input.name,
 			});
 			return apiKey;
 		}),
-
 	checkUserOrganizations: protectedProcedure
 		.input(
 			z.object({
@@ -710,10 +506,7 @@ export const userRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ input, ctx }) => {
-			// Users can check their own organizations
-			// Admins and owners can check organizations of members in their active organization
 			if (input.userId !== ctx.user.id) {
-				// Verify the target user is a member of the active organization
 				const targetMember = await db.query.member.findFirst({
 					where: and(
 						eq(member.userId, input.userId),
@@ -728,7 +521,6 @@ export const userRouter = createTRPCRouter({
 					});
 				}
 
-				// Only admins and owners can check other users' organizations
 				if (ctx.user.role !== "owner" && ctx.user.role !== "admin") {
 					throw new TRPCError({
 						code: "FORBIDDEN",
@@ -820,76 +612,36 @@ export const userRouter = createTRPCRouter({
 				ctx.session.activeOrganizationId,
 			);
 
-			try {
-				const toEmail = currentInvitation?.email || "";
-				const orgName = organization?.name || "organization";
-				const subject = `You've been invited to join ${orgName} on AetherMeet`;
-				const html = await renderInvitationEmail({
-					email: toEmail,
-					inviteLink,
-					organizationName: orgName,
-				});
+			const toEmail = currentInvitation?.email || "";
+			const orgName = organization?.name || "organization";
+			const subject = `You've been invited to join ${orgName} on Aether Meet`;
+			const html = await renderInvitationEmail({
+				email: toEmail,
+				inviteLink,
+				organizationName: orgName,
+			});
 
-				if (email) {
-					await sendEmailNotification(
-						{ ...email, toAddresses: [toEmail] },
-						subject,
-						html,
-					);
-				} else if (resend) {
-					await sendResendNotification(
-						{ ...resend, toAddresses: [toEmail] },
-						subject,
-						html,
-					);
-				}
-			} catch (error) {
-				console.log(error);
-				throw error;
+			if (email) {
+				await sendEmailNotification(
+					{ ...email, toAddresses: [toEmail] },
+					subject,
+					html,
+				);
+			} else if (resend) {
+				await sendResendNotification(
+					{ ...resend, toAddresses: [toEmail] },
+					subject,
+					html,
+				);
 			}
+
 			await audit(ctx, {
-				action: "create",
-				resourceType: "user",
+				action: "invite",
+				resourceType: "invitation",
 				resourceId: input.invitationId,
 				resourceName: currentInvitation?.email || "",
 				metadata: { type: "sendInvitation" },
 			});
 			return inviteLink;
-		}),
-
-	getBookmarkedTemplates: protectedProcedure.query(async ({ ctx }) => {
-		const result = await db.query.user.findFirst({
-			where: eq(user.id, ctx.user.id),
-			columns: { bookmarkedTemplates: true },
-		});
-
-		return result?.bookmarkedTemplates ?? [];
-	}),
-
-	toggleTemplateBookmark: protectedProcedure
-		.input(
-			z.object({
-				templateId: z.string().min(1),
-			}),
-		)
-		.mutation(async ({ input, ctx }) => {
-			const result = await db.query.user.findFirst({
-				where: eq(user.id, ctx.user.id),
-				columns: { bookmarkedTemplates: true },
-			});
-
-			const current = result?.bookmarkedTemplates ?? [];
-			const isBookmarked = current.includes(input.templateId);
-
-			const updated = isBookmarked
-				? current.filter((id) => id !== input.templateId)
-				: [...current, input.templateId];
-
-			await db
-				.update(user)
-				.set({ bookmarkedTemplates: updated })
-				.where(eq(user.id, ctx.user.id));
-
-			return { isBookmarked: !isBookmarked };
 		}),
 });

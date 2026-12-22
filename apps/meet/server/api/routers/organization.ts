@@ -7,12 +7,6 @@ import { nanoid } from "nanoid";
 import { z } from "zod";
 import { audit } from "@/server/api/utils/audit";
 import {
-	assertMemberLimit,
-	assertOrganizationQuotaInTransaction,
-	getOrganizationLimitForUser,
-	lockOrganizationCreation,
-} from "@/server/api/utils/plan-limits";
-import {
 	invitation,
 	member,
 	organization,
@@ -36,24 +30,10 @@ export const organizationRouter = createTRPCRouter({
 				});
 			}
 
-			// The quota is read before the transaction (plan resolution may call the
-			// billing provider) and enforced once the account row is locked, so two
-			// simultaneous creations cannot both pass the same limit.
-			const organizationLimit = IS_CLOUD
-				? await getOrganizationLimitForUser(ctx.user.id)
-				: null;
-
 			// Organization, owner membership and audit entry commit together: an
 			// account never ends up with a workspace it is not a member of, and a
 			// failed creation never leaves an orphan organization behind.
 			return await db.transaction(async (tx) => {
-				await lockOrganizationCreation(tx, ctx.user.id);
-				await assertOrganizationQuotaInTransaction(
-					tx,
-					ctx.user.id,
-					organizationLimit,
-				);
-
 				const [result] = await tx
 					.insert(organization)
 					.values({
@@ -316,10 +296,6 @@ export const organizationRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const orgId = ctx.session.activeOrganizationId;
 			const email = input.email.toLowerCase();
-
-			if (IS_CLOUD) {
-				await assertMemberLimit(orgId);
-			}
 
 			// Check if user is already a member
 			const existingUser = await db.query.user.findFirst({

@@ -16,32 +16,24 @@ export function readSecret(path: string): string {
 		throw new Error(`Cannot read secret at ${path}`);
 	}
 }
-export let dbUrl: string;
-if (DATABASE_URL) {
-	// Compatibilidad legacy / overrides
-	dbUrl = DATABASE_URL;
-} else if (POSTGRES_PASSWORD_FILE) {
-	const password = readSecret(POSTGRES_PASSWORD_FILE);
-	dbUrl = `postgres://${POSTGRES_USER}:${encodeURIComponent(
-		password,
-	)}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}`;
-} else {
-	if (process.env.NODE_ENV !== "test") {
-		console.warn(`
-		⚠️  [DEPRECATED DATABASE CONFIG]
-		You are using the legacy hardcoded database credentials.
-		This mode WILL BE REMOVED in a future release.
-		
-		Please migrate to Docker Secrets using POSTGRES_PASSWORD_FILE.
-		Please execute this command in your server: curl -sSL https://aether-meet.com/security/0.26.6.sh | bash
-		`);
-	}
 
-	if (process.env.NODE_ENV === "production") {
-		dbUrl =
-			"postgres://aether-meet:amukds4wi9001583845717ad2@aether-meet-postgres:5432/aether-meet";
-	} else {
-		dbUrl =
-			"postgres://aether-meet:amukds4wi9001583845717ad2@localhost:5432/aether-meet";
+function resolveDbUrl(): string {
+	if (DATABASE_URL) {
+		return DATABASE_URL;
 	}
+	if (POSTGRES_PASSWORD_FILE) {
+		const password = readSecret(POSTGRES_PASSWORD_FILE);
+		return `postgres://${POSTGRES_USER}:${encodeURIComponent(
+			password,
+		)}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}`;
+	}
+	if (process.env.NODE_ENV === "test") {
+		return "postgres://aether-meet:test@localhost:5432/aether-meet";
+	}
+	throw new Error(
+		"DATABASE_URL or POSTGRES_PASSWORD_FILE must be configured. " +
+			"No default database credentials are allowed in production or development.",
+	);
 }
+
+export const dbUrl: string = resolveDbUrl();

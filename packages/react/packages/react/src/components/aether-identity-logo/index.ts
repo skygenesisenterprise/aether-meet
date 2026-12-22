@@ -13,4 +13,4 @@ export {
   type GenerateAetherMeetLogoSvgOptions,
   type AetherMeetLogoSvgVariant,
   type AetherMeetLogoSvgColor,
-} from "./aether-meet-logo";
+} from "./aether-identity-logo";

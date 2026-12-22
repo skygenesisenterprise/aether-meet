@@ -1,5 +1,3 @@
-import { redactBackupError } from "@aether-meet/server/utils/backups/redact";
-import { ExecError } from "@aether-meet/server/utils/process/ExecError";
 import {
 	createRedactingLineBuffer,
 	redactObject,
@@ -144,36 +142,6 @@ describe("redactObject", () => {
 		expect(output.destination.region).toBe("eu-west-1");
 		expect(output.statusCode).toBe(403);
 		expect(source.destination.secretAccessKey).toBe(SENTINELS.secretKey);
-	});
-});
-
-describe("redactBackupError", () => {
-	it("masks destination keys even when the provider echoes only the value", () => {
-		const message = `upload failed: value ${SENTINELS.accessKey} was rejected`;
-		const output = redactBackupError(new Error(message), {
-			accessKey: SENTINELS.accessKey,
-			secretAccessKey: SENTINELS.secretKey,
-		});
-		expect(output).not.toContain(SENTINELS.accessKey);
-		expect(output).toContain("upload failed");
-	});
-});
-
-describe("ExecError", () => {
-	it("never exposes command credentials in message or fields", () => {
-		const error = new ExecError(
-			`Command failed: rclone rcat --s3-secret-access-key="${SENTINELS.secretKey}" :s3:bucket`,
-			{
-				command: `rclone rcat --s3-secret-access-key="${SENTINELS.secretKey}" :s3:bucket`,
-				stderr: `invalid credential --s3-secret-access-key="${SENTINELS.secretKey}"`,
-				exitCode: 1,
-			},
-		);
-
-		expect(error.message).not.toContain(SENTINELS.secretKey);
-		expect(error.command).not.toContain(SENTINELS.secretKey);
-		expect(error.stderr).not.toContain(SENTINELS.secretKey);
-		expect(error.getDetailedMessage()).not.toContain(SENTINELS.secretKey);
 	});
 });
 

@@ -1,80 +1,56 @@
 {
-	"name": "aether-meet",
-	"private": true,
-	"scripts": {
-		"dev": "pnpm --filter=@aether-meet/app run dev",
-		"start": "pnpm --filter=@aether-meet/app run start",
-		"setup": "pnpm --filter=@aether-meet/app run setup",
-		"build": "pnpm -r run build",
-		"build:app": "pnpm --filter=@aether-meet/app run build",
-		"test": "pnpm --filter=@aether-meet/app run test",
-		"typecheck": "pnpm -r run typecheck",
-		"server:script": "pnpm --filter=@aether-meet/server run switch:dev",
-		"server:dev": "pnpm --filter=@aether-meet/server run dev",
-		"server:build": "pnpm --filter=@aether-meet/server run build",
-		"web:dev": "pnpm --filter=@aether-meet/website run dev",
-		"web:build": "pnpm --filter=@aether-meet/website run build",
-		"docs:dev": "pnpm --filter=@aether-meet/docs run dev",
-		"docs:check": "node scripts/docs/cli.mjs check",
-		"docs:check:changed": "node scripts/docs/cli.mjs check --changed",
-		"docs:check:coverage": "node scripts/docs/cli.mjs coverage",
-		"docs:check:links": "node scripts/docs/cli.mjs check --only links",
-		"docs:generate": "node scripts/docs/cli.mjs generate",
-		"docs:test": "node --test scripts/docs/tests/*.test.mjs",
-		"docs:build": "node scripts/docs/cli.mjs check --only spec,regions,links && pnpm --filter=@aether-meet/docs run build:docs && pnpm --filter=@aether-meet/docs run build && pnpm --filter=@aether-meet/docs run build:static-redirects",
-		"templates:dev": "pnpm --filter=@aether-meet/templates-app run dev",
-		"templates:build": "pnpm --filter=@aether-meet/templates-app run build",
-		"templates:typecheck": "pnpm --filter=@aether-meet/templates-app run typecheck",
-		"templates:test": "pnpm --filter=@aether-meet/templates-app run test",
-		"desktop:dev": "pnpm --filter=@aether-meet/app run desktop:dev",
-		"desktop:build": "pnpm --filter=@aether-meet/app run desktop:build",
-		"desktop:start": "pnpm --filter=@aether-meet/app run desktop:start",
-		"desktop:package": "pnpm --filter=@aether-meet/app run desktop:package",
-		"desktop:typecheck": "pnpm --filter=@aether-meet/app run desktop:typecheck",
-		"desktop:test": "pnpm --filter=@aether-meet/app run desktop:test",
-		"docker:build:canary": "./apps/aether-meet/docker/build.sh canary",
-		"lint": "pnpm -r run lint",
-		"format-and-lint": "pnpm -r run lint",
-		"check": "pnpm -r run lint",
-		"format-and-lint:fix": "pnpm -r run lint:fix",
-		"generate:openapi": "pnpm --filter=@aether-meet/app run generate:openapi",
-		"changeset": "changeset",
-		"changeset:add": "changeset add",
-		"changeset:status": "changeset status",
-		"changeset:version": "changeset version"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.5.15",
-		"@changesets/changelog-github": "^1.0.1",
-		"@changesets/cli": "^2.29.7",
-		"@commitlint/cli": "^19.3.0",
-		"@commitlint/config-conventional": "^19.2.2",
-		"@tryghost/content-api": "^1.12.12",
-		"@types/node": "^24.4.0",
-		"@types/tryghost__content-api": "^1.3.17",
-		"dotenv": "16.4.5",
-		"esbuild": "0.28.2",
-		"lint-staged": "^15.5.2",
-		"toml": "3.0.0",
-		"tsx": "4.22.4",
-		"yaml": "2.9.1"
-	},
-	"packageManager": "pnpm@12.23.0",
-	"engines": {
-		"node": "^24.4.0",
-		"pnpm": ">=10.22.0"
-	},
-	"lint-staged": {
-		"*": [
-			"biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
-		]
-	},
-	"resolutions": {
-		"@types/react": "18.3.5",
-		"@types/react-dom": "18.3.0"
-	},
-	"dependencies": {
-		"ldapts": "^9.2.0",
-		"node-forge": "^1.4.0"
-	}
+  "name": "aether-meet",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter=@aether-meet/app run dev",
+    "start": "pnpm --filter=@aether-meet/app run start",
+    "build": "pnpm -r run build",
+    "build:app": "pnpm --filter=@aether-meet/app run build",
+    "test": "pnpm --filter=@aether-meet/app run test",
+    "typecheck": "pnpm -r run typecheck",
+    "server:script": "pnpm --filter=@aether-meet/server run switch:dev",
+    "server:dev": "pnpm --filter=@aether-meet/server run dev",
+    "server:build": "pnpm --filter=@aether-meet/server run build",
+    "lint": "pnpm -r run lint",
+    "format-and-lint": "pnpm -r run lint",
+    "check": "pnpm -r run lint",
+    "format-and-lint:fix": "pnpm -r run lint:fix",
+    "generate:openapi": "pnpm --filter=@aether-meet/app run generate:openapi",
+    "changeset": "changeset",
+    "changeset:add": "changeset add",
+    "changeset:status": "changeset status",
+    "changeset:version": "changeset version"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/cli": "^2.29.7",
+    "@commitlint/cli": "^19.3.0",
+    "@commitlint/config-conventional": "^19.2.2",
+    "@types/node": "^24.4.0",
+    "dotenv": "16.4.5",
+    "esbuild": "0.28.2",
+    "lint-staged": "^15.5.2",
+    "toml": "3.0.0",
+    "tsx": "4.22.4",
+    "yaml": "2.9.1"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "^24.4.0",
+    "pnpm": ">=10.22.0"
+  },
+  "lint-staged": {
+    "*": [
+      "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+    ]
+  },
+  "resolutions": {
+    "@types/react": "18.3.5",
+    "@types/react-dom": "18.3.0"
+  },
+  "dependencies": {
+    "ldapts": "^9.2.0",
+    "node-forge": "^1.4.0"
+  }
 }

@@ -11,11 +11,11 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import {
-	ADDITIONAL_FLAG_ERROR,
-	ADDITIONAL_FLAG_REGEX,
-} from "../validations/destination";
 import { organization } from "./account";
+
+export const ADDITIONAL_FLAG_REGEX = /^--[a-z0-9][a-z0-9-]*(=[^\s]*)?$/i;
+export const ADDITIONAL_FLAG_ERROR =
+	"Additional flags must be rclone-style --flag or --flag=value entries";
 
 /**
  * Every object-storage provider Aether Meet can talk to.
@@ -23,8 +23,7 @@ import { organization } from "./account";
  * Aether Meet speaks S3, so a "provider" is above all a preset (endpoint, region,
  * path-style, TLS expectations) over the same protocol. Managed object-storage
  * services and self-hosted S3-compatible stores sit behind a single adapter,
- * which is what lets a bucket be attached to backups or, later, to an
- * application without either caring which vendor is behind it.
+ * so buckets (attachments, files) use one generic interface.
  */
 export const objectStorageProviderTypes = [
 	// Managed / external object storage
@@ -129,8 +128,8 @@ export const objectStorageProvider = pgTable(
 );
 
 /**
- * A bucket exposed by a provider. This is the resource backups (and later
- * applications) consume: they reference a bucket, not the raw S3 connection.
+ * A bucket exposed by a provider. Aether Meet resources reference a bucket,
+ * not the raw S3 connection.
  */
 export const objectStorageBucket = pgTable(
 	"object_storage_bucket",
@@ -237,7 +236,6 @@ const objectStorageProviderFields = {
 	providerType: z.enum(objectStorageProviderTypes),
 	category: z.enum(objectStorageCategories),
 	config: objectStorageConfigSchema,
-	serverId: z.string().optional(),
 };
 
 export const apiCreateObjectStorageProvider = z
@@ -265,7 +263,6 @@ export const apiTestObjectStorageProvider = z.object({
 	category: z.enum(objectStorageCategories).optional(),
 	config: objectStorageConfigSchema.optional(),
 	bucket: z.string().min(1).optional(),
-	serverId: z.string().optional(),
 });
 
 const createBucketSchema = createInsertSchema(objectStorageBucket);
@@ -306,15 +303,5 @@ export const apiListObjectStorageBuckets = z.object({
 });
 
 export const apiTestObjectStorageBucket = z.object({
-	objectStorageBucketId: z.string().min(1),
-	serverId: z.string().optional(),
-});
-
-/**
- * Backups reference a destination row. This materializes (or reuses) the
- * destination that consumes a given Object Storage bucket, so the backup layer
- * keeps working while the Console configures storage centrally.
- */
-export const apiCreateDestinationFromObjectStorageBucket = z.object({
 	objectStorageBucketId: z.string().min(1),
 });

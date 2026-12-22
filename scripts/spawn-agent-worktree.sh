@@ -34,9 +34,9 @@ cd "$WORKTREE_PATH"
 pnpm install --prefer-offline >&2
 
 FREE_PORT=$(node "$REPO_ROOT/scripts/find-free-port.mjs")
-sed -i.bak "s/^PORT=.*/PORT=$FREE_PORT/" apps/aether-meet/.env
-sed -i.bak -E "s#^(BETTER_AUTH_URL=https?://[^:/]+):[0-9]+#\1:$FREE_PORT#" apps/aether-meet/.env
-rm -f apps/aether-meet/.env.bak
+sed -i.bak "s/^PORT=.*/PORT=$FREE_PORT/" apps/meet/.env
+sed -i.bak -E "s#^(BETTER_AUTH_URL=https?://[^:/]+):[0-9]+#\1:$FREE_PORT#" apps/meet/.env
+rm -f apps/meet/.env.bak
 
 pnpm --filter=@aether-meet/app run dev > "$WORKTREE_PATH/dev-server.log" 2>&1 &
 echo $! > "$WORKTREE_PATH/dev-server.pid"

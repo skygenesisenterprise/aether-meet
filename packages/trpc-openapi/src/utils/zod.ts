@@ -1,6 +1,5 @@
 import { ZodObject, ZodRawShape, ZodType, z } from 'zod';
-import type { $ZodType, $ZodTypes } from 'zod/v4/core';
-import type { $ZodTypeDef } from 'zod/v4/core/schemas';
+import type { $ZodType, $ZodTypes, $ZodTypeDef } from 'zod/v4/core';
 
 export const instanceofZodType = (type: any): type is $ZodTypes => {
   return !!type?._zod?.def?.type;

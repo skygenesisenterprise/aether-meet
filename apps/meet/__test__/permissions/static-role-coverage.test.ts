@@ -44,11 +44,10 @@ describe("static roles cover every statement resource", () => {
 	it("member is denied every org-level resource", () => {
 		for (const resource of [
 			"organization",
-			"server",
-			"registry",
-			"certificate",
-			"destination",
-			"notification",
+			"member",
+			"invitation",
+			"team",
+			"api",
 			"auditLog",
 		] as const) {
 			for (const action of statements[resource]) {

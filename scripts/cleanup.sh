@@ -10,5 +10,5 @@ echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
     docker compose down --remove-orphans
     echo "Application removed. Data volumes preserved."
-    echo "To remove data volumes, run: docker volume rm aether-meet-postgres-data aether-meet-config aether-meet-docker"
+    echo "To remove data volumes, run: docker volume rm aether-meet-postgres-data aether-meet-redis-data"
 fi

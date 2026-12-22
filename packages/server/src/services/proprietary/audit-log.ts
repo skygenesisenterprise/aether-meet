@@ -17,23 +17,37 @@ export interface CreateAuditLogInput {
 	metadata?: Record<string, unknown>;
 }
 
+type AuditTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Inserts an audit log entry, optionally inside an existing transaction.
+ * Errors propagate so an audited operation and its audit row commit together
+ * when a transaction is provided.
+ */
+export const insertAuditLog = async (
+	input: CreateAuditLogInput,
+	tx?: AuditTransaction,
+) => {
+	await (tx ?? db).insert(auditLog).values({
+		organizationId: input.organizationId,
+		userId: input.userId,
+		userEmail: input.userEmail,
+		userRole: input.userRole,
+		action: input.action,
+		resourceType: input.resourceType,
+		resourceId: input.resourceId,
+		resourceName: input.resourceName,
+		metadata: input.metadata ? JSON.stringify(input.metadata) : undefined,
+	});
+};
+
 /**
  * Creates an audit log entry. Fire-and-forget safe — errors are swallowed
  * so a logging failure never breaks the main operation.
  */
 export const createAuditLog = async (input: CreateAuditLogInput) => {
 	try {
-		await db.insert(auditLog).values({
-			organizationId: input.organizationId,
-			userId: input.userId,
-			userEmail: input.userEmail,
-			userRole: input.userRole,
-			action: input.action,
-			resourceType: input.resourceType,
-			resourceId: input.resourceId,
-			resourceName: input.resourceName,
-			metadata: input.metadata ? JSON.stringify(input.metadata) : undefined,
-		});
+		await insertAuditLog(input);
 	} catch (err) {
 		console.error("[audit-log] Failed to create audit log entry:", err);
 	}

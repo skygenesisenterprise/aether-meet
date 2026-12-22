@@ -1,12 +1,10 @@
 import { TRPCError } from "@trpc/server";
-import { IS_CLOUD } from "@aether-meet/server";
 import {
 	createOwnedOrganization,
 	OrganizationLimitReachedError,
 	readOnboardingStatus,
 } from "@aether-meet/server/services/onboarding";
 import { z } from "zod";
-import { getOrganizationLimitForUser } from "@/server/api/utils/plan-limits";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 const OrganizationNameSchema = z
@@ -39,25 +37,12 @@ export const onboardingRouter = createTRPCRouter({
 	createOrganization: protectedProcedure
 		.input(z.object({ name: OrganizationNameSchema }))
 		.mutation(async ({ ctx, input }) => {
-			// Onboarding only ever creates the account's first workspace (creation is
-			// idempotent), so no role check is needed here: the self-hosted owner
-			// role is assigned after this step, and additional organizations stay
-			// restricted to owners and admins in the organization router.
-			//
-			// The plan comes from the server, never from the client. The service
-			// enforces it under the account's row lock, so concurrent submissions
-			// cannot both pass it.
-			const organizationLimit = IS_CLOUD
-				? await getOrganizationLimitForUser(ctx.user.id)
-				: null;
-
 			try {
 				// Idempotent: a retry or a double click returns the existing workspace,
 				// and the audit event commits with the creation.
 				return await createOwnedOrganization({
 					userId: ctx.user.id,
 					name: input.name,
-					organizationLimit,
 					audit: {
 						userEmail: ctx.user.email,
 						userRole: ctx.user.role,

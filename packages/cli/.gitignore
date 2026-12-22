@@ -1,6 +1,0 @@
-node_modules/
-dist/
-*.tsbuildinfo
-config.json
-.env
-.env.*

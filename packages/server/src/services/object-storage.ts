@@ -316,8 +316,8 @@ export const findObjectStorageProviderInOrganization = async (
 };
 
 /**
- * The organization's first-party storage provider, if it created one. Mirrors
- * `findInternalDnsProvider`: the internal provider is never created implicitly.
+ * The organization's first-party storage provider, if it created one. The
+ * internal provider is never created implicitly.
  */
 export const findInternalObjectStorageProvider = async (
 	organizationId: string,

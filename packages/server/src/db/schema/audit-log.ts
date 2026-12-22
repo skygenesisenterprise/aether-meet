@@ -71,6 +71,4 @@ export type AuditResourceType =
 	| "security"
 	| "auditLog"
 	| "notification"
-	| "objectStorage"
-	| "vaultProvider"
-	| "aiProvider";
+	| "objectStorage";

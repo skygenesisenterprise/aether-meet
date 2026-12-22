@@ -74,5 +74,5 @@ export const generateOpenApiDocument = <TMeta = Record<string, unknown>>(
     },
     tags: opts.tags?.map((tag) => ({ name: tag })),
     externalDocs: opts.docsUrl ? { url: opts.docsUrl } : undefined,
-  });
+  }) as unknown as OpenAPIObject;
 };

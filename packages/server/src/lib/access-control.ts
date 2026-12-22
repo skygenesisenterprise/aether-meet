@@ -25,8 +25,6 @@ export const statements = {
 	auditLog: ["read"],
 	notification: ["read", "create", "update", "delete"],
 	objectStorage: ["read", "create", "update", "delete"],
-	vaultProvider: ["read", "create", "update", "delete"],
-	aiProvider: ["read", "create", "update", "delete"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -42,8 +40,6 @@ export const ownerRole = ac.newRole({
 	auditLog: ["read"],
 	notification: ["read", "create", "update", "delete"],
 	objectStorage: ["read", "create", "update", "delete"],
-	vaultProvider: ["read", "create", "update", "delete"],
-	aiProvider: ["read", "create", "update", "delete"],
 });
 
 /** Admin role — same as owner but cannot delete the organization. */
@@ -57,8 +53,6 @@ export const adminRole = ac.newRole({
 	auditLog: ["read"],
 	notification: ["read", "create", "update", "delete"],
 	objectStorage: ["read", "create", "update", "delete"],
-	vaultProvider: ["read", "create", "update", "delete"],
-	aiProvider: ["read", "create", "update", "delete"],
 });
 
 /**
@@ -77,6 +71,4 @@ export const memberRole = ac.newRole({
 	auditLog: [],
 	notification: ["read"],
 	objectStorage: ["read"],
-	vaultProvider: ["read"],
-	aiProvider: ["read"],
 });

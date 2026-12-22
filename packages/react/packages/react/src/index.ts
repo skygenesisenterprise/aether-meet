@@ -246,7 +246,7 @@ export {
   type GenerateAetherMeetLogoSvgOptions,
   type AetherMeetLogoSvgVariant,
   type AetherMeetLogoSvgColor,
-} from "./components/aether-meet-logo";
+} from "./components/aether-identity-logo";
 // DatePicker
 export {
   DatePicker,

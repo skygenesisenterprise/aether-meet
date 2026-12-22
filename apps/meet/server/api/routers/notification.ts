@@ -12,7 +12,6 @@ import {
 	createTeamsNotification,
 	createTelegramNotification,
 	findNotificationById,
-	getWebServerSettings,
 	IS_CLOUD,
 	removeNotificationById,
 	sendCustomNotification,
@@ -24,7 +23,6 @@ import {
 	sendNtfyNotification,
 	sendPushoverNotification,
 	sendResendNotification,
-	sendServerThresholdNotifications,
 	sendSlackNotification,
 	sendTeamsNotification,
 	sendTelegramNotification,
@@ -90,7 +88,6 @@ import {
 	apiUpdateTeams,
 	apiUpdateTelegram,
 	notifications,
-	server,
 } from "@/server/db/schema";
 
 export const notificationRouter = createTRPCRouter({
@@ -489,70 +486,6 @@ export const notificationRouter = createTRPCRouter({
 			where: eq(notifications.organizationId, ctx.session.activeOrganizationId),
 		});
 	}),
-	receiveNotification: publicProcedure
-		.input(
-			z.object({
-				ServerType: z.enum(["AetherMeet", "Remote"]).default("AetherMeet"),
-				Type: z.enum(["Memory", "CPU"]),
-				Value: z.number(),
-				Threshold: z.number(),
-				Message: z.string(),
-				Timestamp: z.string(),
-				Token: z.string(),
-			}),
-		)
-		.mutation(async ({ input }) => {
-			try {
-				let organizationId = "";
-				let ServerName = "";
-				let ServerId: string | undefined;
-				if (input.ServerType === "AetherMeet") {
-					const settings = await getWebServerSettings();
-					if (
-						!settings?.metricsConfig?.server?.token ||
-						settings.metricsConfig.server.token !== input.Token
-					) {
-						throw new TRPCError({
-							code: "BAD_REQUEST",
-							message: "Token not found",
-						});
-					}
-
-					organizationId = "";
-					ServerName = "AetherMeet";
-				} else {
-					const result = await db
-						.select()
-						.from(server)
-						.where(
-							sql`${server.metricsConfig}::jsonb -> 'server' ->> 'token' = ${input.Token}`,
-						);
-
-					if (!result?.[0]?.organizationId) {
-						throw new TRPCError({
-							code: "BAD_REQUEST",
-							message: "Token not found",
-						});
-					}
-
-					organizationId = result?.[0]?.organizationId;
-					ServerName = result?.[0]?.name ?? "Remote";
-					ServerId = result?.[0]?.serverId;
-				}
-
-				await sendServerThresholdNotifications(organizationId, {
-					...input,
-					ServerName,
-					...(ServerId && { ServerId }),
-				});
-			} catch (error) {
-				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message: "Error sending the notification",
-					cause: error,
-				});
-			}
-		}),
 	createGotify: withPermission("notification", "create")
 		.input(apiCreateGotify)
 		.mutation(async ({ input, ctx }) => {

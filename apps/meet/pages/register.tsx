@@ -25,7 +25,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { pushToDataLayer } from "@/lib/analytics";
 import { authClient } from "@/lib/auth-client";
 import { appRouter } from "@/server/api/root";
 import { generateServerSideHelper } from "@/utils/create-server-helpers";
@@ -219,10 +218,6 @@ export default function RegisterPage({ IS_CLOUD }: Props) {
 					error.message || "An error occurred while creating your account",
 				);
 				return;
-			}
-
-			if (IS_CLOUD) {
-				pushToDataLayer("sign_up", { method: "email" });
 			}
 
 			// Cloud installations disable `autoSignIn` on sign-up, so the account

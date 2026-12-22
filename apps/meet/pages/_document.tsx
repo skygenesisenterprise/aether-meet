@@ -33,7 +33,7 @@ export default function Document({
 	// Console. A whitelabel app name overrides the product name.
 	const title = appName || productBrandName(getConfiguredProduct());
 	const description =
-		appDescription || "The Open Source alternative to Netlify, Vercel, Heroku.";
+		appDescription || "Aether Meet — secure collaboration, meetings and messaging.";
 
 	let ogImage = ogImageUrl || "/og.png";
 	if (ogImage.startsWith("/")) {
