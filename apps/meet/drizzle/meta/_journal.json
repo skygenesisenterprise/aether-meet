@@ -15,6 +15,27 @@
       "when": 1797953600000,
       "tag": "0001_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797953700000,
+      "tag": "0002_teams",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797953800000,
+      "tag": "0003_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797953900000,
+      "tag": "0004_message_reactions",
+      "breakpoints": true
     }
   ]
 }

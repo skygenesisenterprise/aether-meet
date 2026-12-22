@@ -3,13 +3,55 @@ import { db } from "@aether-meet/server/db";
 import { and, asc, desc, eq, gt, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import {
+	ACTIVITY_EVENT_TYPES,
+	publishActivityEvent,
+} from "@aether-meet/server/activity";
+import {
 	conversation,
 	conversationMember,
 	member,
 	message,
+	messageReaction,
 	user,
 } from "@/server/db/schema";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
+
+const escapeRegExp = (value: string) =>
+	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function mentionedUserIds(
+	content: string,
+	members: Array<{
+		userId: string;
+		email: string;
+		firstName: string | null;
+		lastName: string | null;
+	}>,
+	authorId: string,
+): string[] {
+	const lower = content.toLowerCase();
+	const matched: string[] = [];
+	for (const memberRow of members) {
+		if (memberRow.userId === authorId) continue;
+		const email = memberRow.email.toLowerCase();
+		const fullName = `${memberRow.firstName ?? ""} ${memberRow.lastName ?? ""}`
+			.trim()
+			.toLowerCase();
+		const firstName = memberRow.firstName?.trim().toLowerCase() ?? "";
+		const mentionsEmail = lower.includes(`@${email}`);
+		const mentionsFullName =
+			fullName.length > 0 && lower.includes(`@${fullName}`);
+		const mentionsFirstName =
+			firstName.length > 1 &&
+			new RegExp(`(^|\\s)@${escapeRegExp(firstName)}(\\b|$)`).test(
+				lower,
+			);
+		if (mentionsEmail || mentionsFullName || mentionsFirstName) {
+			matched.push(memberRow.userId);
+		}
+	}
+	return matched;
+}
 
 interface PersonRow {
 	id: string;
@@ -283,6 +325,29 @@ export const conversationRouter = createTRPCRouter({
 				return newConversation;
 			});
 
+			const addedMembers = memberIds.filter((id) => id !== ctx.user.id);
+			if (addedMembers.length > 0) {
+				const conversationTitle = title ? ` "${title}"` : "";
+				await publishActivityEvent({
+					organizationId,
+					actorId: ctx.user.id,
+					eventType: ACTIVITY_EVENT_TYPES.chatConversationInvited,
+					resourceType: "conversation",
+					resourceId: created.id,
+					payload: {
+						title: "Added to a conversation",
+						body: `You were added to${conversationTitle || " a new"} conversation.`,
+						link: `/meet/${created.id}`,
+						conversationId: created.id,
+					},
+					dedupeKey: `chat.conversation.invited:${created.id}`,
+					recipients: addedMembers.map((userId) => ({
+						userId,
+						dedupeKey: `chat.conversation.invited:${created.id}:${userId}`,
+					})),
+				});
+			}
+
 			return { id: created.id };
 		}),
 
@@ -313,6 +378,35 @@ export const conversationRouter = createTRPCRouter({
 				.orderBy(desc(message.createdAt))
 				.limit(input.limit);
 
+			const messageIds = rows.map((row) => row.id);
+			const reactionRows = messageIds.length
+				? await db
+						.select({
+							messageId: messageReaction.messageId,
+							userId: messageReaction.userId,
+							emoji: messageReaction.emoji,
+						})
+						.from(messageReaction)
+						.where(inArray(messageReaction.messageId, messageIds))
+				: [];
+
+			const reactionsByMessage = new Map<
+				string,
+				Map<string, { emoji: string; count: number; reactedByMe: boolean }>
+			>();
+			for (const reaction of reactionRows) {
+				const grouped = reactionsByMessage.get(reaction.messageId) ?? new Map();
+				const existing = grouped.get(reaction.emoji) ?? {
+					emoji: reaction.emoji,
+					count: 0,
+					reactedByMe: false,
+				};
+				existing.count += 1;
+				if (reaction.userId === ctx.user.id) existing.reactedByMe = true;
+				grouped.set(reaction.emoji, existing);
+				reactionsByMessage.set(reaction.messageId, grouped);
+			}
+
 			return rows.reverse().map((row) => ({
 				id: row.id,
 				content: row.content,
@@ -324,6 +418,7 @@ export const conversationRouter = createTRPCRouter({
 					email: row.email,
 					image: row.image,
 				}),
+				reactions: [...(reactionsByMessage.get(row.id)?.values() ?? [])],
 			}));
 		}),
 
@@ -374,6 +469,44 @@ export const conversationRouter = createTRPCRouter({
 				return row;
 			});
 
+			const conversationMembers = await db
+				.select({
+					userId: conversationMember.userId,
+					email: user.email,
+					firstName: user.firstName,
+					lastName: user.lastName,
+				})
+				.from(conversationMember)
+				.innerJoin(user, eq(conversationMember.userId, user.id))
+				.where(eq(conversationMember.conversationId, input.conversationId));
+
+			const mentioned = mentionedUserIds(
+				created.content,
+				conversationMembers,
+				ctx.user.id,
+			);
+			if (mentioned.length > 0) {
+				await publishActivityEvent({
+					organizationId: ctx.session.activeOrganizationId || null,
+					actorId: ctx.user.id,
+					eventType: ACTIVITY_EVENT_TYPES.chatMessageMentioned,
+					resourceType: "message",
+					resourceId: created.id,
+					payload: {
+						title: "You were mentioned in a conversation",
+						body: "You were mentioned in a conversation.",
+						excerpt: created.content.slice(0, 280),
+						link: `/meet/${input.conversationId}`,
+						conversationId: input.conversationId,
+					},
+					dedupeKey: `chat.message.mentioned:${created.id}`,
+					recipients: mentioned.map((userId) => ({
+						userId,
+						dedupeKey: `chat.message.mentioned:${created.id}:${userId}`,
+					})),
+				});
+			}
+
 			return {
 				id: created.id,
 				content: created.content,
@@ -395,6 +528,54 @@ export const conversationRouter = createTRPCRouter({
 					),
 				);
 			return { success: true };
+		}),
+
+	toggleReaction: protectedProcedure
+		.input(
+			z.object({
+				messageId: z.string().min(1),
+				emoji: z.string().trim().min(1).max(16),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const [messageRow] = await db
+				.select({ conversationId: message.conversationId })
+				.from(message)
+				.where(eq(message.id, input.messageId))
+				.limit(1);
+			if (!messageRow) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Message not found",
+				});
+			}
+			await requireMembership(messageRow.conversationId, ctx.user.id);
+
+			const [existing] = await db
+				.select({ id: messageReaction.id })
+				.from(messageReaction)
+				.where(
+					and(
+						eq(messageReaction.messageId, input.messageId),
+						eq(messageReaction.userId, ctx.user.id),
+						eq(messageReaction.emoji, input.emoji),
+					),
+				)
+				.limit(1);
+
+			if (existing) {
+				await db
+					.delete(messageReaction)
+					.where(eq(messageReaction.id, existing.id));
+				return { reacted: false };
+			}
+
+			await db.insert(messageReaction).values({
+				messageId: input.messageId,
+				userId: ctx.user.id,
+				emoji: input.emoji,
+			});
+			return { reacted: true };
 		}),
 
 	setFavorite: protectedProcedure

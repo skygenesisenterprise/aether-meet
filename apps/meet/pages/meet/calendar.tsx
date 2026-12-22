@@ -1,20 +1,17 @@
-import { CalendarBlankIcon } from "@phosphor-icons/react";
-import { MeetFeatureUnavailable } from "@/components/meet/meet-feature-unavailable";
+import Head from "next/head";
+import { MeetCalendarWorkspace } from "@/components/meet/meet-calendar-workspace";
 import { getMeetLayout } from "@/components/meet/meet-layout";
 import { requireMeetSession } from "@/components/meet/meet-require-session";
 import type { NextPageWithLayout } from "@/pages/_app";
 
 const CalendarPage: NextPageWithLayout = () => {
 	return (
-		<MeetFeatureUnavailable
-			title="Calendar"
-			icon={
-				<CalendarBlankIcon
-					className="size-10 text-aether-subtle"
-					aria-hidden="true"
-				/>
-			}
-		/>
+		<>
+			<Head>
+				<title>Calendar | Aether Meet</title>
+			</Head>
+			<MeetCalendarWorkspace />
+		</>
 	);
 };
 

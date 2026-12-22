@@ -71,4 +71,9 @@ export type AuditResourceType =
 	| "security"
 	| "auditLog"
 	| "notification"
-	| "objectStorage";
+	| "objectStorage"
+	| "team"
+	| "teamMember"
+	| "teamInvitation"
+	| "channel"
+	| "channelPost";

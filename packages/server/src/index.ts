@@ -1,3 +1,4 @@
+export * from "./activity";
 export * from "./auth/random-password";
 export * from "./constants/index";
 export * from "./db/constants";
@@ -16,6 +17,11 @@ export * from "./services/proprietary/audit-log";
 export * from "./services/proprietary/sso";
 export * from "./services/proprietary/whitelabeling";
 export * from "./services/role";
+export * from "./services/team-events";
+export * from "./services/team-integrations";
+export * from "./services/team-policy";
+export * from "./services/team-posts";
+export * from "./services/teams";
 export * from "./services/user";
 export * from "./services/web-server-settings";
 export * from "./utils/cache/ttl";

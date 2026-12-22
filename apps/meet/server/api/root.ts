@@ -1,18 +1,26 @@
 import { createTRPCRouter } from "../api/trpc";
+import { activityRouter } from "./routers/activity";
+import { channelRouter } from "./routers/channel";
 import { conversationRouter } from "./routers/conversation";
 import { notificationRouter } from "./routers/notification";
 import { objectStorageRouter } from "./routers/object-storage";
 import { onboardingRouter } from "./routers/onboarding";
 import { organizationRouter } from "./routers/organization";
+import { postRouter } from "./routers/post";
 import { auditLogRouter } from "./routers/proprietary/audit-log";
 import { customRoleRouter } from "./routers/proprietary/custom-role";
 import { scimRouter } from "./routers/proprietary/scim";
 import { ssoRouter } from "./routers/proprietary/sso";
 import { whitelabelingRouter } from "./routers/proprietary/whitelabeling";
 import { settingsRouter } from "./routers/settings";
+import { teamRouter } from "./routers/team";
 import { userRouter } from "./routers/user";
 
 export const appRouter = createTRPCRouter({
+	activity: activityRouter,
+	team: teamRouter,
+	channel: channelRouter,
+	post: postRouter,
 	conversation: conversationRouter,
 	organization: organizationRouter,
 	onboarding: onboardingRouter,

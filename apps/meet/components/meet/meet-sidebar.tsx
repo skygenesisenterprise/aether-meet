@@ -16,6 +16,7 @@ import {
 	MagnifyingGlassIcon,
 	NotePencilIcon,
 	PushPinIcon,
+	UsersThreeIcon,
 	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -25,8 +26,10 @@ import { toast } from "sonner";
 import { api } from "@/utils/api";
 import type { RouterOutputs } from "@/utils/api";
 import { MeetAvatar } from "./meet-avatar";
+import { MeetCalendarSidebar } from "./meet-calendar-sidebar";
 import { getMeetSection, meetPathname, type MeetNavItem } from "./meet-navigation";
 import { MeetNewChatDialog } from "./meet-new-chat-dialog";
+import { MeetTeamsSidebar } from "./meet-teams-sidebar";
 
 type ConversationItem = RouterOutputs["conversation"]["list"][number];
 type ConversationFilter = "all" | "unread" | "chats" | "groups";
@@ -180,6 +183,10 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 
 	const conversationsQuery = api.conversation.list.useQuery(undefined, {
 		refetchInterval: 4000,
+		retry: false,
+	});
+	const teamsQuery = api.team.list.useQuery(undefined, {
+		refetchInterval: 8000,
 		retry: false,
 	});
 
@@ -338,9 +345,33 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 								Loading chats
 							</Text>
 						</div>
-						<SkeletonLine className="h-4 w-full" />
-						<SkeletonLine className="h-4 w-3/4" />
-						<SkeletonLine className="h-4 w-5/6" />
+						<SkeletonLine
+							className="h-4 w-full"
+							minWidth={100}
+							maxWidth={100}
+							minDuration={1.5}
+							maxDuration={1.5}
+							minDelay={0}
+							maxDelay={0}
+						/>
+						<SkeletonLine
+							className="h-4 w-3/4"
+							minWidth={75}
+							maxWidth={75}
+							minDuration={1.5}
+							maxDuration={1.5}
+							minDelay={0}
+							maxDelay={0}
+						/>
+						<SkeletonLine
+							className="h-4 w-5/6"
+							minWidth={83}
+							maxWidth={83}
+							minDuration={1.5}
+							maxDuration={1.5}
+							minDelay={0}
+							maxDelay={0}
+						/>
 					</div>
 				)}
 
@@ -405,10 +436,38 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 						</ConversationGroup>
 						<ConversationGroup
 							label="Teams and channels"
-							emptyLabel="Teams and channels are not available yet."
-						/>
+							emptyLabel={
+								teamsQuery.isError
+									? "Open Teams to manage teams and channels."
+									: "No teams yet. Create one in Teams."
+							}
+						>
+							{(teamsQuery.data ?? []).map((team) => (
+								<li key={team.id}>
+									<Link
+										href={`/meet/teams/${team.id}`}
+										className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-aether-default outline-none transition-colors hover:bg-aether-base/70 focus-visible:ring-2 focus-visible:ring-aether-brand"
+									>
+										<UsersThreeIcon
+											className="size-4 shrink-0 text-aether-subtle"
+											aria-hidden="true"
+										/>
+										<span className="min-w-0 flex-1 truncate">
+											{team.name}
+										</span>
+										{team.unreadCount > 0 && (
+											<span
+												className="size-2 shrink-0 rounded-full bg-aether-brand"
+												aria-label={`${team.unreadCount} unread posts`}
+											/>
+										)}
+									</Link>
+								</li>
+							))}
+						</ConversationGroup>
 					</div>
 				)}
+
 			</Sidebar.Content>
 
 			<MeetNewChatDialog open={newChatOpen} onOpenChange={setNewChatOpen} />
@@ -459,7 +518,11 @@ export function MeetSidebar() {
 	return (
 		<Sidebar className="[--sidebar-bg:var(--color-aether-recessed)] [--sidebar-active-bg:var(--color-aether-base)]">
 			<Sidebar.ResizeHandle />
-			{section === null ? (
+			{section?.key === "calendar" ? (
+				<MeetCalendarSidebar />
+			) : section?.key === "teams" ? (
+				<MeetTeamsSidebar />
+			) : section === null ? (
 				<ConversationsSidebar activeId={chatId} />
 			) : (
 				<SectionSidebar section={section} />

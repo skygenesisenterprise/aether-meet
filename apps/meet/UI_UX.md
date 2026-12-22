@@ -116,10 +116,11 @@ The `/meet` interface uses its components and tokens first:
 - Reference: Teams conversation pane (header with title and tabs, grouped
   message timeline with date separators, composer at the bottom).
 - Behavior: every workspace view starts with a 48 px header. `/meet` shows
-  the latest real conversation inline in the Teams chat layout (URL stays
-  `/meet`, no forced redirect) or a welcome `Empty` state with a working
-  "New chat" action when there is no conversation. `/meet/[chatId]` shows the
-  real conversation:
+  an explicit empty state: "first-use" when no conversation exists yet, or
+  "no-selection" when conversations exist but none is selected by URL (URL
+  stays `/meet`, no forced redirect). The empty state has no inline action
+  button; new chats are started from the sidebar/header. `/meet/[chatId]`
+  shows the real conversation:
   - header with avatar, computed title, active "Chat" tab, disabled "Shared"
     tab, disabled "Meet now" button, member count with names tooltip and
     actions menu (Reload messages, Mark as read);
@@ -182,6 +183,73 @@ The `/meet` interface uses its components and tokens first:
   not by the shell guard. The guard module is kept separate from the client
   layout so Next/Turbopack does not bundle server auth code (database, bcrypt)
   into the browser bundle.
+
+### Teams and channels (`/meet/teams`)
+
+- Reference: Microsoft Teams desktop teams/channels experience, mapped to
+  Aether Meet tokens and `@aether-meet/react` only.
+- Architecture: `/meet/teams`, `/meet/teams/[teamId]`,
+  `/meet/teams/[teamId]/members`, `/meet/teams/[teamId]/settings` and
+  `/meet/teams/[teamId]/channels/[channelId]` share the existing shell. The
+  contextual sidebar replaces only the sidebar panel; header, rail, search,
+  account menu and organization context stay mounted.
+- Data model: PostgreSQL tables `teams`, `team_members`, `team_invitations`,
+  `team_channels`, `channel_members`, `channel_posts`, `channel_replies`,
+  `channel_reactions` (migration `drizzle/0002_teams.sql`). The legacy
+  notification webhook table named `teams` is renamed to
+  `notification_teams` in the same migration to free the domain name.
+- Permissions: server-side team roles `owner`, `co-owner`, `member`, `guest`.
+  The last owner cannot be demoted or removed. Co-owners manage regular
+  members and channels; only owners delete teams. Guest access and
+  private/shared channels are represented in the schema and policy but
+  rejected as not available yet. Organization isolation is enforced by
+  filtering every query on the active organization plus team membership.
+- Sidebar (`meet-teams-sidebar.tsx`): header with New team, search, pending
+  invitations (accept/decline), collapsible Your teams with team avatar,
+  member count or unread badge, channels nested under the active team, and
+  Discover (organization-visible teams only; private teams stay hidden).
+- Team workspace (`meet-team-workspace.tsx`): compact header with avatar,
+  name, visibility badge, truncated description, member count, New channel,
+  Invite and overflow menu (Open team, Manage members, Create channel, Edit
+  team, Leave, Delete with confirmation for owners). Tabs are Overview,
+  Members, About and Settings (permission-gated). Overview lists channels and
+  a member preview with an About aside; Members is functional; About lists
+  team information; Settings is a separate route. Channel posts live in the
+  channel workspace, not on the team page.
+- Members (`meet-team-members.tsx`): add existing organization members, invite
+  by email (must already belong to the organization), pending invitations
+  with cancel, role changes and removal. Invitations are accepted or declined
+  from the sidebar or teams page.
+- Channel workspace (`meet-channel-workspace.tsx`): header with channel type
+  and Primary badges, team link, overflow menu (Copy channel link, Edit
+  channel, Set as primary, Delete with confirmation; primary channel cannot
+  be deleted). Tabs are Posts and Files (Aether Drive placeholder).
+- Channel feed (`meet-channel-feed.tsx`): compact "Start a post..." composer
+  that expands on click (Publish disabled when empty, Enter to publish,
+  Shift+Enter for a new line, Cancel), chronological paginated posts, day
+  dividers, replies, emoji reactions, mentions parsed server-side, edit for
+  authors and team managers, post menu with Copy link and confirmed deletion,
+  polling refresh (4 s).
+- Integrations: `packages/server/src/services/team-integrations.ts` defines
+  the stable contracts for Aether Drive, Aether Calendar, Aether Meet
+  Meetings and Aether Copilot; none is simulated.
+- Events: `packages/server/src/services/team-events.ts` publishes
+  `team.*`, `channel.*` and post/reply/reaction events through the existing
+  `sendNotificationEvent` dispatcher. WebSocket subscriptions are not wired
+  on the API server, so the UI polls like the conversation workspace.
+- Accessibility/theme: semantic `aether-*` tokens only, keyboard-focusable
+  rows and menus, skip link and landmarks inherited from the shell, tooltips
+  not required for disabled items because states are explicit in the UI copy.
+- Limitation: no visual browser pass was done in this environment. Private
+  and shared channel management, guest access, attachments, editing history,
+  WebSocket push and Office integrations are not operational yet.
+
+### Conversation workspace redesign (`/meet`)
+
+- **Neutral state (`/meet`)**: centered conversational home (`MeetConversationHome`) with a time-of-day greeting from the signed-in user, workspace badge, and an advanced composer. The composer has multiline auto-resize (`Textarea` autoResize), recipient selection through `conversation.people` with removable chips, workspace context switching through `useMeetAccount` organizations, Enter/Shift+Enter keyboard behavior, and creates a real conversation then sends the first message before navigating to `/meet/[id]`. Below: recent conversations from `conversation.list` (type badge Notes/Group/Chat, preview, time, unread dot) and an honest empty artifacts section ("Aether Drive is not connected yet").
+- **Human conversation (`/meet/[id]`)**: contextual header with avatar, title, type badge, participant count, in-conversation search filtering, participant details dialog, overflow actions (reload, details, mark as read), disabled call buttons with explicit "not available yet" tooltips. Timeline shows day dividers, grouped authors, copy-on-hover message action, loading/error/empty/search-empty states. Composer keeps auto-resize, @mention insertion, emoji insertion menu, send button, Enter/Shift+Enter, and states clearly that attachments are not connected yet. Existing API calls (`conversation.messages`, `send`, `markRead`, `list`) are unchanged.
+- **Copilot routes (`/meet/copilot`, `/meet/copilot/[conversationId]`, `/meet/copilot/projects/[projectId]`)**: prepared UI with `MeetCopilotWorkspace` and `MeetModelSelector`. The `copilot.status` tRPC router reports `available: false` with empty providers/tools/projects/artifacts because no AI runtime is connected. The selector renders "No AI provider configured" and never invents providers or models.
+- **Navigation**: Chat sidebar adds a Copilot entry marked "Not connected" and a note that AI projects and agents are not available yet. the application rail keeps its existing order with a Copilot entry pointing to `/meet/copilot`.
 
 ## States coverage (`/meet` first phase)
 

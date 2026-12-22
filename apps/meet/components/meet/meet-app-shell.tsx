@@ -8,6 +8,7 @@ import NextLink from "next/link";
 import * as React from "react";
 import { MeetAccountProvider } from "./meet-account-provider";
 import { MeetAppRail } from "./meet-app-rail";
+import { MeetCalendarProvider } from "./meet-calendar-provider";
 import { MeetHeader } from "./meet-header";
 import { MeetSidebar } from "./meet-sidebar";
 import { MeetWorkspace } from "./meet-workspace";
@@ -26,8 +27,9 @@ const MeetNextLink = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
 export function MeetAppShell({ children }: { children: React.ReactNode }) {
 	return (
 		<MeetAccountProvider>
-			<LinkProvider component={MeetNextLink}>
-				<TooltipProvider>
+			<MeetCalendarProvider>
+				<LinkProvider component={MeetNextLink}>
+					<TooltipProvider>
 					<div className="flex h-svh flex-col overflow-hidden bg-aether-canvas text-aether-default">
 						<a
 							href="#meet-main"
@@ -53,8 +55,9 @@ export function MeetAppShell({ children }: { children: React.ReactNode }) {
 							</Sidebar.Provider>
 						</div>
 					</div>
-				</TooltipProvider>
-			</LinkProvider>
+									</TooltipProvider>
+				</LinkProvider>
+			</MeetCalendarProvider>
 		</MeetAccountProvider>
 	);
 }

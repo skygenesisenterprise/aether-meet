@@ -6,6 +6,7 @@ import {
 	primaryKey,
 	text,
 	timestamp,
+	uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 import { organization } from "./account";
@@ -106,7 +107,33 @@ export const conversationMemberRelations = relations(
 	}),
 );
 
-export const messageRelations = relations(message, ({ one }) => ({
+export const messageReaction = pgTable(
+	"message_reactions",
+	{
+		id: text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => nanoid()),
+		messageId: text("message_id")
+			.notNull()
+			.references(() => message.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		emoji: text("emoji").notNull(),
+		createdAt: timestamp("created_at").notNull().defaultNow(),
+	},
+	(table) => [
+		index("message_reaction_message_idx").on(table.messageId),
+		uniqueIndex("message_reaction_message_user_emoji_unique").on(
+			table.messageId,
+			table.userId,
+			table.emoji,
+		),
+	],
+);
+
+export const messageRelations = relations(message, ({ one, many }) => ({
 	conversation: one(conversation, {
 		fields: [message.conversationId],
 		references: [conversation.id],
@@ -115,4 +142,21 @@ export const messageRelations = relations(message, ({ one }) => ({
 		fields: [message.authorId],
 		references: [user.id],
 	}),
+	reactions: many(messageReaction),
 }));
+
+export const messageReactionRelations = relations(
+	messageReaction,
+	({ one }) => ({
+		message: one(message, {
+			fields: [messageReaction.messageId],
+			references: [message.id],
+		}),
+		user: one(user, {
+			fields: [messageReaction.userId],
+			references: [user.id],
+		}),
+	}),
+);
+
+export type MessageReaction = typeof messageReaction.$inferSelect;

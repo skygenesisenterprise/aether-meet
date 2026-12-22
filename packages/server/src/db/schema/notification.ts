@@ -200,7 +200,7 @@ export const pushover = pgTable("pushover", {
 	expire: integer("expire"),
 });
 
-export const teams = pgTable("teams", {
+export const teams = pgTable("notification_teams", {
 	teamsId: text("teamsId")
 		.notNull()
 		.primaryKey()
