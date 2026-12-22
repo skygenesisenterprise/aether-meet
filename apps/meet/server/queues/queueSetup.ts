@@ -1,9 +1,7 @@
 import { getRedis, IS_CLOUD, isRedisEnabled } from "@aether-meet/server";
 import { db } from "@aether-meet/server/db";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { BullMqQueue } from "./bullmq-queue";
 import { resolveBuildsConcurrency } from "./concurrency";
 import { processDeploymentJob } from "./deployments-queue";

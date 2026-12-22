@@ -13,10 +13,11 @@ import {
 	updateDeploymentStatus,
 } from "@aether-meet/server/services/deployment";
 import { findDestinationById } from "@aether-meet/server/services/destination";
-import { sendAetherMeetBackupNotifications } from "../notifications/aether-meet-backup";
 import { execAsync } from "../process/execAsync";
 import { redactRcloneCredentials } from "./redact";
 import { getBackupTimestamp, getS3Credentials, normalizeS3Path } from "./utils";
+
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
 
 function formatBytes(bytes?: number) {
 	if (bytes === undefined) return "Unknown size";
@@ -119,10 +120,12 @@ export const runWebServerBackup = async (backup: BackupSchedule) => {
 			await execAsync(uploadCommand);
 			writeStream.write("Uploaded backup to S3 ✅\n");
 			writeStream.end();
-			await sendAetherMeetBackupNotifications({
-				type: "success",
-				backupSize: formatBytes(computedBackupSize),
-			});
+			await sendNotificationEvent({
+			organizationId: "unknown",
+			event: "legacy.backup.web_server",
+			title: "legacy.backup.web_server" + " (" + "success" + ")",
+			message: "Legacy notification event",
+		});
 			await updateDeploymentStatus(deployment.deploymentId, "done");
 			return true;
 		} finally {
@@ -143,10 +146,12 @@ export const runWebServerBackup = async (backup: BackupSchedule) => {
 		writeStream.write("Backup error❌\n");
 		writeStream.write(`${safeErrorMessage}\n`);
 		writeStream.end();
-		await sendAetherMeetBackupNotifications({
-			type: "error",
+		await sendNotificationEvent({
+			organizationId: "unknown",
+			event: "legacy.backup.web_server",
+			title: "legacy.backup.web_server" + " (" + "error" + ")",
+			message: "Legacy notification event",
 			errorMessage: safeErrorMessage || "Error message not provided",
-			backupSize: formatBytes(computedBackupSize),
 		});
 		await updateDeploymentStatus(deployment.deploymentId, "error");
 		throw error;

@@ -1,6 +1,7 @@
 import { findComposeById } from "@aether-meet/server/services/compose";
 import { stringify } from "yaml";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { addAppNameToAllServiceNames } from "./collision/root-network";
 import { generateRandomHash } from "./compose";
 import { addSuffixToAllVolumes } from "./compose/volume";

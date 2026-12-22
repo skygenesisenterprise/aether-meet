@@ -70,16 +70,10 @@ export const createSlackNotification = async (
 			.values({
 				slackId: newSlack.slackId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "slack",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -103,15 +97,9 @@ export const updateSlackNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -165,16 +153,10 @@ export const createTelegramNotification = async (
 			.values({
 				telegramId: newTelegram.telegramId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "telegram",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -198,15 +180,9 @@ export const updateTelegramNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -260,16 +236,10 @@ export const createDiscordNotification = async (
 			.values({
 				discordId: newDiscord.discordId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "discord",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -293,15 +263,9 @@ export const updateDiscordNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -358,16 +322,10 @@ export const createEmailNotification = async (
 			.values({
 				emailId: newEmail.emailId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "email",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -391,15 +349,9 @@ export const updateEmailNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -457,16 +409,10 @@ export const createResendNotification = async (
 			.values({
 				resendId: newResend.resendId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "resend",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -490,15 +436,9 @@ export const updateResendNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -554,14 +494,8 @@ export const createGotifyNotification = async (
 			.values({
 				gotifyId: newGotify.gotifyId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
-				serverThreshold: input.serverThreshold,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "gotify",
 				organizationId: organizationId,
 			})
@@ -587,14 +521,8 @@ export const updateGotifyNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
-				serverThreshold: input.serverThreshold,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
@@ -650,14 +578,8 @@ export const createNtfyNotification = async (
 			.values({
 				ntfyId: newNtfy.ntfyId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
-				serverThreshold: input.serverThreshold,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "ntfy",
 				organizationId: organizationId,
 			})
@@ -683,14 +605,8 @@ export const updateNtfyNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
-				serverThreshold: input.serverThreshold,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
@@ -744,16 +660,10 @@ export const createCustomNotification = async (
 			.values({
 				customId: newCustom.customId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "custom",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -777,15 +687,9 @@ export const updateCustomNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -871,16 +775,10 @@ export const createLarkNotification = async (
 			.values({
 				larkId: newLark.larkId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "lark",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -904,15 +802,9 @@ export const updateLarkNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -963,16 +855,10 @@ export const createTeamsNotification = async (
 			.values({
 				teamsId: newTeams.teamsId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "teams",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -996,15 +882,9 @@ export const updateTeamsNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -1072,16 +952,10 @@ export const createMattermostNotification = async (
 			.values({
 				mattermostId: newMattermost.mattermostId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "mattermost",
 				organizationId: organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.returning()
 			.then((value) => value[0]);
@@ -1105,15 +979,9 @@ export const updateMattermostNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()
@@ -1170,14 +1038,8 @@ export const createPushoverNotification = async (
 			.values({
 				pushoverId: newPushover.pushoverId,
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
-				serverThreshold: input.serverThreshold,
+				enabled: input.enabled,
+				events: input.events,
 				notificationType: "pushover",
 				organizationId: organizationId,
 			})
@@ -1203,15 +1065,9 @@ export const updatePushoverNotification = async (
 			.update(notifications)
 			.set({
 				name: input.name,
-				appDeploy: input.appDeploy,
-				appBuildError: input.appBuildError,
-				databaseBackup: input.databaseBackup,
-				aetherIdentityBackup: input.aetherIdentityBackup,
-				volumeBackup: input.volumeBackup,
-				aetherIdentityRestart: input.aetherIdentityRestart,
-				dockerCleanup: input.dockerCleanup,
+				enabled: input.enabled,
+				events: input.events,
 				organizationId: input.organizationId,
-				serverThreshold: input.serverThreshold,
 			})
 			.where(eq(notifications.notificationId, input.notificationId))
 			.returning()

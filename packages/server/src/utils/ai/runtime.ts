@@ -1,4 +1,4 @@
-import { generateText, Output } from "ai";
+import { type LanguageModel, generateText, Output } from "ai";
 import {
 	type AiCapabilities,
 	type AiCapabilityKey,
@@ -362,7 +362,7 @@ export interface AiRuntime {
 	providerId: string;
 	providerLabel: string;
 	capabilities: AiCapabilities;
-	model: (modelId: string) => ReturnType<ReturnType<typeof selectAIProvider>>;
+	model: (modelId: string) => LanguageModel;
 }
 
 export const createAiRuntime = (
@@ -372,7 +372,10 @@ export const createAiRuntime = (
 	const url = validateAiEndpointUrl(config.apiUrl, { allowPrivateNetworks });
 	const apiUrl = url.toString().replace(/\/+$/, "");
 	const providerId = resolveAiProviderId(apiUrl);
-	const provider = selectAIProvider({ ...config, apiUrl });
+	const provider = selectAIProvider({
+		...config,
+		apiUrl,
+	}) as (modelId: string) => LanguageModel;
 
 	return {
 		providerId,

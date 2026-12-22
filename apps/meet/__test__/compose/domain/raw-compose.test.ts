@@ -1,8 +1,8 @@
 import { addDomainToCompose } from "@aether-meet/server/utils/docker/domain";
-import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@aether-meet/server/utils/process/execAsync", async (importOriginal) => ({
+vi.mock("@aether-meet/server/utils/process/remote", async (importOriginal) => ({
 	...(await importOriginal<
 		typeof import("@aether-meet/server/utils/process/execAsync")
 	>()),

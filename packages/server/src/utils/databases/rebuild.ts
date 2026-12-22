@@ -16,7 +16,8 @@ import { deployRedis } from "@aether-meet/server/services/redis";
 import { eq } from "drizzle-orm";
 import { quote } from "shell-quote";
 import { removeService } from "../docker/utils";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 
 type DatabaseType =
 	| "libsql"

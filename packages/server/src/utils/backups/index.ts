@@ -10,10 +10,12 @@ import { scheduleJob } from "node-schedule";
 import { db } from "../../db/index";
 import { startLogCleanup } from "../access-log/handler";
 import { cleanupAll } from "../docker/utils";
-import { sendDockerCleanupNotifications } from "../notifications/docker-cleanup";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { redactRcloneCredentials } from "./redact";
 import { getS3Credentials, normalizeS3Path, scheduleBackup } from "./utils";
+
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
 
 export const initCronJobs = async (options?: { scheduleJobs?: boolean }) => {
 	const scheduleJobs = options?.scheduleJobs ?? true;
@@ -43,7 +45,12 @@ export const initCronJobs = async (options?: { scheduleJobs?: boolean }) => {
 
 				await cleanupAll();
 
-				await sendDockerCleanupNotifications(admin.user.id);
+				await sendNotificationEvent({
+			organizationId: "system",
+			event: "legacy.docker.cleanup",
+			title: "legacy.docker.cleanup",
+			message: "Docker cleanup completed",
+		});
 			});
 		} catch (error) {
 			console.error("[Backup] Docker Cleanup Error", error);
@@ -63,10 +70,12 @@ export const initCronJobs = async (options?: { scheduleJobs?: boolean }) => {
 
 					await cleanupAll(serverId);
 
-					await sendDockerCleanupNotifications(
-						admin.user.id,
-						`Docker cleanup for Server ${name} (${serverId})`,
-					);
+					await sendNotificationEvent({
+			organizationId: "system",
+			event: "legacy.docker.cleanup",
+			title: "legacy.docker.cleanup",
+			message: "Docker cleanup completed",
+		});
 				});
 			} catch (error) {
 				console.error(`[Backup] ${error}`);

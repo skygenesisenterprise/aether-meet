@@ -1,3 +1,9 @@
+/**
+ * Image used to run managed Tor Onion Services (legacy hosting module).
+ */
+export const AETHER_MEET_TOR_IMAGE =
+	process.env.AETHER_MEET_TOR_IMAGE ?? "docker.io/dockurr/tor:latest";
+
 import { join } from "node:path";
 import { paths } from "@aether-meet/server/constants";
 import {

@@ -15,13 +15,8 @@ import {
 	loadDockerComposeRemote,
 } from "@aether-meet/server/utils/docker/domain";
 import type { ComposeSpecification } from "@aether-meet/server/utils/docker/types";
-import { sendBuildErrorNotifications } from "@aether-meet/server/utils/notifications/build-error";
-import { sendBuildSuccessNotifications } from "@aether-meet/server/utils/notifications/build-success";
-import {
-	ExecError,
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {ExecError, execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { cloneBitbucketRepository } from "@aether-meet/server/utils/providers/bitbucket";
 import {
 	cloneGitRepository,
@@ -46,6 +41,8 @@ import {
 } from "./deployment";
 import { generateApplyPatchesCommand } from "./patch";
 import { validUniqueServerAppName } from "./project";
+
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
 
 export type Compose = typeof compose.$inferSelect;
 
@@ -330,14 +327,11 @@ export const deployCompose = async ({
 			composeStatus: "done",
 		});
 
-		await sendBuildSuccessNotifications({
-			projectName: compose.environment.project.name,
-			applicationName: compose.name,
-			applicationType: "compose",
-			buildLink,
+		await sendNotificationEvent({
 			organizationId: compose.environment.project.organizationId,
-			domains: compose.domains,
-			environmentName: compose.environment.name,
+			event: "legacy.deployment.build_success",
+			title: "legacy.deployment.build_success",
+			message: "Legacy notification event",
 		});
 	} catch (error) {
 		let command = "";
@@ -359,14 +353,12 @@ export const deployCompose = async ({
 		await updateCompose(composeId, {
 			composeStatus: "error",
 		});
-		await sendBuildErrorNotifications({
-			projectName: compose.environment.project.name,
-			applicationName: compose.name,
-			applicationType: "compose",
-			// @ts-expect-error
-			errorMessage: error?.message || "Error building",
-			buildLink,
+		await sendNotificationEvent({
 			organizationId: compose.environment.project.organizationId,
+			event: "legacy.deployment.build_error",
+			title: "legacy.deployment.build_error",
+			message: "Legacy notification event",
+			errorMessage: error instanceof Error ? error.message : String(error),
 		});
 		throw error;
 	} finally {

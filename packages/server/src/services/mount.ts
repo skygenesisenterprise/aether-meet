@@ -12,10 +12,8 @@ import {
 	getCreateFileCommand,
 } from "@aether-meet/server/utils/docker/utils";
 import { removeFileOrDirectory } from "@aether-meet/server/utils/filesystem/directory";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { TRPCError } from "@trpc/server";
 import { eq, type SQL, sql } from "drizzle-orm";
 import { quote } from "shell-quote";

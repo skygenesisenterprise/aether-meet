@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { docker } from "@aether-meet/server/constants";
+import { docker } from "@aether-meet/server/utils/docker/client";
 import { setupMonitoring } from "@aether-meet/server/setup/monitoring-setup";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 

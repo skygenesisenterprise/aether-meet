@@ -1,5 +1,5 @@
 import type { CreateServiceOptions } from "dockerode";
-import { docker } from "../constants";
+import { docker } from "../utils/docker/client";
 import { pullImage } from "../utils/docker/utils";
 export const initializePostgres = async () => {
 	const imageName = "postgres:16";

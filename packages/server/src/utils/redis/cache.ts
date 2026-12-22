@@ -1,4 +1,4 @@
-import { createTtlCache, type TtlCache } from "../docker/disk-usage-cache";
+import { createTtlCache, type TtlCache } from "../cache/ttl";
 import { getRedis } from "./index";
 
 export interface RedisTtlCacheOptions {
@@ -15,9 +15,8 @@ export interface RedisTtlCacheOptions {
  *
  * The in-process cache is always kept as a first-level cache and as a fallback
  * when Redis is not configured (or momentarily unreachable); Redis extends it
- * across processes and restarts, so an expensive value computed once — e.g.
- * `docker system df` — is shared by every app instance instead of being
- * recomputed per process.
+ * across processes and restarts, so an expensive value computed once is shared
+ * by every app instance instead of being recomputed per process.
  */
 export const createRedisTtlCache = <T>({
 	namespace,

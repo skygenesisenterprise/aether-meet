@@ -22,7 +22,7 @@ import { X509Certificate, createHash } from "node:crypto";
 import { isIP } from "node:net";
 import tls, { rootCertificates } from "node:tls";
 import ipaddr from "ipaddr.js";
-import { execAsyncRemote } from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import {
 	isGlobalAddress,
 	lookupSystemAddresses,

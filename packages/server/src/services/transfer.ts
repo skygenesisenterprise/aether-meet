@@ -12,10 +12,8 @@ import {
 	removeDirectoryCode,
 	removeMonitoringDirectory,
 } from "@aether-meet/server/utils/filesystem/directory";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { pipeBetweenServers } from "@aether-meet/server/utils/process/remoteStream";
 import {
 	readConfig,

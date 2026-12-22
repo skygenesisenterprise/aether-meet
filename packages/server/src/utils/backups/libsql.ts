@@ -7,8 +7,8 @@ import { findDestinationById } from "@aether-meet/server/services/destination";
 import { findEnvironmentById } from "@aether-meet/server/services/environment";
 import type { Libsql } from "@aether-meet/server/services/libsql";
 import { findProjectById } from "@aether-meet/server/services/project";
-import { sendDatabaseBackupNotifications } from "../notifications/database-backup";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { redactBackupError } from "./redact";
 import {
 	getBackupCommand,
@@ -16,6 +16,8 @@ import {
 	getS3Credentials,
 	normalizeS3Path,
 } from "./utils";
+
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
 
 export const runLibsqlBackup = async (
 	libsql: Libsql,
@@ -51,25 +53,21 @@ export const runLibsqlBackup = async (
 			});
 		}
 
-		await sendDatabaseBackupNotifications({
-			applicationName: name,
-			projectName: project.name,
-			databaseType: "libsql",
-			type: "success",
+		await sendNotificationEvent({
 			organizationId: project.organizationId,
-			databaseName: backup.database,
+			event: "legacy.backup.database",
+			title: "legacy.backup.database" + " (" + "success" + ")",
+			message: "Legacy notification event",
 		});
 
 		await updateDeploymentStatus(deployment.deploymentId, "done");
 	} catch (error) {
-		await sendDatabaseBackupNotifications({
-			applicationName: name,
-			projectName: project.name,
-			databaseType: "libsql",
-			type: "error",
-			errorMessage: redactBackupError(error, destination),
+		await sendNotificationEvent({
 			organizationId: project.organizationId,
-			databaseName: backup.database,
+			event: "legacy.backup.database",
+			title: "legacy.backup.database" + " (" + "error" + ")",
+			message: "Legacy notification event",
+			errorMessage: redactBackupError(error, destination),
 		});
 
 		await updateDeploymentStatus(deployment.deploymentId, "error");

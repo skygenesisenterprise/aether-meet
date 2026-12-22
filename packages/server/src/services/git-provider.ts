@@ -139,7 +139,7 @@ export const getAccessibleGitProviderIds = async (session: {
 		]);
 	}
 
-	const assignedSet = new Set(memberRecord?.accessedGitProviders ?? []);
+	const assignedSet = new Set<string>();
 
 	const result = new Set<string>(instanceProviders.map((p) => p.gitProviderId));
 	for (const p of allOrgProviders) {

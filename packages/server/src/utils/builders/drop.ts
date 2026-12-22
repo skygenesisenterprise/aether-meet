@@ -10,7 +10,7 @@ import {
 	recreateDirectory,
 	recreateDirectoryRemote,
 } from "../filesystem/directory";
-import { execAsyncRemote } from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 
 export const unzipDrop = async (zipFile: File, application: Application) => {
 	let sftp: SFTPWrapper | null = null;

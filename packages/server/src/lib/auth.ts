@@ -19,15 +19,9 @@ import {
 import { createAuditLog } from "../services/proprietary/audit-log";
 import { resolveOrganizationDefaultRole } from "../services/role";
 import {
-	getWebServerSettings,
-	updateWebServerSettings,
-} from "../services/web-server-settings";
-import { getHubSpotUTK, submitToHubSpot } from "../utils/tracking/hubspot";
-import {
 	sendEmail,
 	sendVerificationEmail,
 } from "../verification/send-verification-email";
-import { getPublicIpWithFallback } from "../wss/utils";
 import { ac, adminRole, memberRole, ownerRole } from "./access-control";
 import { betterAuthSecret } from "./auth-secret";
 import { ldapSso } from "./plugins/ldap-sso";
@@ -38,78 +32,53 @@ import {
 	coerceTrustedOriginRequest,
 } from "./trusted-origins";
 
-/** Extra origins only meaningful on a development machine. */
-const getDevelopmentOrigins = () =>
-	process.env.NODE_ENV === "development"
-		? [
-				"http://localhost:3000",
-				"http://127.0.0.1:3000",
-				"http://0.0.0.0:3000",
-				"https://absolutely-handy-falcon.ngrok-free.app",
-			]
-		: [];
-
 /**
  * Builds the origin allow-list Better Auth checks on every request.
  *
- * The list combines what the owner configured, what the instance knows about
- * itself (server IP/host) and the request the browser just made, so reaching
- * the dashboard through localhost, a LAN IP, a proxy or a public domain all
- * work. `BETTER_AUTH_TRUSTED_ORIGINS` is the explicit escape hatch for origins
- * that cannot be inferred from the request.
+ * The list combines what the owner configured (`BETTER_AUTH_TRUSTED_ORIGINS`
+ * and stored org/user origins), the auth base URL and the request the browser
+ * just made. `BETTER_AUTH_TRUSTED_ORIGINS` is the explicit escape hatch for
+ * origins that cannot be inferred from the request (reverse proxy, tunnel, ...).
  */
 const resolveTrustedOrigins = async (
 	input?: Request | { request?: Request },
 ) => {
 	const request = coerceTrustedOriginRequest(input);
-	const extraOrigins = getDevelopmentOrigins();
+	const includeLocalDefaults = !IS_CLOUD && process.env.NODE_ENV !== "production";
 
-	if (IS_CLOUD) {
-		try {
-			return buildTrustedOrigins({
-				request,
-				storedOrigins: await getTrustedOrigins(),
-				extraOrigins,
-				includeLocalDefaults: false,
-			});
-		} catch (error) {
-			console.error("Failed to resolve trusted origins:", error);
-			return buildTrustedOrigins({
-				request,
-				extraOrigins,
-				includeLocalDefaults: false,
-			});
-		}
+	try {
+		return buildTrustedOrigins({
+			request,
+			storedOrigins: await getTrustedOrigins(),
+			includeLocalDefaults,
+		});
+	} catch (error) {
+		// A database that is not ready yet (first boot, pending migration) must
+		// not wipe the origins we can infer from the request or the environment.
+		console.error("Failed to read stored trusted origins:", error);
+		return buildTrustedOrigins({
+			request,
+			includeLocalDefaults,
+		});
 	}
+};
 
-	// Read both sources independently: a database that is not ready yet (first
-	// boot, pending migration) must not wipe the origins we can infer from the
-	// request or the environment.
-	const [stored, settings] = await Promise.allSettled([
-		getTrustedOrigins(),
-		getWebServerSettings(),
-	]);
-	if (stored.status === "rejected") {
-		console.error("Failed to read stored trusted origins:", stored.reason);
+/**
+ * Whether direct password/social sign-in is disabled in favour of SSO.
+ * Configured generically via `AETHER_MEET_ENFORCE_SSO`, with a fallback to the
+ * legacy self-hosted setting column for existing installations.
+ */
+const isSsoEnforced = async (): Promise<boolean> => {
+	if (process.env.AETHER_MEET_ENFORCE_SSO === "true") return true;
+	if (IS_CLOUD) return false;
+	try {
+		const legacy = await db.query.webServerSettings.findFirst({
+			columns: { enforceSSO: true },
+		});
+		return legacy?.enforceSSO ?? false;
+	} catch {
+		return false;
 	}
-	if (settings.status === "rejected") {
-		console.error("Failed to read web server settings:", settings.reason);
-	}
-
-	const webServerSettings =
-		settings.status === "fulfilled" ? settings.value : undefined;
-
-	return buildTrustedOrigins({
-		request,
-		storedOrigins: stored.status === "fulfilled" ? stored.value : [],
-		serverIp: webServerSettings?.serverIp,
-		host: webServerSettings?.host,
-		https: webServerSettings?.https,
-		extraOrigins,
-		// Self-hosted dashboards are routinely opened from the machine itself or
-		// another device on the same LAN.
-		includeLocalDefaults: true,
-	});
 };
 
 const createBetterAuth = () =>
@@ -205,14 +174,11 @@ const createBetterAuth = () =>
 					ctx.path === "/webauthn-2fa/generate-options" ||
 					ctx.path === "/webauthn-2fa/verify";
 
-				if (!IS_CLOUD && isBlockedAuthPath) {
-					const settings = await getWebServerSettings();
-					if (settings?.enforceSSO) {
-						throw new APIError("FORBIDDEN", {
-							message:
-								"SSO is enforced. Direct password and social sign-in are disabled.",
-						});
-					}
+				if (isBlockedAuthPath && (await isSsoEnforced())) {
+					throw new APIError("FORBIDDEN", {
+						message:
+							"SSO is enforced. Direct password and social sign-in are disabled.",
+					});
 				}
 			}),
 		},
@@ -314,37 +280,6 @@ const createBetterAuth = () =>
 						const isAdminPresent = await db.query.member.findFirst({
 							where: eq(schema.member.role, "owner"),
 						});
-
-						if (!IS_CLOUD && !isAdminPresent) {
-							await updateWebServerSettings({
-								serverIp: await getPublicIpWithFallback(),
-							});
-						}
-
-						if (IS_CLOUD) {
-							try {
-								const hutk = getHubSpotUTK(
-									context?.request?.headers?.get("cookie") || undefined,
-								);
-								// Cast to include additional fields
-								const userWithFields = user as typeof user & {
-									lastName?: string;
-								};
-								const hubspotSuccess = await submitToHubSpot(
-									{
-										email: user.email,
-										firstName: user.name || "", // name is mapped to firstName column
-										lastName: userWithFields.lastName || "",
-									},
-									hutk,
-								);
-								if (!hubspotSuccess) {
-									console.error("Failed to submit to HubSpot");
-								}
-							} catch (error) {
-								console.error("Error submitting to HubSpot", error);
-							}
-						}
 
 						// Directory sign-in provisions its own org membership in the
 						// `/sign-in/ldap` endpoint, so skip the SSO org bootstrap here.

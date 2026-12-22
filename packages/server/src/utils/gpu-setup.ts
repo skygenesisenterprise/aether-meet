@@ -1,6 +1,7 @@
 import * as fs from "node:fs/promises";
 import { quote } from "shell-quote";
-import { execAsync, execAsyncRemote, sleep } from "../utils/process/execAsync";
+import {execAsync, sleep} from "../utils/process/execAsync";
+import {execAsyncRemote} from "../utils/process/remote";
 
 interface GPUInfo {
 	driverInstalled: boolean;

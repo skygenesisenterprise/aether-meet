@@ -1,4 +1,4 @@
-import { docker } from "@aether-meet/server/constants";
+import { docker } from "../docker/client";
 import { findServerById } from "@aether-meet/server/services/server";
 import Dockerode from "dockerode";
 

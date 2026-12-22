@@ -2,7 +2,8 @@ import fs, { promises as fsPromises } from "node:fs";
 import path from "node:path";
 import { paths } from "@aether-meet/server/constants";
 import type { Application } from "@aether-meet/server/services/application";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 
 export const recreateDirectory = async (pathFolder: string): Promise<void> => {
 	try {

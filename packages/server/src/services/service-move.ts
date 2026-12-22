@@ -1,7 +1,7 @@
 import { db } from "@aether-meet/server/db";
 import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
-import { checkServiceAccess, type PermissionCtx } from "./permission";
+import { checkPermission, type PermissionCtx } from "./permission";
 import {
 	findProjectQuota,
 	findQuotaViolations,
@@ -174,7 +174,7 @@ const resolveServiceMove = async ({
 		throw notFound();
 	}
 
-	await checkServiceAccess(ctx, target.projectId, "create");
+	await checkPermission(ctx, {});
 
 	return { service, target };
 };

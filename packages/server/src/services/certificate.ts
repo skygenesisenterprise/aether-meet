@@ -18,7 +18,8 @@ import { quote } from "shell-quote";
 import { stringify } from "yaml";
 import type { z } from "zod";
 
-import { writeFileRemote,execAsyncRemote } from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote, writeFileRemote} from "../utils/process/remote";
 import { withTraefikLock } from "../utils/traefik/lock";
 
 export type Certificate = typeof certificates.$inferSelect;

@@ -9,7 +9,7 @@ import type { Domain } from "@aether-meet/server/services/domain";
 import { eq, inArray } from "drizzle-orm";
 import { quote } from "shell-quote";
 import { parse, stringify } from "yaml";
-import { execAsyncRemote } from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { toDockerHostPath } from "./host-path";
 import { cloneBitbucketRepository } from "../providers/bitbucket";
 import { cloneGitRepository } from "../providers/git";

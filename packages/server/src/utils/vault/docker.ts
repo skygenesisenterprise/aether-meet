@@ -1,4 +1,4 @@
-import { docker } from "@aether-meet/server/constants";
+import { docker } from "../docker/client";
 import type { dockerVaultConfigSchema } from "@aether-meet/server/db/schema";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";

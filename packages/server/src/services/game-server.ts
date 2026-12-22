@@ -21,10 +21,8 @@ import {
 	type GameServerPortMapping,
 } from "@aether-meet/server/utils/builders/game-server";
 import { getContainerLogs } from "@aether-meet/server/services/docker";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { redactSecrets } from "@aether-meet/server/utils/security/redact";
 import { findPortConflict } from "@aether-meet/server/utils/network/ports";
 import { generatePassword } from "@aether-meet/server/templates";

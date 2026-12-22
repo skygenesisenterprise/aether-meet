@@ -1,6 +1,7 @@
 import { hostname } from "node:os";
 import { relative, resolve } from "node:path";
-import { docker, paths } from "@aether-meet/server/constants";
+import { paths } from "@aether-meet/server/constants";
+import { docker } from "./client";
 
 /**
  * Map a path Aether Meet holds inside its own container onto the path the Docker

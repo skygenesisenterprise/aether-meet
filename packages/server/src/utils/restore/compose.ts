@@ -4,7 +4,8 @@ import type { Destination } from "@aether-meet/server/services/destination";
 import { quote } from "shell-quote";
 import type { z } from "zod";
 import { getS3Credentials } from "../backups/utils";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { getRestoreCommand } from "./utils";
 
 interface DatabaseCredentials {

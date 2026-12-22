@@ -1,165 +1,71 @@
 import { createAccessControl } from "better-auth/plugins/access";
 
 /**
- * Aether Meet Access Control Statements
+ * Aether Meet access control statements.
  *
- * Defines all resources and their possible actions across the platform.
- * The first 5 (organization, member, invitation, team, ac) are better-auth defaults
- * used internally by the organization plugin.
- * The rest are Aether Meet-specific resources.
- *
- * Aether Meet self-hosted exposes every resource below to every edition: access is
- * decided by the user's role (static role or custom role), never by a license.
+ * Only generic organization, identity and foundation resources are declared.
+ * The first five keys are the Better Auth organization plugin defaults; the
+ * rest map to Aether Meet's generic building blocks (API keys, audit logging,
+ * notifications, S3-compatible object storage, vault providers and AI
+ * providers). Hosting/orchestration resources (Docker, SSH, Traefik, servers,
+ * deployments, domains, certificates, backups, ...) are deliberately absent:
+ * they do not belong to the communication/collaboration backend and unknown
+ * permissions always deny.
  */
 export const statements = {
-	// better-auth organization plugin defaults
+	// Better Auth organization plugin defaults
 	organization: ["update", "delete"],
 	member: ["read", "create", "update", "delete"],
 	invitation: ["create", "cancel"],
 	team: ["create", "update", "delete"],
 	ac: ["create", "read", "update", "delete"],
 
-	// Aether Meet core resources
-	// `update` covers project-level settings such as resource quotas, which
-	// must not be changeable by members who only have service-level access.
-	project: ["create", "update", "delete"],
-	service: ["create", "read", "delete"],
-	environment: ["create", "read", "delete"],
-	docker: ["read"],
-	sshKeys: ["read", "create", "delete"],
-	gitProviders: ["read", "create", "delete"],
-	traefikFiles: ["read", "write"],
+	// Generic Aether Meet foundation resources
 	api: ["read"],
-	billing: ["read", "manage"],
-
-	// Service-level resources — only assignable via custom roles
-	volume: ["read", "create", "delete"],
-	deployment: ["read", "create", "cancel"],
-	envVars: ["read", "write"],
-	projectEnvVars: ["read", "write"],
-	environmentEnvVars: ["read", "write"],
-	server: ["read", "create", "delete", "terminal"],
-	registry: ["read", "create", "delete"],
-	certificate: ["read", "create", "update", "delete"],
-	backup: ["read", "create", "update", "delete", "restore"],
-	volumeBackup: ["read", "create", "update", "delete", "restore"],
-	schedule: ["read", "create", "update", "delete"],
-	domain: ["read", "create", "delete"],
-	destination: ["read", "create", "delete"],
-	objectStorage: ["read", "create", "update", "delete"],
-	notification: ["read", "create", "update", "delete"],
-	tag: ["read", "create", "update", "delete"],
-	logs: ["read"],
-	monitoring: ["read"],
 	auditLog: ["read"],
+	notification: ["read", "create", "update", "delete"],
+	objectStorage: ["read", "create", "update", "delete"],
 	vaultProvider: ["read", "create", "update", "delete"],
-	dnsProvider: ["read", "create", "update", "delete"],
 	aiProvider: ["read", "create", "update", "delete"],
-	networkProvider: ["read", "create", "update", "delete"],
-	// Traffic Manager: reading the traffic/audience reports, and configuring the
-	// watched properties and their collection sources.
-	traffic: ["read", "write"],
-	// Community: reading the open-source activity of the tracked GitHub
-	// repositories, and managing the sources each repository is followed through.
-	community: ["read", "write"],
 } as const;
 
 export const ac = createAccessControl(statements);
 
-/**
- * Owner role — full access to everything
- */
+/** Owner role — full access within the organization. */
 export const ownerRole = ac.newRole({
 	organization: ["update", "delete"],
 	member: ["read", "create", "update", "delete"],
 	invitation: ["create", "cancel"],
 	team: ["create", "update", "delete"],
 	ac: ["create", "read", "update", "delete"],
-	project: ["create", "update", "delete"],
-	service: ["create", "read", "delete"],
-	environment: ["create", "read", "delete"],
-	docker: ["read"],
-	sshKeys: ["read", "create", "delete"],
-	gitProviders: ["read", "create", "delete"],
-	traefikFiles: ["read", "write"],
 	api: ["read"],
-	billing: ["read", "manage"],
-	networkProvider: ["read", "create", "update", "delete"],
-	traffic: ["read", "write"],
-	community: ["read", "write"],
-	volume: ["read", "create", "delete"],
-	deployment: ["read", "create", "cancel"],
-	envVars: ["read", "write"],
-	projectEnvVars: ["read", "write"],
-	environmentEnvVars: ["read", "write"],
-	server: ["read", "create", "delete", "terminal"],
-	registry: ["read", "create", "delete"],
-	certificate: ["read", "create", "update", "delete"],
-	backup: ["read", "create", "update", "delete", "restore"],
-	volumeBackup: ["read", "create", "update", "delete", "restore"],
-	schedule: ["read", "create", "update", "delete"],
-	domain: ["read", "create", "delete"],
-	destination: ["read", "create", "delete"],
-	objectStorage: ["read", "create", "update", "delete"],
-	notification: ["read", "create", "update", "delete"],
-	tag: ["read", "create", "update", "delete"],
-	logs: ["read"],
-	monitoring: ["read"],
 	auditLog: ["read"],
+	notification: ["read", "create", "update", "delete"],
+	objectStorage: ["read", "create", "update", "delete"],
 	vaultProvider: ["read", "create", "update", "delete"],
-	dnsProvider: ["read", "create", "update", "delete"],
 	aiProvider: ["read", "create", "update", "delete"],
 });
 
-/**
- * Admin role — same as owner but cannot delete the organization
- */
+/** Admin role — same as owner but cannot delete the organization. */
 export const adminRole = ac.newRole({
 	organization: ["update"],
 	member: ["read", "create", "update", "delete"],
 	invitation: ["create", "cancel"],
 	team: ["create", "update", "delete"],
 	ac: ["create", "read", "update", "delete"],
-	project: ["create", "update", "delete"],
-	service: ["create", "read", "delete"],
-	environment: ["create", "read", "delete"],
-	docker: ["read"],
-	sshKeys: ["read", "create", "delete"],
-	gitProviders: ["read", "create", "delete"],
-	traefikFiles: ["read", "write"],
 	api: ["read"],
-	billing: ["read", "manage"],
-	networkProvider: ["read", "create", "update", "delete"],
-	traffic: ["read", "write"],
-	community: ["read", "write"],
-	volume: ["read", "create", "delete"],
-	deployment: ["read", "create", "cancel"],
-	envVars: ["read", "write"],
-	projectEnvVars: ["read", "write"],
-	environmentEnvVars: ["read", "write"],
-	server: ["read", "create", "delete", "terminal"],
-	registry: ["read", "create", "delete"],
-	certificate: ["read", "create", "update", "delete"],
-	backup: ["read", "create", "update", "delete", "restore"],
-	volumeBackup: ["read", "create", "update", "delete", "restore"],
-	schedule: ["read", "create", "update", "delete"],
-	domain: ["read", "create", "delete"],
-	destination: ["read", "create", "delete"],
-	objectStorage: ["read", "create", "update", "delete"],
-	notification: ["read", "create", "update", "delete"],
-	tag: ["read", "create", "update", "delete"],
-	logs: ["read"],
-	monitoring: ["read"],
 	auditLog: ["read"],
+	notification: ["read", "create", "update", "delete"],
+	objectStorage: ["read", "create", "update", "delete"],
 	vaultProvider: ["read", "create", "update", "delete"],
-	dnsProvider: ["read", "create", "update", "delete"],
 	aiProvider: ["read", "create", "update", "delete"],
 });
 
 /**
- * Member role — read-only base permissions.
- * Members can read projects/services/environments they have access to,
- * but cannot create, delete, or access admin resources.
+ * Member role — least privilege base permissions.
+ * Members may read the organization's generic configuration and provider
+ * references (never secret values or audit records); all management actions
+ * are reserved for owner/admin or an explicitly granted custom role.
  */
 export const memberRole = ac.newRole({
 	organization: [],
@@ -167,45 +73,10 @@ export const memberRole = ac.newRole({
 	invitation: [],
 	team: [],
 	ac: ["read"],
-	project: [],
-	service: ["read"],
-	environment: ["read"],
-	docker: [],
-	sshKeys: [],
-	gitProviders: [],
-	traefikFiles: [],
 	api: [],
-	billing: [],
-	// Service-level resources — member can do everything within services they have access to
-	volume: ["read", "create", "delete"],
-	deployment: ["read", "create", "cancel"],
-	envVars: ["read", "write"],
-	projectEnvVars: ["read", "write"],
-	environmentEnvVars: ["read", "write"],
-	backup: ["read", "create", "update", "delete", "restore"],
-	volumeBackup: ["read", "create", "update", "delete", "restore"],
-	schedule: ["read", "create", "update", "delete"],
-	domain: ["read", "create", "delete"],
-	logs: ["read"],
-	monitoring: ["read"],
-	// Org-level resources — member cannot manage these
-	server: [],
-	registry: [],
-	certificate: [],
-	destination: [],
-	objectStorage: [],
-	notification: [],
-	tag: ["read"],
 	auditLog: [],
-	// Members need provider/secret names for env editor autocomplete; values are never exposed
+	notification: ["read"],
+	objectStorage: ["read"],
 	vaultProvider: ["read"],
-	dnsProvider: [],
-	// Members may use enabled AI providers in product features, but cannot
-	// manage their credentials from Settings.
 	aiProvider: ["read"],
-	networkProvider: [],
-	// Members may read the traffic reports, never configure collectors.
-	traffic: ["read"],
-	// Members may read the community activity, never manage its sources.
-	community: ["read"],
 });

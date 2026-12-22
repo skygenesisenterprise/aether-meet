@@ -4,7 +4,6 @@ import path from "node:path";
 import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateObjectStorageProvider,
-	destinations,
 	type ObjectStorageCategory,
 	type ObjectStorageConfig,
 	type ObjectStorageProviderType,
@@ -13,10 +12,8 @@ import {
 } from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
-import { quote } from "shell-quote";
 import type { z } from "zod";
-import { IS_CLOUD, paths } from "../constants";
-import { execAsync, execAsyncRemote } from "../utils/process/execAsync";
+import { paths } from "../constants";
 
 export type ObjectStorageProvider = typeof objectStorageProvider.$inferSelect;
 export type ObjectStorageBucket = typeof objectStorageBucket.$inferSelect;
@@ -544,54 +541,16 @@ export const removeObjectStorageBucket = async (
 // Connection testing / health
 // ---------------------------------------------------------------------------
 
-interface RcloneConnectionInput {
+interface ObjectStorageConnectionInput {
 	providerType: ObjectStorageProviderType;
 	config: ObjectStorageConfig;
 	bucket?: string;
-	serverId?: string;
 }
 
-const buildRcloneFlags = ({
-	providerType,
-	config,
-}: Pick<RcloneConnectionInput, "providerType" | "config">) => {
-	const meta = OBJECT_STORAGE_PROVIDER_META[providerType];
-	const pathStyle = config.pathStyle ?? meta.pathStyle;
-	const flags = [
-		`--s3-provider=${quote([meta.rcloneProvider])}`,
-		`--s3-access-key-id=${quote([config.accessKeyId])}`,
-		`--s3-secret-access-key=${quote([config.secretAccessKey])}`,
-		`--s3-endpoint=${quote([config.endpoint])}`,
-		"--s3-no-check-bucket",
-		"--retries 1",
-		"--low-level-retries 1",
-		"--timeout 10s",
-		"--contimeout 5s",
-	];
-	if (config.region) {
-		flags.splice(4, 0, `--s3-region=${quote([config.region])}`);
-	}
-	if (pathStyle) {
-		flags.push("--s3-force-path-style");
-	}
-	if (config.allowInsecureTls) {
-		flags.push("--no-check-certificate");
-	}
-	if (config.additionalFlags?.length) {
-		flags.push(...config.additionalFlags);
-	}
-	return flags;
-};
-
-/**
- * Validates an S3-compatible connection with rclone. Passing a bucket lists its
- * objects; without one it lists buckets, which is enough to prove the
- * credentials and endpoint work.
- */
 /**
  * Root directory backing the first-party internal provider. Providers may
- * override it, otherwise it lives under the Aether Meet config path so it survives
- * restarts and can itself be backed up.
+ * override it, otherwise it lives under the Aether Meet config path so it
+ * survives restarts.
  */
 export const internalObjectStorageRoot = (rootPath?: string) =>
 	rootPath?.trim() || `${paths().BASE_PATH}/object-storage`;
@@ -614,14 +573,19 @@ const ensureInternalStorageBucket = async (
 	await mkdir(path.join(root, sanitizeBucketPath(bucket)), { recursive: true });
 };
 
+/**
+ * Validates an object storage connection without shelling out to a CLI or
+ * executing commands on remote servers.
+ *
+ * - Internal provider: verify the local storage root (and bucket) is writable.
+ * - S3-compatible providers: validate endpoint, region and credentials, then
+ *   probe the endpoint over HTTP with a short timeout.
+ */
 export const testObjectStorageConnection = async ({
 	providerType,
 	config,
 	bucket,
-	serverId,
-}: RcloneConnectionInput) => {
-	// The internal provider is Aether Meet's own storage root, so a connection test
-	// just proves the directory exists and is writable.
+}: ObjectStorageConnectionInput) => {
 	if (providerType === "aether-meet-internal") {
 		try {
 			await ensureInternalStorageRoot(config.rootPath);
@@ -641,26 +605,50 @@ export const testObjectStorageConnection = async ({
 		return;
 	}
 
-	const flags = buildRcloneFlags({ providerType, config });
-	const target = bucket ? `:s3:${quote([bucket])}` : ":s3:";
-	const command = `rclone lsd ${flags.join(" ")} ${target}`;
+	let endpoint: URL;
+	try {
+		endpoint = new URL(config.endpoint || "");
+	} catch {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "A valid S3-compatible endpoint URL is required",
+		});
+	}
+	if (endpoint.protocol !== "http:" && endpoint.protocol !== "https:") {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "The S3-compatible endpoint must use HTTP or HTTPS",
+		});
+	}
+	if (!config.accessKeyId || !config.secretAccessKey) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "Access key ID and secret access key are required",
+		});
+	}
+	if (bucket && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "Invalid bucket name",
+		});
+	}
 
 	try {
-		if (IS_CLOUD) {
-			if (!serverId) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Server not found",
-				});
-			}
-			await execAsyncRemote(serverId, command);
-		} else {
-			await execAsync(command);
+		const target = new URL(endpoint.toString());
+		if (
+			config.pathStyle ??
+			OBJECT_STORAGE_PROVIDER_META[providerType].pathStyle
+		) {
+			target.pathname = bucket ? `/${encodeURIComponent(bucket)}` : "/";
+		}
+		const response = await fetch(target, {
+			method: "HEAD",
+			signal: AbortSignal.timeout(5_000),
+		});
+		if (response.status >= 500) {
+			throw new Error(`Endpoint returned HTTP ${response.status}`);
 		}
 	} catch (error) {
-		if (error instanceof TRPCError) {
-			throw error;
-		}
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message:
@@ -686,7 +674,6 @@ export interface ObjectStorageHealth {
  */
 export const getObjectStorageProviderHealth = async (
 	provider: Pick<ObjectStorageProvider, "providerType" | "config">,
-	serverId?: string,
 ): Promise<ObjectStorageHealth> => {
 	const checkedAt = new Date().toISOString();
 	const startedAt = Date.now();
@@ -694,7 +681,6 @@ export const getObjectStorageProviderHealth = async (
 		await testObjectStorageConnection({
 			providerType: provider.providerType,
 			config: provider.config,
-			serverId,
 		});
 	} catch (error) {
 		const message =
@@ -720,29 +706,9 @@ export const getObjectStorageProviderHealth = async (
 };
 
 /**
- * Resolves the full S3 connection behind a bucket. This is the seam backups
- * (and, later, applications) use: they reference a bucket and never touch the
- * provider's credentials directly.
+ * Resolves the full S3 connection behind a bucket. Callers reference a bucket
+ * and never touch the provider's credentials directly.
  */
-/**
- * How many backup destinations reference each bucket. Surfaces "usage/status"
- * in the Console without a separate metrics store.
- */
-export const getObjectStorageBucketUsage = async (organizationId: string) => {
-	const rows = await db
-		.select({ objectStorageBucketId: destinations.objectStorageBucketId })
-		.from(destinations)
-		.where(eq(destinations.organizationId, organizationId));
-	const usage: Record<string, number> = {};
-	for (const row of rows) {
-		if (row.objectStorageBucketId) {
-			usage[row.objectStorageBucketId] =
-				(usage[row.objectStorageBucketId] ?? 0) + 1;
-		}
-	}
-	return usage;
-};
-
 export const resolveObjectStorageConnection = async (
 	objectStorageBucketId: string,
 	organizationId: string,
@@ -788,61 +754,4 @@ export const resolveObjectStorageConnection = async (
 		accessKey: provider.config.accessKeyId,
 		secretAccessKey: provider.config.secretAccessKey,
 	};
-};
-
-/**
- * Materializes (or reuses) the backup destination that consumes an Object
- * Storage bucket. Backups keep storing a `destinationId`, while the Console
- * only has to configure the bucket once.
- */
-export const createDestinationFromObjectStorageBucket = async (
-	objectStorageBucketId: string,
-	organizationId: string,
-) => {
-	const existing = await db.query.destinations.findFirst({
-		where: and(
-			eq(destinations.organizationId, organizationId),
-			eq(destinations.objectStorageBucketId, objectStorageBucketId),
-		),
-	});
-	if (existing) {
-		return existing;
-	}
-
-	const connection = await resolveObjectStorageConnection(
-		objectStorageBucketId,
-		organizationId,
-	);
-	if (connection.backend !== "s3") {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message: "Internal storage buckets cannot back a backup destination yet",
-		});
-	}
-
-	const created = await db
-		.insert(destinations)
-		.values({
-			name: connection.bucket,
-			provider:
-				OBJECT_STORAGE_PROVIDER_META[connection.providerType].rcloneProvider,
-			accessKey: connection.accessKey,
-			secretAccessKey: connection.secretAccessKey,
-			bucket: connection.bucket,
-			region: connection.region,
-			endpoint: connection.endpoint,
-			additionalFlags: connection.additionalFlags,
-			objectStorageBucketId,
-			organizationId,
-		})
-		.returning()
-		.then((rows) => rows[0]);
-
-	if (!created) {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message: "Error creating the backup destination",
-		});
-	}
-	return created;
 };

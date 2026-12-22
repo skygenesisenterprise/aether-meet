@@ -21,10 +21,8 @@ import {
 import { findDestinationById } from "@aether-meet/server/services/destination";
 import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
 import { findServerById } from "@aether-meet/server/services/server";
-import {
-	execAsyncRemote,
-	execAsyncStream,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncStream} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { TRPCError } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
 import { desc, eq } from "drizzle-orm";

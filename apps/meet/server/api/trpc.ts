@@ -25,8 +25,50 @@ import type { Session, User } from "better-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-type Resource = keyof typeof statements;
-type ActionOf<R extends Resource> = (typeof statements)[R][number];
+/**
+ * Local compatibility surface for the legacy dashboard routers.
+ *
+ * `packages/server` only declares generic organization/foundation resources in
+ * `statements`; hosting resources (docker, server, deployment, backup, billing,
+ * ...) were removed. Keeping their names as a local type here lets the legacy
+ * routers type-check while they are progressively retired, without leaking
+ * those permissions back into the server package. At runtime `checkPermission`
+ * denies unknown resources, so legacy hosting procedures fail closed.
+ */
+type GenericResource = keyof typeof statements;
+type LegacyResource =
+	| "backup"
+	| "billing"
+	| "certificate"
+	| "community"
+	| "deployment"
+	| "destination"
+	| "dnsProvider"
+	| "docker"
+	| "domain"
+	| "gitProviders"
+	| "monitoring"
+	| "networkProvider"
+	| "project"
+	| "registry"
+	| "server"
+	| "service"
+	| "sshKeys"
+	| "tag"
+	| "traffic"
+	| "volumeBackup";
+type Resource = GenericResource | LegacyResource;
+type LegacyAction =
+	| "create"
+	| "read"
+	| "update"
+	| "delete"
+	| "manage"
+	| "write"
+	| "restore";
+type ActionOf<R extends Resource> = R extends GenericResource
+	? (typeof statements)[R][number]
+	: LegacyAction;
 
 /**
  * 1. CONTEXT

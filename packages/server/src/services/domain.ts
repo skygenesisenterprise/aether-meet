@@ -3,7 +3,7 @@ import os from "node:os";
 import { db } from "@aether-meet/server/db";
 import { getWebServerSettings } from "@aether-meet/server/services/web-server-settings";
 import { generateRandomDomain } from "@aether-meet/server/templates";
-import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { manageDomain } from "@aether-meet/server/utils/traefik/domain";
 import { getPublicIpWithFallback } from "@aether-meet/server/wss/utils";
 import { TRPCError } from "@trpc/server";

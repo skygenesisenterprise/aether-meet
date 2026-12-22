@@ -3,7 +3,8 @@ import path from "node:path";
 import { quote } from "shell-quote";
 import { parse } from "yaml";
 import { paths } from "../constants";
-import { execAsync, execAsyncRemote } from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote} from "../utils/process/remote";
 import { getRemoteDocker } from "../utils/servers/remote-docker";
 import {
 	hostnameMatchesCertificate,

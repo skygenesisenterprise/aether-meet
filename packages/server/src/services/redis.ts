@@ -10,7 +10,7 @@ import {
 	pullImage,
 	waitForSwarmServiceConvergence,
 } from "@aether-meet/server/utils/docker/utils";
-import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { quote } from "shell-quote";

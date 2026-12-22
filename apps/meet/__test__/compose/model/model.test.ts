@@ -4,12 +4,12 @@ import {
 	addSuffixToAllProperties,
 } from "@aether-meet/server";
 import { addDomainToCompose } from "@aether-meet/server/utils/docker/domain";
-import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { expect, test, vi } from "vitest";
 import { stringify } from "yaml";
 import composeSpec from "../../../components/shared/compose-spec.json";
 
-vi.mock("@aether-meet/server/utils/process/execAsync", async (importOriginal) => ({
+vi.mock("@aether-meet/server/utils/process/remote", async (importOriginal) => ({
 	...(await importOriginal<
 		typeof import("@aether-meet/server/utils/process/execAsync")
 	>()),

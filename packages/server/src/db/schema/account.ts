@@ -1,4 +1,4 @@
-import { relations, sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import {
 	boolean,
 	index,
@@ -9,9 +9,6 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
-import { network } from "./network";
-import { projects } from "./project";
-import { server } from "./server";
 import { ssoProvider } from "./sso";
 import { user } from "./user";
 
@@ -110,15 +107,17 @@ export const organizationRelations = relations(
 			fields: [organization.ownerId],
 			references: [user.id],
 		}),
-		servers: many(server),
-		networks: many(network),
-		projects: many(projects),
 		members: many(member),
 		ssoProviders: many(ssoProvider),
 		roles: many(organizationRole),
 	}),
 );
 
+/**
+ * Organization membership. Authorization is role-based (static roles or
+ * organization-scoped custom roles in `organizationRole`); hosting resource
+ * boolean/array columns have been removed.
+ */
 export const member = pgTable("member", {
 	id: text("id")
 		.primaryKey()
@@ -135,46 +134,6 @@ export const member = pgTable("member", {
 	createdAt: timestamp("created_at").notNull(),
 	teamId: text("team_id"),
 	isDefault: boolean("is_default").notNull().default(false),
-	// Permissions
-	canCreateProjects: boolean("canCreateProjects").notNull().default(false),
-	canAccessToSSHKeys: boolean("canAccessToSSHKeys").notNull().default(false),
-	canCreateServices: boolean("canCreateServices").notNull().default(false),
-	canDeleteProjects: boolean("canDeleteProjects").notNull().default(false),
-	canDeleteServices: boolean("canDeleteServices").notNull().default(false),
-	canAccessToDocker: boolean("canAccessToDocker").notNull().default(false),
-	canAccessToAPI: boolean("canAccessToAPI").notNull().default(false),
-	canAccessToGitProviders: boolean("canAccessToGitProviders")
-		.notNull()
-		.default(false),
-	canAccessToTraefikFiles: boolean("canAccessToTraefikFiles")
-		.notNull()
-		.default(false),
-	canDeleteEnvironments: boolean("canDeleteEnvironments")
-		.notNull()
-		.default(false),
-	canCreateEnvironments: boolean("canCreateEnvironments")
-		.notNull()
-		.default(false),
-	accessedProjects: text("accesedProjects")
-		.array()
-		.notNull()
-		.default(sql`ARRAY[]::text[]`),
-	accessedEnvironments: text("accessedEnvironments")
-		.array()
-		.notNull()
-		.default(sql`ARRAY[]::text[]`),
-	accessedServices: text("accesedServices")
-		.array()
-		.notNull()
-		.default(sql`ARRAY[]::text[]`),
-	accessedGitProviders: text("accessedGitProviders")
-		.array()
-		.notNull()
-		.default(sql`ARRAY[]::text[]`),
-	accessedServers: text("accessedServers")
-		.array()
-		.notNull()
-		.default(sql`ARRAY[]::text[]`),
 });
 
 export const memberRelations = relations(member, ({ one }) => ({
@@ -281,9 +240,7 @@ export const securityKeyLoginRequest = pgTable(
 		expiresAt: timestamp("expires_at").notNull(),
 		approvedAt: timestamp("approved_at"),
 	},
-	(table) => [
-		index("security_key_login_request_user_id_idx").on(table.userId),
-	],
+	(table) => [index("security_key_login_request_user_id_idx").on(table.userId)],
 );
 
 /**

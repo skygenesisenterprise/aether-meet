@@ -6,7 +6,7 @@ import {
 	server,
 } from "@aether-meet/server/db/schema";
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import {
 	provisionSshKey,
@@ -82,14 +82,12 @@ export const redactServerSshKey = <
 export const findServersByUserId = async (userId: string) => {
 	const orgs = await db.query.organization.findMany({
 		where: eq(organization.ownerId, userId),
-		with: {
-			servers: true,
-		},
+		columns: { id: true },
 	});
-
-	const servers = orgs.flatMap((org) => org.servers);
-
-	return servers;
+	if (orgs.length === 0) return [];
+	return db.query.server.findMany({
+		where: inArray(server.organizationId, orgs.map((o) => o.id)),
+	});
 };
 
 export const deleteServer = async (serverId: string) => {
@@ -348,5 +346,5 @@ export const getAccessibleServerIds = async (session: {
 		return new Set(allOrgServers.map((s) => s.serverId));
 	}
 
-	return new Set(memberRecord?.accessedServers ?? []);
+	return new Set<string>();
 };

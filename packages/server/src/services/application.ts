@@ -1,4 +1,4 @@
-import { docker } from "@aether-meet/server/constants";
+import { docker } from "@aether-meet/server/utils/docker/client";
 import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateApplication,
@@ -10,13 +10,8 @@ import {
 	getBuildCommand,
 	mechanizeDockerContainer,
 } from "@aether-meet/server/utils/builders";
-import { sendBuildErrorNotifications } from "@aether-meet/server/utils/notifications/build-error";
-import { sendBuildSuccessNotifications } from "@aether-meet/server/utils/notifications/build-success";
-import {
-	ExecError,
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {ExecError, execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { cloneBitbucketRepository } from "@aether-meet/server/utils/providers/bitbucket";
 import { buildRemoteDocker } from "@aether-meet/server/utils/providers/docker";
 import {
@@ -57,6 +52,8 @@ import {
 	assertServiceQuotaChange,
 	hasResourceLimitChange,
 } from "./project-quota";
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
+
 export type Application = typeof applications.$inferSelect;
 
 export const createApplication = async (
@@ -289,14 +286,11 @@ export const deployApplication = async ({
 		await updateApplicationStatus(applicationId, "done");
 		await ensureCloudDomainAfterDeploy(applicationId);
 
-		await sendBuildSuccessNotifications({
-			projectName: application.environment.project.name,
-			applicationName: application.name,
-			applicationType: "application",
-			buildLink,
+		await sendNotificationEvent({
 			organizationId: application.environment.project.organizationId,
-			domains: application.domains,
-			environmentName: application.environment.name,
+			event: "legacy.deployment.build_success",
+			title: "legacy.deployment.build_success",
+			message: "Legacy notification event",
 		});
 	} catch (error) {
 		let command = "";
@@ -317,14 +311,12 @@ export const deployApplication = async ({
 		await updateDeploymentStatus(deployment.deploymentId, "error");
 		await updateApplicationStatus(applicationId, "error");
 
-		await sendBuildErrorNotifications({
-			projectName: application.environment.project.name,
-			applicationName: application.name,
-			applicationType: "application",
-			// @ts-expect-error
-			errorMessage: error?.message || "Error building",
-			buildLink,
+		await sendNotificationEvent({
 			organizationId: application.environment.project.organizationId,
+			event: "legacy.deployment.build_error",
+			title: "legacy.deployment.build_error",
+			message: "Legacy notification event",
+			errorMessage: error instanceof Error ? error.message : String(error),
 		});
 
 		throw error;
@@ -381,14 +373,11 @@ export const rebuildApplication = async ({
 		await updateApplicationStatus(applicationId, "done");
 		await ensureCloudDomainAfterDeploy(applicationId);
 
-		await sendBuildSuccessNotifications({
-			projectName: application.environment.project.name,
-			applicationName: application.name,
-			applicationType: "application",
-			buildLink,
+		await sendNotificationEvent({
 			organizationId: application.environment.project.organizationId,
-			domains: application.domains,
-			environmentName: application.environment.name,
+			event: "legacy.deployment.build_success",
+			title: "legacy.deployment.build_success",
+			message: "Legacy notification event",
 		});
 	} catch (error) {
 		let command = "";

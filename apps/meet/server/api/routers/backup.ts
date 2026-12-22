@@ -36,10 +36,8 @@ import {
 	getS3Credentials,
 	normalizeS3Path,
 } from "@aether-meet/server/utils/backups/utils";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import {
 	restoreComposeBackup,
 	restoreLibsqlBackup,

@@ -33,14 +33,8 @@ export const notifications = pgTable("notification", {
 		.primaryKey()
 		.$defaultFn(() => nanoid()),
 	name: text("name").notNull(),
-	appDeploy: boolean("appDeploy").notNull().default(false),
-	appBuildError: boolean("appBuildError").notNull().default(false),
-	databaseBackup: boolean("databaseBackup").notNull().default(false),
-	volumeBackup: boolean("volumeBackup").notNull().default(false),
-	aetherIdentityRestart: boolean("aetherIdentityRestart").notNull().default(false),
-	aetherIdentityBackup: boolean("aetherIdentityBackup").notNull().default(false),
-	dockerCleanup: boolean("dockerCleanup").notNull().default(false),
-	serverThreshold: boolean("serverThreshold").notNull().default(false),
+	enabled: boolean("enabled").notNull().default(true),
+	events: jsonb("events").$type<string[]>().notNull().default([]),
 	notificationType: notificationType("notificationType").notNull(),
 	createdAt: text("createdAt")
 		.notNull()
@@ -261,19 +255,15 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
 	}),
 }));
 
-export const notificationsSchema = createInsertSchema(notifications);
+export const notificationsSchema = createInsertSchema(notifications).extend({
+	events: z.array(z.string()).optional(),
+});
 
 export const apiCreateSlack = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		webhookUrl: z.string().min(1),
@@ -294,15 +284,9 @@ export const apiTestSlackConnection = apiCreateSlack.pick({
 
 export const apiCreateTelegram = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		botToken: z.string().min(1),
@@ -325,15 +309,9 @@ export const apiTestTelegramConnection = apiCreateTelegram.pick({
 
 export const apiCreateDiscord = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		webhookUrl: z.string().min(1),
@@ -357,15 +335,9 @@ export const apiTestDiscordConnection = apiCreateDiscord
 
 export const apiCreateEmail = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		smtpServer: z.string().min(1),
@@ -394,15 +366,9 @@ export const apiTestEmailConnection = apiCreateEmail.pick({
 
 export const apiCreateResend = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		apiKey: z.string().min(1),
@@ -425,15 +391,9 @@ export const apiTestResendConnection = apiCreateResend.pick({
 
 export const apiCreateGotify = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		serverUrl: z.string().min(1),
@@ -461,15 +421,9 @@ export const apiTestGotifyConnection = apiCreateGotify
 
 export const apiCreateNtfy = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		serverUrl: z.string().min(1),
@@ -494,15 +448,9 @@ export const apiTestNtfyConnection = apiCreateNtfy.pick({
 
 export const apiCreateMattermost = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		webhookUrl: z.string().url(),
@@ -512,14 +460,6 @@ export const apiCreateMattermost = notificationsSchema
 	.required({
 		name: true,
 		webhookUrl: true,
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
 	});
 
 export const apiUpdateMattermost = apiCreateMattermost.partial().extend({
@@ -545,15 +485,9 @@ export const apiFindOneNotification = z.object({
 
 export const apiCreateCustom = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		endpoint: z.string().min(1),
@@ -573,15 +507,9 @@ export const apiTestCustomConnection = z.object({
 
 export const apiCreateLark = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		webhookUrl: z.string().min(1),
@@ -600,15 +528,9 @@ export const apiTestLarkConnection = apiCreateLark.pick({
 
 export const apiCreateTeams = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		webhookUrl: z.string().min(1),
@@ -627,15 +549,9 @@ export const apiTestTeamsConnection = apiCreateTeams.pick({
 
 export const apiCreatePushover = notificationsSchema
 	.pick({
-		appBuildError: true,
-		databaseBackup: true,
-		aetherIdentityBackup: true,
-		volumeBackup: true,
-		aetherIdentityRestart: true,
 		name: true,
-		appDeploy: true,
-		dockerCleanup: true,
-		serverThreshold: true,
+		enabled: true,
+		events: true,
 	})
 	.extend({
 		userKey: z.string().min(1),
@@ -662,15 +578,9 @@ export const apiUpdatePushover = z.object({
 	priority: z.number().min(-2).max(2).optional(),
 	retry: z.number().min(30).nullish(),
 	expire: z.number().min(1).max(10800).nullish(),
-	appBuildError: z.boolean().optional(),
-	databaseBackup: z.boolean().optional(),
-	aetherIdentityBackup: z.boolean().optional(),
-	volumeBackup: z.boolean().optional(),
-	aetherIdentityRestart: z.boolean().optional(),
 	name: z.string().optional(),
-	appDeploy: z.boolean().optional(),
-	dockerCleanup: z.boolean().optional(),
-	serverThreshold: z.boolean().optional(),
+	enabled: z.boolean().optional(),
+	events: z.array(z.string()).optional(),
 });
 
 export const apiTestPushoverConnection = z

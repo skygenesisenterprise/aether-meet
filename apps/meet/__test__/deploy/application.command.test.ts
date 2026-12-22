@@ -3,7 +3,7 @@ import * as applicationService from "@aether-meet/server/services/application";
 import { deployApplication } from "@aether-meet/server/services/application";
 import * as deploymentService from "@aether-meet/server/services/deployment";
 import * as builders from "@aether-meet/server/utils/builders";
-import * as notifications from "@aether-meet/server/utils/notifications/build-success";
+import * as notifications from "@aether-meet/server/utils/notifications/dispatch";
 import * as execProcess from "@aether-meet/server/utils/process/execAsync";
 import * as gitProvider from "@aether-meet/server/utils/providers/git";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -91,12 +91,8 @@ vi.mock("@aether-meet/server/utils/builders", async () => {
 	};
 });
 
-vi.mock("@aether-meet/server/utils/notifications/build-success", () => ({
-	sendBuildSuccessNotifications: vi.fn(),
-}));
-
-vi.mock("@aether-meet/server/utils/notifications/build-error", () => ({
-	sendBuildErrorNotifications: vi.fn(),
+vi.mock("@aether-meet/server/utils/notifications/dispatch", () => ({
+	sendNotificationEvent: vi.fn(),
 }));
 
 vi.mock("@aether-meet/server/services/rollbacks", () => ({
@@ -168,7 +164,7 @@ describe("deployApplication - Command Generation Tests", () => {
 		vi.mocked(applicationService.updateApplicationStatus).mockResolvedValue(
 			{} as any,
 		);
-		vi.mocked(notifications.sendBuildSuccessNotifications).mockResolvedValue(
+		vi.mocked(notifications.sendNotificationEvent).mockResolvedValue(
 			undefined as any,
 		);
 		vi.mocked(gitProvider.getGitCommitInfo).mockResolvedValue({

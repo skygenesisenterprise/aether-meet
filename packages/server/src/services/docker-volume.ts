@@ -1,7 +1,5 @@
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { quote } from "shell-quote";
 import { CONTAINER_FILE_SIZE_LIMIT } from "./docker";
 

@@ -1,8 +1,5 @@
-import {
-	ExecError,
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {ExecError, execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { getRemoteDocker } from "@aether-meet/server/utils/servers/remote-docker";
 import { quote } from "shell-quote";
 

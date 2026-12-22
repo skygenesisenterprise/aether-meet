@@ -6,11 +6,8 @@ import { paths } from "@aether-meet/server/constants";
 import type { Domain } from "@aether-meet/server/services/domain";
 import { quote } from "shell-quote";
 import { parse, stringify } from "yaml";
-import {
-	execAsync,
-	execAsyncRemote,
-	writeFileRemote,
-} from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote, writeFileRemote} from "../process/remote";
 import type { FileConfig, HttpLoadBalancerService } from "./file-types";
 import { withTraefikLock } from "./lock";
 import {

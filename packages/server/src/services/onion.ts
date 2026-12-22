@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { IS_CLOUD, AETHER_MEET_TOR_IMAGE } from "@aether-meet/server/constants";
+import { IS_CLOUD } from "@aether-meet/server/constants";
+import { AETHER_MEET_TOR_IMAGE } from "@aether-meet/server/utils/onion/config";
 import { db } from "@aether-meet/server/db";
 import {
 	type apiCreateOnionService,
@@ -39,7 +40,8 @@ import {
 	renderTorrc,
 	sanitizeOnionError,
 } from "@aether-meet/server/utils/onion/config";
-import { execAsync, execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";

@@ -196,7 +196,7 @@ export async function resolveAddresses(r: Pick<Resolver,"resolve4"|"resolve6">, 
 
 // Run in the target's resolver namespace. Never substitute the panel's view on SSH failure.
 async function remoteView(serverId: string, name: string) {
-	const { execAsyncRemote } = await import("../process/execAsync");
+	const { execAsyncRemote } = await import("../process/remote");
 	return combineFamilies(await Promise.all(["A","AAAA"].map(async type => {
 		try {
 			const { stdout } = await Promise.race([

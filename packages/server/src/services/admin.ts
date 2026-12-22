@@ -8,7 +8,6 @@ import {
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { IS_CLOUD } from "../constants";
-import { getWebServerSettings } from "./web-server-settings";
 
 export const findUserById = async (userId: string) => {
 	const userResult = await db.query.user.findFirst({
@@ -104,20 +103,10 @@ export const removeUserById = async (userId: string) => {
 		.then((res) => res[0]);
 };
 
-export const getAetherMeetUrl = async () => {
-	if (IS_CLOUD) {
-		return "https://app.aether-meet.com";
-	}
-	const settings = await getWebServerSettings();
-
-	if (settings?.host) {
-		const protocol = settings?.https ? "https" : "http";
-		return `${protocol}://${settings?.host}`;
-	}
-	// Dashboard/frontend is served on port 3000 by default; do not depend on the API process PORT.
-	const port = process.env.AETHER_MEET_DASHBOARD_PORT || "3000";
-	return `http://${settings?.serverIp}:${port}`;
-};
+/** Public base URL of this Aether Meet instance, from configuration. */
+export const getAetherMeetUrl = async () =>
+	process.env.AETHER_MEET_URL ||
+	(IS_CLOUD ? "https://app.aether-meet.com" : "http://localhost:3000");
 
 const TRUSTED_ORIGINS_CACHE_TTL_MS = 30 * 60_000;
 let trustedOriginsCache: { data: string[]; expiresAt: number } | null = null;

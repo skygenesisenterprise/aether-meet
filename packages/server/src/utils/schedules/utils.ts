@@ -12,7 +12,7 @@ import { findScheduleById } from "@aether-meet/server/services/schedule";
 import { scheduledJobs, scheduleJob as scheduleJobNode } from "node-schedule";
 import { quote } from "shell-quote";
 import { getComposeContainer, getServiceContainer } from "../docker/utils";
-import { execAsyncRemote } from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import { spawnAsync } from "../process/spawnAsync";
 
 export const scheduleJob = (schedule: Schedule) => {

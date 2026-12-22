@@ -4,7 +4,7 @@ import { paths } from "@aether-meet/server/constants";
 import type { Domain } from "@aether-meet/server/services/domain";
 import { parse } from "yaml";
 import type { ApplicationNested } from "../builders";
-import { execAsyncRemote } from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 import {
 	writeTraefikConfig,
 	writeTraefikConfigRemote,

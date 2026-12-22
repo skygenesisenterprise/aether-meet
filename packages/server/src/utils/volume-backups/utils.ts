@@ -6,14 +6,13 @@ import {
 } from "@aether-meet/server/services/deployment";
 import { findDestinationById } from "@aether-meet/server/services/destination";
 import { findVolumeBackupById } from "@aether-meet/server/services/volume-backups";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { scheduledJobs, scheduleJob } from "node-schedule";
 import { getS3Credentials, normalizeS3Path } from "../backups/utils";
-import { sendVolumeBackupNotifications } from "../notifications/volume-backup";
 import { backupVolume, getVolumeServiceAppName } from "./backup";
+
+import { sendNotificationEvent } from "@aether-meet/server/utils/notifications/dispatch";
 
 // Helper functions to extract project info from volume backup
 const getProjectName = (
@@ -140,14 +139,12 @@ export const runVolumeBackup = async (volumeBackupId: string) => {
 				: volumeBackup.serviceType;
 
 		try {
-			await sendVolumeBackupNotifications({
-				projectName,
-				applicationName: volumeBackup.name,
-				volumeName: volumeBackup.volumeName,
-				serviceType: mappedServiceType,
-				type: "success",
-				organizationId,
-			});
+			await sendNotificationEvent({
+			organizationId: "unknown",
+			event: "legacy.backup.volume",
+			title: "legacy.backup.volume" + " (" + "success" + ")",
+			message: "Legacy notification event",
+		});
 		} catch (notificationError) {
 			console.error(
 				"Failed to send volume backup success notification",
@@ -176,15 +173,13 @@ export const runVolumeBackup = async (volumeBackupId: string) => {
 				: volumeBackup.serviceType;
 
 		try {
-			await sendVolumeBackupNotifications({
-				projectName,
-				applicationName: volumeBackup.name,
-				volumeName: volumeBackup.volumeName,
-				serviceType: mappedServiceType,
-				type: "error",
-				organizationId,
-				errorMessage: error instanceof Error ? error.message : String(error),
-			});
+			await sendNotificationEvent({
+			organizationId: "unknown",
+			event: "legacy.backup.volume",
+			title: "legacy.backup.volume" + " (" + "error" + ")",
+			message: "Legacy notification event",
+			errorMessage: error instanceof Error ? error.message : String(error),
+		});
 		} catch (notificationError) {
 			console.error(
 				"Failed to send volume backup error notification",

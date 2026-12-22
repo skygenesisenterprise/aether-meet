@@ -12,23 +12,15 @@
  * - Prometheus read paths must not depend on Grafana at runtime.
  */
 
-/** Stable resource identity used to join Aether Meet objects to metric series. */
+/**
+ * Stable resource identity used to join Aether Meet objects to metric series.
+ * Only generic organization/service references are declared here: remote
+ * servers, deployment environments and containers belong to the retired
+ * hosting platform, not to the communication backend.
+ */
 export interface ObservableResourceRef {
 	organizationId: string;
-	serverId?: string;
-	projectId?: string;
-	environmentId?: string;
 	serviceId?: string;
-	serviceType?:
-		| "application"
-		| "compose"
-		| "postgres"
-		| "mysql"
-		| "mongo"
-		| "redis"
-		| "mariadb"
-		| "libsql";
-	containerName?: string;
 }
 
 /**
@@ -37,12 +29,7 @@ export interface ObservableResourceRef {
  */
 export type ObservabilityLabelKey =
 	| "aether_meet_org_id"
-	| "aether_meet_server_id"
-	| "aether_meet_project_id"
-	| "aether_meet_environment_id"
-	| "aether_meet_service_id"
-	| "aether_meet_service_type"
-	| "aether_meet_container_name";
+	| "aether_meet_service_id";
 
 export type ObservabilityLabels = Partial<
 	Record<ObservabilityLabelKey, string>
@@ -50,12 +37,7 @@ export type ObservabilityLabels = Partial<
 
 const OBSERVABILITY_LABEL_KEYS: ReadonlySet<string> = new Set([
 	"aether_meet_org_id",
-	"aether_meet_server_id",
-	"aether_meet_project_id",
-	"aether_meet_environment_id",
 	"aether_meet_service_id",
-	"aether_meet_service_type",
-	"aether_meet_container_name",
 ]);
 
 /** Guard against secret, high-cardinality, or unbounded label keys. */
@@ -67,12 +49,7 @@ export const toObservabilityLabels = (
 ): ObservabilityLabels => {
 	const labels: ObservabilityLabels = {};
 	if (ref.organizationId) labels.aether_meet_org_id = ref.organizationId;
-	if (ref.serverId) labels.aether_meet_server_id = ref.serverId;
-	if (ref.projectId) labels.aether_meet_project_id = ref.projectId;
-	if (ref.environmentId) labels.aether_meet_environment_id = ref.environmentId;
 	if (ref.serviceId) labels.aether_meet_service_id = ref.serviceId;
-	if (ref.serviceType) labels.aether_meet_service_type = ref.serviceType;
-	if (ref.containerName) labels.aether_meet_container_name = ref.containerName;
 	return labels;
 };
 
@@ -137,17 +114,11 @@ export type ObservabilityMetricKind =
 	| "host.disk"
 	| "host.io"
 	| "host.network"
-	| "container.state"
-	| "container.restarts"
-	| "container.cpu"
-	| "container.memory"
-	| "container.network"
 	| "app.availability"
 	| "app.latency"
 	| "app.errors"
 	| "app.custom"
-	| "controlplane.health"
-	| "deployment.duration";
+	| "controlplane.health";
 
 /** Availability of one metric kind from the active backend. */
 export type MetricAvailability = "available" | "unavailable" | "unknown";

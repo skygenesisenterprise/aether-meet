@@ -15,7 +15,8 @@ import {
 	generateVolumeMounts,
 	prepareEnvironmentVariables,
 } from "../utils/docker/utils";
-import { execAsync, execAsyncRemote } from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote} from "../utils/process/remote";
 import { getRemoteDocker } from "../utils/servers/remote-docker";
 import { withResolvedVaultRefs } from "../utils/vault";
 import { type Application, findApplicationById } from "./application";

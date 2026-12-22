@@ -3,11 +3,8 @@ import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import { paths } from "../constants";
-import {
-	execAsync,
-	execAsyncRemote,
-	writeFileRemote,
-} from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote, writeFileRemote} from "../utils/process/remote";
 import { atomicWriteLocal } from "../utils/traefik/application";
 import { withTraefikLock } from "../utils/traefik/lock";
 import { inspectAcmeEmail, resolveAcmeEmailFromValues } from "./acme-config";

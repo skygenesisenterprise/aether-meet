@@ -5,7 +5,8 @@ import {
 	updateSSHKeyById,
 } from "@aether-meet/server/services/ssh-key";
 import { quote } from "shell-quote";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 
 interface CloneGitRepository {
 	appName: string;

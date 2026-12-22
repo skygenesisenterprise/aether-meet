@@ -1,5 +1,5 @@
 import type { bindDnsConfigSchema } from "@aether-meet/server/db/schema";
-import { execAsyncRemote } from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import type { z } from "zod";
 import type { DnsClient, DnsRecord, DnsZone } from "./types";
 

@@ -1,6 +1,14 @@
-import fs from "node:fs";
 import path from "node:path";
-import Docker from "dockerode";
+
+/**
+ * General server configuration.
+ *
+ * This module deliberately has no dependency on Dockerode, SSH, Traefik or any
+ * infrastructure administration client: ordinary Aether Meet responsibilities
+ * must be able to boot in a standalone, private, enterprise or cloud
+ * deployment without a container daemon. Legacy orchestration helpers own their
+ * own clients (e.g. `utils/docker/client.ts`).
+ */
 
 export const IS_CLOUD = process.env.IS_CLOUD === "true";
 
@@ -41,8 +49,7 @@ export const AETHER_MEET_ENTITLEMENT_PUBLIC_KEY_FILE =
  * Aether Meet-signed entitlement, which is only minted by Aether Meet's authority. It is
  * never a security downgrade: the check is ignored whenever NODE_ENV=production,
  * so a leaked environment variable can never unlock a protected product on a
- * real host. Opt in explicitly with AETHER_MEET_ALLOW_UNLICENSED_DEV=1; the dev
- * Compose service sets it automatically.
+ * real host. Opt in explicitly with AETHER_MEET_ALLOW_UNLICENSED_DEV=1.
  */
 export const allowUnlicensedDevInstance = (): boolean =>
 	process.env.NODE_ENV !== "production" &&
@@ -51,22 +58,9 @@ export const allowUnlicensedDevInstance = (): boolean =>
 	);
 
 /**
- * Image used to run managed Tor Onion Services. Kept in one place so a
- * self-hosted instance runs a documented, replaceable image instead of an
- * implicit `latest` pulled from a hardcoded call site. The image must read a
- * `torrc` from `/etc/tor/torrc` and keep its Tor data directory in
- * `/var/lib/tor`.
+ * Legacy maintenance schedule constant, retained while the existing scheduled
+ * jobs are migrated out of the server package.
  */
-export const AETHER_MEET_TOR_IMAGE =
-	process.env.AETHER_MEET_TOR_IMAGE ?? "docker.io/dockurr/tor:latest";
-
-export const AETHER_MEET_DOCKER_API_VERSION =
-	process.env.AETHER_MEET_DOCKER_API_VERSION;
-export const AETHER_MEET_DOCKER_HOST = process.env.AETHER_MEET_DOCKER_HOST;
-export const AETHER_MEET_DOCKER_PORT = process.env.AETHER_MEET_DOCKER_PORT
-	? Number(process.env.AETHER_MEET_DOCKER_PORT)
-	: undefined;
-
 export const CLEANUP_CRON_JOB = "50 23 * * *";
 
 // Body size limits for the OpenAPI catch-all route (pages/api/[...trpc].ts).
@@ -91,94 +85,13 @@ export const OPENAPI_MAX_UPLOAD_SIZE = parseByteSize(
 	1024 * 1024 * 1024, // 1gb
 );
 
-type DockerSocketCandidate = {
-	label: string;
-	path: string;
-};
-
-const getDockerConfig = (): Docker => {
-	const versionOption = AETHER_MEET_DOCKER_API_VERSION
-		? { version: AETHER_MEET_DOCKER_API_VERSION }
-		: {};
-
-	// Explicit remote Docker host configuration
-	if (AETHER_MEET_DOCKER_HOST) {
-		console.info(
-			`Using remote Docker host: ${AETHER_MEET_DOCKER_HOST}${AETHER_MEET_DOCKER_PORT ? `:${AETHER_MEET_DOCKER_PORT}` : ""}`,
-		);
-		return new Docker({
-			host: AETHER_MEET_DOCKER_HOST,
-			...(AETHER_MEET_DOCKER_PORT && { port: AETHER_MEET_DOCKER_PORT }),
-			...versionOption,
-		});
-	}
-
-	// Local socket auto-detection (Rancher Desktop, Colima, standard Docker)
-	const dockerSocketCandidates: Array<DockerSocketCandidate> = [];
-
-	if (process.env.DOCKER_HOST) {
-		dockerSocketCandidates.push({
-			label: "DOCKER_HOST environment variable",
-			path: process.env.DOCKER_HOST.replace("unix://", ""),
-		});
-	}
-
-	if (process.env.HOME) {
-		dockerSocketCandidates.push({
-			label: "Rancher Desktop socket",
-			path: `${process.env.HOME}/.rd/docker.sock`,
-		});
-	}
-
-	dockerSocketCandidates.push({
-		label: "Standard Docker socket",
-		path: "/var/run/docker.sock",
-	});
-
-	for (const candidate of dockerSocketCandidates) {
-		try {
-			if (candidate.path && fs.existsSync(candidate.path)) {
-				console.info(
-					`Using Docker socket (${candidate.label}): ${candidate.path}`,
-				);
-				return new Docker({
-					socketPath: candidate.path,
-					...versionOption,
-				});
-			}
-		} catch (e) {
-			console.info(
-				`Docker socket initialization failed for ${candidate.label} (${candidate.path}): ${e instanceof Error ? e.message : "Unknown error"}`,
-			);
-		}
-	}
-
-	console.info(
-		"Using default Docker configuration. You can set the DOCKER_HOST environment variable to specify a custom Docker socket path.",
-	);
-	return new Docker({ ...versionOption });
-};
-
-// Igual que db: el módulo se evalúa una vez por copia bundleada, el cache
-// evita crear un cliente (y loguear la detección del socket) por cada una.
-const globalForDocker = globalThis as unknown as {
-	docker?: Docker;
-};
-
-if (!globalForDocker.docker) {
-	globalForDocker.docker = getDockerConfig();
-}
-
-export const docker = globalForDocker.docker;
-
+/**
+ * Filesystem layout for the instance configuration tree. Only paths relevant
+ * to Aether Meet's own configuration, certificates, identity and logs should
+ * be used by new code; the remaining keys are retained for compatibility with
+ * legacy modules still being migrated out of the server package.
+ */
 export const paths = (isServer = false) => {
-	// `AETHER_MEET_CONFIG_PATH` lets a containerized install share its config (Traefik
-	// dynamic files, certificates, applications…) through a volume with the
-	// Compose-managed Traefik service instead of the in-container `.docker` dir.
-	// Remote servers are provisioned by `installRequirements`, which always uses
-	// `/etc/aether-meet`. Never let the master's local override leak into commands
-	// generated for a remote target, otherwise the compose file is written to a
-	// path that does not exist there and the deployment stops midway.
 	const BASE_PATH = isServer
 		? "/etc/aether-meet"
 		: process.env.AETHER_MEET_CONFIG_PATH ||

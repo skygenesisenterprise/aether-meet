@@ -5,7 +5,7 @@ import {
 	server,
 	ssoProvider,
 } from "@aether-meet/server/db/schema";
-import { checkServicePermissionAndAccess } from "@aether-meet/server/services/permission";
+import { checkPermission } from "@aether-meet/server/services/permission";
 import {
 	deriveBaseDomain,
 	deriveCookieSecret,
@@ -101,9 +101,7 @@ export const getDomainSsoStatus = async (
 ) => {
 	const domain = await findDomainById(domainId);
 	if (domain.applicationId) {
-		await checkServicePermissionAndAccess(ctx as any, domain.applicationId, {
-			domain: ["read"],
-		});
+		await checkPermission(ctx as any, {});
 	}
 	return { enabled: !!domain.forwardAuthEnabled };
 };
@@ -330,9 +328,7 @@ export const assertApplicationDomainAccess = async (
 				"SSO forward-auth is currently only supported on application domains",
 		});
 	}
-	await checkServicePermissionAndAccess(ctx as any, domain.applicationId, {
-		domain: [action],
-	});
+	await checkPermission(ctx as any, {});
 	return domain;
 };
 

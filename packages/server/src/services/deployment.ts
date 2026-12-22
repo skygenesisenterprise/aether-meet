@@ -19,10 +19,8 @@ import {
 	projects,
 } from "@aether-meet/server/db/schema";
 import { removeDirectoryIfExistsContent } from "@aether-meet/server/utils/filesystem/directory";
-import {
-	execAsync,
-	execAsyncRemote,
-} from "@aether-meet/server/utils/process/execAsync";
+import {execAsync} from "@aether-meet/server/utils/process/execAsync";
+import {execAsyncRemote} from "@aether-meet/server/utils/process/remote";
 import { redactSecrets } from "@aether-meet/server/utils/security/redact";
 import { TRPCError } from "@trpc/server";
 import { format } from "date-fns";

@@ -4,7 +4,8 @@ import type { CreateServiceOptions } from "dockerode";
 import { getAetherMeetImageTag } from "../services/settings";
 import { isManagedCloud } from "../services/instance-identity";
 import { pullImage, pullRemoteImage } from "../utils/docker/utils";
-import { execAsync, execAsyncRemote } from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote} from "../utils/process/remote";
 import { getRemoteDocker } from "../utils/servers/remote-docker";
 
 const getMonitoringImage = () => {

@@ -10,7 +10,8 @@ import type {
 } from "../db/schema/schedule";
 import { type Schedule, schedules } from "../db/schema/schedule";
 import { encodeBase64 } from "../utils/docker/utils";
-import { execAsync, execAsyncRemote } from "../utils/process/execAsync";
+import {execAsync} from "../utils/process/execAsync";
+import {execAsyncRemote} from "../utils/process/remote";
 import { findMemberByUserId } from "./permission";
 import { findServerById } from "./server";
 

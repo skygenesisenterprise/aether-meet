@@ -4,7 +4,8 @@ import type { Libsql } from "@aether-meet/server/services/libsql";
 import { quote } from "shell-quote";
 import type { z } from "zod";
 import { getS3Credentials, getServiceContainerCommand } from "../backups/utils";
-import { execAsync, execAsyncRemote } from "../process/execAsync";
+import {execAsync} from "../process/execAsync";
+import {execAsyncRemote} from "../process/remote";
 
 export const restoreLibsqlBackup = async (
 	libsql: Libsql,

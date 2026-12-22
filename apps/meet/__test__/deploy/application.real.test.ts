@@ -66,12 +66,8 @@ vi.mock("@aether-meet/server/services/deployment", () => ({
 	updateDeployment: vi.fn(),
 }));
 
-vi.mock("@aether-meet/server/utils/notifications/build-success", () => ({
-	sendBuildSuccessNotifications: vi.fn(),
-}));
-
-vi.mock("@aether-meet/server/utils/notifications/build-error", () => ({
-	sendBuildErrorNotifications: vi.fn(),
+vi.mock("@aether-meet/server/utils/notifications/dispatch", () => ({
+	sendNotificationEvent: vi.fn(),
 }));
 
 vi.mock("@aether-meet/server/services/rollbacks", () => ({

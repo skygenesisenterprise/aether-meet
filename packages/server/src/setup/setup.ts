@@ -1,4 +1,4 @@
-import { docker } from "../constants";
+import { docker } from "../utils/docker/client";
 
 export const initializeSwarm = async () => {
 	const swarmInitialized = await dockerSwarmInitialized();
