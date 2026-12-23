@@ -1,6 +1,20 @@
 import { cn } from "@aether-meet/react";
+import {
+	CheckIcon,
+	ClockIcon,
+	MinusIcon,
+} from "@phosphor-icons/react";
 import * as React from "react";
 import { getPresenceOption, type PresenceStatus } from "./meet-presence";
+
+const PRESENCE_BADGE_ICON: Record<PresenceStatus, typeof CheckIcon> = {
+	available: CheckIcon,
+	busy: MinusIcon,
+	"do-not-disturb": MinusIcon,
+	away: ClockIcon,
+	"be-right-back": ClockIcon,
+	offline: MinusIcon,
+};
 
 interface MeetAvatarProps {
 	name: string;
@@ -60,16 +74,21 @@ export function MeetAvatar({
 					getInitials(name)
 				)}
 			</span>
-			{presenceOption && (
-				<span
-					aria-label={presenceOption.label}
-					role="img"
-					className={cn(
-						"absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-aether-base",
-						presenceOption.dotClassName,
-					)}
-				/>
-			)}
+			{presenceOption && (() => {
+				const BadgeIcon = PRESENCE_BADGE_ICON[presenceOption.value];
+				return (
+					<span
+						aria-label={presenceOption.label}
+						role="img"
+						className={cn(
+							"absolute right-0 bottom-0 flex size-3 items-center justify-center rounded-full text-aether-white ring-2 ring-aether-base",
+							presenceOption.dotClassName,
+						)}
+					>
+						<BadgeIcon className="size-2" weight="bold" aria-hidden="true" />
+					</span>
+				);
+			})()}
 		</span>
 	);
 }

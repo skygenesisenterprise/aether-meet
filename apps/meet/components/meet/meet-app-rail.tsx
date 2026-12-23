@@ -27,7 +27,7 @@ function Badge({ count }: { count: number }) {
 	if (count <= 0) return null;
 	return (
 		<span
-			className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-aether-brand px-1 text-[10px] leading-none font-semibold text-aether-white tabular-nums"
+			className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-aether-danger px-1 text-[10px] leading-none font-semibold text-aether-white tabular-nums"
 			aria-hidden="true"
 		>
 			{formatBadge(count)}
@@ -73,7 +73,7 @@ function RailLink({
 			)}
 			<span
 				className={cn(
-					"flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+					"relative flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
 					active && "bg-aether-brand-subtle",
 				)}
 			>
@@ -83,10 +83,8 @@ function RailLink({
 					aria-hidden="true"
 				/>
 				{badge > 0 && (
-					<span className="absolute -top-1 -right-1">
-						<span className="flex">
-							<Badge count={badge} />
-						</span>
+					<span className="pointer-events-none absolute -top-1.5 -right-1.5 flex rounded-full ring-2 ring-aether-base">
+						<Badge count={badge} />
 					</span>
 				)}
 			</span>

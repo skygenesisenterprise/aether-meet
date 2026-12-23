@@ -1,9 +1,7 @@
 import {
 	Banner,
 	Button,
-	Collapsible,
 	DropdownMenu,
-	Input,
 	Loader,
 	Sidebar,
 	SkeletonLine,
@@ -11,9 +9,8 @@ import {
 	cn,
 } from "@aether-meet/react";
 import {
-	CaretDownIcon,
 	DotsThreeIcon,
-	MagnifyingGlassIcon,
+	FunnelSimpleIcon,
 	NotePencilIcon,
 	PushPinIcon,
 	UsersThreeIcon,
@@ -45,6 +42,35 @@ const FILTERS: readonly { value: ConversationFilter; label: string }[] = [
 	{ value: "groups", label: "Groups" },
 ];
 
+function formatConversationTime(value: Date): string {
+	const date = new Date(value);
+	const now = new Date();
+	const startOfToday = new Date(
+		now.getFullYear(),
+		now.getMonth(),
+		now.getDate(),
+	);
+	const startOfDate = new Date(
+		date.getFullYear(),
+		date.getMonth(),
+		date.getDate(),
+	);
+	const dayDiff = Math.round(
+		(startOfToday.getTime() - startOfDate.getTime()) / 86_400_000,
+	);
+	if (dayDiff === 0) {
+		return date.toLocaleTimeString("en-US", {
+			hour: "numeric",
+			minute: "2-digit",
+		});
+	}
+	if (dayDiff === 1) return "Yesterday";
+	if (dayDiff > 1 && dayDiff < 7) {
+		return date.toLocaleDateString("en-US", { weekday: "short" });
+	}
+	return date.toLocaleDateString("en-US", { month: "numeric", day: "numeric" });
+}
+
 function ConversationRow({
 	conversation,
 	active,
@@ -71,41 +97,60 @@ function ConversationRow({
 						: conversation.title
 				}
 				className={cn(
-					"flex h-8 items-center gap-2 rounded-md px-2 outline-none transition-colors",
+					"flex items-center gap-2 rounded-lg py-1.5 pr-2 pl-1 outline-none transition-colors",
 					"focus-visible:ring-2 focus-visible:ring-aether-brand",
 					active
 						? "bg-aether-base shadow-aether-xs ring-1 ring-aether-line"
 						: "hover:bg-aether-base/70",
 				)}
 			>
+				<span className="flex w-2 shrink-0 justify-center">
+					{unread && (
+						<span
+							className="size-1.5 rounded-full bg-aether-brand"
+							aria-label={`${conversation.unreadCount} unread messages`}
+						/>
+					)}
+				</span>
 				<MeetAvatar
 					name={conversation.title}
 					image={avatarPerson?.image ?? null}
-					size="xs"
+					size="sm"
 				/>
-				<span
-					className={cn(
-						"min-w-0 flex-1 truncate text-[13px] text-aether-default",
-						unread ? "font-semibold" : "font-normal",
+				<span className="flex min-w-0 flex-1 flex-col">
+					<span className="flex items-center gap-2">
+						<span
+							className={cn(
+								"flex min-w-0 flex-1 items-center gap-1 truncate text-[13px] leading-4 text-aether-default",
+								unread || active ? "font-semibold" : "font-medium",
+							)}
+						>
+							<span className="min-w-0 truncate">{conversation.title}</span>
+							{conversation.favorite && (
+								<PushPinIcon
+									className="size-3 shrink-0 text-aether-subtle"
+									weight="fill"
+									aria-hidden="true"
+								/>
+							)}
+						</span>
+						<span className="shrink-0 text-[11px] leading-4 text-aether-subtle tabular-nums group-hover/row:invisible">
+							{formatConversationTime(conversation.updatedAt)}
+						</span>
+					</span>
+					{conversation.preview && (
+						<span className="truncate text-[12px] leading-4 text-aether-subtle">
+							{conversation.preview}
+						</span>
 					)}
-				>
-					{conversation.title}
 				</span>
-				{conversation.favorite && (
-					<PushPinIcon
-						className="size-3.5 shrink-0 text-aether-brand"
-						weight="fill"
-						aria-hidden="true"
-					/>
-				)}
-				{unread && (
-					<span
-						className="size-2 shrink-0 rounded-full bg-aether-brand"
-						aria-label={`${conversation.unreadCount} unread messages`}
-					/>
-				)}
 			</Link>
-			<div className="absolute top-0.5 right-1 flex items-center gap-0.5 rounded-md bg-aether-base pl-1 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100">
+			<div
+				className={cn(
+					"absolute top-1/2 right-1 hidden -translate-y-1/2 items-center gap-0.5 rounded-md pl-1 shadow-aether-xs group-focus-within/row:flex group-hover/row:flex",
+					active ? "bg-aether-base" : "bg-aether-recessed",
+				)}
+			>
 				<DropdownMenu>
 					<DropdownMenu.Trigger>
 						<Button
@@ -151,38 +196,24 @@ function ConversationGroup({
 	emptyLabel?: string;
 	children?: React.ReactNode;
 }) {
-	const [open, setOpen] = React.useState(true);
 	const hasItems = React.Children.count(children) > 0;
 	return (
-		<Collapsible.Root open={open} onOpenChange={setOpen} className="px-1">
-			<Collapsible.Trigger className="flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-xs font-medium text-aether-subtle outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand">
-				<CaretDownIcon
-					className={cn(
-						"size-3 shrink-0 transition-transform",
-						!open && "-rotate-90",
-					)}
-					aria-hidden="true"
-				/>
-				<span className="flex-1 truncate">{label}</span>
-			</Collapsible.Trigger>
-			<Collapsible.Panel>
-				{hasItems ? (
-					<ul className="mt-0.5 flex flex-col gap-px">{children}</ul>
-				) : (
-					<p className="px-2 py-1 text-xs text-aether-subtle">
-						{emptyLabel}
-					</p>
-				)}
-			</Collapsible.Panel>
-		</Collapsible.Root>
+		<div className="px-1">
+			<p className="px-2 pt-2 pb-1 text-[11px] font-medium text-aether-subtle">
+				{label}
+			</p>
+			{hasItems ? (
+				<ul className="flex flex-col gap-px">{children}</ul>
+			) : (
+				<p className="px-2 py-1 text-xs text-aether-subtle">{emptyLabel}</p>
+			)}
+		</div>
 	);
 }
 
 function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 	const utils = api.useUtils();
 	const [newChatOpen, setNewChatOpen] = React.useState(false);
-	const [showSearch, setShowSearch] = React.useState(false);
-	const [query, setQuery] = React.useState("");
 	const [filter, setFilter] = React.useState<ConversationFilter>("all");
 
 	const conversationsQuery = api.conversation.list.useQuery(undefined, {
@@ -206,19 +237,10 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 	});
 
 	const conversations = conversationsQuery.data ?? [];
-	const normalizedQuery = query.trim().toLowerCase();
 	const filtered = conversations.filter((conversation) => {
 		if (filter === "unread" && conversation.unreadCount <= 0) return false;
 		if (filter === "chats" && conversation.kind !== "chat") return false;
 		if (filter === "groups" && conversation.kind !== "group") return false;
-		if (
-			normalizedQuery.length > 0 &&
-			!`${conversation.title} ${conversation.preview ?? ""}`
-				.toLowerCase()
-				.includes(normalizedQuery)
-		) {
-			return false;
-		}
 		return true;
 	});
 
@@ -248,39 +270,24 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 					<DropdownMenu>
 						<DropdownMenu.Trigger>
 							<Button
-								variant="ghost"
+								variant={filter !== "all" ? "secondary" : "ghost"}
 								shape="square"
 								size="sm"
-								icon={DotsThreeIcon}
-								aria-label="Chat options"
+								icon={FunnelSimpleIcon}
+								aria-label="Filter chats"
 							/>
 						</DropdownMenu.Trigger>
-						<DropdownMenu.Content align="end" className="w-52">
-							<DropdownMenu.Item
-								icon={NotePencilIcon}
-								onClick={() => setNewChatOpen(true)}
-							>
-								New chat
-							</DropdownMenu.Item>
-							<DropdownMenu.Item
-								onClick={() => void conversationsQuery.refetch()}
-							>
-								Refresh chats
-							</DropdownMenu.Item>
+						<DropdownMenu.Content align="end" className="w-40">
+							{FILTERS.map((option) => (
+								<DropdownMenu.Item
+									key={option.value}
+									onClick={() => setFilter(option.value)}
+								>
+									{option.label}
+								</DropdownMenu.Item>
+							))}
 						</DropdownMenu.Content>
 					</DropdownMenu>
-					<Button
-						variant={showSearch ? "secondary" : "ghost"}
-						shape="square"
-						size="sm"
-						icon={MagnifyingGlassIcon}
-						aria-label="Search chats"
-						aria-pressed={showSearch}
-						onClick={() => {
-							setShowSearch((value) => !value);
-							if (showSearch) setQuery("");
-						}}
-					/>
 					<Button
 						variant="ghost"
 						shape="square"
@@ -293,44 +300,6 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 			</Sidebar.Header>
 
 			<Sidebar.Content>
-				<div
-					className="flex items-center gap-1.5 overflow-x-auto px-2 pt-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-					role="group"
-					aria-label="Filter chats"
-				>
-					{FILTERS.map((option) => (
-						<Button
-							key={option.value}
-							size="xs"
-							variant="ghost"
-							aria-pressed={filter === option.value}
-							onClick={() => setFilter(option.value)}
-							className={cn(
-								"h-7 w-auto shrink-0 rounded-full border px-3 whitespace-nowrap",
-								filter === option.value
-									? "border-aether-line bg-aether-base text-aether-default shadow-aether-xs"
-									: "border-aether-line/70 bg-transparent text-aether-subtle",
-							)}
-						>
-							{option.label}
-						</Button>
-					))}
-				</div>
-
-				{showSearch && (
-					<div className="px-2 pb-2">
-						<Input
-							size="sm"
-							autoFocus
-							aria-label="Search chats"
-							placeholder="Search chats"
-							value={query}
-							onChange={(event) => setQuery(event.target.value)}
-							className="w-full"
-						/>
-					</div>
-				)}
-
 				{loading && (
 					<div
 						className="flex flex-col gap-2 px-3 py-2"

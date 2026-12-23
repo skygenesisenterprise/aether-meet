@@ -326,10 +326,10 @@ export function MeetHeader() {
 						variant="ghost"
 						shape="square"
 						size="sm"
-						icon={DotsThreeIcon}
+						icon={<DotsThreeIcon className="size-[18px]" aria-hidden="true" />}
 						aria-label="More options"
 						aria-haspopup="menu"
-						className="data-popup-open:bg-aether-tint data-popup-open:text-aether-default"
+						className="size-8 shrink-0 data-popup-open:bg-aether-tint data-popup-open:text-aether-default"
 					/>
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content
@@ -414,13 +414,14 @@ export function MeetHeader() {
 						type="button"
 						aria-label="Account menu"
 						aria-haspopup="menu"
-						className="flex size-8 items-center justify-center rounded-md outline-none transition-colors hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand data-popup-open:bg-aether-tint"
+						className="flex size-7 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand data-popup-open:bg-aether-tint"
 					>
 						<MeetAvatar
 							name={displayName}
 							image={user?.image ?? null}
 							presence={presence}
 							size="sm"
+							className="[&>span:first-child]:size-7 [&>span:first-child]:text-[10px] [&>span:last-child]:size-2 [&>span:last-child]:ring-1 [&>span:last-child>svg]:size-1.5"
 						/>
 					</button>
 				</DropdownMenu.Trigger>

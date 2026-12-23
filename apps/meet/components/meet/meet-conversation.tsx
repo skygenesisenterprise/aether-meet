@@ -44,6 +44,7 @@ import { MeetAvatar } from "./meet-avatar";
 import { MeetConfirmDialog } from "./meet-confirm-dialog";
 import { MeetContextPanel } from "./meet-context-panel";
 import { MeetConversationHeader } from "./meet-conversation-header";
+import { EmojiCatalogPicker } from "./meet-emoji-picker";
 import {
 	ConversationActivityPanel,
 	ConversationFilesPanel,
@@ -95,30 +96,6 @@ type MessageItem = {
 type PanelState = { type: "thread"; messageId: string } | null;
 
 const QUICK_REACTIONS = ["👍", "❤️", "😄", "🎉", "😮", "🙏"] as const;
-const EMOJI_GROUPS = [
-	{
-		id: "smileys",
-		label: "Smileys and people",
-		emojis: [
-			"😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "🙂", "😊",
-			"😇", "😍", "🥰", "😘", "😎", "🤩", "😮", "😱", "😢", "😭",
-			"😡", "🤔", "😴", "🤯", "🥳", "😉", "🤗",
-		],
-	},
-	{
-		id: "people",
-		label: "People",
-		emojis: ["👍", "👎", "👏", "🙌", "🙏", "💪", "🤝", "👋", "👀", "🫡"],
-	},
-	{
-		id: "symbols",
-		label: "Symbols",
-		emojis: [
-			"❤️", "🔥", "✅", "❌", "⭐", "💯", "🎉", "🚀", "📌", "💡",
-			"⚡", "🎯", "📎", "🔔", "🎁", "☕", "🌈", "💬",
-		],
-	},
-] as const;
 const RECENT_REACTIONS_KEY = "aether-meet:recent-reactions";
 
 function copyText(value: string, success: string) {
@@ -139,126 +116,13 @@ function ReactionPicker({
 }: {
 	onPick: (emoji: string) => void;
 }) {
-	const [query, setQuery] = React.useState("");
-	const [activeGroup, setActiveGroup] = React.useState<string>("smileys");
-	const [recent, setRecent] = React.useState<string[]>([]);
-
-	React.useEffect(() => {
-		try {
-			const stored = window.localStorage.getItem(RECENT_REACTIONS_KEY);
-			if (stored) {
-				const parsed: unknown = JSON.parse(stored);
-				if (Array.isArray(parsed)) {
-					setRecent(
-						parsed.filter((value): value is string => typeof value === "string"),
-					);
-				}
-			}
-		} catch {
-			// Ignore unreadable localStorage content.
-		}
-	}, []);
-
-	const choose = (emoji: string) => {
-		const next = [emoji, ...recent.filter((item) => item !== emoji)].slice(0, 12);
-		setRecent(next);
-		try {
-			window.localStorage.setItem(RECENT_REACTIONS_KEY, JSON.stringify(next));
-		} catch {
-			// Recent reactions are an enhancement; ignore storage errors.
-		}
-		onPick(emoji);
-	};
-
-	const normalized = query.trim();
-	const group =
-		EMOJI_GROUPS.find((item) => item.id === activeGroup) ?? EMOJI_GROUPS[0];
-	const visible = normalized
-		? EMOJI_GROUPS.flatMap((item) => item.emojis).filter((emoji) =>
-				emoji.includes(normalized),
-			)
-		: [...group.emojis];
-
 	return (
-		<div className="flex w-[310px] max-w-[86vw] flex-col gap-2 p-2">
-			<div className="relative">
-				<MagnifyingGlassIcon
-					className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-aether-subtle"
-					aria-hidden="true"
-				/>
-				<Input
-					size="sm"
-					aria-label="Find a reaction"
-					placeholder="Find reaction"
-					value={query}
-					onChange={(event) => setQuery(event.target.value)}
-					className="w-full pl-8"
-				/>
-			</div>
-			{!normalized && (
-				<div className="flex flex-col gap-1">
-					<div className="text-[11px] font-semibold text-aether-subtle">
-						Recent
-					</div>
-					<div className="grid grid-cols-8 gap-0.5">
-						{(recent.length > 0 ? recent : [...QUICK_REACTIONS]).map((emoji) => (
-							<button
-								key={emoji}
-								type="button"
-								aria-label={`React with ${emoji}`}
-								onClick={() => choose(emoji)}
-								className="flex size-8 items-center justify-center rounded-md text-lg outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
-							>
-								<span aria-hidden="true">{emoji}</span>
-							</button>
-						))}
-					</div>
-				</div>
-			)}
-			<div className="text-[11px] font-semibold text-aether-subtle">
-				{normalized ? "Results" : group.label}
-			</div>
-			<div className="grid max-h-48 grid-cols-8 gap-0.5 overflow-y-auto">
-				{visible.length === 0 ? (
-					<p className="col-span-8 py-3 text-center text-xs text-aether-subtle">
-						No reaction found
-					</p>
-				) : (
-					[...new Set(visible)].map((emoji) => (
-						<button
-							key={emoji}
-							type="button"
-							aria-label={`React with ${emoji}`}
-							onClick={() => choose(emoji)}
-							className="flex size-8 items-center justify-center rounded-md text-lg outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
-						>
-							<span aria-hidden="true">{emoji}</span>
-						</button>
-					))
-				)}
-			</div>
-			<div className="flex items-center gap-1 border-t border-aether-hairline pt-1.5">
-				{EMOJI_GROUPS.map((item) => (
-					<button
-						key={item.id}
-						type="button"
-						onClick={() => {
-							setActiveGroup(item.id);
-							setQuery("");
-						}}
-						aria-pressed={!normalized && activeGroup === item.id}
-						className={cn(
-							"rounded-md px-2 py-1 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-aether-brand",
-							!normalized && activeGroup === item.id
-								? "bg-aether-tint text-aether-default"
-								: "text-aether-subtle hover:bg-aether-tint hover:text-aether-default",
-						)}
-					>
-						{item.label.split(" ")[0]}
-					</button>
-				))}
-			</div>
-		</div>
+		<EmojiCatalogPicker
+			onPick={onPick}
+			recentKey={RECENT_REACTIONS_KEY}
+			searchLabel="Find a reaction"
+			placeholder="Find reaction"
+		/>
 	);
 }
 
@@ -770,6 +634,10 @@ function MessageTimeline({
 	);
 }
 
+const COMPOSER_BUTTON =
+	"size-9! shrink-0 text-aether-subtle hover:bg-aether-tint hover:text-aether-default active:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand";
+const COMPOSER_ICON = "size-[18px]";
+
 function ComposerIconButton({
 	icon,
 	label,
@@ -779,15 +647,14 @@ function ComposerIconButton({
 	label: string;
 	onClick?: () => void;
 }) {
+	const IconComponent = icon;
 	return (
 		<Tooltip
 			content={label}
 			side="top"
+			delay={500}
 			render={
-				<span
-					tabIndex={0}
-					className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-aether-brand"
-				/>
+				<span className="inline-flex rounded-md outline-none focus-within:ring-2 focus-within:ring-aether-brand" />
 			}
 		>
 			<Button
@@ -795,8 +662,9 @@ function ComposerIconButton({
 				variant="ghost"
 				shape="square"
 				size="sm"
-				icon={icon}
+				icon={<IconComponent className={COMPOSER_ICON} aria-hidden="true" />}
 				aria-label={label}
+				className={COMPOSER_BUTTON}
 				onClick={onClick}
 			/>
 		</Tooltip>
@@ -1433,110 +1301,141 @@ export function MeetConversation({ conversationId }: { conversationId: string })
 							</div>
 							<div className="mt-1 flex items-center justify-between gap-1 px-1">
 								<div className="flex min-w-0 items-center gap-0.5">
-										<DropdownMenu>
-											<DropdownMenu.Trigger>
-												<Button
-													type="button"
-													variant="ghost"
-													shape="square"
-													size="sm"
-													icon={TextAaIcon}
-													aria-label="Format message"
-												/>
-											</DropdownMenu.Trigger>
-											<DropdownMenu.Content align="start" className="w-52">
-												{FORMAT_ACTIONS.map((action) => (
-													<DropdownMenu.Item
-														key={action.format}
-														onClick={() => applyFormat(action.format)}
-													>
-														{action.label}
-													</DropdownMenu.Item>
-												))}
-											</DropdownMenu.Content>
-										</DropdownMenu>
+										<Tooltip
+											content="Format message"
+											side="top"
+											delay={500}
+											render={
+												<span className="inline-flex rounded-md outline-none focus-within:ring-2 focus-within:ring-aether-brand" />
+											}
+										>
+											<DropdownMenu>
+												<DropdownMenu.Trigger>
+													<Button
+														type="button"
+														variant="ghost"
+														shape="square"
+														size="sm"
+														icon={<TextAaIcon className={COMPOSER_ICON} aria-hidden="true" />}
+														aria-label="Format message"
+														className={COMPOSER_BUTTON}
+													/>
+												</DropdownMenu.Trigger>
+												<DropdownMenu.Content align="start" className="w-52">
+													{FORMAT_ACTIONS.map((action) => (
+														<DropdownMenu.Item
+															key={action.format}
+															onClick={() => applyFormat(action.format)}
+														>
+															{action.label}
+														</DropdownMenu.Item>
+													))}
+												</DropdownMenu.Content>
+											</DropdownMenu>
+										</Tooltip>
 										<ComposerIconButton
 											icon={PaperclipIcon}
 											label="Attachments (not connected yet)"
 											onClick={() => setAttachmentsOpen(true)}
 										/>
-										<DropdownMenu>
-											<DropdownMenu.Trigger>
-												<Button
-													type="button"
-													variant="ghost"
-													shape="square"
-													size="sm"
-													icon={AtIcon}
-													aria-label="Mention a participant"
-												/>
-											</DropdownMenu.Trigger>
-											<DropdownMenu.Content align="start" className="w-56">
-												<div className="px-2 py-1.5 text-[11px] font-medium text-aether-subtle">
-													Mention a participant
-												</div>
-												{mentionCandidates.length === 0 ? (
-													<DropdownMenu.Item disabled>
-														No other participants
-													</DropdownMenu.Item>
-												) : (
-													mentionCandidates.map((member) => (
-														<DropdownMenu.Item
-															key={member.id}
-															onClick={() => insertAtCursor(`@${member.name} `)}
-														>
-															<span className="flex min-w-0 items-center gap-2">
-																<MeetAvatar
-																	name={member.name}
-																	image={member.image}
-																	size="xs"
-																/>
-																<span className="truncate">{member.name}</span>
-															</span>
+										<Tooltip
+											content="Mention a participant"
+											side="top"
+											delay={500}
+											render={
+												<span className="inline-flex rounded-md outline-none focus-within:ring-2 focus-within:ring-aether-brand" />
+											}
+										>
+											<DropdownMenu>
+												<DropdownMenu.Trigger>
+													<Button
+														type="button"
+														variant="ghost"
+														shape="square"
+														size="sm"
+														icon={<AtIcon className={COMPOSER_ICON} aria-hidden="true" />}
+														aria-label="Mention a participant"
+														className={COMPOSER_BUTTON}
+													/>
+												</DropdownMenu.Trigger>
+												<DropdownMenu.Content align="start" className="w-56">
+													<div className="px-2 py-1.5 text-[11px] font-medium text-aether-subtle">
+														Mention a participant
+													</div>
+													{mentionCandidates.length === 0 ? (
+														<DropdownMenu.Item disabled>
+															No other participants
 														</DropdownMenu.Item>
-													))
-												)}
-											</DropdownMenu.Content>
-										</DropdownMenu>
-										<DropdownMenu>
-											<DropdownMenu.Trigger>
-												<Button
-													type="button"
-													variant="ghost"
-													shape="square"
-													size="sm"
-													icon={SmileyIcon}
-													aria-label="Insert emoji"
-												/>
-											</DropdownMenu.Trigger>
-											<DropdownMenu.Content align="start" className="w-auto">
-												<div className="flex items-center gap-0.5 p-1">
-													{QUICK_REACTIONS.map((emoji) => (
-														<button
-															key={emoji}
-															type="button"
-															aria-label={`Insert ${emoji}`}
-															onClick={() => insertAtCursor(emoji)}
-															className="flex size-7 items-center justify-center rounded-md text-base outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
-														>
-															<span aria-hidden="true">{emoji}</span>
-														</button>
-													))}
-												</div>
-											</DropdownMenu.Content>
-										</DropdownMenu>
+													) : (
+														mentionCandidates.map((member) => (
+															<DropdownMenu.Item
+																key={member.id}
+																onClick={() => insertAtCursor(`@${member.name} `)}
+															>
+																<span className="flex min-w-0 items-center gap-2">
+																	<MeetAvatar
+																		name={member.name}
+																		image={member.image}
+																		size="xs"
+																	/>
+																	<span className="truncate">{member.name}</span>
+																</span>
+															</DropdownMenu.Item>
+														))
+													)}
+												</DropdownMenu.Content>
+											</DropdownMenu>
+										</Tooltip>
+										<Tooltip
+											content="Insert emoji"
+											side="top"
+											delay={500}
+											render={
+												<span className="inline-flex rounded-md outline-none focus-within:ring-2 focus-within:ring-aether-brand" />
+											}
+										>
+											<DropdownMenu>
+												<DropdownMenu.Trigger>
+													<Button
+														type="button"
+														variant="ghost"
+														shape="square"
+														size="sm"
+														icon={<SmileyIcon className={COMPOSER_ICON} aria-hidden="true" />}
+														aria-label="Insert emoji"
+														className={COMPOSER_BUTTON}
+													/>
+												</DropdownMenu.Trigger>
+												<DropdownMenu.Content align="start" className="w-auto p-0">
+													<EmojiCatalogPicker
+														onPick={insertAtCursor}
+														searchLabel="Find emoji"
+														placeholder="Find emoji"
+													/>
+												</DropdownMenu.Content>
+											</DropdownMenu>
+										</Tooltip>
 									</div>
-									<Button
-										type="submit"
-										variant="ghost"
-										shape="square"
-										size="sm"
-										icon={PaperPlaneRightIcon}
-										className="text-aether-subtle"
-										aria-label="Send message"
-										loading={sendMutation.isPending}
-										disabled={!draft.trim() || sendMutation.isPending}
-									/>
+									<Tooltip
+										content="Send message"
+										side="top"
+										delay={500}
+										render={
+											<span className="inline-flex rounded-md outline-none focus-within:ring-2 focus-within:ring-aether-brand" />
+										}
+									>
+										<Button
+											type="submit"
+											variant="ghost"
+											shape="square"
+											size="sm"
+											icon={<PaperPlaneRightIcon className={COMPOSER_ICON} aria-hidden="true" />}
+											className={COMPOSER_BUTTON}
+											aria-label="Send message"
+											loading={sendMutation.isPending}
+											disabled={!draft.trim() || sendMutation.isPending}
+										/>
+									</Tooltip>
 								</div>
 							</div>
 					</form>
