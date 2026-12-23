@@ -13,7 +13,6 @@ import {
 	FunnelSimpleIcon,
 	NotePencilIcon,
 	PushPinIcon,
-	UsersThreeIcon,
 	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -220,10 +219,6 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 		refetchInterval: 4000,
 		retry: false,
 	});
-	const teamsQuery = api.team.list.useQuery(undefined, {
-		refetchInterval: 8000,
-		retry: false,
-	});
 
 	const favoriteMutation = api.conversation.setFavorite.useMutation({
 		onSuccess: () => utils.conversation.list.invalidate(),
@@ -246,6 +241,9 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 
 	const pinned = filtered.filter((conversation) => conversation.favorite);
 	const recent = filtered.filter((conversation) => !conversation.favorite);
+	const hasPinnedConversations = conversations.some(
+		(conversation) => conversation.favorite,
+	);
 	const loading = conversationsQuery.isLoading;
 	const error = conversationsQuery.isError
 		? conversationsQuery.error.message || "Could not load conversations."
@@ -363,26 +361,22 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 
 				{!loading && !error && (
 					<div className="flex flex-col gap-2 pb-2">
-						<ConversationGroup
-							label="Pinned"
-							emptyLabel={
-								conversations.length === 0
-									? "No pinned chats yet"
-									: filtered.length === 0
-										? "No pinned chats match"
-										: "Pin a chat to add it to Pinned"
-							}
-						>
-							{pinned.map((conversation) => (
-								<ConversationRow
-									key={conversation.id}
-									conversation={conversation}
-									active={conversation.id === activeId}
-									onToggleFavorite={handleToggleFavorite}
-									onMarkRead={handleMarkRead}
-								/>
-							))}
-						</ConversationGroup>
+						{hasPinnedConversations && (
+							<ConversationGroup
+								label="Pinned"
+								emptyLabel="No pinned chats match"
+							>
+								{pinned.map((conversation) => (
+									<ConversationRow
+										key={conversation.id}
+										conversation={conversation}
+										active={conversation.id === activeId}
+										onToggleFavorite={handleToggleFavorite}
+										onMarkRead={handleMarkRead}
+									/>
+								))}
+							</ConversationGroup>
+						)}
 						<ConversationGroup
 							label="Recent"
 							emptyLabel={
@@ -399,37 +393,6 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 									onToggleFavorite={handleToggleFavorite}
 									onMarkRead={handleMarkRead}
 								/>
-							))}
-						</ConversationGroup>
-						<ConversationGroup
-							label="Teams and channels"
-							emptyLabel={
-								teamsQuery.isError
-									? "Open Teams to manage teams and channels."
-									: "No teams yet. Create one in Teams."
-							}
-						>
-							{(teamsQuery.data ?? []).map((team) => (
-								<li key={team.id}>
-									<Link
-										href={`/meet/teams/${team.id}`}
-										className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-aether-default outline-none transition-colors hover:bg-aether-base/70 focus-visible:ring-2 focus-visible:ring-aether-brand"
-									>
-										<UsersThreeIcon
-											className="size-4 shrink-0 text-aether-subtle"
-											aria-hidden="true"
-										/>
-										<span className="min-w-0 flex-1 truncate">
-											{team.name}
-										</span>
-										{team.unreadCount > 0 && (
-											<span
-												className="size-2 shrink-0 rounded-full bg-aether-brand"
-												aria-label={`${team.unreadCount} unread posts`}
-											/>
-										)}
-									</Link>
-								</li>
 							))}
 						</ConversationGroup>
 					</div>
