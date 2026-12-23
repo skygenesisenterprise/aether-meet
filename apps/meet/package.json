@@ -64,7 +64,7 @@
     "@aether-meet/react": "workspace:*",
     "@aether-meet/trpc-openapi": "workspace:*",
     "bcrypt": "5.1.1",
-    "better-auth": "1.6.23",
+    "better-auth": "1.7.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "copy-to-clipboard": "^3.3.3",

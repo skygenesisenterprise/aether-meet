@@ -53,7 +53,7 @@
     "@simplewebauthn/server": "13.3.3",
     "@trpc/server": "11.19.0",
     "bcrypt": "5.1.1",
-    "better-auth": "1.6.23",
+    "better-auth": "1.7.31",
     "drizzle-orm": "0.45.2",
     "drizzle-zod": "0.5.1",
     "ioredis": "5.9.2",
