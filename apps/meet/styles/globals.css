@@ -280,6 +280,17 @@
 	}
 }
 
+/* Native modal dialogs (Notification settings) contain scroll gestures inside
+ * the dialog and its backdrop instead of chaining them to the page. */
+dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
 @layer components {
 	/* Official hero texture: a fine dot field that fades before the edges. */
 	.signal-dots {
@@ -342,6 +353,17 @@
 		transition-duration: 0.001ms !important;
 		scroll-behavior: auto !important;
 	}
+}
+
+/* Personal accessibility preference: stored per account and applied on <html>. */
+[data-meet-reduce-motion='true'],
+[data-meet-reduce-motion='true'] *,
+[data-meet-reduce-motion='true'] *::before,
+[data-meet-reduce-motion='true'] *::after {
+	animation-duration: 0.001ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.001ms !important;
+	scroll-behavior: auto !important;
 }
 
 /* ---------------------------------------------------------------------------

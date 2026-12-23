@@ -11,6 +11,26 @@ export const ACTIVITY_DATE_GROUP_LABELS: Record<ActivityDateGroupKey, string> = 
 	earlier: "Earlier",
 };
 
+/** View scopes shown in the horizontal Activity filter bar. */
+export const ACTIVITY_VIEW_FILTERS = [
+	"all",
+	"unread",
+	"saved",
+	"today",
+	"this_week",
+	"earlier",
+] as const;
+export type ActivityViewFilter = (typeof ACTIVITY_VIEW_FILTERS)[number];
+
+export const ACTIVITY_VIEW_LABELS: Record<ActivityViewFilter, string> = {
+	all: "All",
+	unread: "Unread",
+	saved: "Saved",
+	today: "Today",
+	this_week: "This week",
+	earlier: "Earlier",
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function toDate(value: Date | string): Date {
@@ -62,6 +82,70 @@ export function groupActivitiesByDate<
 		group?.items.push(item);
 	}
 	return groups.filter((group) => group.items.length > 0);
+}
+
+/**
+ * Matches an item against a horizontal view filter. Uses the same local day
+ * buckets as the timeline so the selected view and its section headers agree.
+ */
+export function matchesActivityView(
+	item: {
+		readAt: Date | string | null;
+		savedAt: Date | string | null;
+		createdAt: Date | string;
+	},
+	view: ActivityViewFilter,
+	now: Date = new Date(),
+): boolean {
+	switch (view) {
+		case "all":
+			return true;
+		case "unread":
+			return item.readAt === null;
+		case "saved":
+			return item.savedAt !== null;
+		case "today":
+			return getActivityDateGroup(item.createdAt, now) === "today";
+		case "this_week": {
+			const group = getActivityDateGroup(item.createdAt, now);
+			return (
+				group === "today" || group === "yesterday" || group === "this_week"
+			);
+		}
+		case "earlier":
+			return getActivityDateGroup(item.createdAt, now) === "earlier";
+	}
+}
+
+/**
+ * Derives whether an activity category currently has connected event publishers
+ * from the server-provided available filters. Categories without a matching
+ * filter are shown as "not connected" rather than offering fake controls.
+ */
+export function hasConnectedActivityEvents(
+	category: string,
+	availableFilters: readonly string[],
+): boolean {
+	const filters = new Set(availableFilters);
+	switch (category) {
+		case "chat":
+			return (
+				filters.has("mentions") ||
+				filters.has("replies") ||
+				filters.has("reactions") ||
+				filters.has("invitations")
+			);
+		case "teams":
+			return filters.has("teams") || filters.has("invitations");
+		case "channels":
+			return (
+				filters.has("mentions") ||
+				filters.has("replies") ||
+				filters.has("reactions")
+			);
+		default:
+			return filters.has(category);
+	}
 }
 
 /** Compact relative timestamp used in activity rows. */

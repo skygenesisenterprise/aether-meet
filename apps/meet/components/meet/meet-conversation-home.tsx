@@ -6,13 +6,19 @@ import {
 	Loader,
 	Text,
 	Textarea,
+	Tooltip,
 	cn,
 } from "@aether-meet/react";
 import {
+	ArrowsClockwiseIcon,
 	AtIcon,
+	DotsThreeIcon,
+	GifIcon,
 	PaperclipIcon,
 	PaperPlaneRightIcon,
 	SmileyIcon,
+	SquaresFourIcon,
+	StickerIcon,
 	TextAaIcon,
 	UserIcon,
 	UserPlusIcon,
@@ -23,11 +29,9 @@ import { useRouter } from "next/router";
 import * as React from "react";
 import { toast } from "sonner";
 import { api } from "@/utils/api";
-import { useMeetAccount } from "./meet-account-provider";
 import { MeetAvatar } from "./meet-avatar";
 import { MeetConversationHeader } from "./meet-conversation-header";
-import { ConversationNewTabEmpty } from "./meet-conversation-tab-panels";
-import { useConversationTab } from "./meet-conversation-tabs";
+import { CONTEXTUAL_TAB_UNAVAILABLE } from "./meet-conversation-tabs";
 import {
 	applyMessageFormat,
 	insertTextAtSelection,
@@ -49,6 +53,30 @@ const FORMAT_ACTIONS: Array<{ format: MessageFormat; label: string }> = [
 	{ format: "numbered", label: "Numbered list" },
 ];
 
+function UnavailableTip({
+	show,
+	children,
+}: {
+	show: boolean;
+	children: React.ReactElement;
+}) {
+	if (!show) return children;
+	return (
+		<Tooltip
+			content={CONTEXTUAL_TAB_UNAVAILABLE}
+			side="top"
+			render={
+				<span
+					tabIndex={0}
+					className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-aether-brand"
+				/>
+			}
+		>
+			{children}
+		</Tooltip>
+	);
+}
+
 /**
  * Neutral /meet state. It shares the same Teams chat layout as an open
  * conversation: compact pane header with the Chat tab, central body and the
@@ -61,8 +89,6 @@ export function MeetConversationHome({
 }) {
 	const router = useRouter();
 	const utils = api.useUtils();
-	const { user } = useMeetAccount();
-	const activeTab = useConversationTab();
 
 	const [draft, setDraft] = React.useState("");
 	const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
@@ -80,6 +106,10 @@ export function MeetConversationHome({
 
 	const people = peopleQuery.data ?? [];
 	const selectedPeople = people.filter((person) => selectedIds.includes(person.id));
+	const needsRecipient = selectedIds.length === 0;
+	const optionDisabledClass = needsRecipient ? "text-aether-subtle opacity-60" : undefined;
+	const selectedRecipient =
+		selectedPeople.length === 1 ? (selectedPeople[0] ?? null) : null;
 
 	const togglePerson = (id: string, checked: boolean) => {
 		setSelectedIds((current) =>
@@ -93,7 +123,7 @@ export function MeetConversationHome({
 
 	const handleSubmit = async () => {
 		const content = draft.trim();
-		if (!content || pending) return;
+		if (!content || pending || needsRecipient) return;
 		setPending(true);
 		try {
 			const created = await createMutation.mutateAsync({
@@ -167,6 +197,7 @@ export function MeetConversationHome({
 	};
 
 	const formatShortcut = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+		if (needsRecipient) return false;
 		if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
 		const key = event.key.toLowerCase();
 		if (key === "b") {
@@ -188,14 +219,15 @@ export function MeetConversationHome({
 			data-state={state}
 		>
 			<MeetConversationHeader
-				title="New conversation"
-				avatarName={user?.name ?? "New conversation"}
-				avatarImage={user?.image ?? null}
-				onAddPeople={() => setPickerOpen(true)}
+				title={selectedRecipient?.name ?? "New conversation"}
+				avatarName={selectedRecipient?.name ?? null}
+				avatarImage={selectedRecipient?.image ?? null}
+				chatTabLabel="Chats"
+				contextualTabsDisabled
+				headerUnavailable
 			/>
 
-			{activeTab === "chat" ? (
-				<>
+			<>
 			<div className="min-h-0 flex-1 overflow-y-auto px-3 py-6 sm:px-6">
 				<div className="mx-auto flex h-full w-full max-w-4xl flex-col items-center justify-center gap-5 text-center">
 					<div
@@ -251,13 +283,21 @@ export function MeetConversationHome({
 				className="shrink-0 bg-aether-base px-3 pt-2 pb-3 sm:px-5"
 			>
 				<div className="mx-auto w-full max-w-4xl">
-					<div className="flex flex-col rounded-lg border border-aether-line bg-aether-base shadow-aether-xs transition-colors focus-within:border-aether-brand focus-within:ring-2 focus-within:ring-aether-brand/20">
-						{(selectedPeople.length > 0 || pickerOpen) && (
-							<div className="border-b border-aether-hairline px-2 py-1.5">
-								<div className="flex flex-wrap items-center gap-1.5">
-									<span className="px-1 text-[11px] font-medium text-aether-subtle">
-										To
-									</span>
+					<div className="mb-1.5 rounded-lg border border-aether-line bg-aether-base px-2 py-1.5 transition-colors focus-within:border-aether-brand focus-within:ring-2 focus-within:ring-aether-brand/20">
+							<div className="flex flex-wrap items-center gap-1.5">
+								<span className="px-1 text-[11px] font-medium text-aether-subtle">
+									To
+								</span>
+								{selectedIds.length === 0 && !pickerOpen && (
+									<button
+										type="button"
+										onClick={() => setPickerOpen(true)}
+										className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-aether-line px-2 text-xs text-aether-subtle outline-none transition-colors hover:bg-aether-tint hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+									>
+										<UserPlusIcon className="size-3" aria-hidden="true" />
+										Add people
+									</button>
+								)}
 									{selectedPeople.map((person) => (
 										<span
 											key={person.id}
@@ -360,8 +400,8 @@ export function MeetConversationHome({
 									</div>
 								)}
 							</div>
-						)}
-						<Textarea
+						<div className="rounded-lg border border-aether-line bg-aether-base shadow-aether-xs transition-colors focus-within:border-aether-brand focus-within:ring-2 focus-within:ring-aether-brand/20">
+							<Textarea
 							ref={textareaRef}
 							aria-label="Message"
 							placeholder={
@@ -379,22 +419,26 @@ export function MeetConversationHome({
 							minRows={1}
 							maxRows={10}
 							maxLength={4000}
-							className="min-h-9 w-full border-0! bg-transparent! px-3! py-2! text-sm ring-0! focus:ring-0!"
-						/>
-					</div>
-					<div className="mt-1 flex items-center justify-between gap-1 px-1">
-												<div className="flex min-w-0 items-center gap-0.5">
+								className="min-h-9 w-full border-0! bg-transparent! px-3! py-2! text-sm ring-0! focus:ring-0!"
+							/>
+						</div>
+						<div className="mt-1 flex items-center justify-between gap-1 px-1">
+							<div className="flex min-w-0 items-center gap-0.5">
 							<DropdownMenu>
-								<DropdownMenu.Trigger>
-									<Button
-										type="button"
-										variant="ghost"
-										shape="square"
-										size="sm"
-										icon={TextAaIcon}
-										aria-label="Format message"
-									/>
-								</DropdownMenu.Trigger>
+								<UnavailableTip show={needsRecipient}>
+									<DropdownMenu.Trigger>
+										<Button
+											type="button"
+											variant="ghost"
+											shape="square"
+											size="sm"
+											icon={TextAaIcon}
+											aria-label="Format message"
+											disabled={needsRecipient}
+											className={optionDisabledClass}
+										/>
+									</DropdownMenu.Trigger>
+								</UnavailableTip>
 								<DropdownMenu.Content align="start" className="w-52">
 									{FORMAT_ACTIONS.map((action) => (
 										<DropdownMenu.Item
@@ -406,31 +450,70 @@ export function MeetConversationHome({
 									))}
 								</DropdownMenu.Content>
 							</DropdownMenu>
-							<Button
-								type="button"
-								variant="ghost"
-								shape="square"
-								size="sm"
-								icon={PaperclipIcon}
-								aria-label="Attachment (not connected yet)"
-								className="text-aether-subtle"
-								onClick={() =>
-									toast.info(
-										"File attachments are not connected yet. Send the message first to start the conversation.",
-									)
-								}
-							/>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={WarningCircleIcon}
+									aria-label="Mark as important"
+									disabled={needsRecipient}
+									className={optionDisabledClass}
+									onClick={() =>
+										toast.info(
+											"Marking messages as important is not connected yet.",
+										)
+									}
+								/>
+							</UnavailableTip>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={ArrowsClockwiseIcon}
+									aria-label="Insert a Loop component"
+									disabled={needsRecipient}
+									className={optionDisabledClass}
+									onClick={() =>
+										toast.info("Loop components are not connected yet.")
+									}
+								/>
+							</UnavailableTip>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={PaperclipIcon}
+									aria-label="Attachment (not connected yet)"
+									className={cn("text-aether-subtle", optionDisabledClass)}
+									disabled={needsRecipient}
+									onClick={() =>
+										toast.info(
+											"File attachments are not connected yet. Send the message first to start the conversation.",
+										)
+									}
+								/>
+							</UnavailableTip>
 							<DropdownMenu>
-								<DropdownMenu.Trigger>
-									<Button
-										type="button"
-										variant="ghost"
-										shape="square"
-										size="sm"
-										icon={AtIcon}
-										aria-label="Mention a participant"
-									/>
-								</DropdownMenu.Trigger>
+								<UnavailableTip show={needsRecipient}>
+									<DropdownMenu.Trigger>
+										<Button
+											type="button"
+											variant="ghost"
+											shape="square"
+											size="sm"
+											icon={AtIcon}
+											aria-label="Mention a participant"
+											disabled={needsRecipient}
+											className={optionDisabledClass}
+										/>
+									</DropdownMenu.Trigger>
+								</UnavailableTip>
 								<DropdownMenu.Content align="start" className="w-56">
 									<div className="px-2 py-1.5 text-[11px] font-medium text-aether-subtle">
 										Mention a participant
@@ -459,16 +542,20 @@ export function MeetConversationHome({
 								</DropdownMenu.Content>
 							</DropdownMenu>
 							<DropdownMenu>
-								<DropdownMenu.Trigger>
-									<Button
-										type="button"
-										variant="ghost"
-										shape="square"
-										size="sm"
-										icon={SmileyIcon}
-										aria-label="Insert emoji"
-									/>
-								</DropdownMenu.Trigger>
+								<UnavailableTip show={needsRecipient}>
+									<DropdownMenu.Trigger>
+										<Button
+											type="button"
+											variant="ghost"
+											shape="square"
+											size="sm"
+											icon={SmileyIcon}
+											aria-label="Insert emoji"
+											disabled={needsRecipient}
+											className={optionDisabledClass}
+										/>
+									</DropdownMenu.Trigger>
+								</UnavailableTip>
 								<DropdownMenu.Content align="start" className="w-auto">
 									<div className="flex items-center gap-0.5 p-1">
 										{HOME_EMOJIS.map((emoji) => (
@@ -485,37 +572,99 @@ export function MeetConversationHome({
 									</div>
 								</DropdownMenu.Content>
 							</DropdownMenu>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={GifIcon}
+									aria-label="Insert a GIF"
+									disabled={needsRecipient}
+									className={optionDisabledClass}
+									onClick={() => toast.info("GIFs are not connected yet.")}
+								/>
+							</UnavailableTip>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={StickerIcon}
+									aria-label="Insert a sticker"
+									disabled={needsRecipient}
+									className={optionDisabledClass}
+									onClick={() =>
+										toast.info("Stickers are not connected yet.")
+									}
+								/>
+							</UnavailableTip>
+							<UnavailableTip show={needsRecipient}>
+								<Button
+									type="button"
+									variant="ghost"
+									shape="square"
+									size="sm"
+									icon={SquaresFourIcon}
+									aria-label="Open apps"
+									disabled={needsRecipient}
+									className={optionDisabledClass}
+									onClick={() => void router.push("/meet/apps")}
+								/>
+							</UnavailableTip>
+							<DropdownMenu>
+								<UnavailableTip show={needsRecipient}>
+									<DropdownMenu.Trigger>
+										<Button
+											type="button"
+											variant="ghost"
+											shape="square"
+											size="sm"
+											icon={DotsThreeIcon}
+											aria-label="More message options"
+											disabled={needsRecipient}
+											className={optionDisabledClass}
+										/>
+									</DropdownMenu.Trigger>
+								</UnavailableTip>
+								<DropdownMenu.Content align="start" className="w-52">
+									<DropdownMenu.Item
+										onClick={() =>
+											toast.info(
+												"Marking messages as important is not connected yet.",
+											)
+										}
+									>
+										Mark as important
+									</DropdownMenu.Item>
+									<DropdownMenu.Item
+										onClick={() =>
+											toast.info("Scheduled sending is not connected yet.")
+										}
+									>
+										Send later
+									</DropdownMenu.Item>
+								</DropdownMenu.Content>
+							</DropdownMenu>
+						</div>
+						<UnavailableTip show={needsRecipient}>
 							<Button
-								type="button"
+								type="submit"
 								variant="ghost"
 								shape="square"
 								size="sm"
-								icon={UserPlusIcon}
-								aria-label={
-									selectedIds.length > 0 ? "Edit people" : "Add people"
-								}
-								aria-expanded={pickerOpen}
-								onClick={() => setPickerOpen((value) => !value)}
+								icon={PaperPlaneRightIcon}
+								aria-label="Start conversation"
+								className={cn("text-aether-subtle", optionDisabledClass)}
+								loading={pending}
+								disabled={!draft.trim() || pending || needsRecipient}
 							/>
+						</UnavailableTip>
 						</div>
-						<Button
-							type="submit"
-							variant="ghost"
-							shape="square"
-							size="sm"
-							icon={PaperPlaneRightIcon}
-							aria-label="Start conversation"
-							className="text-aether-subtle"
-							loading={pending}
-							disabled={!draft.trim() || pending}
-						/>
 					</div>
-				</div>
 			</form>
-				</>
-			) : (
-				<ConversationNewTabEmpty tab={activeTab} />
-			)}
+			</>
 		</div>
 	);
 }

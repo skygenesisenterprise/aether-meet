@@ -86,8 +86,8 @@ export const MEET_APPS: readonly MeetAppDefinition[] = [
 	},
 	{
 		id: "chat",
-		name: "Chat",
-		railLabel: "Chat",
+		name: "Conversations",
+		railLabel: "Chats",
 		description: "Direct and group conversations with rich messages.",
 		href: "/meet",
 		icon: ChatCircleDotsIcon,

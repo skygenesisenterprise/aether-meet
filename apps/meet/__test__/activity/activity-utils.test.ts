@@ -3,6 +3,8 @@ import {
 	formatRelativeActivityTime,
 	getActivityDateGroup,
 	groupActivitiesByDate,
+	hasConnectedActivityEvents,
+	matchesActivityView,
 } from "@/components/meet/meet-activity-utils";
 import {
 	getActivityEventTypesForFilter,
@@ -90,5 +92,46 @@ describe("activity filter availability", () => {
 		expect(replyTypes).toContain("chat.message.replied");
 		expect(replyTypes).toContain("channels.post.replied");
 		expect(getActivityEventTypesForFilter("calls")).toEqual([]);
+	});
+});
+
+describe("activity view filters", () => {
+	const entry = (
+		createdAt: Date,
+		readAt: Date | null = null,
+		savedAt: Date | null = null,
+	) => ({ createdAt, readAt, savedAt });
+
+	const today = entry(new Date(2026, 11, 23, 9, 0, 0));
+	const yesterday = entry(new Date(2026, 11, 22, 9, 0, 0), NOW);
+	const thisWeek = entry(new Date(2026, 11, 18, 9, 0, 0), NOW, NOW);
+	const earlier = entry(new Date(2026, 11, 1, 9, 0, 0), NOW);
+
+	it("scopes items by read state, saved state and timeline buckets", () => {
+		expect(matchesActivityView(today, "all", NOW)).toBe(true);
+		expect(matchesActivityView(yesterday, "unread", NOW)).toBe(false);
+		expect(matchesActivityView(today, "unread", NOW)).toBe(true);
+		expect(matchesActivityView(thisWeek, "saved", NOW)).toBe(true);
+		expect(matchesActivityView(today, "saved", NOW)).toBe(false);
+		expect(matchesActivityView(today, "today", NOW)).toBe(true);
+		expect(matchesActivityView(yesterday, "today", NOW)).toBe(false);
+		expect(matchesActivityView(yesterday, "this_week", NOW)).toBe(true);
+		expect(matchesActivityView(earlier, "this_week", NOW)).toBe(false);
+		expect(matchesActivityView(earlier, "earlier", NOW)).toBe(true);
+		expect(matchesActivityView(today, "earlier", NOW)).toBe(false);
+	});
+});
+
+describe("connected activity categories", () => {
+	it("derives connected sources from available server filters", () => {
+		const filters = getAvailableActivityFilters().map((filter) => filter.id);
+		expect(hasConnectedActivityEvents("chat", filters)).toBe(true);
+		expect(hasConnectedActivityEvents("teams", filters)).toBe(true);
+		expect(hasConnectedActivityEvents("channels", filters)).toBe(true);
+		expect(hasConnectedActivityEvents("meetings", filters)).toBe(false);
+		expect(hasConnectedActivityEvents("copilot", filters)).toBe(false);
+		expect(hasConnectedActivityEvents("meetings", [...filters, "meetings"])).toBe(
+			true,
+		);
 	});
 });

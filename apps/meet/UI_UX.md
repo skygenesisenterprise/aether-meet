@@ -16,6 +16,15 @@ elements stay those of Aether Meet, defined by `@aether-meet/react`.
   favorites, chats, teams and channels, collapsible sections, filters, quick
   views, conversation details):
   https://support.microsoft.com/en-us/teams/teams-channels/explore-the-new-chat-and-channels-experience-in-microsoft-teams
+- Microsoft Support — Explore the Activity feed in Microsoft Teams and Manage
+  notifications in Microsoft Teams (feed basics, quick filters, Mark all as
+  read, General / Activity notification settings):
+  https://support.microsoft.com/en-us/teams/notifications-settings/explore-the-activity-feed-in-microsoft-teams
+  https://support.microsoft.com/en-us/teams/notifications-settings/manage-notifications-in-microsoft-teams
+- Microsoft Learn — Send activity feed notifications to users in Microsoft Graph
+  (notification components: avatar/app icon, title, timestamp, text preview,
+  topic; per-app delivery preferences):
+  https://learn.microsoft.com/en-us/graph/teams-send-activityfeednotifications
 - Fluent 2 and WAI-ARIA Authoring Practices: ergonomic and accessibility
   references only. No external UI library is installed.
 
@@ -52,8 +61,8 @@ The `/meet` interface uses its components and tokens first:
 ### Global application header
 
 - Reference: Teams top bar (name, centered search, options menu, account).
-- Behavior: 48 px bar. Left: only the text "Aether Meet" (no logo) links to
-  `/meet`. Center: search trigger (`Ctrl/Cmd+K`, `aria-keyshortcuts`). Right:
+- Behavior: 48 px bar. Left: only the logo links to `/meet`. Center: search
+  trigger (`Ctrl/Cmd+K`, `aria-keyshortcuts`). Right:
   a More options menu (Settings, switch light/dark theme) and the account menu
   (profile, organization switcher with loading/error/retry states, presence,
   Settings, Sign out).
@@ -110,6 +119,51 @@ The `/meet` interface uses its components and tokens first:
 - Limitation: refresh is polling (4 s for the list, 3 s for messages), not a
   WebSocket push. Teams/channels are not implemented yet; only chat and group
   conversations exist.
+
+### Activity feed
+
+- Reference: Teams desktop Activity feed (compact contextual sidebar, search
+  and More options in the pane header, horizontal view filters, chronological
+  borderless rows grouped by day, hover quick actions, notification settings
+  dialog with General / Activity / Applications / Organisation).
+- Behavior: `/meet/activity` keeps the global shell. The contextual sidebar
+  (`meet-activity-sidebar.tsx`) owns the 7 server-backed event categories
+  (All, Unread, Mentions, Replies, Reactions, Teams, Invitations) with icons and
+  unread badge, a "Go to" shortcut menu (Meetings, Calendar, Files, Copilot,
+  Apps) and the Notification settings entry. The pane header
+  (`meet-activity-center.tsx`) is 48 px with the title, active organisation and
+  unread status, debounced search (300 ms), a settings button and a More options
+  menu (Mark all as read, Refresh, Notification settings). The horizontal view
+  bar (`meet-activity-view-bar.tsx`) scopes the loaded timeline by All, Unread,
+  Saved, Today, This week, Earlier plus a More filters overflow menu — no
+  duplication of the sidebar categories. Rows (`meet-activity-row.tsx`) are
+  full-width and dense: avatar with event icon overlay, actor + event/category
+  metadata, linked title, one-line preview, relative time, unread left accent
+  and quick actions revealed on hover/focus (or always on touch). Timeline
+  sections use the same local day buckets (Today, Yesterday, This week,
+  Earlier) as `meet-activity-utils.ts`, with sticky section headers.
+- Notification settings (`meet-notification-settings-dialog.tsx`): native modal
+  `<dialog>` opened via `?settings=notifications` from both the sidebar and the
+  pane header. General exposes the persisted sound switch and honest channel
+  statuses; Activity and Applications expose persisted per-category in-app
+  switches; unconnected sources and Organisation policies are labelled without
+  simulated controls.
+- Accessibility: every action is a native button/link with an accessible name;
+  view filters use `aria-pressed`; active category uses `aria-current="page"`;
+  unread rows include a screen-reader "Unread:" prefix; timestamps use `<time>`
+  with a full local `title`; hover actions appear on `focus-within`; the native
+  modal dialog provides focus containment, Escape/light-dismiss and focus
+  return; loading uses `role="status"`.
+- Data: `activity.list` (cursor pagination, polling 8 s), `activity.unreadCount`
+  (6 s), `activity.filters`, `activity.preferences` /
+  `activity.updatePreferences`, and optimistic `markRead`, `markUnread`,
+  `markAllRead`, `setSaved`, `setArchived` mutations with rollback. Saved and
+  time-range view filters are applied to loaded items because the server API
+  does not expose a saved filter or a local-day period filter.
+- Limitation: no WebSocket/SSE push, no saved/archived list query, no push or
+  email delivery, no organisation-level notification policy API. Events are
+  currently published by chat/conversation, team and channel post services;
+  meetings, calls, contacts and Copilot sources are marked not connected.
 
 ### Workspace, conversation view and empty states
 

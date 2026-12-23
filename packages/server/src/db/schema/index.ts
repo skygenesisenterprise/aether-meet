@@ -5,6 +5,7 @@ export * from "./chat";
 export * from "./navigation";
 export * from "./notification";
 export * from "./object-storage";
+export * from "./personal-preferences";
 export * from "./scim";
 export * from "./session";
 export * from "./sso";

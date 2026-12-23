@@ -1,9 +1,14 @@
-import { Sidebar, cn } from "@aether-meet/react";
+import { cn, Sidebar } from "@aether-meet/react";
 import { GearSixIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import * as React from "react";
 import { api } from "@/utils/api";
+import { iconForActivityFilter } from "./meet-activity-icons";
+import {
+	activityFilterHref,
+	openActivityNotificationSettings,
+} from "./meet-activity-url";
+import { getMeetApp } from "./meet-app-registry";
 import { MeetSidebarBrandTitle } from "./meet-sidebar-brand";
 
 const FALLBACK_FILTERS = [
@@ -11,9 +16,17 @@ const FALLBACK_FILTERS = [
 	{ id: "unread" as const, label: "Unread" },
 ];
 
+const SECONDARY_APP_IDS = [
+	"meetings",
+	"calendar",
+	"files",
+	"copilot",
+	"apps",
+] as const;
+
 /**
- * Contextual sidebar for Activity. Filters come from the server registry so
- * only event sources that are actually connected appear.
+ * Contextual sidebar for Activity: server-backed event categories, workspace
+ * shortcuts and an entry point to notification settings.
  */
 export function MeetActivitySidebar() {
 	const router = useRouter();
@@ -32,6 +45,9 @@ export function MeetActivitySidebar() {
 		? rawFilter
 		: "all";
 	const unreadCount = unreadQuery.data ?? 0;
+	const secondaryApps = SECONDARY_APP_IDS.map(getMeetApp).filter(
+		(app): app is NonNullable<typeof app> => Boolean(app),
+	);
 
 	return (
 		<>
@@ -43,27 +59,34 @@ export function MeetActivitySidebar() {
 					aria-label="Activity categories"
 					className="flex flex-col gap-px px-1 pt-2"
 				>
+					<h3 className="px-2 pb-1 text-[11px] font-semibold text-aether-subtle">
+						Feed
+					</h3>
 					{filters.map((filter) => {
 						const active = filter.id === activeFilter;
-						const href =
-							filter.id === "all"
-								? "/meet/activity"
-								: `/meet/activity?filter=${filter.id}`;
+						const Icon = iconForActivityFilter(filter.id);
 						return (
 							<Link
 								key={filter.id}
-								href={href}
+								href={activityFilterHref(filter.id)}
 								shallow
 								scroll={false}
 								aria-current={active ? "page" : undefined}
 								className={cn(
-									"flex h-8 items-center justify-between gap-2 rounded-md px-2 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-aether-brand",
+									"flex h-8 items-center gap-2 rounded-md px-2 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-aether-brand",
 									active
 										? "bg-aether-base font-medium text-aether-default shadow-aether-xs ring-1 ring-aether-line"
 										: "text-aether-subtle hover:bg-aether-base/70 hover:text-aether-default",
 								)}
 							>
-								<span className="truncate">{filter.label}</span>
+								<Icon
+									className={cn(
+										"size-4 shrink-0",
+										active ? "text-aether-brand" : "text-aether-subtle",
+									)}
+									aria-hidden="true"
+								/>
+								<span className="min-w-0 flex-1 truncate">{filter.label}</span>
 								{filter.id === "unread" && unreadCount > 0 && (
 									<span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-aether-brand px-1 text-[10px] leading-none font-semibold text-aether-white tabular-nums">
 										{unreadCount > 99 ? "99+" : unreadCount}
@@ -73,14 +96,38 @@ export function MeetActivitySidebar() {
 						);
 					})}
 				</nav>
+
+				<nav
+					aria-label="Workspace shortcuts"
+					className="mt-4 flex flex-col gap-px px-1"
+				>
+					<h3 className="px-2 pb-1 text-[11px] font-semibold text-aether-subtle">
+						Go to
+					</h3>
+					{secondaryApps.map((app) => {
+						const Icon = app.icon;
+						return (
+							<Link
+								key={app.id}
+								href={app.href}
+								className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-aether-subtle outline-none transition-colors hover:bg-aether-base/70 hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+							>
+								<Icon className="size-4 shrink-0" aria-hidden="true" />
+								<span className="truncate">{app.name}</span>
+							</Link>
+						);
+					})}
+				</nav>
+
 				<div className="mt-4 border-t border-aether-hairline px-2 pt-3">
-					<Link
-						href="/meet/settings#notifications"
-						className="flex h-8 items-center gap-2 rounded-md px-1 text-[13px] text-aether-subtle outline-none transition-colors hover:bg-aether-base/70 hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+					<button
+						type="button"
+						onClick={() => openActivityNotificationSettings(router)}
+						className="flex h-8 w-full items-center gap-2 rounded-md px-1 text-[13px] text-aether-subtle outline-none transition-colors hover:bg-aether-base/70 hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
 					>
 						<GearSixIcon className="size-4 shrink-0" aria-hidden="true" />
 						<span className="truncate">Notification settings</span>
-					</Link>
+					</button>
 				</div>
 			</Sidebar.Content>
 		</>

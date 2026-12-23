@@ -1,4 +1,4 @@
-import { cn } from "@aether-meet/react";
+import { Tooltip, cn } from "@aether-meet/react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import * as React from "react";
@@ -54,10 +54,19 @@ function tabClass(active: boolean): string {
  * (`?tab=`) so it belongs to the selected conversation, survives reloads and
  * works with browser back and forward. No local tab state is kept.
  */
-export function ConversationTabs() {
+export const CONTEXTUAL_TAB_UNAVAILABLE = "This option is not available yet";
+
+export function ConversationTabs({
+	chatLabel = "Chat",
+	contextualTabsDisabled = false,
+}: {
+	chatLabel?: string;
+	contextualTabsDisabled?: boolean;
+}) {
 	const router = useRouter();
 	const active = parseConversationTab(router.query.tab);
 	const listRef = React.useRef<HTMLDivElement | null>(null);
+	const activeId = contextualTabsDisabled ? "chat" : active;
 
 	const onKeyDown = (
 		event: React.KeyboardEvent<HTMLAnchorElement>,
@@ -73,7 +82,7 @@ export function ConversationTabs() {
 
 		event.preventDefault();
 		const target = listRef.current?.querySelectorAll<HTMLAnchorElement>(
-			'[role="tab"]',
+			'[role="tab"]:not([aria-disabled="true"])',
 		)[next];
 		target?.focus();
 		target?.click();
@@ -87,7 +96,36 @@ export function ConversationTabs() {
 			className="flex h-full min-w-0 items-stretch gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 		>
 			{CONVERSATION_TABS.map((tab, index) => {
-				const selected = active === tab.id;
+				const selected = activeId === tab.id;
+				const label = tab.id === "chat" ? chatLabel : tab.label;
+				if (contextualTabsDisabled && tab.id !== "chat") {
+					return (
+						<Tooltip
+							key={tab.id}
+							content={CONTEXTUAL_TAB_UNAVAILABLE}
+							side="bottom"
+							render={
+								<span
+									tabIndex={0}
+									className="flex h-full items-center outline-none focus-visible:ring-2 focus-visible:ring-aether-brand focus-visible:ring-inset"
+								/>
+							}
+						>
+							<span
+								role="tab"
+								aria-selected={false}
+								aria-disabled="true"
+								tabIndex={-1}
+								className={cn(
+									TAB_CLASS,
+									"cursor-not-allowed border-transparent font-medium text-aether-subtle opacity-60",
+								)}
+							>
+								{label}
+							</span>
+						</Tooltip>
+					);
+				}
 				return (
 					<Link
 						key={tab.id}
@@ -103,7 +141,7 @@ export function ConversationTabs() {
 						onKeyDown={(event) => onKeyDown(event, index)}
 						className={tabClass(selected)}
 					>
-						{tab.label}
+						{label}
 					</Link>
 				);
 			})}

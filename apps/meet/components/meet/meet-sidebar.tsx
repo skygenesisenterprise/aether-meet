@@ -28,6 +28,7 @@ import type { RouterOutputs } from "@/utils/api";
 import { MeetAvatar } from "./meet-avatar";
 import { MeetActivitySidebar } from "./meet-activity-sidebar";
 import { MeetAdminSidebar } from "./meet-admin-sidebar";
+import { MeetSettingsSidebar } from "./meet-settings-sidebar";
 import { MeetCalendarSidebar } from "./meet-calendar-sidebar";
 import { getMeetSection, meetPathname, type MeetNavItem } from "./meet-navigation";
 import { MeetNewChatDialog } from "./meet-new-chat-dialog";
@@ -242,7 +243,7 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 	return (
 		<>
 			<Sidebar.Header className="h-12 justify-between gap-2 px-3">
-				<MeetSidebarBrandTitle title="Chat" />
+				<MeetSidebarBrandTitle title="Conversations" />
 				<div className="flex items-center gap-0.5">
 					<DropdownMenu>
 						<DropdownMenu.Trigger>
@@ -394,13 +395,13 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 				{!loading && !error && (
 					<div className="flex flex-col gap-2 pb-2">
 						<ConversationGroup
-							label="Favorites"
+							label="Pinned"
 							emptyLabel={
 								conversations.length === 0
-									? "No favorites yet"
+									? "No pinned chats yet"
 									: filtered.length === 0
-										? "No favorites match"
-										: "Pin a chat to add it to Favorites"
+										? "No pinned chats match"
+										: "Pin a chat to add it to Pinned"
 							}
 						>
 							{pinned.map((conversation) => (
@@ -414,11 +415,11 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 							))}
 						</ConversationGroup>
 						<ConversationGroup
-							label="Chats"
+							label="Recent"
 							emptyLabel={
 								conversations.length === 0
-									? "No chats yet"
-									: "No chats match"
+									? "No recent chats yet"
+									: "No recent chats match"
 							}
 						>
 							{recent.map((conversation) => (
@@ -539,6 +540,10 @@ export function MeetSidebar() {
 		pathname.startsWith("/meet/settings/admin/")
 	) {
 		return <MeetAdminSidebar />;
+	}
+
+	if (pathname === "/meet/settings") {
+		return <MeetSettingsSidebar />;
 	}
 
 	return (

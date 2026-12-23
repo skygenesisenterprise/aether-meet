@@ -8,7 +8,7 @@ const ActivityPage: NextPageWithLayout = () => {
 	return (
 		<>
 			<Head>
-				<title>Activity | Aether Meet</title>
+				<title>Activity Center | Aether Meet</title>
 			</Head>
 			<MeetActivityCenter />
 		</>

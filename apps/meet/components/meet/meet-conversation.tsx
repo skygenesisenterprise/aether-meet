@@ -181,21 +181,27 @@ function ReactionPicker({
 
 	return (
 		<div className="flex w-[310px] max-w-[86vw] flex-col gap-2 p-2">
-			<Input
-				size="sm"
-				aria-label="Find a reaction"
-				placeholder="Find reaction"
-				value={query}
-				onChange={(event) => setQuery(event.target.value)}
-				className="w-full"
-			/>
-			{!normalized && recent.length > 0 && (
+			<div className="relative">
+				<MagnifyingGlassIcon
+					className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-aether-subtle"
+					aria-hidden="true"
+				/>
+				<Input
+					size="sm"
+					aria-label="Find a reaction"
+					placeholder="Find reaction"
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+					className="w-full pl-8"
+				/>
+			</div>
+			{!normalized && (
 				<div className="flex flex-col gap-1">
 					<div className="text-[11px] font-semibold text-aether-subtle">
 						Recent
 					</div>
 					<div className="grid grid-cols-8 gap-0.5">
-						{recent.map((emoji) => (
+						{(recent.length > 0 ? recent : [...QUICK_REACTIONS]).map((emoji) => (
 							<button
 								key={emoji}
 								type="button"
@@ -655,16 +661,6 @@ function MessageBubble({
 					<div className="w-8 shrink-0" />
 				)}
 				<div className="min-w-0 flex-1">
-					{showAuthor && (
-						<div className="mb-0.5 flex items-baseline gap-2">
-							<span className="text-xs font-semibold text-aether-default">
-								{message.author.name}
-							</span>
-							<span className="text-[11px] text-aether-subtle">
-								{formatMessageTime(message.createdAt)}
-							</span>
-						</div>
-					)}
 					<div
 						className={cn(
 							"relative inline-block align-top",
@@ -675,6 +671,16 @@ function MessageBubble({
 					>
 						{hoverBar}
 						<div className={bubbleClass}>
+							{showAuthor && (
+								<div className="mb-1 flex items-baseline gap-2">
+									<span className="text-xs font-semibold text-aether-default">
+										{message.author.name}
+									</span>
+									<span className="text-[11px] text-aether-subtle">
+										{formatMessageTime(message.createdAt)}
+									</span>
+								</div>
+							)}
 							{replyPreview}
 							{body}
 						</div>
@@ -1128,8 +1134,7 @@ export function MeetConversation({ conversationId }: { conversationId: string })
 	}
 
 	const title = conversation?.title ?? "Conversation";
-	const avatarPerson =
-		conversation?.otherMembers[0] ?? conversation?.members[0] ?? null;
+	const avatarPerson = conversation?.otherMembers[0] ?? null;
 	const memberNames = conversation?.members
 		.map((member) => member.name)
 		.join(", ");
@@ -1800,7 +1805,7 @@ export function MeetConversation({ conversationId }: { conversationId: string })
 										.filter((item) => item.id !== conversationId)
 										.map((item) => {
 											const person =
-												item.otherMembers[0] ?? item.members[0] ?? null;
+												item.otherMembers[0] ?? null;
 											return (
 												<li key={item.id}>
 													<button
