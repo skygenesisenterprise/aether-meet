@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import * as React from "react";
 import { useMeetCalendar } from "./meet-calendar-provider";
+import { MeetSidebarBrandTitle } from "./meet-sidebar-brand";
 import {
 	CALENDAR_COLOR_VAR,
 	WEEKDAY_INITIALS,
@@ -192,13 +193,7 @@ export function MeetCalendarSidebar() {
 	return (
 		<>
 			<Sidebar.Header className="h-12 justify-between gap-2 px-3">
-				<Text
-					variant="heading"
-					as="h2"
-					DANGEROUS_className="truncate text-base font-semibold"
-				>
-					Calendar
-				</Text>
+				<MeetSidebarBrandTitle title="Calendar" />
 			</Sidebar.Header>
 			<Sidebar.Content>
 				<MiniCalendar />

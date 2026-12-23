@@ -26,9 +26,11 @@ import { toast } from "sonner";
 import { api } from "@/utils/api";
 import type { RouterOutputs } from "@/utils/api";
 import { MeetAvatar } from "./meet-avatar";
+import { MeetAdminSidebar } from "./meet-admin-sidebar";
 import { MeetCalendarSidebar } from "./meet-calendar-sidebar";
 import { getMeetSection, meetPathname, type MeetNavItem } from "./meet-navigation";
 import { MeetNewChatDialog } from "./meet-new-chat-dialog";
+import { MeetSidebarBrandTitle } from "./meet-sidebar-brand";
 import { MeetTeamsSidebar } from "./meet-teams-sidebar";
 
 type ConversationItem = RouterOutputs["conversation"]["list"][number];
@@ -239,13 +241,7 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 	return (
 		<>
 			<Sidebar.Header className="h-12 justify-between gap-2 px-3">
-				<Text
-					variant="heading"
-					as="h2"
-					DANGEROUS_className="truncate text-base font-semibold"
-				>
-					Chat
-				</Text>
+				<MeetSidebarBrandTitle title="Chat" />
 				<div className="flex items-center gap-0.5">
 					<DropdownMenu>
 						<DropdownMenu.Trigger>
@@ -476,28 +472,50 @@ function ConversationsSidebar({ activeId }: { activeId: string | null }) {
 }
 
 function SectionSidebar({ section }: { section: MeetNavItem }) {
+	const router = useRouter();
+	const pathname = meetPathname(router.asPath);
 	const Icon = section.icon;
+	const entries = section.app.sidebarSections ?? [];
 	return (
 		<>
 			<Sidebar.Header className="h-12 gap-2 px-3">
-				<Icon className="size-4 shrink-0 text-aether-subtle" aria-hidden="true" />
-				<Text
-					variant="heading"
-					as="h2"
-					DANGEROUS_className="truncate text-sm font-semibold"
-				>
-					{section.label}
-				</Text>
+				<MeetSidebarBrandTitle title={section.label} icon={Icon} />
 			</Sidebar.Header>
 			<Sidebar.Content>
-				<div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
-					<Text size="sm" bold as="p">
-						Nothing to show yet
-					</Text>
-					<Text variant="secondary" size="xs" as="p">
-						{section.label} is not available yet.
-					</Text>
-				</div>
+				{entries.length > 0 ? (
+					<ul className="flex flex-col gap-px pt-2">
+						{entries.map((entry) => {
+							const active =
+								pathname === entry.href ||
+								pathname.startsWith(`${entry.href}/`);
+							return (
+								<li key={entry.key} className="px-1">
+									<Link
+										href={entry.href}
+										aria-current={active ? "page" : undefined}
+										className={cn(
+											"flex h-8 items-center rounded-md px-2 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-aether-brand",
+											active
+												? "bg-aether-base font-medium text-aether-default shadow-aether-xs ring-1 ring-aether-line"
+												: "text-aether-subtle hover:bg-aether-base/70 hover:text-aether-default",
+										)}
+									>
+										{entry.label}
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				) : (
+					<div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
+						<Text size="sm" bold as="p">
+							Nothing to show yet
+						</Text>
+						<Text variant="secondary" size="xs" as="p">
+							{section.label} is not available yet.
+						</Text>
+					</div>
+				)}
 			</Sidebar.Content>
 		</>
 	);
@@ -514,6 +532,13 @@ export function MeetSidebar() {
 	const section = getMeetSection(pathname);
 	const chatId =
 		typeof router.query.chatId === "string" ? router.query.chatId : null;
+
+	if (
+		pathname === "/meet/settings/admin" ||
+		pathname.startsWith("/meet/settings/admin/")
+	) {
+		return <MeetAdminSidebar />;
+	}
 
 	return (
 		<Sidebar className="[--sidebar-bg:var(--color-aether-recessed)] [--sidebar-active-bg:var(--color-aether-base)]">

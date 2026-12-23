@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { MeetAvatar } from "./meet-avatar";
 import { MeetConfirmDialog } from "./meet-confirm-dialog";
 import { formatConversationTime } from "./meet-format";
+import { MeetMessageContent } from "./meet-message-content";
 import { MeetReactions } from "./meet-reactions";
 import { MeetReplyRow } from "./meet-reply-row";
 import type { ChannelPostItem } from "./meet-post-types";
@@ -197,9 +198,9 @@ export function MeetPostCard({
 						</div>
 					</div>
 				) : (
-					<p className="mt-1 text-sm leading-6 break-words whitespace-pre-wrap text-aether-default">
-						{post.content}
-					</p>
+					<div className="mt-1 min-w-0">
+						<MeetMessageContent content={post.content} />
+					</div>
 				)}
 
 				<div className="mt-1 flex flex-wrap items-center gap-1">

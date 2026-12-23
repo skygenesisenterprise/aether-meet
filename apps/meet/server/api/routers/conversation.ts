@@ -12,6 +12,7 @@ import {
 	member,
 	message,
 	messageReaction,
+	messageSaved,
 	user,
 } from "@/server/db/schema";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
@@ -43,9 +44,7 @@ function mentionedUserIds(
 			fullName.length > 0 && lower.includes(`@${fullName}`);
 		const mentionsFirstName =
 			firstName.length > 1 &&
-			new RegExp(`(^|\\s)@${escapeRegExp(firstName)}(\\b|$)`).test(
-				lower,
-			);
+			new RegExp(`(^|\\s)@${escapeRegExp(firstName)}(\\b|$)`).test(lower);
 		if (mentionsEmail || mentionsFullName || mentionsFirstName) {
 			matched.push(memberRow.userId);
 		}
@@ -121,6 +120,32 @@ async function requireMembership(
 		throw new TRPCError({
 			code: "NOT_FOUND",
 			message: "Conversation not found",
+		});
+	}
+	return row;
+}
+
+async function requireMessageAuthor(
+	messageId: string,
+	userId: string,
+): Promise<{ id: string; conversationId: string; authorId: string }> {
+	const [row] = await db
+		.select({
+			id: message.id,
+			conversationId: message.conversationId,
+			authorId: message.authorId,
+		})
+		.from(message)
+		.where(eq(message.id, messageId))
+		.limit(1);
+	if (!row) {
+		throw new TRPCError({ code: "NOT_FOUND", message: "Message not found" });
+	}
+	await requireMembership(row.conversationId, userId);
+	if (row.authorId !== userId) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "Only the author can change this message.",
 		});
 	}
 	return row;
@@ -203,7 +228,12 @@ export const conversationRouter = createTRPCRouter({
 						authorId: message.authorId,
 					})
 					.from(message)
-					.where(eq(message.conversationId, row.conversationId))
+					.where(
+						and(
+							eq(message.conversationId, row.conversationId),
+							isNull(message.deletedAt),
+						),
+					)
 					.orderBy(desc(message.createdAt))
 					.limit(1);
 
@@ -214,7 +244,7 @@ export const conversationRouter = createTRPCRouter({
 						and(
 							eq(message.conversationId, row.conversationId),
 							ne(message.authorId, ctx.user.id),
-							gt(message.createdAt, row.lastReadAt),
+							gt(message.createdAt, new Date(row.lastReadAt)),
 						),
 					);
 
@@ -366,6 +396,9 @@ export const conversationRouter = createTRPCRouter({
 					id: message.id,
 					content: message.content,
 					createdAt: message.createdAt,
+					editedAt: message.editedAt,
+					deletedAt: message.deletedAt,
+					parentId: message.parentId,
 					authorId: user.id,
 					firstName: user.firstName,
 					lastName: user.lastName,
@@ -378,21 +411,77 @@ export const conversationRouter = createTRPCRouter({
 				.orderBy(desc(message.createdAt))
 				.limit(input.limit);
 
-			const messageIds = rows.map((row) => row.id);
+			const ordered = rows.reverse();
+			const messageIds = ordered.map((row) => row.id);
+			const parentIds = [
+				...new Set(
+					ordered
+						.map((row) => row.parentId)
+						.filter((value): value is string => Boolean(value)),
+				),
+			];
+
 			const reactionRows = messageIds.length
 				? await db
 						.select({
 							messageId: messageReaction.messageId,
 							userId: messageReaction.userId,
 							emoji: messageReaction.emoji,
+							firstName: user.firstName,
+							lastName: user.lastName,
+							email: user.email,
 						})
 						.from(messageReaction)
+						.innerJoin(user, eq(messageReaction.userId, user.id))
 						.where(inArray(messageReaction.messageId, messageIds))
+				: [];
+
+			const savedRows = messageIds.length
+				? await db
+						.select({ messageId: messageSaved.messageId })
+						.from(messageSaved)
+						.where(
+							and(
+								eq(messageSaved.userId, ctx.user.id),
+								inArray(messageSaved.messageId, messageIds),
+							),
+						)
+				: [];
+
+			const parentRows = parentIds.length
+				? await db
+						.select({
+							id: message.id,
+							content: message.content,
+							deletedAt: message.deletedAt,
+							authorId: user.id,
+							firstName: user.firstName,
+							lastName: user.lastName,
+							email: user.email,
+						})
+						.from(message)
+						.innerJoin(user, eq(message.authorId, user.id))
+						.where(inArray(message.id, parentIds))
+				: [];
+
+			const childRows = messageIds.length
+				? await db
+						.select({ parentId: message.parentId })
+						.from(message)
+						.where(inArray(message.parentId, messageIds))
 				: [];
 
 			const reactionsByMessage = new Map<
 				string,
-				Map<string, { emoji: string; count: number; reactedByMe: boolean }>
+				Map<
+					string,
+					{
+						emoji: string;
+						count: number;
+						reactedByMe: boolean;
+						reactors: Array<{ id: string; name: string }>;
+					}
+				>
 			>();
 			for (const reaction of reactionRows) {
 				const grouped = reactionsByMessage.get(reaction.messageId) ?? new Map();
@@ -400,26 +489,67 @@ export const conversationRouter = createTRPCRouter({
 					emoji: reaction.emoji,
 					count: 0,
 					reactedByMe: false,
+					reactors: [],
 				};
 				existing.count += 1;
+				existing.reactors.push({
+					id: reaction.userId,
+					name: displayName({
+						firstName: reaction.firstName,
+						lastName: reaction.lastName,
+						email: reaction.email,
+					}),
+				});
 				if (reaction.userId === ctx.user.id) existing.reactedByMe = true;
 				grouped.set(reaction.emoji, existing);
 				reactionsByMessage.set(reaction.messageId, grouped);
 			}
 
-			return rows.reverse().map((row) => ({
-				id: row.id,
-				content: row.content,
-				createdAt: row.createdAt,
-				author: toPerson({
-					id: row.authorId,
-					firstName: row.firstName,
-					lastName: row.lastName,
-					email: row.email,
-					image: row.image,
-				}),
-				reactions: [...(reactionsByMessage.get(row.id)?.values() ?? [])],
-			}));
+			const savedIds = new Set(savedRows.map((row) => row.messageId));
+			const parentById = new Map(parentRows.map((row) => [row.id, row]));
+			const replyCounts = new Map<string, number>();
+			for (const child of childRows) {
+				if (!child.parentId) continue;
+				replyCounts.set(
+					child.parentId,
+					(replyCounts.get(child.parentId) ?? 0) + 1,
+				);
+			}
+
+			return ordered.map((row) => {
+				const parent = row.parentId ? parentById.get(row.parentId) : undefined;
+				return {
+					id: row.id,
+					content: row.deletedAt ? "" : row.content,
+					createdAt: row.createdAt,
+					editedAt: row.editedAt,
+					deletedAt: row.deletedAt,
+					parentId: row.parentId,
+					savedByMe: savedIds.has(row.id),
+					replyCount: replyCounts.get(row.id) ?? 0,
+					replyTo: parent
+						? {
+								id: parent.id,
+								authorName: displayName({
+									firstName: parent.firstName,
+									lastName: parent.lastName,
+									email: parent.email,
+								}),
+								preview: parent.deletedAt
+									? "Message deleted"
+									: parent.content.slice(0, 160),
+							}
+						: null,
+					author: toPerson({
+						id: row.authorId,
+						firstName: row.firstName,
+						lastName: row.lastName,
+						email: row.email,
+						image: row.image,
+					}),
+					reactions: [...(reactionsByMessage.get(row.id)?.values() ?? [])],
+				};
+			});
 		}),
 
 	send: protectedProcedure
@@ -427,6 +557,7 @@ export const conversationRouter = createTRPCRouter({
 			z.object({
 				conversationId: z.string().min(1),
 				content: z.string().trim().min(1).max(4000),
+				parentId: z.string().min(1).nullish(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -434,12 +565,28 @@ export const conversationRouter = createTRPCRouter({
 			const now = new Date();
 
 			const created = await db.transaction(async (tx) => {
+				let parentId: string | null = input.parentId ?? null;
+				if (parentId) {
+					const [parent] = await tx
+						.select({
+							id: message.id,
+							conversationId: message.conversationId,
+						})
+						.from(message)
+						.where(eq(message.id, parentId))
+						.limit(1);
+					if (!parent || parent.conversationId !== input.conversationId) {
+						parentId = null;
+					}
+				}
+
 				const [row] = await tx
 					.insert(message)
 					.values({
 						conversationId: input.conversationId,
 						authorId: ctx.user.id,
 						content: input.content,
+						parentId,
 						createdAt: now,
 					})
 					.returning();
@@ -513,6 +660,150 @@ export const conversationRouter = createTRPCRouter({
 				createdAt: created.createdAt,
 			};
 		}),
+
+	editMessage: protectedProcedure
+		.input(
+			z.object({
+				messageId: z.string().min(1),
+				content: z.string().trim().min(1).max(4000),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const row = await requireMessageAuthor(input.messageId, ctx.user.id);
+			const now = new Date();
+			await db
+				.update(message)
+				.set({ content: input.content, editedAt: now })
+				.where(eq(message.id, row.id));
+			await db
+				.update(conversation)
+				.set({ updatedAt: now })
+				.where(eq(conversation.id, row.conversationId));
+			return { success: true, editedAt: now };
+		}),
+
+	deleteMessage: protectedProcedure
+		.input(z.object({ messageId: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			const row = await requireMessageAuthor(input.messageId, ctx.user.id);
+			const now = new Date();
+			await db
+				.update(message)
+				.set({ deletedAt: now, editedAt: now })
+				.where(eq(message.id, row.id));
+			return { success: true };
+		}),
+
+	markUnread: protectedProcedure
+		.input(
+			z.object({
+				conversationId: z.string().min(1),
+				messageId: z.string().min(1).optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			await requireMembership(input.conversationId, ctx.user.id);
+			let target = new Date();
+			if (input.messageId) {
+				const [row] = await db
+					.select({ createdAt: message.createdAt })
+					.from(message)
+					.where(
+						and(
+							eq(message.id, input.messageId),
+							eq(message.conversationId, input.conversationId),
+						),
+					)
+					.limit(1);
+				if (row) target = new Date(new Date(row.createdAt).getTime() - 1);
+			}
+			await db
+				.update(conversationMember)
+				.set({ lastReadAt: target })
+				.where(
+					and(
+						eq(conversationMember.conversationId, input.conversationId),
+						eq(conversationMember.userId, ctx.user.id),
+					),
+				);
+			return { success: true };
+		}),
+
+	toggleSaved: protectedProcedure
+		.input(z.object({ messageId: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			const [messageRow] = await db
+				.select({ conversationId: message.conversationId })
+				.from(message)
+				.where(eq(message.id, input.messageId))
+				.limit(1);
+			if (!messageRow) {
+				throw new TRPCError({ code: "NOT_FOUND", message: "Message not found" });
+			}
+			await requireMembership(messageRow.conversationId, ctx.user.id);
+
+			const [existing] = await db
+				.select({ id: messageSaved.id })
+				.from(messageSaved)
+				.where(
+					and(
+						eq(messageSaved.messageId, input.messageId),
+						eq(messageSaved.userId, ctx.user.id),
+					),
+				)
+				.limit(1);
+
+			if (existing) {
+				await db.delete(messageSaved).where(eq(messageSaved.id, existing.id));
+				return { saved: false };
+			}
+			await db.insert(messageSaved).values({
+				messageId: input.messageId,
+				userId: ctx.user.id,
+			});
+			return { saved: true };
+		}),
+
+	savedMessages: protectedProcedure.query(async ({ ctx }) => {
+		const rows = await db
+			.select({
+				id: message.id,
+				content: message.content,
+				createdAt: message.createdAt,
+				deletedAt: message.deletedAt,
+				conversationId: message.conversationId,
+				conversationTitle: conversation.title,
+				savedAt: messageSaved.createdAt,
+				authorId: user.id,
+				firstName: user.firstName,
+				lastName: user.lastName,
+				email: user.email,
+				image: user.image,
+			})
+			.from(messageSaved)
+			.innerJoin(message, eq(messageSaved.messageId, message.id))
+			.innerJoin(conversation, eq(message.conversationId, conversation.id))
+			.innerJoin(user, eq(message.authorId, user.id))
+			.where(eq(messageSaved.userId, ctx.user.id))
+			.orderBy(desc(messageSaved.createdAt));
+
+		return rows.map((row) => ({
+			id: row.id,
+			content: row.deletedAt ? "" : row.content,
+			deleted: Boolean(row.deletedAt),
+			createdAt: row.createdAt,
+			savedAt: row.savedAt,
+			conversationId: row.conversationId,
+			conversationTitle: row.conversationTitle ?? "Conversation",
+			author: toPerson({
+				id: row.authorId,
+				firstName: row.firstName,
+				lastName: row.lastName,
+				email: row.email,
+				image: row.image,
+			}),
+		}));
+	}),
 
 	markRead: protectedProcedure
 		.input(z.object({ conversationId: z.string().min(1) }))

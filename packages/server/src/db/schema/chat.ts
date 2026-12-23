@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+	type AnyPgColumn,
 	boolean,
 	index,
 	pgTable,
@@ -78,6 +79,11 @@ export const message = pgTable(
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
 		content: text("content").notNull(),
+		parentId: text("parent_id").references((): AnyPgColumn => message.id, {
+			onDelete: "set null",
+		}),
+		editedAt: timestamp("edited_at"),
+		deletedAt: timestamp("deleted_at"),
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 	},
 	(table) => [
@@ -85,6 +91,35 @@ export const message = pgTable(
 			table.conversationId,
 			table.createdAt,
 		),
+		index("message_parent_idx").on(table.parentId),
+	],
+);
+
+/**
+ * Per-user saved messages. Saving is private to the user who saved a message
+ * and never changes the message for other conversation members.
+ */
+export const messageSaved = pgTable(
+	"message_saved",
+	{
+		id: text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => nanoid()),
+		messageId: text("message_id")
+			.notNull()
+			.references(() => message.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		createdAt: timestamp("created_at").notNull().defaultNow(),
+	},
+	(table) => [
+		uniqueIndex("message_saved_message_user_unique").on(
+			table.messageId,
+			table.userId,
+		),
+		index("message_saved_user_idx").on(table.userId),
 	],
 );
 
@@ -143,6 +178,7 @@ export const messageRelations = relations(message, ({ one, many }) => ({
 		references: [user.id],
 	}),
 	reactions: many(messageReaction),
+	savedBy: many(messageSaved),
 }));
 
 export const messageReactionRelations = relations(
@@ -159,4 +195,16 @@ export const messageReactionRelations = relations(
 	}),
 );
 
+export const messageSavedRelations = relations(messageSaved, ({ one }) => ({
+	message: one(message, {
+		fields: [messageSaved.messageId],
+		references: [message.id],
+	}),
+	user: one(user, {
+		fields: [messageSaved.userId],
+		references: [user.id],
+	}),
+}));
+
 export type MessageReaction = typeof messageReaction.$inferSelect;
+export type MessageSaved = typeof messageSaved.$inferSelect;

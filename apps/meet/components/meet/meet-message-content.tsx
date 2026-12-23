@@ -1,5 +1,10 @@
 import { cn } from "@aether-meet/react";
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import {
+	CheckIcon,
+	CopyIcon,
+	CaretDownIcon,
+	CaretUpIcon,
+} from "@phosphor-icons/react";
 import * as React from "react";
 import { toast } from "sonner";
 import {
@@ -9,6 +14,8 @@ import {
 	type MarkdownBlock,
 	type TableAlign,
 } from "./meet-markdown";
+
+const COLLAPSED_CODE_LINES = 16;
 
 function copyToClipboard(value: string, success: string) {
 	try {
@@ -96,8 +103,23 @@ function InlineContent({ tokens }: { tokens: readonly InlineToken[] }) {
 
 function CodeBlock({ code, lang }: { code: string; lang: string | null }) {
 	const [copied, setCopied] = React.useState(false);
+	const [expanded, setExpanded] = React.useState(false);
 	const tokens = React.useMemo(() => tokenizeCode(code), [code]);
 	const label = lang?.trim() || "text";
+	const lines = code.split("\n");
+	const collapsible = lines.length > COLLAPSED_CODE_LINES;
+	const visibleTokenCount = React.useMemo(() => {
+		if (!collapsible || expanded) return tokens.length;
+		const visible = lines.slice(0, COLLAPSED_CODE_LINES).join("\n").length;
+		let consumed = 0;
+		let count = 0;
+		for (const token of tokens) {
+			consumed += token.text.length;
+			count += 1;
+			if (consumed >= visible) break;
+		}
+		return count;
+	}, [collapsible, expanded, lines, tokens]);
 
 	const onCopy = () => {
 		copyToClipboard(code, "Code copied.");
@@ -111,23 +133,51 @@ function CodeBlock({ code, lang }: { code: string; lang: string | null }) {
 				<span className="font-mono text-[11px] tracking-wide text-aether-subtle uppercase">
 					{label}
 				</span>
-				<button
-					type="button"
-					onClick={onCopy}
-					aria-label={copied ? "Code copied" : "Copy code"}
-					className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-aether-subtle outline-none transition-colors hover:bg-aether-tint hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
-				>
-					{copied ? (
-						<CheckIcon className="size-3.5" aria-hidden="true" />
-					) : (
-						<CopyIcon className="size-3.5" aria-hidden="true" />
+				<div className="flex items-center gap-1">
+					{collapsible && (
+						<button
+							type="button"
+							onClick={() => setExpanded((value) => !value)}
+							aria-expanded={expanded}
+							className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-aether-subtle outline-none transition-colors hover:bg-aether-tint hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+						>
+							{expanded ? (
+								<CaretUpIcon className="size-3.5" aria-hidden="true" />
+							) : (
+								<CaretDownIcon className="size-3.5" aria-hidden="true" />
+							)}
+							{expanded ? "Collapse" : `${lines.length} lines`}
+						</button>
 					)}
-					{copied ? "Copied" : "Copy"}
-				</button>
+					<button
+						type="button"
+						onClick={onCopy}
+						aria-label={copied ? "Code copied" : "Copy code"}
+						className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-aether-subtle outline-none transition-colors hover:bg-aether-tint hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+					>
+						{copied ? (
+							<CheckIcon className="size-3.5" aria-hidden="true" />
+						) : (
+							<CopyIcon className="size-3.5" aria-hidden="true" />
+						)}
+						{copied ? "Copied" : "Copy"}
+					</button>
+				</div>
 			</div>
-			<pre className="m-0 overflow-x-auto p-3 font-mono text-xs leading-5">
+			<pre className="m-0 flex overflow-x-auto p-3 font-mono text-xs leading-5">
+				{collapsible && (
+					<span
+						aria-hidden="true"
+						className="mr-3 shrink-0 text-right text-aether-subtle select-none"
+					>
+						{(expanded ? lines : lines.slice(0, COLLAPSED_CODE_LINES))
+							.map((_, index) => `${index + 1}\n`)
+							.join("")
+							.trimEnd()}
+					</span>
+				)}
 				<code className="text-aether-default">
-					{tokens.map((token, index) => (
+					{tokens.slice(0, visibleTokenCount).map((token, index) => (
 						<span
 							key={index}
 							className={cn(
@@ -143,8 +193,18 @@ function CodeBlock({ code, lang }: { code: string; lang: string | null }) {
 							{token.text}
 						</span>
 					))}
+					{visibleTokenCount < tokens.length && "…"}
 				</code>
 			</pre>
+			{collapsible && (
+				<button
+					type="button"
+					onClick={() => setExpanded((value) => !value)}
+					className="block w-full border-t border-aether-hairline px-3 py-1.5 text-[11px] font-medium text-aether-brand outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
+				>
+					{expanded ? "Show less" : `Show all ${lines.length} lines`}
+				</button>
+			)}
 		</div>
 	);
 }
@@ -155,51 +215,78 @@ function alignClass(align: TableAlign | undefined): string {
 	return "text-left";
 }
 
+function tableToTsv(block: Extract<MarkdownBlock, { type: "table" }>): string {
+	const tokenText = (tokens: InlineToken[]) =>
+		tokens.map((token) => ("text" in token ? token.text : "")).join("");
+	const rows = [
+		block.header.map(tokenText),
+		...block.rows.map((row) => row.map(tokenText)),
+	];
+	return rows.map((row) => row.join("\t")).join("\n");
+}
+
 function TableBlock({
 	header,
 	rows,
 	align,
 }: Extract<MarkdownBlock, { type: "table" }>) {
 	return (
-		<div className="my-2 min-w-0 max-w-full overflow-x-auto rounded-lg border border-aether-line">
-			<table className="w-full border-collapse text-left text-xs">
-				<thead className="bg-aether-recessed">
-					<tr>
-						{header.map((cell, index) => (
-							<th
-								key={index}
-								scope="col"
-								className={cn(
-									"border-b border-aether-line px-3 py-2 font-semibold text-aether-default",
-									alignClass(align[index]),
-								)}
-							>
-								<InlineContent tokens={cell} />
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{rows.map((row, rowIndex) => (
-						<tr
-							key={rowIndex}
-							className="border-b border-aether-hairline last:border-b-0"
-						>
-							{row.map((cell, cellIndex) => (
-								<td
-									key={cellIndex}
+		<div className="my-2 min-w-0 max-w-full">
+			<div className="mb-1 flex items-center justify-end">
+				<button
+					type="button"
+					onClick={() =>
+						copyToClipboard(
+							tableToTsv({ type: "table", header, rows, align }),
+							"Table copied.",
+						)
+					}
+					className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-aether-subtle outline-none transition-colors hover:bg-aether-tint hover:text-aether-default focus-visible:ring-2 focus-visible:ring-aether-brand"
+				>
+					<CopyIcon className="size-3.5" aria-hidden="true" />
+					Copy table
+				</button>
+			</div>
+			<div className="min-w-0 max-w-full overflow-x-auto rounded-lg border border-aether-line">
+				<table className="w-full border-collapse text-left text-xs">
+					<thead className="bg-aether-recessed">
+						<tr>
+							{header.map((cell, index) => (
+								<th
+									key={index}
+									scope="col"
 									className={cn(
-										"px-3 py-1.5 align-top leading-5 text-aether-default",
-										alignClass(align[cellIndex]),
+										"border-b border-aether-line px-3 py-2 font-semibold whitespace-nowrap text-aether-default",
+										alignClass(align[index]),
 									)}
 								>
 									<InlineContent tokens={cell} />
-								</td>
+								</th>
 							))}
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{rows.map((row, rowIndex) => (
+							<tr
+								key={rowIndex}
+								className="border-b border-aether-hairline last:border-b-0"
+							>
+								{row.map((cell, cellIndex) => (
+									<td
+										key={cellIndex}
+										className={cn(
+											"px-3 py-1.5 align-top leading-5 text-aether-default",
+											alignClass(align[cellIndex]),
+										)}
+									>
+										<InlineContent tokens={cell} />
+									</td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	);
 }
@@ -267,9 +354,10 @@ function Block({ block }: { block: MarkdownBlock }) {
 }
 
 /**
- * Rich presentation of a human chat message. Complex blocks (code, tables,
+ * Rich presentation of a chat message. Complex blocks (code, tables,
  * quotes, lists) stay directly inside the message instead of being wrapped in
- * large cards, following the Teams timeline density.
+ * large cards, following the Teams timeline density and Claude-style content
+ * depth.
  */
 export function MeetMessageContent({ content }: { content: string }) {
 	const blocks = React.useMemo(() => parseMarkdown(content), [content]);

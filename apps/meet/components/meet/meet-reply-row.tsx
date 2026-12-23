@@ -4,6 +4,7 @@ import * as React from "react";
 import { MeetAvatar } from "./meet-avatar";
 import { MeetConfirmDialog } from "./meet-confirm-dialog";
 import { formatConversationTime } from "./meet-format";
+import { MeetMessageContent } from "./meet-message-content";
 import { MeetReactions } from "./meet-reactions";
 import type { ChannelReplyItem } from "./meet-post-types";
 
@@ -109,9 +110,9 @@ export function MeetReplyRow({
 						</div>
 					</div>
 				) : (
-					<p className="mt-0.5 text-sm leading-5 break-words whitespace-pre-wrap text-aether-default">
-						{reply.content}
-					</p>
+					<div className="mt-0.5 min-w-0">
+						<MeetMessageContent content={reply.content} />
+					</div>
 				)}
 				<div className="flex items-start gap-1">
 					<MeetReactions

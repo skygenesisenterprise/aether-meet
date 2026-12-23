@@ -30,6 +30,7 @@ import type { RouterOutputs } from "@/utils/api";
 import { MeetConfirmDialog } from "./meet-confirm-dialog";
 import { MeetCreateChannelDialog } from "./meet-create-channel-dialog";
 import { MeetCreateTeamDialog } from "./meet-create-team-dialog";
+import { MeetSidebarBrandTitle } from "./meet-sidebar-brand";
 import { MeetTeamAvatar } from "./meet-team-avatar";
 import { meetPathname } from "./meet-navigation";
 
@@ -410,13 +411,7 @@ export function MeetTeamsSidebar() {
 	return (
 		<>
 			<Sidebar.Header className="h-12 justify-between gap-2 px-3">
-				<Text
-					variant="heading"
-					as="h2"
-					DANGEROUS_className="truncate text-base font-semibold"
-				>
-					Teams
-				</Text>
+				<MeetSidebarBrandTitle title="Teams" />
 				<div className="flex items-center gap-0.5">
 					<Button
 						variant={showSearch ? "secondary" : "ghost"}

@@ -1,17 +1,5 @@
-import {
-	AddressBookIcon,
-	BellIcon,
-	BookmarkSimpleIcon,
-	CalendarBlankIcon,
-	ChatCircleDotsIcon,
-	FolderIcon,
-	GearSixIcon,
-	PhoneIcon,
-	SquaresFourIcon,
-	UsersThreeIcon,
-	VideoCameraIcon,
-} from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { MEET_APPS, type MeetAppDefinition } from "./meet-app-registry";
 
 export interface MeetNavItem {
 	key: string;
@@ -22,82 +10,30 @@ export interface MeetNavItem {
 	/** Route of the section in the Pages Router. */
 	href: string;
 	icon: Icon;
+	/** Registry entry backing this navigation item. */
+	app: MeetAppDefinition;
+}
+
+function toNavItem(app: MeetAppDefinition): MeetNavItem {
+	return {
+		key: app.id,
+		label: app.name,
+		railLabel: app.railLabel,
+		href: app.href,
+		icon: app.icon,
+		app,
+	};
 }
 
 /** Main sections shown in the permanent application rail. */
-export const MEET_PRIMARY_NAV: MeetNavItem[] = [
-	{
-		key: "activity",
-		label: "Activity",
-		href: "/meet/activity",
-		icon: BellIcon,
-	},
-	{
-		key: "conversations",
-		label: "Conversations",
-		railLabel: "Chat",
-		href: "/meet",
-		icon: ChatCircleDotsIcon,
-	},
-	{
-		key: "teams",
-		label: "Teams",
-		href: "/meet/teams",
-		icon: UsersThreeIcon,
-	},
-	{
-		key: "calendar",
-		label: "Calendar",
-		href: "/meet/calendar",
-		icon: CalendarBlankIcon,
-	},
-	{
-		key: "calls",
-		label: "Calls",
-		href: "/meet/calls",
-		icon: PhoneIcon,
-	},
-	{
-		key: "meetings",
-		label: "Meetings",
-		href: "/meet/meetings",
-		icon: VideoCameraIcon,
-	},
-	{
-		key: "contacts",
-		label: "Contacts",
-		href: "/meet/contacts",
-		icon: AddressBookIcon,
-	},
-	{
-		key: "files",
-		label: "Files",
-		href: "/meet/files",
-		icon: FolderIcon,
-	},
-	{
-		key: "saved",
-		label: "Saved",
-		href: "/meet/saved",
-		icon: BookmarkSimpleIcon,
-	},
-	{
-		key: "apps",
-		label: "Apps",
-		href: "/meet/apps",
-		icon: SquaresFourIcon,
-	},
-];
+export const MEET_PRIMARY_NAV: MeetNavItem[] = MEET_APPS.filter(
+	(app) => app.id !== "settings",
+).map(toNavItem);
 
 /** Utility sections kept apart at the bottom of the rail. */
-export const MEET_SECONDARY_NAV: MeetNavItem[] = [
-	{
-		key: "settings",
-		label: "Settings",
-		href: "/meet/settings",
-		icon: GearSixIcon,
-	},
-];
+export const MEET_SECONDARY_NAV: MeetNavItem[] = MEET_APPS.filter(
+	(app) => app.id === "settings",
+).map(toNavItem);
 
 export const MEET_NAV_ITEMS: MeetNavItem[] = [
 	...MEET_PRIMARY_NAV,

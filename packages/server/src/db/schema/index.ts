@@ -2,6 +2,7 @@ export * from "./account";
 export * from "./activity";
 export * from "./audit-log";
 export * from "./chat";
+export * from "./navigation";
 export * from "./notification";
 export * from "./object-storage";
 export * from "./scim";

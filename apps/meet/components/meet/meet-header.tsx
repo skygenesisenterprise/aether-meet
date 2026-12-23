@@ -108,15 +108,18 @@ export function MeetHeader() {
 			<Link
 				href="/meet"
 				aria-label="Aether Meet home"
-				className="flex shrink-0 items-center rounded-lg px-1 py-1 outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
+				className="ml-2 flex size-8 shrink-0 items-center justify-center rounded-lg text-aether-default outline-none transition-colors hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand sm:ml-1"
 			>
-				<Text
-					variant="heading"
-					as="span"
-					DANGEROUS_className="text-base font-semibold tracking-tight"
-				>
-					Aether Meet
-				</Text>
+				<span
+					aria-hidden="true"
+					className="size-6 bg-current [-webkit-mask-image:url(/icon.svg)] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:contain] [mask-image:url(/icon.svg)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+				/>
+			</Link>
+			<Link
+				href="/meet"
+				className="ml-5 flex shrink-0 items-center rounded-lg px-1 py-1 text-sm font-semibold tracking-tight text-aether-default outline-none hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand"
+			>
+				Aether Meet
 			</Link>
 
 			<div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 px-1 sm:px-4">
