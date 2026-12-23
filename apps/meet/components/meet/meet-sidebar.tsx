@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { api } from "@/utils/api";
 import type { RouterOutputs } from "@/utils/api";
 import { MeetAvatar } from "./meet-avatar";
+import { MeetActivitySidebar } from "./meet-activity-sidebar";
 import { MeetAdminSidebar } from "./meet-admin-sidebar";
 import { MeetCalendarSidebar } from "./meet-calendar-sidebar";
 import { getMeetSection, meetPathname, type MeetNavItem } from "./meet-navigation";
@@ -543,7 +544,9 @@ export function MeetSidebar() {
 	return (
 		<Sidebar className="[--sidebar-bg:var(--color-aether-recessed)] [--sidebar-active-bg:var(--color-aether-base)]">
 			<Sidebar.ResizeHandle />
-			{section?.key === "calendar" ? (
+			{section?.key === "activity" ? (
+				<MeetActivitySidebar />
+			) : section?.key === "calendar" ? (
 				<MeetCalendarSidebar />
 			) : section?.key === "teams" ? (
 				<MeetTeamsSidebar />

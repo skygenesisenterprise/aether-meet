@@ -23,6 +23,7 @@ export const activityPayloadSchema = z.object({
 	conversationId: z.string().max(120).optional(),
 	invitationId: z.string().max(120).optional(),
 	emoji: z.string().max(16).optional(),
+	actorType: z.enum(["user", "agent", "system"]).optional(),
 });
 
 export const activityRecipientSchema = z.object({
@@ -51,6 +52,7 @@ export const activityFilterSchema = z.enum([
 	"mentions",
 	"replies",
 	"reactions",
+	"teams",
 	"meetings",
 	"invitations",
 	"calls",

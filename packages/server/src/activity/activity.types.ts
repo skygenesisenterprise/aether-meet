@@ -25,12 +25,31 @@ export const ACTIVITY_FILTERS = [
 	"mentions",
 	"replies",
 	"reactions",
+	"teams",
 	"meetings",
 	"invitations",
 	"calls",
 	"copilot",
 ] as const;
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number];
+
+export const ACTIVITY_FILTER_LABELS: Record<ActivityFilter, string> = {
+	all: "All",
+	unread: "Unread",
+	mentions: "Mentions",
+	replies: "Replies",
+	reactions: "Reactions",
+	teams: "Teams",
+	meetings: "Meetings",
+	invitations: "Invitations",
+	calls: "Calls",
+	copilot: "Copilot",
+};
+
+export interface ActivityFilterOption {
+	id: ActivityFilter;
+	label: string;
+}
 
 export const ACTIVITY_EVENT_TYPES = {
 	chatMessageMentioned: "chat.message.mentioned",
@@ -77,11 +96,15 @@ export interface ActivityFeedItem {
 	excerpt: string | null;
 	link: string | null;
 	emoji: string | null;
+	categoryLabel: string;
+	eventLabel: string;
+	savedAt: Date | null;
 	actor: {
 		id: string;
 		name: string;
 		email: string;
 		image: string | null;
+		type: "user" | "agent" | "system";
 	} | null;
 	teamId: string | null;
 	channelId: string | null;

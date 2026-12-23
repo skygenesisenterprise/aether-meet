@@ -1,9 +1,12 @@
 import {
+	getAvailableActivityFilters,
 	getNotificationPreferences,
 	getUnreadActivityCount,
 	listActivityFeed,
 	markActivityRead,
 	markAllActivitiesRead,
+	setActivityArchived,
+	setActivitySaved,
 	updateNotificationPreferences,
 } from "@aether-meet/server/activity";
 import { isActivityCategory } from "@aether-meet/server/activity";
@@ -35,6 +38,8 @@ export const activityRouter = createTRPCRouter({
 		getUnreadActivityCount(ctx),
 	),
 
+	filters: protectedProcedure.query(() => getAvailableActivityFilters()),
+
 	markRead: protectedProcedure
 		.input(z.object({ activityId: z.string().min(1) }))
 		.mutation(async ({ ctx, input }) =>
@@ -50,6 +55,22 @@ export const activityRouter = createTRPCRouter({
 	markAllRead: protectedProcedure.mutation(async ({ ctx }) =>
 		markAllActivitiesRead(ctx),
 	),
+
+	setSaved: protectedProcedure
+		.input(
+			z.object({ activityId: z.string().min(1), saved: z.boolean() }),
+		)
+		.mutation(async ({ ctx, input }) =>
+			setActivitySaved(ctx, input.activityId, input.saved),
+		),
+
+	setArchived: protectedProcedure
+		.input(
+			z.object({ activityId: z.string().min(1), archived: z.boolean() }),
+		)
+		.mutation(async ({ ctx, input }) =>
+			setActivityArchived(ctx, input.activityId, input.archived),
+		),
 
 	preferences: protectedProcedure.query(async ({ ctx }) =>
 		getNotificationPreferences(ctx),

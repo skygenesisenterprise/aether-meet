@@ -37,6 +37,7 @@ export interface ActivityPayload {
 	conversationId?: string;
 	invitationId?: string;
 	emoji?: string;
+	actorType?: "user" | "agent" | "system";
 }
 
 export const activityEvents = pgTable(
@@ -89,6 +90,8 @@ export const userActivities = pgTable(
 			onDelete: "cascade",
 		}),
 		readAt: timestamp("read_at"),
+		savedAt: timestamp("saved_at"),
+		archivedAt: timestamp("archived_at"),
 		dedupeKey: text("dedupe_key"),
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 	},
@@ -107,6 +110,11 @@ export const userActivities = pgTable(
 			table.createdAt,
 		),
 		index("user_activity_user_read_idx").on(table.userId, table.readAt),
+		index("user_activity_user_archived_created_idx").on(
+			table.userId,
+			table.archivedAt,
+			table.createdAt,
+		),
 		index("user_activity_event_idx").on(table.eventId),
 	],
 );

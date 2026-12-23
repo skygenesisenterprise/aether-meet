@@ -45,6 +45,10 @@ export async function publishActivityEvent(
 	}
 	const eventType = input.eventType;
 	const definition = ACTIVITY_EVENT_REGISTRY[eventType];
+	if (!definition.available) {
+		console.warn("[activity] Event source is not available yet", eventType);
+		return emptyResult();
+	}
 
 	const payloadParsed = activityPayloadSchema.safeParse(input.payload);
 	if (!payloadParsed.success) {

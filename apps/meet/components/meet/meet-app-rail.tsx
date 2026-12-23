@@ -124,6 +124,10 @@ export function MeetAppRail() {
 		retry: false,
 		refetchInterval: 10000,
 	});
+	const activityUnreadQuery = api.activity.unreadCount.useQuery(undefined, {
+		retry: false,
+		refetchInterval: 6000,
+	});
 	const preferenceMutation = api.navigation.setPreferences.useMutation({
 		onSuccess: async () => {
 			await utils.navigation.get.invalidate();
@@ -173,6 +177,8 @@ export function MeetAppRail() {
 	);
 
 	const badgeFor = (app: MeetAppDefinition): number => {
+		if (app.notificationKey === "activity")
+			return activityUnreadQuery.data ?? 0;
 		if (app.notificationKey === "chat") return chatUnread;
 		if (app.notificationKey === "teams") return teamsUnread;
 		return 0;

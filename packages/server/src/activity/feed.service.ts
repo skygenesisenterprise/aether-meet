@@ -96,6 +96,7 @@ function buildScopeConditions(
 	return [
 		eq(userActivities.userId, ctx.user.id),
 		orgCondition,
+		isNull(userActivities.archivedAt),
 		teamAccess,
 		conversationAccess,
 	];
@@ -188,6 +189,7 @@ export async function listActivityFeed(
 			id: userActivities.id,
 			eventId: userActivities.eventId,
 			readAt: userActivities.readAt,
+			savedAt: userActivities.savedAt,
 			createdAt: userActivities.createdAt,
 			eventType: activityEvents.eventType,
 			resourceType: activityEvents.resourceType,
@@ -220,13 +222,18 @@ export async function listActivityFeed(
 			row.actorEmail ||
 			payload.actorName ||
 			"";
+		const actorType =
+			payload.actorType ?? (row.actorId ? "user" : "system");
 		return {
 			id: row.id,
 			eventId: row.eventId,
 			readAt: row.readAt,
+			savedAt: row.savedAt,
 			createdAt: row.createdAt,
 			eventType,
 			category,
+			categoryLabel: ACTIVITY_CATEGORY_LABELS[category],
+			eventLabel: definition?.label ?? "Activity",
 			resourceType: row.resourceType,
 			resourceId: row.resourceId,
 			title: payload.title || ACTIVITY_CATEGORY_LABELS[category],
@@ -235,12 +242,17 @@ export async function listActivityFeed(
 			link: payload.link ?? null,
 			emoji: payload.emoji ?? null,
 			actor:
-				row.actorId || actorName
+				row.actorId || actorName || payload.actorType
 					? {
 							id: row.actorId ?? "",
-							name: actorName || "Aether Meet",
+							name:
+								actorName ||
+								(actorType === "agent"
+									? "Copilot"
+									: "Aether Meet"),
 							email: row.actorEmail ?? "",
 							image: row.actorImage ?? payload.actorImage ?? null,
+							type: actorType,
 						}
 					: null,
 			teamId: payload.teamId ?? null,
@@ -338,6 +350,7 @@ export async function markAllActivitiesRead(ctx: ActivityCtx) {
 			and(
 				eq(userActivities.userId, ctx.user.id),
 				orgCondition,
+				isNull(userActivities.archivedAt),
 				isNull(userActivities.readAt),
 			),
 		)
@@ -357,4 +370,96 @@ export async function markAllActivitiesRead(ctx: ActivityCtx) {
 		);
 
 	return { count: updated.length };
+}
+
+export async function setActivitySaved(
+	ctx: ActivityCtx,
+	activityId: string,
+	saved: boolean,
+) {
+	const organizationId = await resolveOrganizationId(ctx);
+	const orgCondition = organizationId
+		? eq(userActivities.organizationId, organizationId)
+		: isNull(userActivities.organizationId);
+
+	const [updated] = await db
+		.update(userActivities)
+		.set({ savedAt: saved ? new Date() : null })
+		.where(
+			and(
+				eq(userActivities.id, activityId),
+				eq(userActivities.userId, ctx.user.id),
+				orgCondition,
+				isNull(userActivities.archivedAt),
+			),
+		)
+		.returning({ id: userActivities.id, savedAt: userActivities.savedAt });
+
+	if (!updated) {
+		throw new TRPCError({ code: "NOT_FOUND", message: "Activity not found." });
+	}
+
+	return { success: true, savedAt: updated.savedAt };
+}
+
+export async function setActivityArchived(
+	ctx: ActivityCtx,
+	activityId: string,
+	archived: boolean,
+) {
+	const organizationId = await resolveOrganizationId(ctx);
+	const orgCondition = organizationId
+		? eq(userActivities.organizationId, organizationId)
+		: isNull(userActivities.organizationId);
+
+	const [existing] = await db
+		.select({
+			id: userActivities.id,
+			eventId: userActivities.eventId,
+			readAt: userActivities.readAt,
+		})
+		.from(userActivities)
+		.where(
+			and(
+				eq(userActivities.id, activityId),
+				eq(userActivities.userId, ctx.user.id),
+				orgCondition,
+			),
+		)
+		.limit(1);
+
+	if (!existing) {
+		throw new TRPCError({ code: "NOT_FOUND", message: "Activity not found." });
+	}
+
+	const now = new Date();
+	const nextReadAt = archived
+		? (existing.readAt ?? now)
+		: existing.readAt;
+
+	const [updated] = await db
+		.update(userActivities)
+		.set({ archivedAt: archived ? now : null, readAt: nextReadAt })
+		.where(eq(userActivities.id, existing.id))
+		.returning({ id: userActivities.id, archivedAt: userActivities.archivedAt });
+
+	if (archived) {
+		await db
+			.update(userNotifications)
+			.set({ readAt: nextReadAt })
+			.where(
+				and(
+					eq(userNotifications.userId, ctx.user.id),
+					eq(userNotifications.eventId, existing.eventId),
+					organizationId
+						? eq(userNotifications.organizationId, organizationId)
+						: isNull(userNotifications.organizationId),
+				),
+			);
+	}
+
+	return {
+		success: true,
+		archivedAt: updated?.archivedAt ?? null,
+	};
 }

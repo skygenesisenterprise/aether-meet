@@ -18,13 +18,10 @@ export const Logo = ({ className = "size-14", logoUrl }: Props) => {
 	}
 
 	return (
-		<picture className="contents">
-			<source media="(prefers-color-scheme: dark)" srcSet="/icon-dark.svg" />
-			<img
-				src="/icon-light.svg"
-				alt="AetherMeet"
-				className={cn(className, "object-contain")}
-			/>
-		</picture>
+		<img
+			src="/aether-meet.png"
+			alt="Aether Meet"
+			className={cn(className, "object-contain")}
+		/>
 	);
 };

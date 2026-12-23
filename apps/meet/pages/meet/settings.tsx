@@ -23,18 +23,23 @@ import type { NextPageWithLayout } from "@/pages/_app";
 import { api } from "@/utils/api";
 
 function SettingsCard({
+  id,
   title,
   description,
   children,
   actions,
 }: {
+  id?: string;
   title: string;
   description?: string;
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-aether-line bg-aether-base p-4">
+    <section
+      id={id}
+      className="flex scroll-mt-4 flex-col gap-3 rounded-lg border border-aether-line bg-aether-base p-4"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <Text
@@ -248,6 +253,7 @@ const SettingsPage: NextPageWithLayout = () => {
             </SettingsCard>
 
             <SettingsCard
+              id="notifications"
               title="Notifications"
               description="In-app notifications by activity category. Push and email delivery are not connected yet."
             >

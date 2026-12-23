@@ -110,9 +110,11 @@ export function MeetHeader() {
 				aria-label="Aether Meet home"
 				className="ml-2 flex size-8 shrink-0 items-center justify-center rounded-lg text-aether-default outline-none transition-colors hover:bg-aether-tint focus-visible:ring-2 focus-visible:ring-aether-brand sm:ml-1"
 			>
-				<span
+				<img
+					src="/aether-meet.png"
+					alt=""
 					aria-hidden="true"
-					className="size-6 bg-current [-webkit-mask-image:url(/icon.svg)] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:contain] [mask-image:url(/icon.svg)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+					className="size-7 object-contain"
 				/>
 			</Link>
 			<Link

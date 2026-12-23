@@ -45,7 +45,7 @@ export interface MeetAppDefinition {
 	/** Permissions an organization must grant to enable the app. */
 	requiredPermissions: string[];
 	/** Notification source that drives the rail badge, when one exists. */
-	notificationKey?: "chat" | "teams";
+	notificationKey?: "activity" | "chat" | "teams";
 	/** Shown on the primary rail by default; others live in the More menu. */
 	defaultPrimary?: boolean;
 	sidebarSections?: MeetAppSidebarSection[];
@@ -74,7 +74,15 @@ export const MEET_APPS: readonly MeetAppDefinition[] = [
 		available: true,
 		defaultPrimary: true,
 		requiredPermissions: [],
-		sidebarSections: [{ key: "all", label: "All activity", href: "/meet/activity" }],
+		notificationKey: "activity",
+		sidebarSections: [
+			{ key: "all", label: "All activity", href: "/meet/activity" },
+			{
+				key: "unread",
+				label: "Unread",
+				href: "/meet/activity?filter=unread",
+			},
+		],
 	},
 	{
 		id: "chat",

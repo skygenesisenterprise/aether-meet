@@ -654,6 +654,42 @@ export const conversationRouter = createTRPCRouter({
 				});
 			}
 
+			if (created.parentId) {
+				const [parent] = await db
+					.select({ authorId: message.authorId })
+					.from(message)
+					.where(eq(message.id, created.parentId))
+					.limit(1);
+				if (
+					parent &&
+					parent.authorId !== ctx.user.id &&
+					!mentioned.includes(parent.authorId)
+				) {
+					await publishActivityEvent({
+						organizationId: ctx.session.activeOrganizationId || null,
+						actorId: ctx.user.id,
+						eventType: ACTIVITY_EVENT_TYPES.chatMessageReplied,
+						resourceType: "message",
+						resourceId: created.id,
+						payload: {
+							title: "New reply to your message",
+							body: "Someone replied to your message in a conversation.",
+							excerpt: created.content.slice(0, 280),
+							link: `/meet/${input.conversationId}`,
+							conversationId: input.conversationId,
+							replyId: created.id,
+						},
+						dedupeKey: `chat.message.replied:${created.id}`,
+						recipients: [
+							{
+								userId: parent.authorId,
+								dedupeKey: `chat.message.replied:${created.id}:${parent.authorId}`,
+							},
+						],
+					});
+				}
+			}
+
 			return {
 				id: created.id,
 				content: created.content,
@@ -830,7 +866,11 @@ export const conversationRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			const [messageRow] = await db
-				.select({ conversationId: message.conversationId })
+				.select({
+					conversationId: message.conversationId,
+					authorId: message.authorId,
+					content: message.content,
+				})
 				.from(message)
 				.where(eq(message.id, input.messageId))
 				.limit(1);
@@ -866,6 +906,30 @@ export const conversationRouter = createTRPCRouter({
 				userId: ctx.user.id,
 				emoji: input.emoji,
 			});
+			if (messageRow.authorId !== ctx.user.id) {
+				await publishActivityEvent({
+					organizationId: ctx.session.activeOrganizationId || null,
+					actorId: ctx.user.id,
+					eventType: ACTIVITY_EVENT_TYPES.chatMessageReacted,
+					resourceType: "message",
+					resourceId: input.messageId,
+					payload: {
+						title: "New reaction to your message",
+						body: `You received a ${input.emoji} reaction on your message.`,
+						excerpt: messageRow.content.slice(0, 280),
+						emoji: input.emoji,
+						link: `/meet/${messageRow.conversationId}`,
+						conversationId: messageRow.conversationId,
+					},
+					dedupeKey: `chat.message.reacted:${input.messageId}:${ctx.user.id}:${input.emoji}`,
+					recipients: [
+						{
+							userId: messageRow.authorId,
+							dedupeKey: `chat.message.reacted:${input.messageId}:${ctx.user.id}:${input.emoji}:${messageRow.authorId}`,
+						},
+					],
+				});
+			}
 			return { reacted: true };
 		}),
 

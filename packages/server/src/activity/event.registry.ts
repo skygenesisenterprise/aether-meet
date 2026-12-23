@@ -1,8 +1,11 @@
 import {
 	ACTIVITY_CATEGORIES,
+	ACTIVITY_FILTERS,
+	ACTIVITY_FILTER_LABELS,
 	type ActivityCategory,
 	type ActivityEventType,
 	type ActivityFilter,
+	type ActivityFilterOption,
 } from "./activity.types";
 
 export interface ActivityEventDefinition {
@@ -33,19 +36,34 @@ export const ACTIVITY_EVENT_REGISTRY: Record<
 		["invitations"],
 		true,
 	),
-	"chat.message.replied": def("chat", "Reply", ["replies"], false),
-	"chat.message.reacted": def("chat", "Reaction", ["reactions"], false),
-	"teams.member.added": def("teams", "Team member added", [], true),
-	"teams.member.role_changed": def("teams", "Role changed", [], true),
+	"chat.message.replied": def("chat", "Reply", ["replies"], true),
+	"chat.message.reacted": def("chat", "Reaction", ["reactions"], true),
+	"teams.member.added": def("teams", "Team member added", ["teams"], true),
+	"teams.member.role_changed": def("teams", "Role changed", ["teams"], true),
 	"teams.invitation.created": def(
 		"teams",
 		"Team invitation",
-		["invitations"],
+		["invitations", "teams"],
 		true,
 	),
-	"channels.post.mentioned": def("channels", "Channel mention", ["mentions"], true),
-	"channels.post.replied": def("channels", "Channel reply", ["replies"], true),
-	"channels.post.reacted": def("channels", "Channel reaction", ["reactions"], true),
+	"channels.post.mentioned": def(
+		"channels",
+		"Channel mention",
+		["mentions", "teams"],
+		true,
+	),
+	"channels.post.replied": def(
+		"channels",
+		"Channel reply",
+		["replies", "teams"],
+		true,
+	),
+	"channels.post.reacted": def(
+		"channels",
+		"Channel reaction",
+		["reactions", "teams"],
+		true,
+	),
 	"meetings.invitation.created": def(
 		"meetings",
 		"Meeting invitation",
@@ -123,6 +141,22 @@ export function getActivityEventTypesForFilter(
 		return Object.keys(ACTIVITY_EVENT_REGISTRY) as ActivityEventType[];
 	}
 	return (Object.keys(ACTIVITY_EVENT_REGISTRY) as ActivityEventType[]).filter(
-		(type) => ACTIVITY_EVENT_REGISTRY[type].filters.includes(filter),
+		(type) =>
+			ACTIVITY_EVENT_REGISTRY[type].available &&
+			ACTIVITY_EVENT_REGISTRY[type].filters.includes(filter),
 	);
+}
+
+/**
+ * Filters shown by the Activity UI. All and Unread always exist; every other
+ * filter is exposed only when at least one event source is available.
+ */
+export function getAvailableActivityFilters(): ActivityFilterOption[] {
+	return ACTIVITY_FILTERS.filter((filter) => {
+		if (filter === "all" || filter === "unread") return true;
+		return Object.values(ACTIVITY_EVENT_REGISTRY).some(
+			(definition) =>
+				definition.available && definition.filters.includes(filter),
+		);
+	}).map((id) => ({ id, label: ACTIVITY_FILTER_LABELS[id] }));
 }
